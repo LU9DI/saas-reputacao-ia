@@ -18,6 +18,16 @@ test('publishes a complete generation and resolves its immutable files', async (
   assert.equal((await resolveCurrent(root)).generation, published.generation);
 });
 
+test('replaces an existing manifest while retaining the prior generation', async (t) => {
+  const root = await fixture(t);
+  const first = await publishGeneration({ root, files: { 'data.txt': 'old' } });
+  const second = await publishGeneration({ root, files: { 'data.txt': 'new' } });
+  assert.notEqual(second.generation, first.generation);
+  assert.equal((await resolveCurrent(root)).generation, second.generation);
+  assert.equal(await readFile(path.join(first.generationPath, 'data.txt'), 'utf8'), 'old');
+  assert.equal(await readFile(path.join(second.generationPath, 'data.txt'), 'utf8'), 'new');
+});
+
 test('failed validation leaves the previously published generation current', async (t) => {
   const root = await fixture(t);
   const first = await publishGeneration({ root, files: { 'data.txt': 'old' } });
