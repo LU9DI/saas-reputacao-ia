@@ -7,7 +7,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import {
-  mkdir, open, readFile, lstat, readdir, rename, rmdir, writeFile,
+  mkdir, open, readFile, lstat, readdir, rename, rmdir,
 } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -25,11 +25,6 @@ async function assertRealDirectory(dir, { allowMissing = false } = {}) {
     throw error;
   }
   return true;
-}
-
-async function syncFile(file) {
-  const handle = await open(file, 'r');
-  try { await handle.sync(); } finally { await handle.close(); }
 }
 
 async function readCurrent(root) {
@@ -79,7 +74,6 @@ export async function publishGeneration({
   await mkdir(lock);
 
   let generationPath;
-  let manifestTemp;
   try {
     const generation = randomUUID();
     generationPath = path.join(generations, generation);
@@ -115,7 +109,7 @@ export async function publishGeneration({
       publishedAt: new Date().toISOString(),
     }) + '\n';
 
-    manifestTemp = path.join(absoluteRoot, `.current.${randomUUID()}.tmp`);
+    const manifestTemp = path.join(absoluteRoot, `.current.${randomUUID()}.tmp`);
     const handle = await open(manifestTemp, 'wx', 0o600);
     try {
       await handle.writeFile(manifest, 'utf8');
@@ -127,8 +121,6 @@ export async function publishGeneration({
     // Same-directory rename: behavior and replacement guarantees must be verified
     // on each supported OS/filesystem. This prototype makes no power-loss claim.
     await rename(manifestTemp, path.join(absoluteRoot, 'current.json'));
-    manifestTemp = undefined;
-
     return await readCurrent(absoluteRoot);
   } finally {
     // Do not delete temporary manifests or failed generations by pathname: leave
