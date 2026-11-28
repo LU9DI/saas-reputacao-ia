@@ -299,6 +299,8 @@ async function main() {
   // lastmod por página: lido antes de apagar a saída, para herdar datas de páginas que não mudaram.
   let lastmodPrevio = {};
   try { lastmodPrevio = JSON.parse(await readFile(path.join(OUT, 'lastmod.json'), 'utf8')); } catch { /* primeira execução */ }
+  // Revalidar imediatamente antes da remoção: a saída pode ter mudado durante o download.
+  validarDestino(OUT, raiz, 'dados', 'br');
   await rm(OUT, { recursive: true, force: true });
   await mkdir(path.join(OUT, 'stats'), { recursive: true });
   const usadosMun = new Set();
