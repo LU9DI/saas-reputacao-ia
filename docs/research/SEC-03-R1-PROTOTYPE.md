@@ -37,7 +37,8 @@ Thirteen tests are present:
 - Initial seven-test run: [46201571661](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46201571661) — success on both runners.
 - Expanded eleven-test run: [46202137937](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46202137937) — success on both runners.
 - Thirteen-test run: [46203260878](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46203260878) — success on both runners.
-- Thirteen-test suite tested commit: `5d5ec7045b76b7de711f60296f12e0804d0a0eb2`.
+- Final thirteen-test run after removing a redundant assertion: [46203296763](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46203296763) — success on both runners.
+- Final tested commit: `52dce2ab094770860454a02ccce88bdd652cda14`.
 - `Prototype tests (ubuntu-latest)`: completed / success; test step completed / success.
 - `Prototype tests (windows-latest)`: completed / success; test step completed / success.
 - Runtime setup: Node.js 22 on both runners.
