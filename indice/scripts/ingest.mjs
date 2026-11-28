@@ -18,7 +18,8 @@
 
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { mkdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,7 +51,7 @@ const args = Object.fromEntries(
 );
 
 const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data')), raiz, 'dados', 'br');
-const TMP = path.join(raiz, '.tmp');
+let TMP;
 const MINIMO = Number(args.min || 10);
 // Compartilhamento público (Nextcloud) da Receita; o acesso por WebDAV usa o token do link público como usuário
 // e senha vazia. Confirmado por listagem do diretório em 2026-10-25; o endereço antigo (dadosabertos.rfb.gov.br) expira.
@@ -145,7 +146,7 @@ async function main() {
   // Falha antes de criar diretórios e antes de qualquer chamada de rede.
   const bloqueio = bloqueioTokenWebdav({ baseUrl, token: TOKEN_COMPARTILHAMENTO, local: Boolean(local) });
   if (bloqueio) falha(bloqueio);
-  await mkdir(TMP, { recursive: true });
+  TMP = await mkdtemp(path.join(os.tmpdir(), 'filtraai-ingest-br-'));
 
   // 1) Competência
   let competencia = args.competencia;
