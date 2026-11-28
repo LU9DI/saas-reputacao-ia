@@ -16,7 +16,7 @@ A cooperative lock is acquired with exclusive `mkdir`. A second publisher fails 
 
 ## Tests and executed CI evidence
 
-Eleven tests are present:
+Thirteen tests are present:
 
 1. Complete generation is published and resolved.
 2. A second successful publication replaces the manifest while the old generation remains readable.
@@ -29,29 +29,32 @@ Eleven tests are present:
 9. A manifest pointing to a missing generation is rejected.
 10. A symlinked current manifest is rejected.
 11. A pre-existing cooperative lock is not automatically broken.
+12. Injected manifest-replacement failure leaves the previous generation current.
+13. A publisher process killed at the pre-commit gate leaves the old manifest readable; the stale lock fails closed.
 
 **GitHub Actions execution: PASS on both configured runners.**
 
 - Initial seven-test run: [46201571661](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46201571661) — success on both runners.
 - Expanded eleven-test run: [46202137937](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46202137937) — success on both runners.
-- Expanded suite tested commit: `95b32e773313e96e916dc817f91c03865bc8013a`.
+- Thirteen-test run: [46203260878](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46203260878) — success on both runners.
+- Thirteen-test suite tested commit: `5d5ec7045b76b7de711f60296f12e0804d0a0eb2`.
 - `Prototype tests (ubuntu-latest)`: completed / success; test step completed / success.
 - `Prototype tests (windows-latest)`: completed / success; test step completed / success.
 - Runtime setup: Node.js 22 on both runners.
 
-The expanded eleven-test suite executed successfully on both GitHub-hosted runner images. The workflow checkout is pinned to the triggering commit SHA, so the recorded run identifies the exact tested tree. It does not establish behavior on every filesystem, Windows reparse-point configuration, or under hostile concurrent mutation.
+The thirteen-test suite executed successfully on both GitHub-hosted runner images. It includes deterministic injected manifest-replacement failure and a child-process termination at the pre-commit gate. The workflow checkout is pinned to the triggering commit SHA, so the recorded run identifies the exact tested tree. It does not establish behavior on every filesystem, Windows reparse-point configuration, or under hostile concurrent mutation.
 
 ## Explicit limitations / threat-model gaps
 
 - The lock coordinates only cooperating publishers. It does not stop a malicious local process from changing parent entries or files.
 - Pathname-based `lstat`, `mkdir`, `readFile`, and `rename` remain subject to races against a writer with access to the same parent. In particular, `readCurrent()` checks the manifest with `lstat` and then opens it by pathname, leaving a replacement window.
-- Same-directory rename replacement succeeded in the tested Linux and Windows CI runs for the current fixture, but that is not a guarantee for every supported filesystem or sharing/antivirus condition. A replacement failure must leave the previous pointer readable; broader failure-injection coverage is still absent.
+- Same-directory rename replacement succeeded in the tested Linux and Windows CI runs for the current fixture, but that is not a guarantee for every supported filesystem or sharing/antivirus condition. A simulated manifest-replacement failure preserved the previous pointer in the test suite. Failure injection at temp-file creation, OS-level sharing violations, and all rename failure modes remains untested.
 - File `sync()` is attempted, but parent-directory fsync and full power-loss durability are not implemented or claimed.
 - No automatic stale-lock recovery, generation garbage collection, rollback command, reader lease, multi-dataset release manifest, or runtime reader integration.
-- The test suite does not prove atomicity under kernel crash, power loss, filesystem corruption, hostile concurrent writers, or every Windows reparse-point configuration.
+- The process-termination test kills the publisher before manifest-temp creation; it does not simulate termination during write, fsync, or rename. The suite does not prove atomicity under kernel crash, power loss, filesystem corruption, hostile concurrent writers, or every Windows reparse-point configuration.
 
 ## Next validation gate
 
-Add deterministic failure injection around manifest temp creation and replacement; process-kill/restart replay; stale-lock/manual-recovery tests beyond fail-fast preservation; and a hostile parent-entry replacement harness targeting the `lstat`/open and `lstat`/rename windows. Verify that every failed replacement leaves the previous manifest readable. If portable Node APIs cannot establish the required hostile-writer invariant, stop the implementation path and consider a native helper or a stronger OS-level ownership boundary.
+Add deterministic failure injection around manifest-temp creation and each publication transition; process-kill/restart replay at every transition (including during manifest write and replacement); stale-lock/manual-recovery tests beyond fail-fast preservation; and a hostile parent-entry replacement harness targeting the `lstat`/open and `lstat`/rename windows. Verify that every failed replacement leaves the previous manifest readable. If portable Node APIs cannot establish the required hostile-writer invariant, stop the implementation path and consider a native helper or a stronger OS-level ownership boundary.
 
 **Disposition:** SEC-03 remains OPEN. This prototype demonstrates a cooperative publication experiment only; it does not close the TOCTOU finding and is not suitable for production use.
