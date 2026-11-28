@@ -432,3 +432,41 @@ test('gera e valida artefato de sitemap em destino existente e inexistente', () 
   } finally { limpar(base); }
 });
 
+test('limpa temporário privado da ingest US mesmo quando falha antes de ler o ZIP', () => {
+  const base = temp();
+  const tmpRoot = path.join(base, 'isolated-tmp');
+  mkdirSync(tmpRoot);
+  try {
+    const r = spawnSync(process.execPath, [
+      path.join(repo, 'scripts', 'ingest-us.mjs'),
+      '--local=' + path.join(base, 'missing.zip'),
+      '--ano=2023',
+      '--condados=' + path.join(base, 'missing-counties.txt'),
+    ], {
+      encoding: 'utf8',
+      env: { ...process.env, TMPDIR: tmpRoot, TEMP: tmpRoot, TMP: tmpRoot },
+    });
+    assert.notEqual(r.status, 0);
+    assert.deepEqual(readdirSync(tmpRoot), []);
+  } finally { limpar(base); }
+});
+
+test('limpa temporário privado da ingest BR em falha de entrada local', () => {
+  const base = temp();
+  const tmpRoot = path.join(base, 'isolated-tmp');
+  mkdirSync(tmpRoot);
+  try {
+    const r = spawnSync(process.execPath, [
+      path.join(repo, 'scripts', 'ingest.mjs'),
+      '--local=' + base,
+      '--competencia=2025-01',
+      '--ibge-arquivo=' + path.join(base, 'missing-ibge.json'),
+    ], {
+      encoding: 'utf8',
+      env: { ...process.env, TMPDIR: tmpRoot, TEMP: tmpRoot, TMP: tmpRoot },
+    });
+    assert.notEqual(r.status, 0);
+    assert.deepEqual(readdirSync(tmpRoot), []);
+  } finally { limpar(base); }
+});
+
