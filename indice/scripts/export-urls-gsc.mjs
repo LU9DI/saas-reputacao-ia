@@ -5,7 +5,7 @@
 // Saída: urls-us-001.txt, urls-us-002.txt ... (uma URL por linha; formato "sitemap em texto" aceito pelo Google)
 // e RESUMO.txt. Não faz rede e não publica nada. O Google só lê sitemaps que estejam num endereço do site:
 // para usar no GSC, sirva os arquivos no domínio ou envie o sitemap-index do Índice (que já inclui as novas).
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -32,8 +32,7 @@ const dirAtual = path.resolve(args.dados || path.join(raiz, 'data-us'));
 const todas = caminhosDe(dirAtual);
 let excluir = new Set();
 if (args.baseline) {
-  const tmp = path.join(os.tmpdir(), `gsc-base-${process.pid}`);
-  mkdirSync(tmp, { recursive: true });
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'gsc-base-'));
   try {
     const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: raiz }).toString().trim();
     const tar = execFileSync('git', ['archive', args.baseline, 'indice/data-us'], { cwd: repo, maxBuffer: 1 << 30 });
@@ -42,6 +41,7 @@ if (args.baseline) {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 const unicas = [...new Set(todas)].filter((p) => !excluir.has(p));
+validarDestino(OUT, raiz, 'gsc');
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const urls = unicas.map((p) => `${BASE}${p}`);
