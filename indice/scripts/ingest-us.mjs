@@ -145,6 +145,8 @@ async function main() {
   for (const [s, t] of Object.entries(totais)) log(`total EUA ${s}: ${t.toLocaleString('en-US')}`);
   if (!args.sintetico && segmentosFinais.some((s) => !s.opcional && totais[s.slug] < 1000)) falha('algum segmento ficou com menos de 1.000 estabelecimentos; verifique os códigos NAICS.');
 
+  // Revalidar imediatamente antes da remoção: a saída pode ter mudado durante o download.
+  validarDestino(OUT, raiz, 'dados', 'us');
   await rm(OUT, { recursive: true, force: true });
   await mkdir(path.join(OUT, 'stats'), { recursive: true });
   const chavesComDados = new Set(Object.entries(stats).flatMap(([st, m]) => Object.keys(m).map((s) => `${st}/${s}`)));
