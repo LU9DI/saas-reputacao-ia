@@ -56,6 +56,8 @@ export async function publishGeneration({
   files,
   validate = async () => {},
   beforeCommit = async () => {},
+  // Test seam for deterministic replacement-failure injection; research-only API.
+  replaceManifest = rename,
 }) {
   if (!root || !files || typeof files !== 'object' || Array.isArray(files)) {
     throw new TypeError('root and a files object are required');
@@ -120,7 +122,7 @@ export async function publishGeneration({
 
     // Same-directory rename: behavior and replacement guarantees must be verified
     // on each supported OS/filesystem. This prototype makes no power-loss claim.
-    await rename(manifestTemp, path.join(absoluteRoot, 'current.json'));
+    await replaceManifest(manifestTemp, path.join(absoluteRoot, 'current.json'));
     return await readCurrent(absoluteRoot);
   } finally {
     // Do not delete temporary manifests or failed generations by pathname: leave
