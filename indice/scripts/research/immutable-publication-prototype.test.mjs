@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { publishGeneration, resolveCurrent } from './immutable-publication-prototype.mjs';
@@ -124,6 +124,5 @@ test('publisher does not automatically break a stale cooperative lock', async (t
     publishGeneration({ root, files: { 'data.txt': 'must-not-publish' } }),
     (error) => error?.code === 'EEXIST',
   );
-  assert.equal((await import('node:fs/promises')).lstat ? true : false, true);
-  await assert.doesNotReject(import('node:fs/promises').then(({ lstat }) => lstat(lock)));
+  await assert.doesNotReject(lstat(lock));
 });
