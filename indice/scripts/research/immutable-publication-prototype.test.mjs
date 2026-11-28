@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { lstat, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -125,4 +126,84 @@ test('publisher does not automatically break a stale cooperative lock', async (t
     (error) => error?.code === 'EEXIST',
   );
   await assert.doesNotReject(lstat(lock));
+});
+
+
+test('manifest replacement failure preserves the previous current generation', async (t) => {
+  const root = await fixture(t);
+  const first = await publishGeneration({ root, files: { 'data.txt': 'stable-old' } });
+
+  await assert.rejects(
+    publishGeneration({
+      root,
+      files: { 'data.txt': 'candidate-new' },
+      replaceManifest: async () => {
+        const error = new Error('synthetic rename failure');
+        error.code = 'EIO';
+        throw error;
+      },
+    }),
+    /synthetic rename failure/,
+  );
+
+  const current = await resolveCurrent(root);
+  assert.equal(current.generation, first.generation);
+  assert.equal(await readFile(path.join(current.generationPath, 'data.txt'), 'utf8'), 'stable-old');
+  assert.equal((await readFile(path.join(first.generationPath, 'data.txt'), 'utf8')), 'stable-old');
+});
+
+test('killed publisher leaves old manifest readable and stale lock fail-closed', async (t) => {
+  const root = await fixture(t);
+  const first = await publishGeneration({ root, files: { 'data.txt': 'committed-before-crash' } });
+  const moduleUrl = new URL('./immutable-publication-prototype.mjs', import.meta.url).href;
+  const childScript = `
+    import { publishGeneration } from ${JSON.stringify(moduleUrl)};
+    const root = ${JSON.stringify(root)};
+    await publishGeneration({
+      root,
+      files: { 'data.txt': 'uncommitted-candidate' },
+      beforeCommit: async () => {
+        process.stdout.write('READY\\n');
+        await new Promise(() => {});
+      },
+    });
+  `;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', childScript], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  let output = '';
+  const ready = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('child did not reach pre-commit gate')), 8000);
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => {
+      output += chunk;
+      if (output.includes('READY')) {
+        clearTimeout(timer);
+        resolve();
+      }
+    });
+    child.once('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.once('exit', (code, signal) => {
+      if (!output.includes('READY')) {
+        clearTimeout(timer);
+        reject(new Error(`child exited before gate: code=${code}, signal=${signal}`));
+      }
+    });
+  });
+
+  await ready;
+  child.kill();
+  await new Promise((resolve) => child.once('exit', resolve));
+
+  const current = await resolveCurrent(root);
+  assert.equal(current.generation, first.generation);
+  assert.equal(await readFile(path.join(current.generationPath, 'data.txt'), 'utf8'), 'committed-before-crash');
+  await assert.rejects(
+    publishGeneration({ root, files: { 'data.txt': 'must-not-overwrite-stale-lock' } }),
+    (error) => error?.code === 'EEXIST',
+  );
 });
