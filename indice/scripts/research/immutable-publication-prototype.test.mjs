@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { lstat, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { lstat, mkdtemp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { publishGeneration, resolveCurrent } from './immutable-publication-prototype.mjs';
@@ -204,5 +204,34 @@ test('killed publisher leaves old manifest readable and stale lock fail-closed',
   await assert.rejects(
     publishGeneration({ root, files: { 'data.txt': 'must-not-overwrite-stale-lock' } }),
     (error) => error?.code === 'EEXIST',
+  );
+});
+
+
+test('reproduces writes escaping generations after a checked directory is replaced', async (t) => {
+  const root = await fixture(t);
+  const external = await mkdtemp(path.join(os.tmpdir(), 'sec03-external-'));
+  t.after(() => rm(external, { recursive: true, force: true }));
+  const generations = path.join(root, 'generations');
+
+  await assert.rejects(
+    publishGeneration({
+      root,
+      files: { 'proof.txt': 'write-followed-replaced-parent' },
+      afterGenerationsCheck: async (checkedPath) => {
+        assert.equal(checkedPath, generations);
+        await rm(generations, { recursive: true, force: true });
+        await symlink(external, generations, process.platform === 'win32' ? 'junction' : 'dir');
+      },
+    }),
+    /Expected a real directory/,
+  );
+
+  const escapedGenerationIds = await readdir(external);
+  assert.equal(escapedGenerationIds.length, 1);
+  assert.match(escapedGenerationIds[0], /^[0-9a-f-]{36}$/i);
+  assert.equal(
+    await readFile(path.join(external, escapedGenerationIds[0], 'proof.txt'), 'utf8'),
+    'write-followed-replaced-parent',
   );
 });
