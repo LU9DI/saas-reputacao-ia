@@ -58,6 +58,8 @@ export async function publishGeneration({
   beforeCommit = async () => {},
   // Test seam for deterministic replacement-failure injection; research-only API.
   replaceManifest = rename,
+  // Deterministic race seam for the research harness; never used by production consumers.
+  afterGenerationsCheck = async () => {},
 }) {
   if (!root || !files || typeof files !== 'object' || Array.isArray(files)) {
     throw new TypeError('root and a files object are required');
@@ -70,6 +72,7 @@ export async function publishGeneration({
   const generations = path.join(absoluteRoot, 'generations');
   await mkdir(generations, { recursive: true });
   await assertRealDirectory(generations);
+  await afterGenerationsCheck(generations);
 
   const lock = path.join(absoluteRoot, '.publish.lock');
   // mkdir is the exclusive, cooperative lock primitive. Never auto-break stale locks.
