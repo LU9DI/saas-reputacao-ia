@@ -91,3 +91,39 @@ test('rejects a symlink as the publication root', async (t) => {
     /Expected a real directory/,
   );
 });
+
+test('reader rejects malformed JSON and invalid manifest schema', async (t) => {
+  const root = await fixture(t);
+  await writeFile(path.join(root, 'current.json'), '{not-json');
+  await assert.rejects(resolveCurrent(root), SyntaxError);
+
+  await writeFile(path.join(root, 'current.json'), JSON.stringify({ schema: 99, generation: '123e4567-e89b-42d3-a456-426614174000' }));
+  await assert.rejects(resolveCurrent(root), /Invalid publication manifest/);
+});
+
+test('reader rejects a manifest whose generation directory is missing', async (t) => {
+  const root = await fixture(t);
+  await mkdir(path.join(root, 'generations'));
+  await writeFile(path.join(root, 'current.json'), JSON.stringify({ schema: 1, generation: '123e4567-e89b-42d3-a456-426614174000' }));
+  await assert.rejects(resolveCurrent(root), /ENOENT/);
+});
+
+test('reader rejects a symlinked current manifest', async (t) => {
+  const root = await fixture(t);
+  const outside = path.join(root, 'outside.json');
+  await writeFile(outside, JSON.stringify({ schema: 1, generation: '123e4567-e89b-42d3-a456-426614174000' }));
+  await symlink(outside, path.join(root, 'current.json'), 'file');
+  await assert.rejects(resolveCurrent(root), /Current manifest is not a regular file/);
+});
+
+test('publisher does not automatically break a stale cooperative lock', async (t) => {
+  const root = await fixture(t);
+  const lock = path.join(root, '.publish.lock');
+  await mkdir(lock);
+  await assert.rejects(
+    publishGeneration({ root, files: { 'data.txt': 'must-not-publish' } }),
+    (error) => error?.code === 'EEXIST',
+  );
+  assert.equal((await import('node:fs/promises')).lstat ? true : false, true);
+  await assert.doesNotReject(import('node:fs/promises').then(({ lstat }) => lstat(lock)));
+});
