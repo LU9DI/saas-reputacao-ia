@@ -149,7 +149,6 @@ test('manifest replacement failure preserves the previous current generation', a
   const current = await resolveCurrent(root);
   assert.equal(current.generation, first.generation);
   assert.equal(await readFile(path.join(current.generationPath, 'data.txt'), 'utf8'), 'stable-old');
-  assert.equal((await readFile(path.join(first.generationPath, 'data.txt'), 'utf8')), 'stable-old');
 });
 
 test('killed publisher leaves old manifest readable and stale lock fail-closed', async (t) => {
