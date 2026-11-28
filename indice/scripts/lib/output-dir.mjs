@@ -2,7 +2,18 @@ import { lstatSync, readdirSync, realpathSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+const UF_BR = new Set([
+  'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT',
+  'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO',
+]);
+
 const DADOS = {
+  br: {
+    rotulo: 'Brasil',
+    arquivos: new Set(['stats', 'municipios.json', 'subclasses.json', 'meta.json', 'lastmod.json']),
+    statNomes: UF_BR,
+    statRotulo: 'UF.json (sigla de estado brasileira em maiúsculas)',
+  },
   us: {
     rotulo: 'EUA',
     arquivos: new Set(['stats', 'meta.json', 'counties.json']),
@@ -18,6 +29,8 @@ const DADOS = {
 };
 const GSC = new Set(['RESUMO.txt']);
 const GSC_URL = /^urls-us-\d{3}\.txt$/;
+const SITEMAP_INDEX = 'sitemap-index.xml';
+const SITEMAP_SHARD = /^sitemap-(0|[1-9]\d*)\.xml$/;
 
 const comum = (st) => st.isFile() && !st.isSymbolicLink();
 
@@ -29,7 +42,10 @@ function validarStats(dir, cfg, destino) {
     const st = lstatSync(completo);
     if (st.isSymbolicLink()) throw new Error(`--out contém link simbólico em stats/ (${entrada}); recusando apagar ${destino}`);
     if (!st.isFile()) throw new Error(`--out contém entrada não regular em stats/ (${entrada}); recusando apagar ${destino}`);
-    if (!cfg.stat.test(entrada)) throw new Error(`--out contém arquivo desconhecido em stats/ (${entrada}; esperado ${cfg.statRotulo}); recusando apagar ${destino}`);
+    const permitido = cfg.statNomes
+      ? entrada.endsWith('.json') && cfg.statNomes.has(entrada.slice(0, -5))
+      : cfg.stat.test(entrada);
+    if (!permitido) throw new Error(`--out contém arquivo desconhecido em stats/ (${entrada}; esperado ${cfg.statRotulo}); recusando apagar ${destino}`);
   }
 }
 
@@ -53,6 +69,32 @@ function validarDados(dir, cfg, destino) {
   if (!temStats) throw new Error(`--out sem stats/ reconhecível; recusando apagar ${destino}`);
 }
 
+function validarSitemaps(dir, destino) {
+  const entradas = readdirSync(dir);
+  if (!entradas.length) throw new Error(`--out existente está vazio; estrutura de sitemap não reconhecida; recusando apagar ${destino}`);
+  let temIndice = false;
+  const ids = [];
+  for (const entrada of entradas) {
+    const completo = path.join(dir, entrada);
+    const st = lstatSync(completo);
+    if (st.isSymbolicLink()) throw new Error(`--out contém link simbólico em artefato de sitemap (${entrada}); recusando apagar ${destino}`);
+    if (!comum(st)) throw new Error(`--out contém entrada não regular em artefato de sitemap (${entrada}); recusando apagar ${destino}`);
+    if (entrada === SITEMAP_INDEX) {
+      temIndice = true;
+      continue;
+    }
+    const shard = SITEMAP_SHARD.exec(entrada);
+    if (!shard) throw new Error(`--out contém arquivo desconhecido em artefato de sitemap (${entrada}; esperado ${SITEMAP_INDEX} ou sitemap-N.xml); recusando apagar ${destino}`);
+    ids.push(Number(shard[1]));
+  }
+  if (!temIndice) throw new Error(`--out sem ${SITEMAP_INDEX}; estrutura de sitemap não reconhecida; recusando apagar ${destino}`);
+  if (!ids.length) throw new Error(`--out sem shards de sitemap; recusando apagar ${destino}`);
+  ids.sort((a, b) => a - b);
+  for (let i = 0; i < ids.length; i += 1) {
+    if (ids[i] !== i) throw new Error(`--out com numeração de shard não contínua (esperado ${i}, encontrado ${ids[i]}); recusando apagar ${destino}`);
+  }
+}
+
 function validarGsc(dir, destino) {
   const entradas = readdirSync(dir);
   if (!entradas.length) throw new Error(`--out existente está vazio; estrutura não reconhecida; recusando apagar ${destino}`);
@@ -69,12 +111,15 @@ function validarGsc(dir, destino) {
 /**
  * Valida um diretório de saída antes de qualquer remoção recursiva.
  * Só aceita nomes gerados pelos scripts, dentro do repositório ou do diretório temporário.
- * Para dados, exige o conjunto (us|uk) e confere recursivamente stats/: diretório comum,
+ * Para dados, exige o conjunto (br|us|uk) e confere recursivamente stats/: diretório comum,
  * arquivos regulares com o padrão do conjunto, sem links simbólicos nem entradas alheias.
+ * Para sitemaps, o diretório existente só pode conter sitemap-index.xml e shards contíguos.
+ * A validação e a remoção são operações separadas; um concorrente com permissão no mesmo
+ * diretório ainda pode substituir entradas entre elas (TOCTOU).
  * @param {string} alvo caminho de saída
  * @param {string} raiz raiz do projeto (indice/)
- * @param {'dados'|'gsc'} tipo
- * @param {'us'|'uk'} [conjunto] obrigatório quando tipo === 'dados'
+ * @param {'dados'|'gsc'|'sitemaps'} tipo
+ * @param {'br'|'us'|'uk'} [conjunto] obrigatório quando tipo === 'dados'
  * @returns {string} caminho absoluto e resolvido
  */
 export function validarDestino(alvo, raiz, tipo, conjunto) {
@@ -88,11 +133,14 @@ export function validarDestino(alvo, raiz, tipo, conjunto) {
   if (!dentro(repo) && !dentro(tmp)) throw new Error(`--out fora do repositório ou do temporário: ${efetivo}`);
   if (efetivo === repo || efetivo === tmp || efetivo === path.parse(efetivo).root) throw new Error(`--out não pode ser a raiz: ${efetivo}`);
 
-  if (tipo !== 'dados' && tipo !== 'gsc') throw new Error(`tipo de destino desconhecido: ${tipo}`);
+  if (tipo !== 'dados' && tipo !== 'gsc' && tipo !== 'sitemaps') throw new Error(`tipo de destino desconhecido: ${tipo}`);
   const cfg = tipo === 'dados' ? DADOS[conjunto] : null;
-  if (tipo === 'dados' && !cfg) throw new Error(`conjunto de dados desconhecido: ${conjunto ?? '(ausente)'}; use us ou uk`);
-  if (tipo === 'dados' ? !/^data-[a-z0-9][a-z0-9-]*$/i.test(nome) : !/^(\.gsc-export|gsc-export)$/.test(nome)) {
-    throw new Error(`nome de --out não permitido para ${tipo}: ${nome}`);
+  if (tipo === 'dados' && !cfg) throw new Error(`conjunto de dados desconhecido: ${conjunto ?? '(ausente)'}; use br, us ou uk`);
+  if (tipo === 'dados' && !/^data(?:-[a-z0-9][a-z0-9-]*)?$/i.test(nome)) {
+    throw new Error(`nome de --out não permitido para dados: ${nome}`);
+  }
+  if (tipo === 'gsc' && !/^(\.gsc-export|gsc-export)$/.test(nome)) {
+    throw new Error(`nome de --out não permitido para gsc: ${nome}`);
   }
 
   let st;
@@ -105,6 +153,7 @@ export function validarDestino(alvo, raiz, tipo, conjunto) {
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`--out existente não é um diretório comum: ${efetivo}`);
 
   if (tipo === 'dados') validarDados(efetivo, cfg, efetivo);
-  else validarGsc(efetivo, efetivo);
+  else if (tipo === 'gsc') validarGsc(efetivo, efetivo);
+  else validarSitemaps(efetivo, efetivo);
   return efetivo;
 }

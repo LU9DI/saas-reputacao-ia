@@ -3,7 +3,12 @@
 //
 //   node scripts/build-static-sitemaps.mjs            # grava em .static-sitemaps/
 //   node scripts/build-static-sitemaps.mjs --check    # valida sem publicar nada
-//   node scripts/build-static-sitemaps.mjs --out=/caminho
+//   node scripts/build-static-sitemaps.mjs --out=DIR
+//
+// --out deve resolver dentro de indice/ ou do diretório temporário do sistema.
+// Não pode ser raiz, symlink ou diretório externo. Se DIR já existir, só pode
+// conter sitemap-index.xml e shards sitemap-N.xml contíguos; qualquer outra
+// entrada faz o script recusar antes de remover. --check nunca remove nada.
 //
 // Uso pretendido: publicar o diretório gerado em um host estático (Pages/R2/KV)
 // e apontar a rota /indice/sitemap*/*.xml para ele, de modo que o sitemap deixe
@@ -16,6 +21,7 @@ import { mkdirSync, readFileSync, readdirSync, existsSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { anosPublicados, calcularRanking, podePublicar } from './lib/rankings.mjs';
+import { validarDestino } from './lib/output-dir.mjs';
 import {
   caminhosIndexaveis,
   caminhosUS,
@@ -160,6 +166,7 @@ if (apenasChecar) {
   process.exit(0);
 }
 
+validarDestino(dirSaida, raiz, 'sitemaps');
 rmSync(dirSaida, { recursive: true, force: true });
 mkdirSync(dirSaida, { recursive: true });
 writeFileSync(path.join(dirSaida, 'sitemap-index.xml'), xmlIndex, 'utf8');
