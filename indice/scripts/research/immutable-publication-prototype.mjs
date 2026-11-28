@@ -7,7 +7,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import {
-  mkdir, open, readFile, lstat, readdir, rename, rm, writeFile,
+  mkdir, open, readFile, lstat, readdir, rename, rmdir, writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -131,13 +131,11 @@ export async function publishGeneration({
 
     return await readCurrent(absoluteRoot);
   } finally {
-    if (manifestTemp) {
-      // This is a uniquely-created sibling file owned by this invocation.
-      await rm(manifestTemp, { force: true }).catch(() => {});
-    }
-    // Do not recursively remove a generation on failure; an orphan is safer.
-    // rmdir is non-recursive and applies only to the lock directory we created.
-    await (await import('node:fs/promises')).rmdir(lock).catch(() => {});
+    // Do not delete temporary manifests or failed generations by pathname: leave
+    // harmless orphans rather than introduce a cleanup race in this prototype.
+    // Cooperative lock release is non-recursive; hostile replacement of the lock
+    // path is outside this prototype's guarantees and remains an explicit gap.
+    await rmdir(lock).catch(() => {});
   }
 }
 
