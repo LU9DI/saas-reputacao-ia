@@ -19,6 +19,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
+import { rmSync } from 'node:fs';
 import os from 'node:os';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -52,6 +53,8 @@ const args = Object.fromEntries(
 
 const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data')), raiz, 'dados', 'br');
 let TMP;
+// mkdtemp cria uma área privada por execução; limpar também em falhas que chamem process.exit().
+process.once('exit', () => { if (TMP) { try { rmSync(TMP, { recursive: true, force: true }); } catch {} } });
 const MINIMO = Number(args.min || 10);
 // Compartilhamento público (Nextcloud) da Receita; o acesso por WebDAV usa o token do link público como usuário
 // e senha vazia. Confirmado por listagem do diretório em 2026-10-25; o endereço antigo (dadosabertos.rfb.gov.br) expira.
