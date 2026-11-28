@@ -23,6 +23,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calcularLastmod } from './lib/lastmod.mjs';
+import { validarDestino } from './lib/output-dir.mjs';
 import { descreverArquivoFonte } from './lib/source-manifest.mjs';
 import {
   bloqueioTokenWebdav,
@@ -48,7 +49,7 @@ const args = Object.fromEntries(
   }),
 );
 
-const OUT = path.resolve(args.out || path.join(raiz, 'data'));
+const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data')), raiz, 'dados', 'br');
 const TMP = path.join(raiz, '.tmp');
 const MINIMO = Number(args.min || 10);
 // Compartilhamento público (Nextcloud) da Receita; o acesso por WebDAV usa o token do link público como usuário
