@@ -17,11 +17,12 @@ A cooperative lock is acquired with exclusive `mkdir`. A second publisher fails 
 ## Tests authored
 
 1. Complete generation is published and resolved.
-2. Validation failure preserves the prior manifest/generation.
-3. Concurrent cooperative publisher is rejected while the first holds the lock.
-4. Path traversal in a generation filename is rejected.
-5. Symlinked generations directory is rejected.
-6. Symlinked publication root is rejected.
+2. A second successful publication replaces the manifest while the old generation remains readable.
+3. Validation failure preserves the prior manifest/generation.
+4. Concurrent cooperative publisher is rejected while the first holds the lock.
+5. Path traversal in a generation filename is rejected.
+6. Symlinked generations directory is rejected.
+7. Symlinked publication root is rejected.
 
 These tests have been **authored but not executed** in this environment. No Linux or Windows result is claimed.
 
