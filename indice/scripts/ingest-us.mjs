@@ -5,6 +5,7 @@
 // Só guarda contagens agregadas por condado e segmento. Requer curl e unzip.
 import { createInterface } from 'node:readline';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { rmSync } from 'node:fs';
 import os from 'node:os';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -22,6 +23,8 @@ const args = Object.fromEntries(
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data-us')), raiz, 'dados', 'us');
 let TMP;
+// mkdtemp cria uma área privada por execução; limpar também em falhas que chamem process.exit().
+process.once('exit', () => { if (TMP) { try { rmSync(TMP, { recursive: true, force: true }); } catch {} } });
 const MIN = Number(args.min || 10);
 const MIN_CONDADOS_OPCIONAL = Number(args['min-condados'] || 25); // categorias opcionais com menos condados são descartadas
 const BASE = 'https://www2.census.gov/programs-surveys/cbp/datasets';
