@@ -59,6 +59,22 @@ If fixed-path compatibility cannot be changed safely, evaluate a staged sibling-
 - Determine whether concurrent writers are supported. If so, use a publication lock or compare-and-swap protocol; do not let last-writer-wins silently publish stale output.
 - Ensure cleanup on normal exit, signals and failures does not delete a path after losing ownership. Prefer leaving an orphan generation over risking deletion outside the owned tree.
 
+
+## 5.1 Consumer inventory — initial repository inspection
+
+The fixed-directory compatibility constraint is confirmed, not hypothetical:
+
+- Brazil runtime reader: `indice/src/lib/data.ts` resolves `INDICE_DATA_DIR` or `indice/data`, then opens `meta.json`, `municipios.json`, `subclasses.json`, `lastmod.json` and `stats/*.json`.
+- US runtime reader: `indice/src/lib/us.ts` resolves `INDICE_US_DATA_DIR` or `indice/data-us`, then opens `meta.json`, `counties.json` and `stats/*.json`.
+- UK runtime reader: `indice/src/lib/uk.ts` is present in the repository tree and is the corresponding fixed-layout consumer for `data-uk`; its complete read path must be included in the implementation-level inventory.
+- Generator/validation consumers include `indice/scripts/check-data.mjs`, `indice/scripts/build-static-sitemaps.mjs`, `indice/scripts/export-urls-gsc.mjs` and the BR/US/UK ingestion scripts.
+- The frontend has an additional snapshot consumer/generator at `frontend/scripts/sync-indice-snapshot.mjs`; it reads the index data and writes `frontend/src/generated/indice-snapshot.json`.
+- Workflow consumers include `.github/workflows/indice-data.yml`, `indice-ci.yml` and the sitemap/indexing workflows. The data workflow must be reviewed for artifact paths, environment variables and commit/upload steps before changing the data layout.
+
+**Architecture consequence:** replacing fixed directories with a manifest pointer is not a local helper change. It requires coordinated changes to runtime readers, build-time scripts, snapshot generation, validation, CI and deployment packaging. The existing environment-variable overrides are useful seams for testing, but do not by themselves provide a versioned-generation protocol.
+
+The initial inventory also confirms that BR/US readers cache loaded data in process memory. A publication switch therefore needs a process/rebuild boundary or explicit cache-generation semantics; changing the pointer alone does not refresh an already populated in-memory cache.
+
 ## 5. Adversarial acceptance tests
 
 Run on Linux and Windows, with deterministic synchronization barriers rather than timing-only stress:
