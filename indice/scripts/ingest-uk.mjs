@@ -74,6 +74,7 @@ const naoVistos = segmentos.flatMap((s) => s.sic).filter((c) => !vistos.has(c));
 if (naoVistos.length) log(`AVISO: códigos SIC ausentes no dataset: ${naoVistos.join(', ')}`);
 if (descartados.length) log(`categorias descartadas (<${MIN_AUTORIDADES} autoridades com >=${MIN}): ${descartados.join(', ')}`);
 
+validarDestino(OUT, raiz, 'dados', 'uk');
 await rm(OUT, { recursive: true, force: true });
 await mkdir(path.join(OUT, 'stats'), { recursive: true });
 const publicadas = [];
