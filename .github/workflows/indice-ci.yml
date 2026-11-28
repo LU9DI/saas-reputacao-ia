@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - fix/index-output-path-hardening
     paths:
       - 'indice/**'
       - '.github/workflows/indice-ci.yml'
