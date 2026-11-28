@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lerCabecalho, parseLinhaCbp, criarAgregadorCbp, condadosDeTxt, resolverCondados, selecionarSegmentos } from './lib/cbp.mjs';
+import { validarDestino } from './lib/output-dir.mjs';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -18,7 +19,7 @@ const args = Object.fromEntries(
   }),
 );
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.resolve(args.out || path.join(raiz, 'data-us'));
+const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data-us')), raiz, 'dados', 'us');
 const TMP = path.join(raiz, '.tmp', 'us');
 const MIN = Number(args.min || 10);
 const MIN_CONDADOS_OPCIONAL = Number(args['min-condados'] || 25); // categorias opcionais com menos condados são descartadas
@@ -135,6 +136,8 @@ async function main() {
   for (const [s, t] of Object.entries(totais)) log(`total EUA ${s}: ${t.toLocaleString('en-US')}`);
   if (!args.sintetico && segmentosFinais.some((s) => !s.opcional && totais[s.slug] < 1000)) falha('algum segmento ficou com menos de 1.000 estabelecimentos; verifique os códigos NAICS.');
 
+  // Revalidar imediatamente antes da remoção: a saída pode ter mudado durante o download.
+  validarDestino(OUT, raiz, 'dados', 'us');
   await rm(OUT, { recursive: true, force: true });
   await mkdir(path.join(OUT, 'stats'), { recursive: true });
   const usados = new Set(Object.entries(stats).flatMap(([st, m]) => Object.keys(m).map((s) => `${st}/${s}`)));
