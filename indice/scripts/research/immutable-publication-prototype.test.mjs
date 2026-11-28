@@ -66,6 +66,7 @@ test('reader rejects a symlinked generations directory', async (t) => {
   t.after(() => rm(elsewhere, { recursive: true, force: true }));
   await writeFile(path.join(elsewhere, 'sentinel.txt'), 'keep');
   await symlink(elsewhere, path.join(root, 'generations'), process.platform === 'win32' ? 'junction' : 'dir');
+  await writeFile(path.join(root, 'current.json'), JSON.stringify({ schema: 1, generation: '123e4567-e89b-42d3-a456-426614174000' }));
   await assert.rejects(resolveCurrent(root), /Expected a real directory/);
 });
 
