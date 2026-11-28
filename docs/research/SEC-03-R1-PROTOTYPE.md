@@ -16,7 +16,7 @@ A cooperative lock is acquired with exclusive `mkdir`. A second publisher fails 
 
 ## Tests and executed CI evidence
 
-Seven tests are present:
+Eleven tests are present:
 
 1. Complete generation is published and resolved.
 2. A second successful publication replaces the manifest while the old generation remains readable.
@@ -25,16 +25,21 @@ Seven tests are present:
 5. Path traversal in a generation filename is rejected.
 6. Symlinked generations directory is rejected (junction on Windows).
 7. Symlinked publication root is rejected (junction on Windows).
+8. Malformed JSON and invalid manifest schema are rejected.
+9. A manifest pointing to a missing generation is rejected.
+10. A symlinked current manifest is rejected.
+11. A pre-existing cooperative lock is not automatically broken.
 
 **GitHub Actions execution: PASS on both configured runners.**
 
-- Workflow run: [46201571661](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46201571661)
-- Tested commit: `c29ebb7adfbae9eb71d2f8fb70d5218a75052385`
+- Initial seven-test run: [46201571661](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46201571661) — success on both runners.
+- Expanded eleven-test run: [46202137937](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46202137937) — success on both runners.
+- Expanded suite tested commit: `95b32e773313e96e916dc817f91c03865bc8013a`.
 - `Prototype tests (ubuntu-latest)`: completed / success; test step completed / success.
 - `Prototype tests (windows-latest)`: completed / success; test step completed / success.
 - Runtime setup: Node.js 22 on both runners.
 
-This establishes that the current seven-test suite executed successfully on those GitHub-hosted runner images. It does not establish behavior on every filesystem, Windows reparse-point configuration, or under hostile concurrent mutation.
+The expanded eleven-test suite executed successfully on both GitHub-hosted runner images. The workflow checkout is pinned to the triggering commit SHA, so the recorded run identifies the exact tested tree. It does not establish behavior on every filesystem, Windows reparse-point configuration, or under hostile concurrent mutation.
 
 ## Explicit limitations / threat-model gaps
 
@@ -47,6 +52,6 @@ This establishes that the current seven-test suite executed successfully on thos
 
 ## Next validation gate
 
-Add deterministic failure injection around manifest temp creation and replacement; process-kill/restart replay; truncated/corrupt manifest cases; stale-lock/manual-recovery tests; and a hostile parent-entry replacement harness targeting the `lstat`/open and `lstat`/rename windows. Verify that every failed replacement leaves the previous manifest readable. If portable Node APIs cannot establish the required hostile-writer invariant, stop the implementation path and consider a native helper or a stronger OS-level ownership boundary.
+Add deterministic failure injection around manifest temp creation and replacement; process-kill/restart replay; stale-lock/manual-recovery tests beyond fail-fast preservation; and a hostile parent-entry replacement harness targeting the `lstat`/open and `lstat`/rename windows. Verify that every failed replacement leaves the previous manifest readable. If portable Node APIs cannot establish the required hostile-writer invariant, stop the implementation path and consider a native helper or a stronger OS-level ownership boundary.
 
 **Disposition:** SEC-03 remains OPEN. This prototype demonstrates a cooperative publication experiment only; it does not close the TOCTOU finding and is not suitable for production use.
