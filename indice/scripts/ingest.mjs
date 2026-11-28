@@ -18,7 +18,7 @@
 
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -336,7 +336,9 @@ async function main() {
   if (semMatch.length) {
     log(`atenção: ${semMatch.length} municípios sem correspondência no IBGE (nome sem acento): ${semMatch.slice(0, 15).map((m) => `${m.nome}/${m.uf}`).join(', ')}`);
   }
-  await rm(TMP, { recursive: true, force: true });
+  // `.tmp` só contém arquivos baixados; se sobrar algo, preservar. Nunca
+  // apagar a árvore recursivamente sem validar o conteúdo.
+  await rmdir(TMP).catch(() => {});
   log(`pronto: ${listaMun.length} municípios, saída em ${OUT}`);
 }
 
