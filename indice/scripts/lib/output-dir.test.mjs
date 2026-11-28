@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -225,6 +225,210 @@ test('falha antes de remover: script UK recusa keep.txt e preserva o conteúdo',
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /arquivo desconhecido em stats/);
     assert.equal(readFileSync(path.join(alvo, 'stats', 'keep.txt'), 'utf8'), 'preservar');
+  } finally { limpar(base); }
+});
+
+const dadosBR = (dir) => {
+  mkdirSync(path.join(dir, 'stats'), { recursive: true });
+  for (const arquivo of ['municipios.json', 'subclasses.json', 'meta.json', 'lastmod.json']) writeFileSync(path.join(dir, arquivo), '{}');
+  writeFileSync(path.join(dir, 'stats', 'SP.json'), '{}');
+};
+const sitemaps = (dir) => {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, 'sitemap-index.xml'), '<sitemapindex/>');
+  writeFileSync(path.join(dir, 'sitemap-0.xml'), '<urlset/>');
+};
+const rodar = (script, args = []) => spawnSync(process.execPath, [path.join(repo, 'scripts', script), ...args], { encoding: 'utf8' });
+const sentinela = (arquivo, texto = 'preservar') => {
+  writeFileSync(arquivo, texto);
+  return () => assert.equal(readFileSync(arquivo, 'utf8'), texto);
+};
+
+test('aceita estrutura válida de saída BR', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'data');
+    dadosBR(alvo);
+    assert.equal(validarDestino(alvo, repo, 'dados', 'br'), alvo);
+  } finally { limpar(base); }
+});
+
+test('recusa arquivo desconhecido na raiz BR e stats/ com UF inválida', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'data-br');
+    dadosBR(alvo);
+    writeFileSync(path.join(alvo, 'keep.txt'), 'preservar');
+    assert.throws(() => validarDestino(alvo, repo, 'dados', 'br'), /arquivo não gerado/);
+    rmSync(path.join(alvo, 'keep.txt'));
+    writeFileSync(path.join(alvo, 'stats', 'XX.json'), '{}');
+    assert.throws(() => validarDestino(alvo, repo, 'dados', 'br'), /arquivo desconhecido em stats/);
+  } finally { limpar(base); }
+});
+
+test('aceita artefato de sitemap válido e recusa estrutura desconhecida', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'sitemap-out');
+    sitemaps(alvo);
+    assert.equal(validarDestino(alvo, repo, 'sitemaps'), alvo);
+    const vazio = path.join(base, 'sitemap-vazio');
+    mkdirSync(vazio);
+    assert.throws(() => validarDestino(vazio, repo, 'sitemaps'), /vazio/);
+    writeFileSync(path.join(alvo, 'extra.xml'), '<x/>');
+    assert.throws(() => validarDestino(alvo, repo, 'sitemaps'), /arquivo desconhecido/);
+    rmSync(path.join(alvo, 'extra.xml'));
+    rmSync(path.join(alvo, 'sitemap-index.xml'));
+    assert.throws(() => validarDestino(alvo, repo, 'sitemaps'), /sem sitemap-index/);
+  } finally { limpar(base); }
+});
+
+test('recusa shard de sitemap com lacuna na numeração', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'sitemap-out');
+    sitemaps(alvo);
+    writeFileSync(path.join(alvo, 'sitemap-2.xml'), '<urlset/>');
+    assert.throws(() => validarDestino(alvo, repo, 'sitemaps'), /numeração de shard não contínua/);
+  } finally { limpar(base); }
+});
+
+test('falha antes de remover: ingest BR recusa keep.txt na raiz e preserva o conteúdo', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'data-br');
+    dadosBR(alvo);
+    const verificar = sentinela(path.join(alvo, 'keep.txt'));
+    const r = rodar('ingest.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /arquivo não gerado/);
+    verificar();
+  } finally { limpar(base); }
+});
+
+test('falha antes de remover: ingest BR recusa stats/keep.txt, subdir e stats/ symlink', (t) => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'data-br');
+    dadosBR(alvo);
+    const verificar = sentinela(path.join(alvo, 'stats', 'keep.txt'));
+    let r = rodar('ingest.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /arquivo desconhecido em stats/);
+    verificar();
+    rmSync(path.join(alvo, 'stats', 'keep.txt'));
+    mkdirSync(path.join(alvo, 'stats', 'subdir'));
+    const verificarSub = sentinela(path.join(alvo, 'stats', 'subdir', 'important.txt'));
+    r = rodar('ingest.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /entrada não regular em stats/);
+    verificarSub();
+    rmSync(path.join(alvo, 'stats', 'subdir'), { recursive: true, force: true });
+    const externo = path.join(base, 'externo.json');
+    const verificarExterno = sentinela(externo);
+    try { symlinkSync(externo, path.join(alvo, 'stats', 'link.json'), 'file'); } catch { t.skip('sem permissão para symlink'); return; }
+    r = rodar('ingest.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /link simbólico em stats/);
+    verificarExterno();
+  } finally { limpar(base); }
+});
+
+test('falha antes de remover: ingest BR recusa stats/ que é link simbólico', (t) => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'data-br');
+    const real = path.join(base, 'stats-real');
+    mkdirSync(alvo);
+    mkdirSync(real);
+    writeFileSync(path.join(real, 'SP.json'), '{}');
+    for (const arquivo of ['municipios.json', 'subclasses.json', 'meta.json', 'lastmod.json']) writeFileSync(path.join(alvo, arquivo), '{}');
+    try { symlinkSync(real, path.join(alvo, 'stats'), 'dir'); } catch { t.skip('sem permissão para symlink'); return; }
+    const r = rodar('ingest.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /link simbólico|diretório comum/);
+    assert.equal(readFileSync(path.join(real, 'SP.json'), 'utf8'), '{}');
+  } finally { limpar(base); }
+});
+
+test('falha antes de remover: ingest BR recusa destino fora do repositório e do temporário', () => {
+  const base = path.join(path.dirname(repo), 'data-br-fora-' + process.pid);
+  try {
+    dadosBR(base);
+    const verificar = sentinela(path.join(base, 'keep.txt'));
+    const r = rodar('ingest.mjs', ['--out=' + base]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /fora do repositório ou do temporário/);
+    verificar();
+  } finally { limpar(base); }
+});
+
+test('falha antes de remover: sitemap recusa keep.txt, subdir e XML desconhecido', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'sitemap-out');
+    sitemaps(alvo);
+    const verificar = sentinela(path.join(alvo, 'keep.txt'));
+    let r = rodar('build-static-sitemaps.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /arquivo desconhecido/);
+    verificar();
+    rmSync(path.join(alvo, 'keep.txt'));
+    mkdirSync(path.join(alvo, 'subdir'));
+    const verificarSub = sentinela(path.join(alvo, 'subdir', 'important.txt'));
+    r = rodar('build-static-sitemaps.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /entrada não regular/);
+    verificarSub();
+    rmSync(path.join(alvo, 'subdir'), { recursive: true, force: true });
+    const verificarXml = sentinela(path.join(alvo, 'sitemap-extra.xml'), '<x/>');
+    r = rodar('build-static-sitemaps.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /arquivo desconhecido/);
+    verificarXml();
+  } finally { limpar(base); }
+});
+
+test('falha antes de remover: sitemap recusa symlink de shard e destino fora do escopo', (t) => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'sitemap-out');
+    sitemaps(alvo);
+    const externo = path.join(base, 'externo.xml');
+    const verificar = sentinela(externo, '<urlset/>');
+    try { symlinkSync(externo, path.join(alvo, 'sitemap-1.xml'), 'file'); } catch { t.skip('sem permissão para symlink'); return; }
+    let r = rodar('build-static-sitemaps.mjs', ['--out=' + alvo]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /link simbólico/);
+    verificar();
+  } finally { limpar(base); }
+  const fora = path.join(path.dirname(repo), 'sitemap-out-fora-' + process.pid);
+  try {
+    sitemaps(fora);
+    const verificar = sentinela(path.join(fora, 'keep.txt'));
+    const r = rodar('build-static-sitemaps.mjs', ['--out=' + fora]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /fora do repositório ou do temporário/);
+    verificar();
+  } finally { limpar(fora); }
+});
+
+test('gera e valida artefato de sitemap em destino existente e inexistente', () => {
+  const base = temp();
+  try {
+    const existente = path.join(base, 'sitemap-out');
+    sitemaps(existente);
+    let r = rodar('build-static-sitemaps.mjs', ['--out=' + existente]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(path.join(existente, 'sitemap-index.xml')));
+    const shards = readdirSync(existente).filter((f) => /^sitemap-\d+\.xml$/.test(f));
+    assert.ok(shards.length > 0);
+    const check = rodar('build-static-sitemaps.mjs', ['--out=' + existente, '--check']);
+    assert.equal(check.status, 0, check.stderr);
+    const novo = path.join(base, 'sitemap-novo');
+    r = rodar('build-static-sitemaps.mjs', ['--out=' + novo]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(path.join(novo, 'sitemap-index.xml')));
   } finally { limpar(base); }
 });
 
