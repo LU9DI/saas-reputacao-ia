@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { publishGeneration, resolveCurrent } from './immutable-publication-prototype.mjs';
+
+async function fixture(t) {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'sec03-prototype-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  return root;
+}
+
+test('publishes a complete generation and resolves its immutable files', async (t) => {
+  const root = await fixture(t);
+  const published = await publishGeneration({ root, files: { 'meta.json': '{"ok":true}', 'data.txt': 'v1' } });
+  assert.equal(await readFile(path.join(published.generationPath, 'data.txt'), 'utf8'), 'v1');
+  assert.equal((await resolveCurrent(root)).generation, published.generation);
+});
+
+test('failed validation leaves the previously published generation current', async (t) => {
+  const root = await fixture(t);
+  const first = await publishGeneration({ root, files: { 'data.txt': 'old' } });
+  await assert.rejects(
+    publishGeneration({ root, files: { 'data.txt': 'new' }, validate: async () => { throw new Error('synthetic validation failure'); } }),
+    /synthetic validation failure/,
+  );
+  const current = await resolveCurrent(root);
+  assert.equal(current.generation, first.generation);
+  assert.equal(await readFile(path.join(current.generationPath, 'data.txt'), 'utf8'), 'old');
+});
+
+test('rejects a second cooperative publisher while the first holds the lock', async (t) => {
+  const root = await fixture(t);
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  let entered;
+  const started = new Promise((resolve) => { entered = resolve; });
+
+  const first = publishGeneration({
+    root,
+    files: { 'data.txt': 'first' },
+    beforeCommit: async () => { entered(); await gate; },
+  });
+  await started;
+  await assert.rejects(
+    publishGeneration({ root, files: { 'data.txt': 'second' } }),
+    (error) => error?.code === 'EEXIST',
+  );
+  release();
+  await first;
+});
+
+test('rejects malformed and path-traversal file names', async (t) => {
+  const root = await fixture(t);
+  await assert.rejects(
+    publishGeneration({ root, files: { '../escape.txt': 'nope' } }),
+    /Invalid generation filename/,
+  );
+  await assert.rejects(resolveCurrent(root), /ENOENT/);
+});
+
+test('reader rejects a symlinked generations directory', async (t) => {
+  const root = await fixture(t);
+  const elsewhere = await mkdtemp(path.join(os.tmpdir(), 'sec03-outside-'));
+  t.after(() => rm(elsewhere, { recursive: true, force: true }));
+  await writeFile(path.join(elsewhere, 'sentinel.txt'), 'keep');
+  await symlink(elsewhere, path.join(root, 'generations'), process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(resolveCurrent(root), /Expected a real directory/);
+});
+
+test('rejects a symlink as the publication root', async (t) => {
+  const parent = await fixture(t);
+  const actual = path.join(parent, 'actual');
+  const alias = path.join(parent, 'alias');
+  await mkdir(actual);
+  await symlink(actual, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  await assert.rejects(
+    publishGeneration({ root: alias, files: { 'data.txt': 'nope' } }),
+    /Expected a real directory/,
+  );
+});
