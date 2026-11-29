@@ -50,7 +50,7 @@ def _allowed(base: str, path: str) -> bool:
             path,
         ))
     if base == "uk":
-        return path == "frontend/src/generated/indice-snapshot.json" or bool(re.fullmatch(
+        return bool(re.fullmatch(
             r"indice/data-uk/(?:meta|authorities)\.json|indice/data-uk/stats/(?:england|scotland|wales|northern-ireland)\.json",
             path,
         ))
