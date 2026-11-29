@@ -46,7 +46,7 @@ The test cases are:
 11. Injects a pre-commit error and verifies the previous manifest remains byte-for-byte unchanged.
 12. Injects a post-rename/pre-root-fsync error and verifies `COMMIT_STATE_UNCERTAIN` while the new manifest is visible.
 
-The 10-test run above executed on the exact source commit and runner configuration recorded by GitHub Actions; it is one hosted-runner environment, not broad filesystem or crash-durability validation.
+The 12-test baseline run above executed on the exact source commit and runner configuration recorded by GitHub Actions; it is one hosted-runner environment, not broad filesystem or crash-durability validation.
 
 The implementation also syncs the root directory after first creating the `generations` entry. A persistent lock inode is used with `flock`, so a crashed process releases kernel lock ownership without leaving a stale lock state; the lock file itself is intentionally retained.
 
