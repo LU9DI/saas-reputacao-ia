@@ -22,8 +22,11 @@ use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{self, Write};
 
-const RESOLVE: ResolveFlags =
-    ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS;
+const RESOLVE: ResolveFlags = ResolveFlags::from_bits_truncate(
+    ResolveFlags::BENEATH.bits()
+        | ResolveFlags::NO_SYMLINKS.bits()
+        | ResolveFlags::NO_MAGICLINKS.bits(),
+);
 const PRIVATE_DIR: Mode = Mode::from_bits_truncate(0o700);
 const PRIVATE_FILE: Mode = Mode::from_bits_truncate(0o600);
 const LOCK_NAME: &str = ".publish.lock";
