@@ -245,6 +245,29 @@ mod tests {
     }
 
     #[test]
+    fn pinned_root_fd_does_not_follow_replaced_root_path() {
+        let parent = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        let root_path = parent.path().join("publication-root");
+        let moved_root = parent.path().join("publication-root-pinned-object");
+        fs::create_dir(&root_path).unwrap();
+        fs::write(external.path().join("sentinel"), b"untouched").unwrap();
+
+        let root = root_cap(&root_path);
+        fs::rename(&root_path, &moved_root).unwrap();
+        symlink(external.path(), &root_path).unwrap();
+
+        let generation = root.publish(&fixture_files()).unwrap();
+        assert!(moved_root
+            .join(GENERATIONS_NAME)
+            .join(generation)
+            .join("data.txt")
+            .exists());
+        assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
+        assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
+    }
+
+    #[test]
     fn openat2_rejects_symlinked_generations_directory() {
         let temp = tempdir().unwrap();
         let external = tempdir().unwrap();
