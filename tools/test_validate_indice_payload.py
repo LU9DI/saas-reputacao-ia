@@ -34,6 +34,7 @@ def _payload(base):
             "indice/data/stats/GO.json": _json({
                 "goiania": {"restaurantes": {"a": 20, "sub": {}}},
             }),
+            "frontend/src/generated/indice-snapshot.json": _json(snapshot),
         }
     if base == "us":
         return {
