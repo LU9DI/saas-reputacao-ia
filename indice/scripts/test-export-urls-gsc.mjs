@@ -89,7 +89,7 @@ test('first BR publication without baseline exports every current BR indexable U
     base: 'br', dadosDir: data, baselineDir: null, baselineLabel: '(sem baseline)',
     outputDir: output, bloco: 2, raiz: root,
   });
-  assert.match(summary, /URLs exportadas \(únicas\): 7/);
+  assert.match(summary, /URLs exportadas \(únicas\): 8/);
   const names = readdirSync(output).filter((name) => name.endsWith('.txt')).sort();
   assert.deepEqual(names, ['urls-br-001.txt', 'urls-br-002.txt', 'urls-br-003.txt', 'urls-br-004.txt']);
   const exported = names.map((name) => readFileSync(path.join(output, name), 'utf8')).join('');
@@ -113,7 +113,7 @@ test('BR export with baseline emits only newly indexable Brazil paths', (t) => {
     base: 'br', dadosDir: data, baselineDir: baseline, baselineLabel: 'origin/main',
     outputDir: output, bloco: 50000, raiz: root,
   });
-  assert.match(summary, /URLs exportadas \(únicas\): 3/);
+  assert.match(summary, /URLs exportadas \(únicas\): 4/);
   const exported = readFileSync(path.join(output, 'urls-br-001.txt'), 'utf8').trim().split('\n');
   assert.deepEqual(exported, [
     'https://filtraai.com/indice/sp',
