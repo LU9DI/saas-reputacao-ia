@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { caminhosDoDataset, filtrarCaminhosNovos, montarArquivosExportacao } from './export-urls-gsc.mjs';
+import { caminhosDoDataset, executarExportacao, filtrarCaminhosNovos, montarArquivosExportacao } from './export-urls-gsc.mjs';
 
 const tmp = () => mkdtempSync(path.join(os.tmpdir(), 'gsc-export-fixture-'));
 const cleanup = (dir) => rmSync(dir, { recursive: true, force: true });
@@ -114,4 +114,52 @@ test('export filenames and chunks are country-specific and never exceed 50,000',
   assert.deepEqual(uk.arquivos.map((f) => f.nome), ['urls-uk-001.txt', 'urls-uk-002.txt']);
   assert.equal(uk.arquivos[0].urls[0], 'https://filtraai.com/indice/uk');
   assert.throws(() => montarArquivosExportacao({ base: 'uk', caminhos: [], bloco: 50001 }), /--bloco/);
+});
+
+test('first UK publication without a UK baseline exports every UK URL and writes UK-named files', (t) => {
+  const root = tmp();
+  t.after(() => cleanup(root));
+  const data = path.join(root, 'data-uk');
+  const output = path.join(root, '.gsc-export');
+  criarUK(data);
+  const summary = executarExportacao({
+    base: 'uk',
+    dadosDir: data,
+    baselineDir: null,
+    baselineLabel: 'origin/main (sem indice/data-uk)',
+    outputDir: output,
+    bloco: 2,
+    raiz: root,
+  });
+  assert.match(summary, /origin\/main \(sem indice\/data-uk\)/);
+  assert.match(summary, /URLs exportadas \(únicas\): 6/);
+  const files = ['urls-uk-001.txt', 'urls-uk-002.txt', 'urls-uk-003.txt'];
+  const contents = files.map((name) => readFileSync(path.join(output, name), 'utf8'));
+  assert.ok(contents.join('').includes('https://filtraai.com/indice/uk/england/camden/retail'));
+  assert.ok(!contents.join('').includes('/us/'));
+});
+
+test('UK export with an existing baseline emits only routes not present in data-uk baseline', (t) => {
+  const root = tmp();
+  t.after(() => cleanup(root));
+  const data = path.join(root, 'data-uk');
+  const baseline = path.join(root, 'baseline-uk');
+  const output = path.join(root, '.gsc-export');
+  criarUK(data);
+  criarUK(baseline);
+  const baselineStats = JSON.parse(readFileSync(path.join(baseline, 'stats', 'england.json'), 'utf8'));
+  delete baselineStats.camden.retail;
+  writeFileSync(path.join(baseline, 'stats', 'england.json'), JSON.stringify(baselineStats));
+  const summary = executarExportacao({
+    base: 'uk',
+    dadosDir: data,
+    baselineDir: baseline,
+    baselineLabel: 'origin/main',
+    outputDir: output,
+    bloco: 50000,
+    raiz: root,
+  });
+  assert.match(summary, /URLs exportadas \(únicas\): 1/);
+  const exported = readFileSync(path.join(output, 'urls-uk-001.txt'), 'utf8');
+  assert.equal(exported.trim(), 'https://filtraai.com/indice/uk/england/camden/retail');
 });
