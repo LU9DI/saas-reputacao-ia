@@ -33,5 +33,60 @@ jobs:
         run: cargo fmt --manifest-path indice/native-publication-linux/Cargo.toml -- --check
       - name: Tests
         run: cargo test --manifest-path indice/native-publication-linux/Cargo.toml --all-targets -- --nocapture
+      - name: Separate-identity protected-parent DAC check
+        shell: bash
+        run: |
+          set -euo pipefail
+          anchor="$(mktemp -d /tmp/sec03-trust-anchor.XXXXXX)"
+          cleanup() {
+            sudo rm -rf "$anchor"
+          }
+          trap cleanup EXIT
+          sudo chown root:root "$anchor"
+          sudo chmod 0700 "$anchor"
+          sudo mkdir "$anchor/publication"
+          sudo chown root:root "$anchor/publication"
+          sudo chmod 0700 "$anchor/publication"
+
+          if sudo -u nobody -- sh -c 'touch "$1/unauthorized"' sh "$anchor/publication" 2>/dev/null; then
+            echo "FAIL: nobody created a file inside the protected publication root"
+            exit 1
+          fi
+          if sudo -u nobody -- sh -c 'mv "$1" "$1-moved"' sh "$anchor/publication" 2>/dev/null; then
+            echo "FAIL: nobody renamed the publication root through its protected parent"
+            exit 1
+          fi
+          if sudo -u nobody -- sh -c 'rm -rf "$1"' sh "$anchor/publication" 2>/dev/null; then
+            echo "FAIL: nobody removed the publication root"
+            exit 1
+          fi
+          sudo test -d "$anchor/publication"
+          sudo test ! -e "$anchor/publication/unauthorized"
+          echo "PASS: distinct unprivileged identity cannot write, rename, or remove the root under root-owned 0700 anchor/root"
+          echo "NOTE: this verifies Unix DAC mode/ownership separation, not deployment-specific POSIX ACL entries."
+
+      - name: RESOLVE_NO_XDEV mount-boundary test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mount_root="$(mktemp -d "$RUNNER_TEMP/sec03-mount.XXXXXX")"
+          mkdir "$mount_root/mountpoint"
+          cleanup() {
+            if mountpoint -q "$mount_root/mountpoint"; then
+              sudo umount "$mount_root/mountpoint"
+            fi
+            rm -rf "$mount_root"
+          }
+          trap cleanup EXIT
+
+          if ! sudo mount -t tmpfs -o size=1m,nosuid,nodev tmpfs "$mount_root/mountpoint"; then
+            echo "::warning::SKIP: runner does not permit a tmpfs mount; RESOLVE_NO_XDEV runtime test was not executed"
+            exit 0
+          fi
+
+          SEC03_MOUNT_TEST_ROOT="$mount_root" cargo test \
+            --manifest-path indice/native-publication-linux/Cargo.toml \
+            resolve_no_xdev_rejects_mountpoint_when_fixture_is_provided -- --nocapture
+
       - name: Clippy
         run: cargo clippy --manifest-path indice/native-publication-linux/Cargo.toml --all-targets -- -D warnings
