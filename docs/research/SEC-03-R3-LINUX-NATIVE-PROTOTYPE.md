@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (21/21); TRUST BOUNDARY, ACL PROOF, MOUNT TESTING, AND PORTABILITY GATES OPEN  
+**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (22/22); TRUST BOUNDARY, ACL PROOF, MOUNT TESTING, AND PORTABILITY GATES OPEN  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -66,14 +66,14 @@ The current prototype does not inspect or prove ACLs, ownership, mount options, 
 - The workflow records kernel and filesystem information, but one GitHub-hosted runner filesystem is not broad filesystem validation.
 - Successful `fsync` calls are not a universal power-loss proof for all storage stacks, virtualized disks, network filesystems, or mount configurations.
 - The crate uses `flock`, which is advisory and filesystem-dependent. It coordinates cooperative publishers only.
-- The reader API pins one generation from a single manifest read and exposes descriptor-relative file opens. Its convenience read method requires an explicit byte limit; no Node FFI/IPC boundary exists.
+- The reader API pins one generation from a single manifest read and exposes descriptor-relative file opens. Both manifest parsing and the convenience file-read method enforce byte limits; no Node FFI/IPC boundary exists.
 - Windows is unsupported by this crate. No Windows fallback is provided.
 
 ## 6. CI gate
 
 Workflow: `.github/workflows/sec03-linux-native.yml`
 
-It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The exact push-triggered run and job logs were retrieved for source commit `ad41405011c000e5409f128a10f8796f055ec765`. Run [46214143167](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214143167) completed successfully on Ubuntu 26.04, kernel `7.0.0-1020-azure`, ext4, Rust `1.100.1`: formatting PASS, 21/21 tests PASS, and Clippy with `-D warnings` PASS. This is one hosted-runner environment, not broad filesystem, ACL, or crash-durability validation.
+It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The exact push-triggered run and job logs were retrieved for source commit `026d1ead04379acae51c1eea66975e3bc260fd0b`. Run [46214250549](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214250549) completed successfully on Ubuntu 26.04, kernel `7.0.0-1020-azure`, ext4, Rust `1.100.1`: formatting PASS, 22/22 tests PASS, and Clippy with `-D warnings` PASS. This is one hosted-runner environment, not broad filesystem, ACL, or crash-durability validation.
 
 ## 7. Failure-injection results
 
@@ -83,9 +83,9 @@ Both deterministic failure-injection tests passed in run [46212667178](https://g
 
 The Rust source now includes `Root::open_current_generation` and `PinnedGeneration`. The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks and non-regular files. Nonblocking opens are used so a FIFO cannot hang the reader before type validation.
 
-The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks, hard links, non-regular files, and group/other-writable files. Nonblocking opens prevent a FIFO from hanging the reader before type validation. `read_file(name, max_bytes)` reads at most the caller-supplied limit plus one byte and returns `InvalidData` if the file exceeds that limit; callers needing streaming access use `open_file`.
+The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks, hard links, non-regular files, and group/other-writable files. Nonblocking opens prevent a FIFO from hanging the reader before type validation. `read_file(name, max_bytes)` reads at most the caller-supplied limit plus one byte and returns `InvalidData` if the file exceeds that limit; callers needing streaming access use `open_file`. Manifest reads are capped at 4097 bytes, independently of the initial `fstat` size check.
 
-The current suite contains 21 tests: the publisher race/lock/root checks, manifest pinning and schema validation, symlink/FIFO/hard-link rejection, writable-directory rejection, commit-boundary failure injection, and the new bounded-read regression. Run [46214143167](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214143167) passed formatting, all 21 tests, and Clippy with warnings denied on source commit `ad41405011c000e5409f128a10f8796f055ec765`. The reader still depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
+The current suite contains 22 tests: the publisher race/lock/root checks, manifest pinning and schema validation, symlink/FIFO/hard-link rejection, writable-directory rejection, commit-boundary failure injection, the bounded generation-file read regression, and the bounded manifest read regression. Run [46214250549](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214250549) passed formatting, all 22 tests, and Clippy with warnings denied on source commit `026d1ead04379acae51c1eea66975e3bc260fd0b`. The reader still depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
 
 ## 9. Next gates
 
