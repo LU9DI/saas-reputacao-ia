@@ -45,10 +45,10 @@ class IndiceWorkflowContractTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", checkout)
 
     def test_rfb_secret_is_withheld_from_non_main_and_non_br_runs(self):
-        ingest = self.source.split("  ingest:\\n", 1)[1].split("\\n  publish:\\n", 1)[0]
+        ingest = self.source.split("  ingest:\n", 1)[1].split("\n  publish:\n", 1)[0]
         block = step_block(ingest, "Ingestão")
         match = re.search(
-            r"(?m)^\\s*INDICE_RFB_SHARE_TOKEN:\\s*\\$\\{\\{(.*?)\\}\\}\\s*$",
+            r"(?m)^\s*INDICE_RFB_SHARE_TOKEN:\s*\$\{\{(.*?)\}\}\s*$",
             block,
         )
         self.assertIsNotNone(match, "RFB token must be explicitly scoped")
