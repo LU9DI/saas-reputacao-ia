@@ -136,10 +136,6 @@ jobs:
           path: ${{ runner.temp }}/gsc-export/
           if-no-files-found: error
           retention-days: 30
-      - name: Sincronizar snapshot do site principal
-        if: ${{ steps.context.outputs.base == 'br' || steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
-        working-directory: frontend
-        run: node scripts/sync-indice-snapshot.mjs
       - name: Preparar payload de dados (sem scripts)
         id: prepare
         env:
@@ -150,9 +146,9 @@ jobs:
           STAGE="$RUNNER_TEMP/publication-payload"
           mkdir -p "$STAGE"
           case "$BASE" in
-            br) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data "$STAGE/indice/data"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
-            us) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data-us "$STAGE/indice/data-us"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
-            uk) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data-uk "$STAGE/indice/data-uk"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
+            br) mkdir -p "$STAGE/indice"; cp -a indice/data "$STAGE/indice/data" ;;
+            us) mkdir -p "$STAGE/indice"; cp -a indice/data-us "$STAGE/indice/data-us" ;;
+            uk) mkdir -p "$STAGE/indice"; cp -a indice/data-uk "$STAGE/indice/data-uk" ;;
           esac
           python3 - <<'PY'
           import hashlib, json, os
@@ -200,6 +196,9 @@ jobs:
           ref: main
           persist-credentials: false
           fetch-depth: 1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
       - name: Baixar ZIP do artefato (sem extração automática)
         env:
           GH_TOKEN: ${{ github.token }}
