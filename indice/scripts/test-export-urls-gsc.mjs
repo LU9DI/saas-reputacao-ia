@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { caminhosDoDataset, executarExportacao, filtrarCaminhosNovos, montarArquivosExportacao } from './export-urls-gsc.mjs';
@@ -89,7 +89,7 @@ test('first BR publication without baseline exports every current BR indexable U
     base: 'br', dadosDir: data, baselineDir: null, baselineLabel: '(sem baseline)',
     outputDir: output, bloco: 2, raiz: root,
   });
-  assert.match(summary, /URLs exportadas \\(únicas\\): 7/);
+  assert.match(summary, /URLs exportadas \(únicas\): 7/);
   const names = readdirSync(output).filter((name) => name.endsWith('.txt')).sort();
   assert.deepEqual(names, ['urls-br-001.txt', 'urls-br-002.txt', 'urls-br-003.txt', 'urls-br-004.txt']);
   const exported = names.map((name) => readFileSync(path.join(output, name), 'utf8')).join('');
@@ -113,8 +113,8 @@ test('BR export with baseline emits only newly indexable Brazil paths', (t) => {
     base: 'br', dadosDir: data, baselineDir: baseline, baselineLabel: 'origin/main',
     outputDir: output, bloco: 50000, raiz: root,
   });
-  assert.match(summary, /URLs exportadas \\(únicas\\): 3/);
-  const exported = readFileSync(path.join(output, 'urls-br-001.txt'), 'utf8').trim().split('\\n');
+  assert.match(summary, /URLs exportadas \(únicas\): 3/);
+  const exported = readFileSync(path.join(output, 'urls-br-001.txt'), 'utf8').trim().split('\n');
   assert.deepEqual(exported, [
     'https://filtraai.com/indice/sp',
     'https://filtraai.com/indice/sp/sao-paulo',
