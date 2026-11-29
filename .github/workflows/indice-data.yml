@@ -239,30 +239,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          case "$BASE" in
-            br) TARGET=indice/data ;;
-            us) TARGET=indice/data-us ;;
-            uk) TARGET=indice/data-uk ;;
-          esac
-          git rm -r -f --ignore-unmatch -- "$TARGET"
-          mkdir -p "$(dirname "$TARGET")"
-          cp -a "$RUNNER_TEMP/validated-payload/$TARGET" "$TARGET"
-          if [ "$BASE" != "br" ]; then
-            mkdir -p frontend/src/generated
-            cp "$RUNNER_TEMP/validated-payload/frontend/src/generated/indice-snapshot.json" frontend/src/generated/indice-snapshot.json
-            git add -f -- frontend/src/generated/indice-snapshot.json
-          fi
-          git add -A -f -- "$TARGET"
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No dataset changes; no branch or PR created."
-            exit 0
-          fi
-          git checkout -b "$BRANCH"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(indice): publish validated $BASE dataset"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          tools/apply_indice_payload.sh "$BASE" "$RUNNER_TEMP/validated-payload" "$BRANCH"
       - name: Push branch and open PR (token only in this step)
         if: steps.commit.outputs.changed == 'true'
         env:
