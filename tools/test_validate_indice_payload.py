@@ -17,7 +17,6 @@ def _json(value):
 
 
 def _payload(base):
-    snapshot = {"urls": {"base": 4, "ufs": 1, "municipios": 2, "total": 7}}
     if base == "br":
         return {
             "indice/data/meta.json": _json({
@@ -48,7 +47,6 @@ def _payload(base):
             "indice/data-us/stats/CA.json": _json({
                 "los-angeles": {"accommodation": {"e": 42}},
             }),
-            "frontend/src/generated/indice-snapshot.json": _json(snapshot),
         }
     return {
         "indice/data-uk/meta.json": _json({
@@ -135,10 +133,12 @@ class ValidateIndicePayloadTests(unittest.TestCase):
         files["indice/data/extra.json"] = b"{}"
         self._reject("br", files)
 
-    def test_rejects_generated_snapshot_in_untrusted_payload(self):
-        files = _payload("br")
-        files["frontend/src/generated/indice-snapshot.json"] = _json({"urls": {"total": 999999}})
-        self._reject("br", files)
+    def test_rejects_generated_snapshot_in_untrusted_payload_for_every_base(self):
+        for base in ("br", "us", "uk"):
+            with self.subTest(base=base):
+                files = _payload(base)
+                files["frontend/src/generated/indice-snapshot.json"] = _json({"urls": {"total": 999999}})
+                self._reject(base, files)
 
     def test_rejects_symlink_entry(self):
         files = _payload("br")
