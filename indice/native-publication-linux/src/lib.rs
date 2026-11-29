@@ -10,6 +10,7 @@
 //! - No pathname fallback is provided when openat2 is unavailable.
 //!
 //! Research prototype only. Not wired into Node or production publishers.
+//! The GitHub Actions ingest/publish privilege split is a separate security boundary.
 
 #![cfg(target_os = "linux")]
 
