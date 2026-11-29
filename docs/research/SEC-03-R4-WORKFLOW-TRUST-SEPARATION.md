@@ -104,7 +104,7 @@ Before implementation approval:
 
 **Required action:** design and test a two-job unprivileged-ingest / privileged-publish split before treating the native publication helper as sufficient protection for the actual GitHub Actions data path.
 
-No workflow, production code, secrets, Render service, repository default branch, PR, merge, deployment, GSC, or IndexNow state was changed by this research document.
+At the time this initial finding was written, no workflow had yet been changed. The isolated branch implementation and its verification are recorded in Section 7. No change was made to main, repository secrets, the Render service, any PR, merge, deployment, GSC, or IndexNow state.
 
 ## 7. Implementation on the isolated research branch
 
