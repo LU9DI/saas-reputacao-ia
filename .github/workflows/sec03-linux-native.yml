@@ -44,8 +44,9 @@ jobs:
           assert "contents: write" not in ingest and "pull-requests: write" not in ingest, "ingest has write permission"
           assert "persist-credentials: false" in ingest, "ingest checkout must not persist credentials"
           assert "GH_TOKEN" not in ingest and "github.token" not in ingest, "ingest must not receive a repository write token"
-          assert "INDICE_RFB_SHARE_TOKEN: ${{ secrets.INDICE_RFB_SHARE_TOKEN }}" in ingest, "Receita source token must be scoped to ingestion"
-          before_ingest = ingest.split("      - name: Ingestão", 1)[0]
+          before_ingest, ingestion_and_after = ingest.split("      - name: Ingestão", 1)
+          ingestion_step = ingestion_and_after.split("      - name:", 1)[0]
+          assert "INDICE_RFB_SHARE_TOKEN:" in ingestion_step, "Receita source token must be scoped to ingestion"
           assert "INDICE_RFB_SHARE_TOKEN" not in before_ingest, "source token must not be exposed to npm install/tests"
           assert "npm ci && npm test" in ingest and "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" in ingest
           assert "retention-days: 1" in ingest and "github.run_attempt" in ingest, "payload must be run/attempt scoped and short-lived"
