@@ -112,12 +112,6 @@ fn validate_leaf(name: &str) -> io::Result<()> {
     }
 }
 
-/// A pinned publication-root capability.
-///
-/// The caller must acquire the initial FD through a trusted supervisor/anchor.
-/// This constructor duplicates the directory identity via openat2(".") and
-/// refuses unsupported kernels or resolution behavior.
-
 /// A reader capability pinned to one immutable generation directory.
 #[derive(Debug)]
 pub struct PinnedGeneration {
@@ -166,6 +160,12 @@ struct Manifest {
     schema: u32,
     generation: String,
 }
+
+/// A pinned publication-root capability.
+///
+/// The caller must acquire the initial FD through a trusted supervisor/anchor.
+/// This constructor duplicates the directory identity via openat2(".") and
+/// refuses unsupported kernels or resolution behavior.
 
 pub struct Root {
     fd: OwnedFd,
