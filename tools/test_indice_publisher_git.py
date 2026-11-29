@@ -106,6 +106,14 @@ class PublisherGitIntegration(unittest.TestCase):
         self.assertIn("not clean", result.stderr)
         self.assertEqual(run(["git", "branch", "--show-current"], self.repo).stdout.strip(), "main")
 
+    def test_untracked_checkout_path_is_rejected_without_staging(self):
+        (self.repo / "untracked.txt").write_text("must not be ignored\n")
+        result = self.invoke("br", self.payload("br"))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("untracked", result.stderr)
+        self.assertEqual(run(["git", "branch", "--show-current"], self.repo).stdout.strip(), "main")
+        self.assertEqual(run(["git", "rev-list", "--count", "HEAD"], self.repo).stdout.strip(), "1")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
