@@ -119,6 +119,7 @@ test('BR export with baseline emits only newly indexable Brazil paths', (t) => {
     'https://filtraai.com/indice/sp',
     'https://filtraai.com/indice/sp/sao-paulo',
     'https://filtraai.com/indice/sp/sao-paulo/restaurants',
+    'https://filtraai.com/indice/rankings/ativos/restaurants',
   ]);
 });
 
