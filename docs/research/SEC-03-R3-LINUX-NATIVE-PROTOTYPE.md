@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — PUBLISHER CI PASS (12/12); READER IMPLEMENTED, READER CI PENDING  
+**Status:** ISOLATED RESEARCH PROTOTYPE — PUBLISHER CI PASS (12/12); READER + DIRECTORY/HARDLINK HARDENING IMPLEMENTED, LATEST CI PENDING  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -13,8 +13,11 @@ The crate intentionally has no API that accepts an arbitrary output pathname. Th
 
 ## 2. Implemented operations
 
-- `openat2` is used with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS` for the root, generations directory, generation directory, files, lock file, and manifest temp file.
+- `openat2` is used with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV` for the root, generations directory, generation directory, files, lock file, and manifest temp file.
 - No fallback to `openat`, `canonicalize`, `std::fs::create_dir_all`, or pathname-based validation exists.
+- The publisher and reader validate that `generations` and generation directories are owned by the root owner and are not group/other writable.
+- The reader validates manifest ownership, single-link status, and write permissions; generation files must be regular, owned by the root owner, single-link, and not group/other writable.
+- `RESOLVE_NO_XDEV` is now included in the shared resolution policy to reject traversal across mount points.
 - A persistent `.publish.lock` file uses nonblocking kernel `flock`. The inode is retained rather than unlinked, avoiding a lock-path unlink/recreate race. Kernel lock ownership is released when the process exits; the lock file itself remains.
 - Generation directories are created exclusively relative to a pinned generations FD.
 - Files are created exclusively relative to the pinned generation FD, with strict single-component ASCII filenames.
@@ -76,11 +79,11 @@ It is configured to run on pushes to this research branch when the crate or work
 
 Both deterministic failure-injection tests passed in run [46212667178](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212667178). They exercise application control flow only; they are not power-loss, kernel crash, storage-controller, or filesystem fault simulation.
 
-## 8. Reader implementation added — CI pending
+## 8. Reader and boundary hardening added — latest CI pending
 
 The Rust source now includes `Root::open_current_generation` and `PinnedGeneration`. The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks and non-regular files. Nonblocking opens are used so a FIFO cannot hang the reader before type validation.
 
-Five reader tests were added: manifest replacement after the single read (reader remains on the original generation), unknown fields/unsupported schema, symlinked manifest, symlinked generation file, and FIFO manifest nonblocking rejection. These tests are authored but are **not yet confirmed by CI**. The reader also depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
+Seven additional reader/boundary tests are now authored: manifest replacement after the single read; unknown fields/unsupported schema; symlinked manifest; symlinked generation file; FIFO manifest nonblocking rejection; hardlinked generation-file rejection; and rejection of a pre-existing group/other-writable `generations` directory. Together with the publisher suite, the source currently contains 19 tests. These latest changes are **not yet confirmed by CI**. The reader also depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
 
 ## 9. Next gates
 
