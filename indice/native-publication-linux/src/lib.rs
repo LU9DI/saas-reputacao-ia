@@ -585,7 +585,12 @@ mod tests {
         let temp = tempdir().unwrap();
         let root = root_cap(temp.path());
         let generation = root.publish(&fixture_files()).unwrap();
-        let malformed = format!("{{\\\"schema\\\":2,\\\"generation\\\":\\\"{generation}\\\",\\\"extra\\\":true}}");
+        let malformed = serde_json::json!({
+            "schema": 2,
+            "generation": generation,
+            "extra": true,
+        })
+        .to_string();
         fs::write(temp.path().join(CURRENT_NAME), malformed).unwrap();
 
         let error = root.open_current_generation().unwrap_err();
