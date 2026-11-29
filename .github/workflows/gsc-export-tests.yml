@@ -1,0 +1,34 @@
+name: GSC country export regression tests
+
+on:
+  push:
+    branches:
+      - research/gsc-export-us-uk
+    paths:
+      - 'indice/scripts/export-urls-gsc.mjs'
+      - 'indice/scripts/test-export-urls-gsc.mjs'
+      - 'indice/scripts/lib/output-dir.mjs'
+      - 'indice/scripts/lib/output-dir.test.mjs'
+      - '.github/workflows/gsc-export-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gsc-export-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact triggering commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Run country-specific exporter and output guard tests
+        working-directory: indice
+        run: node --test scripts/test-export-urls-gsc.mjs scripts/lib/output-dir.test.mjs
