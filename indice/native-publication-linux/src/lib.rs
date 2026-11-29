@@ -742,7 +742,7 @@ mod tests {
         symlink(external.path().join("outside.txt"), &data_path).unwrap();
 
         let reader = root.open_current_generation().unwrap();
-        assert!(reader.read_file("data.txt").is_err());
+        assert!(reader.read_file("data.txt", 1024).is_err());
         assert_eq!(
             fs::read(external.path().join("outside.txt")).unwrap(),
             b"outside"
