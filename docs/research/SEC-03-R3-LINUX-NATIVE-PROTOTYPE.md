@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — PUBLISHER CI PASS (12/12); READER + DIRECTORY/HARDLINK HARDENING IMPLEMENTED, LATEST CI PENDING  
+**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (21/21); TRUST BOUNDARY, ACL PROOF, MOUNT TESTING, AND PORTABILITY GATES OPEN  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -66,28 +66,30 @@ The current prototype does not inspect or prove ACLs, ownership, mount options, 
 - The workflow records kernel and filesystem information, but one GitHub-hosted runner filesystem is not broad filesystem validation.
 - Successful `fsync` calls are not a universal power-loss proof for all storage stacks, virtualized disks, network filesystems, or mount configurations.
 - The crate uses `flock`, which is advisory and filesystem-dependent. It coordinates cooperative publishers only.
-- No reader API yet pins a generation from a single manifest read. No Node FFI/IPC boundary exists.
+- The reader API pins one generation from a single manifest read and exposes descriptor-relative file opens. Its convenience read method requires an explicit byte limit; no Node FFI/IPC boundary exists.
 - Windows is unsupported by this crate. No Windows fallback is provided.
 
 ## 6. CI gate
 
 Workflow: `.github/workflows/sec03-linux-native.yml`
 
-It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The GitHub connector currently exposes commit status contexts but not push-triggered workflow runs/job logs. The available combined commit status for the workflow-file commit showed only a pending Vercel context; this does not establish the Rust workflow result. Do not report CI green until the exact run for the latest Rust source commit and its test/Clippy steps are independently retrieved.
+It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The exact push-triggered run and job logs were retrieved for source commit `ad41405011c000e5409f128a10f8796f055ec765`. Run [46214143167](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214143167) completed successfully on Ubuntu 26.04, kernel `7.0.0-1020-azure`, ext4, Rust `1.100.1`: formatting PASS, 21/21 tests PASS, and Clippy with `-D warnings` PASS. This is one hosted-runner environment, not broad filesystem, ACL, or crash-durability validation.
 
 ## 7. Failure-injection results
 
 Both deterministic failure-injection tests passed in run [46212667178](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212667178). They exercise application control flow only; they are not power-loss, kernel crash, storage-controller, or filesystem fault simulation.
 
-## 8. Reader and boundary hardening added — latest CI pending
+## 8. Reader and boundary hardening — CI verified on current source
 
 The Rust source now includes `Root::open_current_generation` and `PinnedGeneration`. The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks and non-regular files. Nonblocking opens are used so a FIFO cannot hang the reader before type validation.
 
-Seven additional reader/boundary tests are now authored: manifest replacement after the single read; unknown fields/unsupported schema; symlinked manifest; symlinked generation file; FIFO manifest nonblocking rejection; hardlinked generation-file rejection; rejection of a pre-existing group/other-writable `generations` directory; and rejection of a group/other-writable root by the reader. An additional reader test rejects a group/other-writable publication root; together with the publisher suite, the source currently contains 20 tests. These latest changes are **not yet confirmed by CI**. The reader also depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
+The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks, hard links, non-regular files, and group/other-writable files. Nonblocking opens prevent a FIFO from hanging the reader before type validation. `read_file(name, max_bytes)` reads at most the caller-supplied limit plus one byte and returns `InvalidData` if the file exceeds that limit; callers needing streaming access use `open_file`.
+
+The current suite contains 21 tests: the publisher race/lock/root checks, manifest pinning and schema validation, symlink/FIFO/hard-link rejection, writable-directory rejection, commit-boundary failure injection, and the new bounded-read regression. Run [46214143167](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214143167) passed formatting, all 21 tests, and Clippy with warnings denied on source commit `ad41405011c000e5409f128a10f8796f055ec765`. The reader still depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
 
 ## 9. Next gates
 
-1. Verify the exact CI run for the reader implementation and tests; fix compile, test, formatting, and Clippy findings.
+1. CI for the current Linux publisher/reader prototype is verified: 21/21 tests, formatting, and Clippy pass in run `46214143167`. Keep this scoped to the tested source commit and runner.
 2. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
 3. Expand adversarial tests to root and parent replacement, mount boundaries (including whether `RESOLVE_NO_XDEV` is required), and separate OS identities. Tests under one identity do not prove ACL isolation.
 4. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
