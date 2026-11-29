@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX CI PASS (12/12); READER AND TRUST-BOUNDARY GATES OPEN  
+**Status:** ISOLATED RESEARCH PROTOTYPE — PUBLISHER CI PASS (12/12); READER IMPLEMENTED, READER CI PENDING  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -76,17 +76,22 @@ It is configured to run on pushes to this research branch when the crate or work
 
 Both deterministic failure-injection tests passed in run [46212667178](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212667178). They exercise application control flow only; they are not power-loss, kernel crash, storage-controller, or filesystem fault simulation.
 
-## 8. Next gates
+## 8. Reader implementation added — CI pending
 
-1. Verify the CI run for the new failure-injection tests; fix any compile, test, formatting, or Clippy findings.
-2. Add a reader that opens `current.json` once through the root FD, validates schema and generation, then pins the selected generation FD for the complete read.
-3. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
-4. Expand adversarial tests to root and parent replacement, mount boundaries (including whether `RESOLVE_NO_XDEV` is required), and separate OS identities. Tests under one identity do not prove ACL isolation.
-5. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
+The Rust source now includes `Root::open_current_generation` and `PinnedGeneration`. The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks and non-regular files. Nonblocking opens are used so a FIFO cannot hang the reader before type validation.
+
+Five reader tests were added: manifest replacement after the single read (reader remains on the original generation), unknown fields/unsupported schema, symlinked manifest, symlinked generation file, and FIFO manifest nonblocking rejection. These tests are authored but are **not yet confirmed by CI**. The reader also depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
+
+## 9. Next gates
+
+1. Verify the exact CI run for the reader implementation and tests; fix compile, test, formatting, and Clippy findings.
+2. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
+3. Expand adversarial tests to root and parent replacement, mount boundaries (including whether `RESOLVE_NO_XDEV` is required), and separate OS identities. Tests under one identity do not prove ACL isolation.
+4. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
 
 **No production code or data was changed. No PR, merge, deployment, GSC, or IndexNow action was performed. SEC-03 remains OPEN.**
 
-## 9. References
+## 10. References
 
 - `openat2(2)`: https://man7.org/linux/man-pages/man2/openat2.2.html
 - rustix `openat2`: https://docs.rs/rustix/latest/rustix/fs/fn.openat2.html
