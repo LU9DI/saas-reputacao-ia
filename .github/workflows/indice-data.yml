@@ -1,7 +1,7 @@
 name: Índice - atualizar dados
 
-# Baixa o CNPJ aberto da Receita, agrega por município e segmento e abre um PR com indice/data/.
-# Não faz merge sozinho: um humano confere o resumo antes de publicar.
+# Job de ingestão sem privilégios; job separado valida dados e abre PR.
+# Nunca faz merge nem deploy. Dados gerados são tratados como artefato não confiável.
 on:
   workflow_dispatch:
     inputs:
@@ -27,16 +27,37 @@ on:
   schedule:
     - cron: '0 6 15 * *'
 
-permissions:
-  contents: write
-  pull-requests: write
+# Nenhuma permissão implícita no workflow. Cada job declara seu próprio mínimo.
+permissions: {}
 
 jobs:
   ingest:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.payload.outputs.artifact-id }}
+      base: ${{ steps.context.outputs.base }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout sem persistir credenciais
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Definir contexto e validar parâmetros
+        id: context
+        env:
+          REQUESTED_BASE: ${{ github.event.inputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="${REQUESTED_BASE:-br}"
+          case "$BASE" in
+            br|us|uk) ;;
+            *) echo "::error::base deve ser br, us ou uk"; exit 1 ;;
+          esac
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,7 +65,7 @@ jobs:
         working-directory: indice
         run: npm ci && npm test
       - name: Inspecionar zip (opcional)
-        if: ${{ inputs.zip_inspecao != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.zip_inspecao != '' }}
         env:
           ZIP: ${{ inputs.zip_inspecao }}
           FILTRO: ${{ inputs.filtro_inspecao }}
@@ -63,7 +84,7 @@ jobs:
           echo "::error title=Inspecao::${MSG}"
           exit 1
       - name: Sondar endereços (opcional)
-        if: ${{ inputs.sondar == 'true' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sondar == 'true' }}
         env:
           URLS: ${{ inputs.urls_sonda }}
         run: |
@@ -77,66 +98,348 @@ jobs:
       - name: Ingestão
         working-directory: indice
         env:
-          BASE: ${{ inputs.base }}
-          COMP: ${{ inputs.competencia }}
+          BASE: ${{ steps.context.outputs.base }}
+          COMP: ${{ github.event.inputs.competencia }}
+        shell: bash
         run: |
-          set +e
+          set -uo pipefail
           if [ "$BASE" = "us" ]; then
             node scripts/ingest-us.mjs 2>&1 | tee /tmp/ingest.log
           elif [ "$BASE" = "uk" ]; then
             node scripts/ingest-uk.mjs 2>&1 | tee /tmp/ingest.log
           else
-            ARGS=""
-            if [ -n "$COMP" ]; then ARGS="--competencia=$COMP"; fi
-            node scripts/ingest.mjs $ARGS 2>&1 | tee /tmp/ingest.log
+            ARGS=()
+            if [ -n "${COMP:-}" ]; then ARGS+=("--competencia=$COMP"); fi
+            node scripts/ingest.mjs "${ARGS[@]}" 2>&1 | tee /tmp/ingest.log
           fi
           CODE=${PIPESTATUS[0]}
           if [ "$CODE" -ne 0 ]; then
-            # Anotação legível pela API (o download do log completo pode ser bloqueado).
             MSG=$(tail -n 25 /tmp/ingest.log | cut -c1-300 | sed ':a;N;$!ba;s/\n/%0A/g')
             echo "::error title=Falha na ingestão::${MSG}"
             exit "$CODE"
           fi
       - name: Exportar URLs novas (blocos de 50 mil)
-        if: ${{ inputs.base == 'us' || inputs.base == 'uk' }}
+        if: ${{ steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
         working-directory: indice
         env:
-          BASE: ${{ inputs.base }}
+          BASE: ${{ steps.context.outputs.base }}
         run: |
-          git fetch --depth=1 origin main
           node scripts/export-urls-gsc.mjs --base="$BASE" --baseline=origin/main --out="$RUNNER_TEMP/gsc-export" | tee "$RUNNER_TEMP/export.log"
           echo "::notice title=URLs novas ($BASE)::$(head -4 "$RUNNER_TEMP/gsc-export/RESUMO.txt" | tr '\n' ' ')"
       - name: Anexar URLs exportadas
-        if: ${{ inputs.base == 'us' || inputs.base == 'uk' }}
+        if: ${{ steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
         uses: actions/upload-artifact@v4
         with:
-          name: urls-novas-${{ inputs.base }}
+          name: urls-novas-${{ steps.context.outputs.base }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/gsc-export/
+          if-no-files-found: error
           retention-days: 30
       - name: Sincronizar snapshot do site principal
-        if: ${{ inputs.base == 'us' || inputs.base == 'uk' }}
+        if: ${{ steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
         working-directory: frontend
         run: node scripts/sync-indice-snapshot.mjs
-      - name: Abrir PR
+      - name: Preparar payload de dados (sem scripts)
+        id: prepare
+        env:
+          BASE: ${{ steps.context.outputs.base }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/publication-payload"
+          mkdir -p "$STAGE"
+          case "$BASE" in
+            br) mkdir -p "$STAGE/indice"; cp -a indice/data "$STAGE/indice/data" ;;
+            us) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data-us "$STAGE/indice/data-us"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
+            uk) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data-uk "$STAGE/indice/data-uk"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
+          esac
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "publication-payload"
+          base = os.environ["BASE"]
+          files = []
+          for p in sorted(root.rglob("*")):
+              if p.is_symlink():
+                  raise SystemExit(f"symlink rejected while packaging: {p.relative_to(root)}")
+              if p.is_file():
+                  rel = p.relative_to(root).as_posix()
+                  if p.stat().st_nlink != 1:
+                      raise SystemExit(f"hardlink rejected while packaging: {rel}")
+                  data = p.read_bytes()
+                  files.append({"path": rel, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+          if not files:
+              raise SystemExit("empty publication payload")
+          manifest = {"schema": 1, "base": base, "files": files}
+          (root / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+          print(f"Prepared {len(files)} data files; manifest SHA256 {hashlib.sha256((root / 'manifest.json').read_bytes()).hexdigest()}")
+          PY
+      - name: Upload data-only payload
+        id: payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: indice-payload-${{ steps.context.outputs.base }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/publication-payload/**
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: ingest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout da base confiável sem credenciais persistentes
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Baixar ZIP do artefato (sem extração automática)
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE: ${{ inputs.base }}
+          ARTIFACT_ID: ${{ needs.ingest.outputs.artifact_id }}
+        shell: bash
         run: |
-          if [ "$BASE" = "us" ]; then
-            COMP=$(node -p "require('./indice/data-us/meta.json').ano")
-            BR="indice/dados-us-v3-$COMP-${GITHUB_RUN_ID}"; DIR=indice/data-us; TIT="Índice EUA: dados CBP $COMP (+categorias)"
-          elif [ "$BASE" = "uk" ]; then
-            COMP=$(node -p "require('./indice/data-uk/meta.json').ano")
-            BR="indice/dados-uk-$COMP-${GITHUB_RUN_ID}"; DIR=indice/data-uk; TIT="Índice Reino Unido: dados UK Business Counts $COMP"
-          else
-            COMP=$(node -p "require('./indice/data/meta.json').competencia")
-            BR="indice/dados-$COMP"; DIR=indice/data; TIT="Índice: dados $COMP"
+          set -euo pipefail
+          test -n "$ARTIFACT_ID"
+          curl --fail --location --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o "$RUNNER_TEMP/payload.zip"
+          test -s "$RUNNER_TEMP/payload.zip"
+      - name: Validar ZIP, manifesto e extrair somente arquivos de dados
+        id: validate
+        env:
+          BASE: ${{ needs.ingest.outputs.base }}
+          ZIP_PATH: ${{ runner.temp }}/payload.zip
+          DEST: ${{ runner.temp }}/validated-payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, stat, zipfile
+          from pathlib import Path, PurePosixPath
+
+          base = os.environ["BASE"]
+          archive = Path(os.environ["ZIP_PATH"])
+          dest = Path(os.environ["DEST"])
+          if base not in {"br", "us", "uk"}:
+              raise SystemExit("invalid base")
+          if dest.exists():
+              raise SystemExit("destination unexpectedly exists")
+          dest.mkdir(mode=0o700, parents=False)
+
+          def unique_object(pairs):
+              out = {}
+              for k, v in pairs:
+                  if k in out:
+                      raise ValueError(f"duplicate JSON key: {k}")
+                  out[k] = v
+              return out
+
+          def allowed(path):
+              if base == "br":
+                  return bool(re.fullmatch(r"indice/data/(?:meta|municipios|subclasses|lastmod)\.json|indice/data/stats/[A-Z]{2}\.json", path))
+              if base == "us":
+                  return path == "frontend/src/generated/indice-snapshot.json" or bool(re.fullmatch(r"indice/data-us/(?:meta|counties)\.json|indice/data-us/stats/[A-Z]{2}\.json", path))
+              return path == "frontend/src/generated/indice-snapshot.json" or bool(re.fullmatch(r"indice/data-uk/(?:meta|authorities)\.json|indice/data-uk/stats/(?:england|scotland|wales|northern-ireland)\.json", path))
+
+          try:
+              with zipfile.ZipFile(archive) as zf:
+                  infos = zf.infolist()
+                  if len(infos) > 6000:
+                      raise ValueError("too many ZIP entries")
+                  seen = set()
+                  file_infos = {}
+                  allowed_dirs = set()
+                  for info in infos:
+                      name = info.filename
+                      if name in seen:
+                          raise ValueError(f"duplicate ZIP entry: {name}")
+                      seen.add(name)
+                      if "\\" in name or name.startswith("/") or "\x00" in name:
+                          raise ValueError(f"unsafe ZIP path: {name!r}")
+                      trimmed = name[:-1] if info.is_dir() else name
+                      parts = trimmed.split("/")
+                      if not trimmed or any(part in {"", ".", ".."} for part in parts):
+                          raise ValueError(f"unsafe ZIP path component: {name!r}")
+                      mode = (info.external_attr >> 16) & 0xffff
+                      if stat.S_ISLNK(mode):
+                          raise ValueError(f"symlink entry rejected: {name}")
+                      if info.flag_bits & 1:
+                          raise ValueError("encrypted ZIP entries are forbidden")
+                      if info.is_dir():
+                          if mode and not stat.S_ISDIR(mode):
+                              raise ValueError(f"non-directory ZIP entry: {name}")
+                          continue
+                      if mode and not stat.S_ISREG(mode):
+                          raise ValueError(f"non-regular ZIP entry: {name}")
+                      if mode & 0o111:
+                          raise ValueError(f"executable payload entry rejected: {name}")
+                      if name == "manifest.json":
+                          if info.file_size > 2 * 1024 * 1024:
+                              raise ValueError("manifest too large")
+                          file_infos[name] = info
+                          continue
+                      if not allowed(name):
+                          raise ValueError(f"unexpected payload file: {name}")
+                      if info.file_size > 100 * 1024 * 1024:
+                          raise ValueError(f"file exceeds 100 MiB limit: {name}")
+                      if info.file_size and info.compress_size == 0:
+                          raise ValueError(f"invalid compressed size: {name}")
+                      if info.compress_size and info.file_size / info.compress_size > 200:
+                          raise ValueError(f"suspicious compression ratio: {name}")
+                      file_infos[name] = info
+                      if sum(x.file_size for n, x in file_infos.items() if n != "manifest.json") > 1024 * 1024 * 1024:
+                          raise ValueError("payload exceeds 1 GiB uncompressed limit")
+                      for i in range(1, len(parts)):
+                          allowed_dirs.add("/".join(parts[:i]) + "/")
+                  if "manifest.json" not in file_infos:
+                      raise ValueError("manifest missing")
+                  for name in seen:
+                      if name.endswith("/") and name not in allowed_dirs:
+                          raise ValueError(f"unexpected directory entry: {name}")
+
+                  manifest = json.loads(zf.read(file_infos["manifest.json"]), object_pairs_hook=unique_object)
+                  if set(manifest) != {"schema", "base", "files"} or manifest["schema"] != 1 or manifest["base"] != base:
+                      raise ValueError("manifest schema/base mismatch")
+                  if not isinstance(manifest["files"], list):
+                      raise ValueError("manifest files must be a list")
+                  records = {}
+                  for row in manifest["files"]:
+                      if not isinstance(row, dict) or set(row) != {"path", "size", "sha256"}:
+                          raise ValueError("invalid manifest row")
+                      path = row["path"]
+                      if not isinstance(path, str) or not allowed(path) or path in records:
+                          raise ValueError(f"invalid or duplicate manifest path: {path!r}")
+                      if not isinstance(row["size"], int) or row["size"] < 0:
+                          raise ValueError("invalid manifest size")
+                      if not isinstance(row["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
+                          raise ValueError("invalid manifest digest")
+                      records[path] = row
+                  actual = set(file_infos) - {"manifest.json"}
+                  if actual != set(records):
+                      raise ValueError("manifest/archive file set mismatch")
+
+                  for path, row in records.items():
+                      info = file_infos[path]
+                      if info.file_size != row["size"]:
+                          raise ValueError(f"manifest size mismatch: {path}")
+                      target = dest.joinpath(*PurePosixPath(path).parts)
+                      target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                      digest = hashlib.sha256()
+                      written = 0
+                      flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+                      fd = os.open(target, flags, 0o600)
+                      with os.fdopen(fd, "wb") as out, zf.open(info) as src:
+                          while True:
+                              chunk = src.read(1024 * 1024)
+                              if not chunk:
+                                  break
+                              written += len(chunk)
+                              if written > row["size"] or written > 100 * 1024 * 1024:
+                                  raise ValueError(f"actual decompressed size exceeds limit: {path}")
+                              digest.update(chunk)
+                              out.write(chunk)
+                      if written != row["size"] or digest.hexdigest() != row["sha256"]:
+                          raise ValueError(f"content digest mismatch: {path}")
+                      if target.is_symlink() or not target.is_file() or target.stat().st_nlink != 1:
+                          raise ValueError(f"unsafe extracted file: {path}")
+                      os.chmod(target, 0o644)
+
+              expected_meta = {
+                  "br": "indice/data/meta.json",
+                  "us": "indice/data-us/meta.json",
+                  "uk": "indice/data-uk/meta.json",
+              }[base]
+              meta = json.loads((dest / expected_meta).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+              if base == "br":
+                  version = meta.get("competencia", "")
+                  if not re.fullmatch(r"\d{4}-\d{2}", version):
+                      raise ValueError("invalid BR competence")
+                  required = {"indice/data/meta.json", "indice/data/municipios.json", "indice/data/subclasses.json", "indice/data/lastmod.json"}
+                  stats_prefix = "indice/data/stats/"
+              else:
+                  version = str(meta.get("ano", ""))
+                  if not re.fullmatch(r"\d{4}", version):
+                      raise ValueError("invalid dataset year")
+                  if base == "us":
+                      required = {"indice/data-us/meta.json", "indice/data-us/counties.json", "frontend/src/generated/indice-snapshot.json"}
+                      stats_prefix = "indice/data-us/stats/"
+                  else:
+                      required = {"indice/data-uk/meta.json", "indice/data-uk/authorities.json", "frontend/src/generated/indice-snapshot.json"}
+                      stats_prefix = "indice/data-uk/stats/"
+              if not required.issubset(records):
+                  raise ValueError(f"required files missing: {sorted(required - set(records))}")
+              if not any(p.startswith(stats_prefix) for p in records):
+                  raise ValueError("no stats files in payload")
+              for path in records:
+                  if path.endswith(".json"):
+                      json.loads((dest / path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+              branch = f"indice/dados-{base}-{version}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                  out.write(f"version={version}\nbranch={branch}\n")
+              print(f"PASS: validated {len(records)} data files for {base}, version {version}")
+          except Exception as exc:
+              raise SystemExit(f"PAYLOAD REJECTED: {exc}")
+          PY
+      - name: Aplicar payload validado e preparar commit
+        id: commit
+        env:
+          BASE: ${{ needs.ingest.outputs.base }}
+          BRANCH: ${{ steps.validate.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$BASE" in
+            br) TARGET=indice/data ;;
+            us) TARGET=indice/data-us ;;
+            uk) TARGET=indice/data-uk ;;
+          esac
+          git rm -r -f --ignore-unmatch -- "$TARGET"
+          mkdir -p "$(dirname "$TARGET")"
+          cp -a "$RUNNER_TEMP/validated-payload/$TARGET" "$TARGET"
+          if [ "$BASE" != "br" ]; then
+            mkdir -p frontend/src/generated
+            cp "$RUNNER_TEMP/validated-payload/frontend/src/generated/indice-snapshot.json" frontend/src/generated/indice-snapshot.json
+            git add -f -- frontend/src/generated/indice-snapshot.json
           fi
+          git add -A -f -- "$TARGET"
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No dataset changes; no branch or PR created."
+            exit 0
+          fi
+          git checkout -b "$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BR"
-          git add -f "$DIR"
-          git add -f frontend/src/generated/indice-snapshot.json 2>/dev/null || true
-          git commit -m "chore(indice): dados $BASE, $COMP"
-          git push -u origin "$BR"
-          gh pr create --title "$TIT" --body "Dados regenerados pelo workflow. Conferir meta.json antes do merge." --base main || echo "::warning title=PR::Não foi possível abrir o PR automaticamente. A branch $BR foi enviada; abra o PR manualmente."
+          git commit -m "chore(indice): publish validated $BASE dataset"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Push branch and open PR (token only in this step)
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.validate.outputs.branch }}
+          BASE: ${{ needs.ingest.outputs.base }}
+          VERSION: ${{ steps.validate.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          git push --set-upstream origin "$BRANCH"
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+          case "$BASE" in
+            br) TITLE="Índice: dados $VERSION" ;;
+            us) TITLE="Índice EUA: dados CBP $VERSION (+categorias)" ;;
+            uk) TITLE="Índice Reino Unido: dados UK Business Counts $VERSION" ;;
+          esac
+          gh pr create --title "$TITLE" --body "Dados validados pelo job de publicação isolado. Conferir meta.json, fontes e alterações antes do merge. Nenhum merge ou deploy automático." --base main --head "$BRANCH"
