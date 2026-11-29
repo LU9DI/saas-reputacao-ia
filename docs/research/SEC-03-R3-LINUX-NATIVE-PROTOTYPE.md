@@ -1,0 +1,77 @@
+# SEC-03-R3 — Linux native publication prototype
+
+**Status:** IMPLEMENTED AS AN ISOLATED RESEARCH PROTOTYPE — CI NOT YET VERIFIED  
+**Branch:** `research/sec-03-immutable-publication`  
+**Production status:** SEC-03 remains OPEN  
+**Code:** `indice/native-publication-linux/`
+
+## 1. Scope
+
+A Linux-only Rust crate now prototypes the lowest-level publication operations behind a pinned directory capability. It is not called by Node, the BR/US/UK ingest scripts, GSC export, static sitemap generation, or any workflow that publishes production data.
+
+The crate intentionally has no API that accepts an arbitrary output pathname. The caller must supply an already-open directory FD acquired by a trusted supervisor. `Root::from_trusted_fd` duplicates/pins the directory identity through `openat2(".", ...)`.
+
+## 2. Implemented operations
+
+- `openat2` is used with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS` for the root, generations directory, generation directory, files, lock file, and manifest temp file.
+- No fallback to `openat`, `canonicalize`, `std::fs::create_dir_all`, or pathname-based validation exists.
+- A persistent `.publish.lock` file uses nonblocking kernel `flock`. The inode is retained rather than unlinked, avoiding a lock-path unlink/recreate race. Kernel lock ownership is released when the process exits; the lock file itself remains.
+- Generation directories are created exclusively relative to a pinned generations FD.
+- Files are created exclusively relative to the pinned generation FD, with strict single-component ASCII filenames.
+- File data is synced, then the generation directory and generations directory are synced before commit.
+- The manifest temp file is created exclusively relative to the pinned root FD and synced.
+- `renameat` replaces `current.json` atomically relative to the same pinned root FD; there is no unlink-then-rename sequence.
+- The root directory is synced after rename. If this final sync fails, the error is labeled `COMMIT_STATE_UNCERTAIN`; the rename may already be visible.
+- No cleanup of generations, temp files, or lock file is implemented. No garbage collection or stale-state recovery is attempted.
+
+## 3. Tests authored
+
+1. Publishes a generation and checks the manifest and file contents.
+2. Rejects empty generations and traversal filenames.
+3. Rejects a symlinked `generations` directory without touching its external target.
+4. Deterministically renames the opened `generations` directory and replaces its old name with a symlink before the publisher creates the generation. The publisher writes through the retained directory FD into the original directory object; the external symlink target remains untouched.
+5. Places a symlink at `current.json` and verifies atomic rename replaces the link entry rather than following it to modify the external target.
+
+These are unit-test designs in the committed source. They must not be reported as executed until the GitHub Actions run is observed and its exact SHA and logs are checked.
+
+## 4. Threat-model boundary — non-negotiable
+
+This crate does **not** defend against a process with the same effective identity and direct write permission to the publication tree. Such a process can bypass the crate and mutate files itself.
+
+A deployment claiming resistance to hostile local writers must provision the root and its parent under a trusted OS identity/ACL that denies untrusted principals write, delete, and rename rights. The initial FD must be opened by a trusted supervisor from a protected anchor. A pinned FD protects the helper from re-resolving a replaced name; it does not stop another principal with direct directory permissions from moving or modifying the directory object.
+
+The current prototype does not inspect or prove ACLs, ownership, mount options, filesystem type, or supervisor identity. Those are external deployment preconditions and remain unverified.
+
+## 5. Durability and portability limits
+
+- Linux kernel 5.6+ is required for `openat2`; if unavailable, the open operation fails and there is no pathname fallback.
+- The workflow records kernel and filesystem information, but one GitHub-hosted runner filesystem is not broad filesystem validation.
+- Successful `fsync` calls are not a universal power-loss proof for all storage stacks, virtualized disks, network filesystems, or mount configurations.
+- The crate uses `flock`, which is advisory and filesystem-dependent. It coordinates cooperative publishers only.
+- No reader API yet pins a generation from a single manifest read. No Node FFI/IPC boundary exists.
+- Windows is unsupported by this crate. No Windows fallback is provided.
+
+## 6. CI gate
+
+Workflow: `.github/workflows/sec03-linux-native.yml`
+
+It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. Results remain pending until the run is independently retrieved.
+
+## 7. Next gates
+
+1. Verify the exact workflow run and fix compiler, test, and Clippy findings.
+2. Add deterministic lock contention and failure-injection tests, including pre-commit write/fsync/rename failures and post-rename directory-fsync uncertainty.
+3. Add a reader that opens `current.json` once through the root FD and pins the selected generation FD for the complete read.
+4. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
+5. Expand adversarial tests to root and parent replacement, mount boundaries, and separate OS identities. Tests that run under one identity do not prove ACL isolation.
+6. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
+
+**No production code or data was changed. No PR, merge, deployment, GSC, or IndexNow action was performed. SEC-03 remains OPEN.**
+
+## 8. References
+
+- `openat2(2)`: https://man7.org/linux/man-pages/man2/openat2.2.html
+- rustix `openat2`: https://docs.rs/rustix/latest/rustix/fs/fn.openat2.html
+- rustix `renameat`: https://docs.rs/rustix/latest/rustix/fs/fn.renameat.html
+- rustix `fsync`: https://docs.rs/rustix/latest/rustix/fs/fn.fsync.html
+- rustix `flock`: https://docs.rs/rustix/latest/rustix/fs/fn.flock.html
