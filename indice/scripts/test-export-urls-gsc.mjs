@@ -18,6 +18,22 @@ function criarRaiz(dir) {
   writeFileSync(path.join(dir, 'src', 'lib', 'us-states.ts'), estados);
 }
 
+function criarBR(dir) {
+  mkdirSync(path.join(dir, 'stats'), { recursive: true });
+  writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({
+    competencia: '2026-10', geradoEm: '2026-11-01', minimoParaIndexar: 10,
+    segmentos: [{ slug: 'restaurants', nome: 'Restaurantes', curto: 'restaurantes' }],
+  }));
+  writeFileSync(path.join(dir, 'municipios.json'), JSON.stringify([
+    { uf: 'SP', slug: 'sao-paulo', nome: 'São Paulo' },
+  ]));
+  writeFileSync(path.join(dir, 'lastmod.json'), '{}');
+  writeFileSync(path.join(dir, 'subclasses.json'), '{}');
+  writeFileSync(path.join(dir, 'stats', 'SP.json'), JSON.stringify({
+    'sao-paulo': { restaurants: { a: 120, ano: { '2024': 130 } } },
+  }));
+}
+
 function criarUS(dir) {
   mkdirSync(path.join(dir, 'stats'), { recursive: true });
   writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({
@@ -48,6 +64,20 @@ function criarUK(dir) {
     camden: { manufacturing: { e: 120 }, retail: { e: 40 } },
   }));
 }
+
+test('BR export loads only data and emits Brazil indexable routes', (t) => {
+  const root = tmp();
+  t.after(() => cleanup(root));
+  const data = path.join(root, 'data');
+  criarBR(data);
+  const paths = caminhosDoDataset('br', data, root);
+  assert.ok(paths.includes('/'));
+  assert.ok(paths.includes('/metodologia'));
+  assert.ok(paths.includes('/sp'));
+  assert.ok(paths.includes('/sp/sao-paulo'));
+  assert.ok(paths.includes('/sp/sao-paulo/restaurants'));
+  assert.ok(paths.every((p) => !p.startsWith('/us') && !p.startsWith('/uk')));
+});
 
 test('US export loads only data-us and emits only /us routes', (t) => {
   const root = tmp();
