@@ -177,6 +177,39 @@ class ValidateIndicePayloadTests(unittest.TestCase):
         files["indice/data/stats/GO.json"] = b'{"goiania":{"restaurantes":{"a":NaN}}}'
         self._reject("br", files)
 
+    def test_rejects_exponent_overflow_json(self):
+        files = _payload("br")
+        files["indice/data/stats/GO.json"] = b'{"goiania":{"restaurantes":{"a":1e9999}}}'
+        self._reject("br", files)
+
+    def test_rejects_fractional_us_count(self):
+        files = _payload("us")
+        files["indice/data-us/stats/CA.json"] = _json({
+            "los-angeles": {"accommodation": {"e": 42.5}},
+        })
+        self._reject("us", files)
+
+    def test_rejects_boolean_manifest_schema(self):
+        files = _payload("br")
+        rows = [
+            {"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            for name, data in sorted(files.items())
+        ]
+        archive = self.root / "boolean-schema.zip"
+        destination = self.root / "boolean-schema-out"
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("manifest.json", _json({"schema": True, "base": "br", "files": rows}))
+            for name, data in files.items():
+                zf.writestr(name, data)
+        with self.assertRaisesRegex(ValueError, "manifest schema/base mismatch"):
+            validate_archive(archive, destination, "br")
+        self.assertFalse(destination.exists())
+
+    def test_rejects_suspicious_compression_ratio(self):
+        files = _payload("br")
+        files["indice/data/stats/CA.json"] = b"A" * 20000
+        self._reject("br", files)
+
 
 if __name__ == "__main__":
     unittest.main()
