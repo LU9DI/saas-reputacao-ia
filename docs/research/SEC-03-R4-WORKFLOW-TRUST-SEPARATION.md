@@ -1,6 +1,6 @@
 # SEC-03-R4 — Workflow trust separation for data publication
 
-**Status:** IMPLEMENTED ON ISOLATED RESEARCH BRANCH — STATIC AUDIT + 16 ADVERSARIAL PAYLOAD TESTS PASS; MAIN-BRANCH EXECUTION NOT YET AUTHORIZED  
+**Status:** IMPLEMENTED ON ISOLATED RESEARCH BRANCH — STATIC AUDIT + 16 ADVERSARIAL PAYLOAD TESTS + 4 SYNTHETIC GIT INTEGRATION TESTS PASS; MAIN-BRANCH EXECUTION NOT YET AUTHORIZED  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Scope:** `.github/workflows/indice-data.yml`, `indice/package.json`, GitHub Actions publication boundary
@@ -136,3 +136,35 @@ The exact push-triggered run for source commit c52112ae119ef3b14c162b536598dc4d9
 The publisher job is deliberately guarded to run only from main. The workflow was **not** dispatched against real datasets, the privileged publisher job was **not** run, and no branch/PR was created by this research. The artifact validator was exercised with synthetic BR/US/UK ZIP fixtures, not with a production-size generated artifact. The workflow has not been merged into main, and its real main-branch end-to-end behavior remains unverified.
 
 The separation addresses the GitHub Actions credential boundary, but does not by itself close SEC-03. Deployment-specific ACLs, the actual supervisor/FD provisioning chain, independent review, and eventual synthetic publisher integration remain separate gates. No production publisher, Render service, deployment, GSC or IndexNow action was changed.
+
+
+## 8. Synthetic Git publisher integration — CI verified
+
+The shared Git application helper and its integration suite are now part of the workflow implementation:
+
+- `tools/apply_indice_payload.sh` is the single helper used by the privileged workflow path after payload validation.
+- `tools/test_indice_publisher_git.py` creates temporary real Git repositories and exercises BR, US, and UK dataset application.
+- The suite verifies stale-file replacement, staging restricted to allowlisted dataset paths, rejection of a dirty checkout, rejection of invalid base/missing payload before Git changes, and no branch/commit creation for a no-op.
+- Both the workflow and test suite invoke the helper explicitly through `bash`; this avoids relying on executable-bit preservation in the repository.
+
+The first CI attempt (run [46217704155](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46217704155), commit `9cd631b9caec52ce5bace710b94e138c3be5f611`) failed because the helper was invoked directly while its executable bit was not set. The failure was a process-launch permission error, not a failed Git assertion. The invocation was corrected in two isolated commits:
+
+- `2eb8a7b67b8ca6e82dbf74146deefb2a504ac9a7` — test suite invokes `bash` explicitly.
+- `46a92f847ccacce12f0ebb3ab940724bc33b422f` — workflow publisher invokes `bash` explicitly.
+
+The final exact-commit CI run is [46217812775](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46217812775), on Ubuntu 26.04, with conclusion **success**:
+
+- `workflow-privilege-audit`: PASS.
+- Static privilege-separation assertions: PASS.
+- Adversarial ZIP validator: **16/16 tests passed**.
+- Synthetic Git publisher integration: **4/4 tests passed**.
+- Rust native prototype: **23/23 tests passed**.
+- Dedicated tmpfs mount-boundary test: **1/1 passed** (the mount fixture was actually mounted; this was not the optional skip).
+- Separate-identity protected-parent DAC check: PASS.
+- Parent-boundary negative control: PASS.
+- `cargo fmt --check`: PASS.
+- `cargo clippy --all-targets -- -D warnings`: PASS.
+
+The run validates the shared helper in temporary Git repositories and the workflow's static wiring. It does **not** execute the privileged `publish` job: that job is guarded to run only on `refs/heads/main`. No production dataset, main branch, PR, merge, deployment, GSC or IndexNow action was touched.
+
+The earlier statement in Section 7 that synthetic publisher integration remained a separate gate is superseded for the **helper-level synthetic integration only**. Independent review, production supervisor/FD trust proof, deployment ACL and protected-parent ACL evidence, and a controlled end-to-end publisher run remain outstanding. SEC-03 remains OPEN.
