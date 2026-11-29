@@ -38,6 +38,7 @@ jobs:
       contents: read
     outputs:
       artifact_id: ${{ steps.payload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.payload.outputs.artifact-digest }}
       base: ${{ steps.context.outputs.base }}
     steps:
       - name: Checkout sem persistir credenciais
@@ -202,10 +203,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ needs.ingest.outputs.artifact_id }}
+          EXPECTED_DIGEST: ${{ needs.ingest.outputs.artifact_digest }}
         shell: bash
         run: |
           set -euo pipefail
           test -n "$ARTIFACT_ID"
+          [[ "$EXPECTED_DIGEST" =~ ^[0-9a-f]{64}$ ]]
           curl --fail --location --silent --show-error \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GH_TOKEN" \
@@ -213,6 +216,8 @@ jobs:
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
             -o "$RUNNER_TEMP/payload.zip"
           test -s "$RUNNER_TEMP/payload.zip"
+          printf '%s  %s\n' "$EXPECTED_DIGEST" "$RUNNER_TEMP/payload.zip" | sha256sum --check --status
+          echo "PASS: downloaded artifact archive digest matches upload-artifact output."
       - name: Validar ZIP, manifesto e extrair somente arquivos de dados
         id: validate
         env:
