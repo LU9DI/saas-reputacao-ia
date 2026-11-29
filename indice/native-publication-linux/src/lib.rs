@@ -639,12 +639,7 @@ mod tests {
 
         let temp = tempdir().unwrap();
         let root = root_cap(temp.path());
-        mkfifoat(
-            &root.fd,
-            CURRENT_NAME,
-            Mode::from_bits_truncate(0o600),
-        )
-        .unwrap();
+        mkfifoat(&root.fd, CURRENT_NAME, Mode::from_bits_truncate(0o600)).unwrap();
 
         let error = root.open_current_generation().unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidData);
