@@ -266,9 +266,10 @@ impl Root {
                 "current manifest must be a non-empty regular file no larger than 4096 bytes",
             ));
         }
-        let mut manifest_file = File::from(manifest_fd);
+        let manifest_file = File::from(manifest_fd);
+        let mut limited_manifest = manifest_file.take(4097);
         let mut bytes = Vec::with_capacity(manifest_metadata.st_size as usize);
-        manifest_file.read_to_end(&mut bytes)?;
+        limited_manifest.read_to_end(&mut bytes)?;
         if bytes.len() > 4096 {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -651,6 +652,16 @@ mod tests {
 
         let reader = root.open_current_generation().unwrap();
         let error = reader.read_file("data.txt", 4).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn reader_rejects_oversized_manifest() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        fs::write(temp.path().join(CURRENT_NAME), vec![b'x'; 4097]).unwrap();
+
+        let error = root.open_current_generation().unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidData);
     }
 
