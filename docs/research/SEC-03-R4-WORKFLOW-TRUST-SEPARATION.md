@@ -121,7 +121,7 @@ The design above is now implemented in .github/workflows/indice-data.yml on rese
 
 ### Verification
 
-The exact push-triggered run for source commit 52130623f0a42f90f8ddbfd5bf223aea78521204 is [46215684979](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46215684979).
+The exact push-triggered run for source commit f2e245ca35b627e16637bfc94e00b929af7ad78f is [46215832614](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46215832614). This run includes the artifact archive SHA-256 comparison against the upload-artifact output before ZIP parsing.
 
 - Workflow YAML parsed successfully.
 - Static privilege audit passed: ingest is read-only; publisher is main-only and isolated; token references are confined to the publishing steps; action references are full-SHA pinned.
