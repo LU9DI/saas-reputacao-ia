@@ -8,7 +8,7 @@ import warnings
 import zipfile
 from pathlib import Path
 
-from validate_indice_payload import validate_archive
+from tools.validate_indice_payload import validate_archive
 
 
 def _json(value):
