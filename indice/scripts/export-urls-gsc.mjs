@@ -55,7 +55,7 @@ export function montarArquivosExportacao({ base, caminhos, bloco = 50000 }) {
   const config = CONFIG[base];
   if (!config) throw new Error(`--base inválida: ${base}; use br, us ou uk`);
   if (!Number.isInteger(bloco) || bloco < 1 || bloco > 50000) throw new Error('--bloco deve estar entre 1 e 50000');
-  const urls = caminhos.map((p) => `${BASE}${p}`);
+  const urls = caminhos.map((p) => (p === '/' ? BASE : `${BASE}${p}`));
   const arquivos = [];
   for (let i = 0, n = 1; i < urls.length; i += bloco, n += 1) {
     const nome = `${config.prefixo}-${String(n).padStart(3, '0')}.txt`;
@@ -80,7 +80,7 @@ function parseArgs(argv) {
 
 export function executarExportacao({ base, dadosDir, baselineDir, baselineLabel = baselineDir ? 'baseline' : '(sem baseline)', outputDir, bloco = 50000, raiz }) {
   const config = CONFIG[base];
-  if (!config) throw new Error(`--base inválida: ${base}; use us ou uk`);
+  if (!config) throw new Error(`--base inválida: ${base}; use br, us ou uk`);
   const atuais = caminhosDoDataset(base, dadosDir, raiz);
   const baseline = baselineDir ? caminhosDoDataset(base, baselineDir, raiz) : [];
   const novos = filtrarCaminhosNovos(atuais, baseline);
