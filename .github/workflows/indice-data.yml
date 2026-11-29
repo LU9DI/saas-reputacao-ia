@@ -137,7 +137,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Sincronizar snapshot do site principal
-        if: ${{ steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
+        if: ${{ steps.context.outputs.base == 'br' || steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
         working-directory: frontend
         run: node scripts/sync-indice-snapshot.mjs
       - name: Preparar payload de dados (sem scripts)
