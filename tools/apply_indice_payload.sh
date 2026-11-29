@@ -16,7 +16,7 @@ case "$BRANCH" in
 esac
 # Require exact expected payload shape before touching the checkout.
 case "$BASE" in
-  br) test -d "$VALIDATED/indice/data" && test ! -e "$VALIDATED/frontend/src/generated/indice-snapshot.json" ;;
+  br) test -d "$VALIDATED/indice/data" && test -f "$VALIDATED/frontend/src/generated/indice-snapshot.json" ;;
   us|uk) test -d "$VALIDATED/$TARGET" && test -f "$VALIDATED/frontend/src/generated/indice-snapshot.json" ;;
 esac
 # Never accept a dirty publisher checkout: otherwise unrelated changes could
@@ -29,11 +29,10 @@ fi
 git rm -r -f --ignore-unmatch -- "$TARGET"
 mkdir -p "$(dirname "$TARGET")"
 cp -a "$VALIDATED/$TARGET" "$TARGET"
-if [ "$BASE" != "br" ]; then
-  mkdir -p frontend/src/generated
-  cp "$VALIDATED/frontend/src/generated/indice-snapshot.json" frontend/src/generated/indice-snapshot.json
-  git add -f -- frontend/src/generated/indice-snapshot.json
-fi
+mkdir -p frontend/src/generated
+test -f "$VALIDATED/frontend/src/generated/indice-snapshot.json"
+cp "$VALIDATED/frontend/src/generated/indice-snapshot.json" frontend/src/generated/indice-snapshot.json
+git add -f -- frontend/src/generated/indice-snapshot.json
 git add -A -f -- "$TARGET"
 if git diff --cached --quiet; then
   echo "changed=false" >> "$GITHUB_OUTPUT"
