@@ -40,12 +40,12 @@ def _parse_float(value: str) -> float:
 
 def _allowed(base: str, path: str) -> bool:
     if base == "br":
-        return path == "frontend/src/generated/indice-snapshot.json" or bool(re.fullmatch(
+        return bool(re.fullmatch(
             r"indice/data/(?:meta|municipios|subclasses|lastmod)\.json|indice/data/stats/[A-Z]{2}\.json",
             path,
         ))
     if base == "us":
-        return path == "frontend/src/generated/indice-snapshot.json" or bool(re.fullmatch(
+        return bool(re.fullmatch(
             r"indice/data-us/(?:meta|counties)\.json|indice/data-us/stats/[A-Z]{2}\.json",
             path,
         ))
@@ -213,10 +213,6 @@ def _validate_semantics(base: str, extracted: Path, records: dict[str, dict[str,
                         if not isinstance(record, dict) or not _is_int(record.get("e")) or record["e"] < 0:
                             raise ValueError(f"invalid UK aggregate record: {path}")
 
-    snapshot = _parse_json(extracted / "frontend/src/generated/indice-snapshot.json")
-    urls = snapshot.get("urls") if isinstance(snapshot, dict) else None
-    if not isinstance(urls, dict) or any(not _is_int(value) or value < 0 for value in urls.values()):
-        raise ValueError("invalid generated snapshot URL counters")
     return version
 
 
@@ -369,7 +365,6 @@ def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str,
                 "indice/data/municipios.json",
                 "indice/data/subclasses.json",
                 "indice/data/lastmod.json",
-                "frontend/src/generated/indice-snapshot.json",
             },
             "us": {
                 "indice/data-us/meta.json",
