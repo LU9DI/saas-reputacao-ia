@@ -11,7 +11,7 @@ const cleanup = (dir) => rmSync(dir, { recursive: true, force: true });
 function criarRaiz(dir) {
   mkdirSync(path.join(dir, 'src', 'lib'), { recursive: true });
   const estados = Array.from({ length: 51 }, (_, i) => {
-    const sigla = i === 0 ? 'CA' : `X${String(i).padStart(2, '0')}`;
+    const sigla = i === 0 ? 'CA' : String.fromCharCode(65 + Math.floor((i - 1) / 26)) + String.fromCharCode(65 + ((i - 1) % 26));
     const nome = i === 0 ? 'California' : `State ${i}`;
     return `  ${sigla}: '${nome}',`;
   }).join('\n');
