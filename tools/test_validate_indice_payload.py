@@ -60,7 +60,6 @@ def _payload(base):
         "indice/data-uk/stats/england.json": _json({
             "camden": {"accommodation": {"e": 42}},
         }),
-        "frontend/src/generated/indice-snapshot.json": _json(snapshot),
     }
 
 
