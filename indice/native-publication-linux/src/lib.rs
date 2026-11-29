@@ -136,7 +136,7 @@ impl PinnedGeneration {
         let fd = openat2(
             &self.fd,
             name,
-            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+            OFlags::RDONLY | OFlags::NONBLOCK | OFlags::CLOEXEC | OFlags::NOFOLLOW,
             Mode::empty(),
             RESOLVE,
         )
@@ -209,7 +209,7 @@ impl Root {
         let manifest_fd = openat2(
             &self.fd,
             CURRENT_NAME,
-            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+            OFlags::RDONLY | OFlags::NONBLOCK | OFlags::CLOEXEC | OFlags::NOFOLLOW,
             Mode::empty(),
             RESOLVE,
         )
@@ -552,6 +552,101 @@ mod tests {
         let error = root.publish(&fixture_files()).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
         assert!(!temp.path().join(CURRENT_NAME).exists());
+    }
+
+    #[test]
+    fn reader_pins_generation_from_one_manifest_read() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        let first_generation = root.publish(&fixture_files()).unwrap();
+
+        let reader = root
+            .open_current_generation_with_hook(|| {
+                // Replace current.json after the reader has opened and parsed
+                // the manifest. The reader must continue with the old UUID.
+                root.publish(&BTreeMap::from([(
+                    "data.txt".to_string(),
+                    b"new-generation".to_vec(),
+                )]))
+                .unwrap();
+            })
+            .unwrap();
+
+        assert_eq!(reader.generation(), first_generation);
+        assert_eq!(reader.read_file("data.txt").unwrap(), b"synthetic-data");
+        let current: serde_json::Value =
+            serde_json::from_slice(&fs::read(temp.path().join(CURRENT_NAME)).unwrap()).unwrap();
+        assert_ne!(current["generation"], first_generation);
+    }
+
+    #[test]
+    fn reader_rejects_unknown_manifest_fields_and_bad_schema() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        let generation = root.publish(&fixture_files()).unwrap();
+        let malformed = format!(
+            "{{\"schema\":2,\"generation\":\"{generation}\",\"extra\":true}}"
+        );
+        fs::write(temp.path().join(CURRENT_NAME), malformed).unwrap();
+
+        let error = root.open_current_generation().unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn reader_rejects_symlinked_manifest_file() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        fs::write(external.path().join("manifest.json"), b"{}").unwrap();
+        symlink(
+            external.path().join("manifest.json"),
+            temp.path().join(CURRENT_NAME),
+        )
+        .unwrap();
+
+        let root = root_cap(temp.path());
+        assert!(root.open_current_generation().is_err());
+    }
+
+    #[test]
+    fn reader_rejects_symlinked_generation_file() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        fs::write(external.path().join("outside.txt"), b"outside").unwrap();
+
+        let root = root_cap(temp.path());
+        let generation = root.publish(&fixture_files()).unwrap();
+        let data_path = temp
+            .path()
+            .join(GENERATIONS_NAME)
+            .join(&generation)
+            .join("data.txt");
+        fs::remove_file(&data_path).unwrap();
+        symlink(external.path().join("outside.txt"), &data_path).unwrap();
+
+        let reader = root.open_current_generation().unwrap();
+        assert!(reader.read_file("data.txt").is_err());
+        assert_eq!(
+            fs::read(external.path().join("outside.txt")).unwrap(),
+            b"outside"
+        );
+    }
+
+    #[test]
+    fn reader_rejects_fifo_manifest_without_blocking() {
+        use rustix::fs::mkfifoat;
+
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        mkfifoat(
+            &root.fd,
+            CURRENT_NAME,
+            Mode::from_bits_truncate(0o600),
+        )
+        .unwrap();
+
+        let error = root.open_current_generation().unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
     }
 
     #[test]
