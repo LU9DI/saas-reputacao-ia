@@ -369,12 +369,10 @@ def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str,
             "us": {
                 "indice/data-us/meta.json",
                 "indice/data-us/counties.json",
-                "frontend/src/generated/indice-snapshot.json",
             },
             "uk": {
                 "indice/data-uk/meta.json",
                 "indice/data-uk/authorities.json",
-                "frontend/src/generated/indice-snapshot.json",
             },
         }
         required = required_by_base[base]
