@@ -1,6 +1,6 @@
 # SEC-03-R4 — Workflow trust separation for data publication
 
-**Status:** RESEARCH FINDING / DESIGN REQUIRED — NOT IMPLEMENTED  
+**Status:** IMPLEMENTED ON ISOLATED RESEARCH BRANCH — STATIC AUDIT + 12 ADVERSARIAL PAYLOAD TESTS PASS; MAIN-BRANCH EXECUTION NOT YET AUTHORIZED  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Scope:** `.github/workflows/indice-data.yml`, `indice/package.json`, GitHub Actions publication boundary
@@ -105,3 +105,34 @@ Before implementation approval:
 **Required action:** design and test a two-job unprivileged-ingest / privileged-publish split before treating the native publication helper as sufficient protection for the actual GitHub Actions data path.
 
 No workflow, production code, secrets, Render service, repository default branch, PR, merge, deployment, GSC, or IndexNow state was changed by this research document.
+
+## 7. Implementation on the isolated research branch
+
+The design above is now implemented in .github/workflows/indice-data.yml on research/sec-03-immutable-publication:
+
+- Workflow-wide permissions are empty.
+- ingest has contents: read only. Its checkout uses persist-credentials: false; it runs dependency installation, tests, ingestion, optional inspection, export and snapshot generation without a write-capable repository token.
+- The ingest job stages only the selected dataset files and, for US/UK, the generated snapshot. It creates a SHA-256 manifest and uploads a run/attempt-specific artifact with one-day retention.
+- publish runs only when the workflow ref is refs/heads/main, on a separate fresh hosted runner, and receives actions: read, contents: write, and pull-requests: write.
+- The publisher downloads the artifact ZIP by its run-specific artifact ID and does not use automatic artifact extraction. It calls the trusted standard-library-only tools/validate_indice_payload.py from the checked-out main tree.
+- The validator inspects ZIP paths and metadata before extraction; rejects traversal, duplicate entries, symlinks, non-regular/executable entries, encrypted entries, unexpected paths, excessive file counts/sizes/compression ratios, manifest mismatch, digest mismatch, duplicate JSON keys, non-finite JSON values, and invalid BR/US/UK data structures. It extracts with exclusive creation and O_NOFOLLOW, then removes partial output on rejection.
+- The publisher stages only the exact data directory and, for US/UK, the validated snapshot. It creates a unique branch and PR. It does not merge or deploy.
+- Checkout, setup-node, and upload-artifact are pinned to full reviewed commit SHAs: actions/checkout v7.0.1, actions/setup-node v7.1.0, and actions/upload-artifact v7.0.2.
+
+### Verification
+
+The exact push-triggered run for source commit 52130623f0a42f90f8ddbfd5bf223aea78521204 is [46215684979](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46215684979).
+
+- Workflow YAML parsed successfully.
+- Static privilege audit passed: ingest is read-only; publisher is main-only and isolated; token references are confined to the publishing steps; action references are full-SHA pinned.
+- Payload validator tests: **12 passed, 0 failed**. Three valid fixtures (BR/US/UK) were accepted. Nine hostile fixtures were rejected, including traversal, unexpected files, symlinks, executable entries, duplicate ZIP entries, digest mismatch, invalid aggregate schema, duplicate JSON keys, and non-finite JSON.
+- Linux native prototype: **23/23 tests**, formatting and Clippy passed.
+- Separate-identity DAC check passed.
+- Writable-parent negative control confirmed that an untrusted identity can rename a root-owned 0700 child through a 0733 parent; this proves why the parent must also be protected.
+- The tmpfs mount fixture was mounted successfully and the dedicated RESOLVE_NO_XDEV test passed with EXDEV.
+
+### Scope and limitations
+
+The publisher job is deliberately guarded to run only from main. The workflow was **not** dispatched against real datasets, the privileged publisher job was **not** run, and no branch/PR was created by this research. The artifact validator was exercised with synthetic BR/US/UK ZIP fixtures, not with a production-size generated artifact. The workflow has not been merged into main, and its real main-branch end-to-end behavior remains unverified.
+
+The separation addresses the GitHub Actions credential boundary, but does not by itself close SEC-03. Deployment-specific ACLs, the actual supervisor/FD provisioning chain, independent review, and eventual synthetic publisher integration remain separate gates. No production publisher, Render service, deployment, GSC or IndexNow action was changed.
