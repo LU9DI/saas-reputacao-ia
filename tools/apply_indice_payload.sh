@@ -16,8 +16,7 @@ case "$BRANCH" in
 esac
 # Require exact expected payload shape before touching the checkout.
 case "$BASE" in
-  br) test -d "$VALIDATED/indice/data" && test -f "$VALIDATED/frontend/src/generated/indice-snapshot.json" ;;
-  us|uk) test -d "$VALIDATED/$TARGET" && test -f "$VALIDATED/frontend/src/generated/indice-snapshot.json" ;;
+  br|us|uk) test -d "$VALIDATED/$TARGET" ;;
 esac
 # Never accept a dirty publisher checkout: otherwise unrelated changes could
 # accidentally be included in the publication commit.
@@ -29,9 +28,9 @@ fi
 git rm -r -f --ignore-unmatch -- "$TARGET"
 mkdir -p "$(dirname "$TARGET")"
 cp -a "$VALIDATED/$TARGET" "$TARGET"
-mkdir -p frontend/src/generated
-test -f "$VALIDATED/frontend/src/generated/indice-snapshot.json"
-cp "$VALIDATED/frontend/src/generated/indice-snapshot.json" frontend/src/generated/indice-snapshot.json
+# Derive the public snapshot only from the validated dataset and trusted code
+# in this checkout. Never accept generated counters from the untrusted artifact.
+node frontend/scripts/sync-indice-snapshot.mjs
 git add -f -- frontend/src/generated/indice-snapshot.json
 git add -A -f -- "$TARGET"
 if git diff --cached --quiet; then
