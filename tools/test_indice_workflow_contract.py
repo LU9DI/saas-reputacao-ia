@@ -44,6 +44,20 @@ class IndiceWorkflowContractTests(unittest.TestCase):
         checkout = step_block(ingest, "Checkout sem persistir credenciais")
         self.assertIn("persist-credentials: false", checkout)
 
+    def test_rfb_secret_is_withheld_from_non_main_and_non_br_runs(self):
+        ingest = self.source.split("  ingest:\\n", 1)[1].split("\\n  publish:\\n", 1)[0]
+        block = step_block(ingest, "Ingestão")
+        match = re.search(
+            r"(?m)^\\s*INDICE_RFB_SHARE_TOKEN:\\s*\\$\\{\\{(.*?)\\}\\}\\s*$",
+            block,
+        )
+        self.assertIsNotNone(match, "RFB token must be explicitly scoped")
+        expression = match.group(1)
+        self.assertIn("github.ref == 'refs/heads/main'", expression)
+        self.assertIn("steps.context.outputs.base == 'br'", expression)
+        self.assertIn("secrets.INDICE_RFB_SHARE_TOKEN", expression)
+        self.assertIn("|| ''", expression)
+
     def test_privileged_publisher_is_restricted_to_main(self):
         publish = self.source.split("\n  publish:\n", 1)[1]
         self.assertRegex(publish, r"(?m)^\s*if:\s*github\.ref == 'refs/heads/main'\s*$")
