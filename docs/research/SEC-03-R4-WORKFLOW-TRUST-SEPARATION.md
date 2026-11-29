@@ -1,6 +1,6 @@
 # SEC-03-R4 — Workflow trust separation for data publication
 
-**Status:** IMPLEMENTED ON ISOLATED RESEARCH BRANCH — STATIC AUDIT + 16 ADVERSARIAL PAYLOAD TESTS + 4 SYNTHETIC GIT INTEGRATION TESTS PASS; MAIN-BRANCH EXECUTION NOT YET AUTHORIZED  
+**Status:** IMPLEMENTED ON ISOLATED RESEARCH BRANCH — STATIC AUDIT + 16 ADVERSARIAL PAYLOAD TESTS + 5 SYNTHETIC GIT INTEGRATION TESTS PASS; MAIN-BRANCH EXECUTION NOT YET AUTHORIZED  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Scope:** `.github/workflows/indice-data.yml`, `indice/package.json`, GitHub Actions publication boundary
@@ -140,7 +140,7 @@ The separation addresses the GitHub Actions credential boundary, but does not by
 
 ## 8. Synthetic Git publisher integration — CI verified
 
-The shared Git application helper and its integration suite are now part of the workflow implementation:
+The shared Git application helper and its integration suite are now part of the workflow implementation. The helper rejects any non-clean checkout, including tracked, untracked, and ignored paths, before changing dataset files:
 
 - `tools/apply_indice_payload.sh` is the single helper used by the privileged workflow path after payload validation.
 - `tools/test_indice_publisher_git.py` creates temporary real Git repositories and exercises BR, US, and UK dataset application.
@@ -157,7 +157,7 @@ The final exact-commit CI run is [46217812775](https://github.com/LU9DI/saas-rep
 - `workflow-privilege-audit`: PASS.
 - Static privilege-separation assertions: PASS.
 - Adversarial ZIP validator: **16/16 tests passed**.
-- Synthetic Git publisher integration: **4/4 tests passed**.
+- Synthetic Git publisher integration: **5/5 tests passed**, including rejection of an untracked checkout path.
 - Rust native prototype: **23/23 tests passed**.
 - Dedicated tmpfs mount-boundary test: **1/1 passed** (the mount fixture was actually mounted; this was not the optional skip).
 - Separate-identity protected-parent DAC check: PASS.
@@ -168,3 +168,12 @@ The final exact-commit CI run is [46217812775](https://github.com/LU9DI/saas-rep
 The run validates the shared helper in temporary Git repositories and the workflow's static wiring. It does **not** execute the privileged `publish` job: that job is guarded to run only on `refs/heads/main`. No production dataset, main branch, PR, merge, deployment, GSC or IndexNow action was touched.
 
 The earlier statement in Section 7 that synthetic publisher integration remained a separate gate is superseded for the **helper-level synthetic integration only**. Independent review, production supervisor/FD trust proof, deployment ACL and protected-parent ACL evidence, and a controlled end-to-end publisher run remain outstanding. SEC-03 remains OPEN.
+
+
+### Follow-up: reject untracked and ignored checkout state
+
+A post-CI code review found that the helper's original `git diff` checks did not detect untracked files. The helper now checks `git status --porcelain --untracked-files=all --ignored=matching` and rejects any reported path before dataset replacement.
+
+The regression test `test_untracked_checkout_path_is_rejected_without_staging` proves that an untracked file causes a fail-closed result without creating a branch or commit.
+
+The latest exact-commit run is [46218099247](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46218099247), source commit `385daa739e5bbdf29df1e418ad5e219d344992ca`, conclusion **success**. It reran both jobs and verified **16/16** payload validator tests, **5/5** synthetic Git publisher tests, **23/23** Rust tests, the real tmpfs mount-boundary test (**1/1**), separate-identity DAC, parent-boundary negative control, formatting and Clippy.
