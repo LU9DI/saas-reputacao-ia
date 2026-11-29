@@ -8,6 +8,8 @@ on:
       - 'indice/native-publication-linux/**'
       - '.github/workflows/sec03-linux-native.yml'
       - '.github/workflows/indice-data.yml'
+      - 'tools/validate-indice-payload.py'
+      - 'tools/test_validate_indice_payload.py'
   workflow_dispatch:
 
 permissions:
