@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import os
 import stat
@@ -8,7 +9,7 @@ import warnings
 import zipfile
 from pathlib import Path
 
-from tools.validate_indice_payload import validate_archive
+from tools.validate_indice_payload import _read_limited, validate_archive
 
 
 def _json(value):
@@ -106,6 +107,11 @@ class ValidateIndicePayloadTests(unittest.TestCase):
             validate_archive(archive, destination, base)
         self.assertFalse(destination.exists(), "rejected payload must not leave partial extracted data")
 
+    def test_manifest_read_is_bounded_by_actual_decompressed_bytes(self):
+        limit = 2 * 1024 * 1024
+        with self.assertRaisesRegex(ValueError, "actual decompressed limit"):
+            _read_limited(io.BytesIO(b"x" * (limit + 1)), limit)
+        self.assertEqual(_read_limited(io.BytesIO(b"small"), limit), b"small")
     def test_accepts_valid_br_payload(self):
         self._accept("br")
 
