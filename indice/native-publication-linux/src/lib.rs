@@ -21,7 +21,8 @@ use rustix::fs::{
 use rustix::io::Errno;
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
+use serde::Deserialize;
 
 const RESOLVE: ResolveFlags = ResolveFlags::from_bits_truncate(
     ResolveFlags::BENEATH.bits()
@@ -116,6 +117,55 @@ fn validate_leaf(name: &str) -> io::Result<()> {
 /// The caller must acquire the initial FD through a trusted supervisor/anchor.
 /// This constructor duplicates the directory identity via openat2(".") and
 /// refuses unsupported kernels or resolution behavior.
+
+/// A reader capability pinned to one immutable generation directory.
+pub struct PinnedGeneration {
+    fd: OwnedFd,
+    generation: String,
+}
+
+impl PinnedGeneration {
+    pub fn generation(&self) -> &str {
+        &self.generation
+    }
+
+    /// Opens one regular file relative to the pinned generation directory.
+    /// The filename must be a single safe ASCII component; symlinks are rejected.
+    pub fn open_file(&self, name: &str) -> io::Result<File> {
+        validate_leaf(name)?;
+        let fd = openat2(
+            &self.fd,
+            name,
+            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+            Mode::empty(),
+            RESOLVE,
+        )
+        .map_err(io_error)?;
+        let metadata = fstat(&fd).map_err(io_error)?;
+        if FileType::from_raw_mode(metadata.st_mode) != FileType::RegularFile {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "generation entry is not a regular file",
+            ));
+        }
+        Ok(File::from(fd))
+    }
+
+    pub fn read_file(&self, name: &str) -> io::Result<Vec<u8>> {
+        let mut file = self.open_file(name)?;
+        let mut contents = Vec::new();
+        file.read_to_end(&mut contents)?;
+        Ok(contents)
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Manifest {
+    schema: u32,
+    generation: String,
+}
+
 pub struct Root {
     fd: OwnedFd,
 }
@@ -141,6 +191,75 @@ impl Root {
         )
         .map_err(io_error)?;
         Ok(Self { fd })
+    }
+
+    pub fn open_current_generation(&self) -> io::Result<PinnedGeneration> {
+        self.open_current_generation_with_hook(|| {})
+    }
+
+    fn open_current_generation_with_hook<F>(
+        &self,
+        after_manifest_read: F,
+    ) -> io::Result<PinnedGeneration>
+    where
+        F: FnOnce(),
+    {
+        // Resolve and read the manifest exactly once. The open FD pins the
+        // manifest inode even if current.json is atomically replaced later.
+        let manifest_fd = openat2(
+            &self.fd,
+            CURRENT_NAME,
+            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+            Mode::empty(),
+            RESOLVE,
+        )
+        .map_err(io_error)?;
+        let manifest_metadata = fstat(&manifest_fd).map_err(io_error)?;
+        if FileType::from_raw_mode(manifest_metadata.st_mode) != FileType::RegularFile
+            || manifest_metadata.st_size <= 0
+            || manifest_metadata.st_size > 4096
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "current manifest must be a non-empty regular file no larger than 4096 bytes",
+            ));
+        }
+        let mut manifest_file = File::from(manifest_fd);
+        let mut bytes = Vec::with_capacity(manifest_metadata.st_size as usize);
+        manifest_file.read_to_end(&mut bytes)?;
+        if bytes.len() > 4096 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "current manifest exceeds 4096 bytes",
+            ));
+        }
+        let manifest: Manifest = serde_json::from_slice(&bytes)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        if manifest.schema != 1 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "unsupported publication manifest schema",
+            ));
+        }
+        let parsed_generation = uuid::Uuid::parse_str(&manifest.generation)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        if parsed_generation.to_string() != manifest.generation {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "manifest generation must be a canonical lowercase UUID",
+            ));
+        }
+
+        after_manifest_read();
+
+        // The generation is opened relative to a pinned generations FD.
+        // No later current.json lookup occurs, and no GC is implemented.
+        let generations_fd = open_dir(&self.fd, GENERATIONS_NAME)?;
+        let generation_fd = open_dir(&generations_fd, &manifest.generation)?;
+        Ok(PinnedGeneration {
+            fd: generation_fd,
+            generation: manifest.generation,
+        })
     }
 
     pub fn publish(&self, files: &BTreeMap<String, Vec<u8>>) -> io::Result<String> {
