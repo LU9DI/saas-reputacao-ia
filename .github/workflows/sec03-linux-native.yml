@@ -10,6 +10,8 @@ on:
       - '.github/workflows/indice-data.yml'
       - 'tools/validate_indice_payload.py'
       - 'tools/test_validate_indice_payload.py'
+      - 'tools/apply_indice_payload.sh'
+      - 'tools/test_indice_publisher_git.py'
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,9 @@ jobs:
           assert "retention-days: 1" in ingest and "github.run_attempt" in ingest, "payload must be run/attempt scoped and short-lived"
           assert "artifact_digest: ${{ steps.payload.outputs.artifact-digest }}" in ingest, "publisher must receive upload-artifact digest"
           validator = Path("tools/validate_indice_payload.py").read_text(encoding="utf-8")
+          publisher = Path("tools/apply_indice_payload.sh").read_text(encoding="utf-8")
+          assert 'tools/apply_indice_payload.sh "$BASE" "$RUNNER_TEMP/validated-payload" "$BRANCH"' in publish, "publisher workflow must call the tested helper"
+          assert 'git add -A -f -- "$TARGET"' in publisher and 'git rm -r -f --ignore-unmatch -- "$TARGET"' in publisher
           assert "needs: ingest" in publish, "publisher must depend on ingest"
           assert "EXPECTED_DIGEST" in publish and "sha256sum --check --status" in publish, "publisher must verify archive digest before parsing"
           assert "--max-filesize 1073741824" in publish and "artifact ZIP exceeds 1 GiB limit" in validator, "archive size must be bounded before parsing"
@@ -77,6 +82,8 @@ jobs:
           echo "Python runtime: $(python3 --version)"
           echo "Running adversarial ZIP validator tests..."
           python3 -m unittest discover -s tools -p 'test_validate_indice_payload.py' -v
+          echo "Running synthetic Git publisher integration tests..."
+          python3 -m unittest discover -s tools -p 'test_indice_publisher_git.py' -v
 
   linux-prototype:
     runs-on: ubuntu-latest
