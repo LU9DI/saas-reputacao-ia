@@ -183,6 +183,7 @@ jobs:
           retention-days: 1
 
   publish:
+    if: github.ref == 'refs/heads/main'
     needs: ingest
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -378,9 +379,107 @@ jobs:
                   raise ValueError(f"required files missing: {sorted(required - set(records))}")
               if not any(p.startswith(stats_prefix) for p in records):
                   raise ValueError("no stats files in payload")
+              parsed = {}
+              def reject_constant(value):
+                  raise ValueError(f"non-finite JSON constant rejected: {value}")
               for path in records:
                   if path.endswith(".json"):
-                      json.loads((dest / path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+                      parsed[path] = json.loads(
+                          (dest / path).read_text(encoding="utf-8"),
+                          object_pairs_hook=unique_object,
+                          parse_constant=reject_constant,
+                      )
+
+              def is_int(value):
+                  return isinstance(value, int) and not isinstance(value, bool)
+              def check_slug(value):
+                  return isinstance(value, str) and bool(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value))
+              if base == "br":
+                  m = parsed["indice/data/meta.json"]
+                  if not is_int(m.get("minimoParaIndexar")) or m["minimoParaIndexar"] < 1 or not is_int(m.get("linhasLidas")) or m["linhasLidas"] < 1:
+                      raise ValueError("invalid BR metadata counts")
+                  segments = m.get("segmentos")
+                  if not isinstance(segments, list) or not segments:
+                      raise ValueError("BR metadata has no segments")
+                  segment_slugs = {s.get("slug") for s in segments if isinstance(s, dict) and check_slug(s.get("slug"))}
+                  if len(segment_slugs) != len(segments):
+                      raise ValueError("invalid or duplicate BR segment slugs")
+                  municipios = parsed["indice/data/municipios.json"]
+                  if not isinstance(municipios, list) or not municipios:
+                      raise ValueError("BR municipality list is empty or invalid")
+                  for item in municipios:
+                      if not isinstance(item, dict) or not re.fullmatch(r"[A-Z]{2}", str(item.get("uf", ""))) or not check_slug(item.get("slug")) or not isinstance(item.get("nome"), str) or not item["nome"]:
+                          raise ValueError("invalid BR municipality record")
+                  subclasses = parsed["indice/data/subclasses.json"]
+                  if not isinstance(subclasses, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in subclasses.items()):
+                      raise ValueError("invalid BR subclasses map")
+                  for path, data in parsed.items():
+                      if path.startswith("indice/data/stats/"):
+                          if not isinstance(data, dict):
+                              raise ValueError(f"invalid BR stats root: {path}")
+                          for uf, cities in data.items():
+                              if not re.fullmatch(r"[A-Z]{2}", uf) or not isinstance(cities, dict):
+                                  raise ValueError(f"invalid BR stats state: {path}")
+                              for city, segments in cities.items():
+                                  if not check_slug(city) or not isinstance(segments, dict) or not set(segments).issubset(segment_slugs):
+                                      raise ValueError(f"invalid BR stats municipality/segments: {path}")
+                                  for slug, record in segments.items():
+                                      if not isinstance(record, dict) or not is_int(record.get("a")) or record["a"] < 0:
+                                          raise ValueError(f"invalid BR aggregate record: {path}")
+              elif base == "us":
+                  m = parsed["indice/data-us/meta.json"]
+                  if not is_int(m.get("minimoParaIndexar")) or m["minimoParaIndexar"] < 1 or not isinstance(m.get("segmentos"), list) or not m["segmentos"]:
+                      raise ValueError("invalid US metadata")
+                  segment_slugs = {s.get("slug") for s in m["segmentos"] if isinstance(s, dict) and check_slug(s.get("slug"))}
+                  if len(segment_slugs) != len(m["segmentos"]):
+                      raise ValueError("invalid or duplicate US segment slugs")
+                  counties = parsed["indice/data-us/counties.json"]
+                  if not isinstance(counties, list) or not counties:
+                      raise ValueError("US county list is empty or invalid")
+                  for item in counties:
+                      if not isinstance(item, dict) or not re.fullmatch(r"[A-Z]{2}", str(item.get("state", ""))) or not check_slug(item.get("slug")) or not isinstance(item.get("nome"), str):
+                          raise ValueError("invalid US county record")
+                  for path, data in parsed.items():
+                      if path.startswith("indice/data-us/stats/"):
+                          state = Path(path).stem
+                          if not isinstance(data, dict):
+                              raise ValueError(f"invalid US stats root: {path}")
+                          for county, segments in data.items():
+                              if not check_slug(county) or not isinstance(segments, dict) or not set(segments).issubset(segment_slugs):
+                                  raise ValueError(f"invalid US stats county/segments: {path}")
+                              for record in segments.values():
+                                  if not isinstance(record, dict) or ("e" in record and record["e"] is not None and (not isinstance(record["e"], (int, float)) or isinstance(record["e"], bool) or record["e"] < 0)):
+                                      raise ValueError(f"invalid US aggregate record: {path}")
+              else:
+                  m = parsed["indice/data-uk/meta.json"]
+                  if not is_int(m.get("minimoParaIndexar")) or m["minimoParaIndexar"] < 1 or not isinstance(m.get("segmentos"), list) or not m["segmentos"]:
+                      raise ValueError("invalid UK metadata")
+                  segment_slugs = {s.get("slug") for s in m["segmentos"] if isinstance(s, dict) and check_slug(s.get("slug"))}
+                  if len(segment_slugs) != len(m["segmentos"]):
+                      raise ValueError("invalid or duplicate UK segment slugs")
+                  authorities = parsed["indice/data-uk/authorities.json"]
+                  if not isinstance(authorities, list) or not authorities:
+                      raise ValueError("UK authority list is empty or invalid")
+                  nations = {"england", "scotland", "wales", "northern-ireland"}
+                  for item in authorities:
+                      if not isinstance(item, dict) or item.get("nation") not in nations or not check_slug(item.get("slug")) or not isinstance(item.get("nome"), str):
+                          raise ValueError("invalid UK authority record")
+                  for path, data in parsed.items():
+                      if path.startswith("indice/data-uk/stats/"):
+                          if Path(path).stem not in nations or not isinstance(data, dict):
+                              raise ValueError(f"invalid UK stats root: {path}")
+                          for authority, segments in data.items():
+                              if not check_slug(authority) or not isinstance(segments, dict) or not set(segments).issubset(segment_slugs):
+                                  raise ValueError(f"invalid UK stats authority/segments: {path}")
+                              for record in segments.values():
+                                  if not isinstance(record, dict) or not is_int(record.get("e")) or record["e"] < 0:
+                                      raise ValueError(f"invalid UK aggregate record: {path}")
+
+              if base != "br":
+                  snapshot = parsed["frontend/src/generated/indice-snapshot.json"]
+                  urls = snapshot.get("urls") if isinstance(snapshot, dict) else None
+                  if not isinstance(urls, dict) or any(not is_int(v) or v < 0 for v in urls.values()):
+                      raise ValueError("invalid generated snapshot URL counters")
 
               branch = f"indice/dados-{base}-{version}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
