@@ -61,6 +61,7 @@ jobs:
           print("PASS: YAML parses; ingest is read-only; publisher is main-only, isolated, artifact-validating, and token-scoped.")
           print("Static privilege-separation assertions passed.")
           PY
+          echo "Python runtime: $(python3 --version)"
           echo "Running adversarial ZIP validator tests..."
           python3 -m unittest discover -s tools -p 'test_validate_indice_payload.py' -v
 
