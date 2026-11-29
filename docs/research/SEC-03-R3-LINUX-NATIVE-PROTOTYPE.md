@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX CI PASS (10/10); FAILURE-INJECTION TESTS ADDED, CI PENDING  
+**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX CI PASS (12/12); READER AND TRUST-BOUNDARY GATES OPEN  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -26,7 +26,7 @@ The crate intentionally has no API that accepts an arbitrary output pathname. Th
 
 ## 3. Tests authored
 
-Ten unit tests have passed in Linux CI on commit `7e9aacff018dae9cc440b5efbeb761db105e1cab`: seven original publication/race tests plus three lock/root metadata rejection tests. The CI run [46212368407](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212368407) passed `cargo fmt --check`, all 10 tests, and Clippy with warnings denied.
+Twelve unit tests have passed in Linux CI on commit `2f25fa732bbf94f6a2d1a7b0b0039c5ab7aa7069`. The run [46212667178](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212667178) passed `cargo fmt --check`, all 12 tests, and Clippy with warnings denied. The suite includes seven original publication/race tests, three lock/root metadata rejection tests, and two deterministic commit-boundary failure tests.
 
 The test cases are:
 
@@ -37,6 +37,11 @@ The test cases are:
 5. Deterministically renames the opened `generations` directory and replaces its old name with a symlink before the publisher creates the generation. The publisher writes through the retained directory FD into the original directory object; the external symlink target remains untouched.
 6. Uses two concurrent publishers to verify nonblocking `flock` rejects the contender.
 7. Places a symlink at `current.json` and verifies atomic rename replaces the link entry rather than following it to modify the external target.
+8. Rejects a hardlinked `.publish.lock`.
+9. Rejects a lock writable by group/other.
+10. Rejects a publication root writable by group/other.
+11. Injects a pre-commit error and verifies the previous manifest remains byte-for-byte unchanged.
+12. Injects a post-rename/pre-root-fsync error and verifies `COMMIT_STATE_UNCERTAIN` while the new manifest is visible.
 
 The 10-test run above executed on the exact source commit and runner configuration recorded by GitHub Actions; it is one hosted-runner environment, not broad filesystem or crash-durability validation.
 
@@ -67,14 +72,9 @@ Workflow: `.github/workflows/sec03-linux-native.yml`
 
 It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The GitHub connector currently exposes commit status contexts but not push-triggered workflow runs/job logs. The available combined commit status for the workflow-file commit showed only a pending Vercel context; this does not establish the Rust workflow result. Do not report CI green until the exact run for the latest Rust source commit and its test/Clippy steps are independently retrieved.
 
-## 7. Failure-injection work added after the 10-test pass
+## 7. Failure-injection results
 
-Two additional deterministic failure tests have now been added to the Rust source, but their CI execution is still pending:
-
-- A pre-commit injected error after staged data is synced but before manifest rename must preserve the previous `current.json` byte-for-byte.
-- A post-rename/pre-root-fsync injected error must report `COMMIT_STATE_UNCERTAIN` while demonstrating that the new manifest is already visible and its generation exists.
-
-These are control-flow injection tests, not power-loss or filesystem fault simulation. The new source revision must pass its exact CI run before these tests count as evidence.
+Both deterministic failure-injection tests passed in run [46212667178](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212667178). They exercise application control flow only; they are not power-loss, kernel crash, storage-controller, or filesystem fault simulation.
 
 ## 8. Next gates
 
