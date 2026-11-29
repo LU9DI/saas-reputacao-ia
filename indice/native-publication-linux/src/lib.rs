@@ -604,6 +604,18 @@ mod tests {
     }
 
     #[test]
+    fn resolve_no_xdev_rejects_mountpoint_when_fixture_is_provided() {
+        let Some(root_path) = std::env::var_os("SEC03_MOUNT_TEST_ROOT") else {
+            eprintln!("SKIP: SEC03_MOUNT_TEST_ROOT is not set; privileged mount fixture unavailable");
+            return;
+        };
+        let root = root_cap(std::path::Path::new(&root_path));
+        let error = open_dir(&root.fd, "mountpoint").unwrap_err();
+        // Linux EXDEV: RESOLVE_NO_XDEV must reject crossing into the tmpfs mount.
+        assert_eq!(error.raw_os_error(), Some(18));
+    }
+
+    #[test]
     fn reader_pins_generation_from_one_manifest_read() {
         let temp = tempdir().unwrap();
         let root = root_cap(temp.path());
