@@ -1,25 +1,35 @@
 #!/usr/bin/env node
 // Exporta URLs novas de US ou UK em blocos de até 50.000.
 //   node scripts/export-urls-gsc.mjs --base=us|uk [--bloco=50000] [--out=DIR] [--baseline=REF_GIT] [--dados=DIR]
-// --baseline=origin/main compara apenas com indice/data-us ou indice/data-uk do ref.
+// --baseline=origin/main compara apenas com o dataset do país no ref.
 // Não faz rede, não publica e não envia URLs ao Google Search Console.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BASE, caminhosUS, caminhosUK, lerEstadosUS } from './lib/static-sitemaps.mjs';
+import { BASE, caminhosIndexaveis, caminhosUS, caminhosUK, lerEstadosUS } from './lib/static-sitemaps.mjs';
+import { anosPublicados, calcularRanking, podePublicar } from './lib/rankings.mjs';
 import { validarDestino } from './lib/output-dir.mjs';
 
 const CONFIG = {
+  br: { rotulo: 'Brasil', diretorio: 'data', baseline: 'indice/data', prefixo: 'urls-br' },
   us: { rotulo: 'Estados Unidos', diretorio: 'data-us', baseline: 'indice/data-us', prefixo: 'urls-us' },
   uk: { rotulo: 'Reino Unido', diretorio: 'data-uk', baseline: 'indice/data-uk', prefixo: 'urls-uk' },
 };
 
 export function caminhosDoDataset(base, dir, raiz) {
   const config = CONFIG[base];
-  if (!config) throw new Error(`--base inválida: ${base}; use us ou uk`);
+  if (!config) throw new Error(`--base inválida: ${base}; use br, us ou uk`);
   const meta = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+  if (base === 'br') {
+    const municipios = JSON.parse(readFileSync(path.join(dir, 'municipios.json'), 'utf8'));
+    const stats = {};
+    for (const arquivo of readdirSync(path.join(dir, 'stats')).filter((x) => /^[A-Z]{2}\\.json$/.test(x)).sort()) {
+      stats[arquivo.slice(0, -5)] = JSON.parse(readFileSync(path.join(dir, 'stats', arquivo), 'utf8'));
+    }
+    return caminhosIndexaveis({ meta, municipios, stats, rankings: { anosPublicados, calcularRanking, podePublicar } });
+  }
   const statsDir = path.join(dir, 'stats');
   const stats = {};
   const padrao = base === 'us' ? /^[A-Z]{2}\.json$/ : /^[a-z-]+\.json$/;
