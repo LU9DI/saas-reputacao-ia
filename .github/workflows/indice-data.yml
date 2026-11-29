@@ -129,7 +129,7 @@ jobs:
           node scripts/export-urls-gsc.mjs --base="$BASE" --baseline=origin/main --out="$RUNNER_TEMP/gsc-export" | tee "$RUNNER_TEMP/export.log"
           echo "::notice title=URLs novas ($BASE)::$(head -4 "$RUNNER_TEMP/gsc-export/RESUMO.txt" | tr '\n' ' ')"
       - name: Anexar URLs exportadas
-        if: ${{ steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
+        if: ${{ steps.context.outputs.base == 'br' || steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: urls-novas-${{ steps.context.outputs.base }}-${{ github.run_id }}-${{ github.run_attempt }}
