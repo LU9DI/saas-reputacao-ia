@@ -79,6 +79,49 @@ test('BR export loads only data and emits Brazil indexable routes', (t) => {
   assert.ok(paths.every((p) => !p.startsWith('/us') && !p.startsWith('/uk')));
 });
 
+test('first BR publication without baseline exports every current BR indexable URL', (t) => {
+  const root = tmp();
+  t.after(() => cleanup(root));
+  const data = path.join(root, 'data');
+  const output = path.join(root, '.gsc-export');
+  criarBR(data);
+  const summary = executarExportacao({
+    base: 'br', dadosDir: data, baselineDir: null, baselineLabel: '(sem baseline)',
+    outputDir: output, bloco: 2, raiz: root,
+  });
+  assert.match(summary, /URLs exportadas \\(únicas\\): 7/);
+  const names = readdirSync(output).filter((name) => name.endsWith('.txt')).sort();
+  assert.deepEqual(names, ['urls-br-001.txt', 'urls-br-002.txt', 'urls-br-003.txt', 'urls-br-004.txt']);
+  const exported = names.map((name) => readFileSync(path.join(output, name), 'utf8')).join('');
+  assert.ok(exported.includes('https://filtraai.com/indice'));
+  assert.ok(exported.includes('https://filtraai.com/indice/sp/sao-paulo/restaurants'));
+  assert.ok(!exported.includes('/us/') && !exported.includes('/uk/'));
+});
+
+test('BR export with baseline emits only newly indexable Brazil paths', (t) => {
+  const root = tmp();
+  t.after(() => cleanup(root));
+  const data = path.join(root, 'data');
+  const baseline = path.join(root, 'baseline-br');
+  const output = path.join(root, '.gsc-export');
+  criarBR(data);
+  criarBR(baseline);
+  const stats = JSON.parse(readFileSync(path.join(baseline, 'stats', 'SP.json'), 'utf8'));
+  stats['sao-paulo'].restaurants.a = 0;
+  writeFileSync(path.join(baseline, 'stats', 'SP.json'), JSON.stringify(stats));
+  const summary = executarExportacao({
+    base: 'br', dadosDir: data, baselineDir: baseline, baselineLabel: 'origin/main',
+    outputDir: output, bloco: 50000, raiz: root,
+  });
+  assert.match(summary, /URLs exportadas \\(únicas\\): 3/);
+  const exported = readFileSync(path.join(output, 'urls-br-001.txt'), 'utf8').trim().split('\\n');
+  assert.deepEqual(exported, [
+    'https://filtraai.com/indice/sp',
+    'https://filtraai.com/indice/sp/sao-paulo',
+    'https://filtraai.com/indice/sp/sao-paulo/restaurants',
+  ]);
+});
+
 test('US export loads only data-us and emits only /us routes', (t) => {
   const root = tmp();
   t.after(() => cleanup(root));
