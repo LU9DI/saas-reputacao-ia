@@ -119,6 +119,7 @@ fn validate_leaf(name: &str) -> io::Result<()> {
 /// refuses unsupported kernels or resolution behavior.
 
 /// A reader capability pinned to one immutable generation directory.
+#[derive(Debug)]
 pub struct PinnedGeneration {
     fd: OwnedFd,
     generation: String,
