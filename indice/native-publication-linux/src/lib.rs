@@ -27,7 +27,8 @@ use std::io::{self, Read, Write};
 const RESOLVE: ResolveFlags = ResolveFlags::from_bits_truncate(
     ResolveFlags::BENEATH.bits()
         | ResolveFlags::NO_SYMLINKS.bits()
-        | ResolveFlags::NO_MAGICLINKS.bits(),
+        | ResolveFlags::NO_MAGICLINKS.bits()
+        | ResolveFlags::NO_XDEV.bits(),
 );
 const PRIVATE_DIR: Mode = Mode::from_bits_truncate(0o700);
 const PRIVATE_FILE: Mode = Mode::from_bits_truncate(0o600);
@@ -63,6 +64,20 @@ fn write_exclusive(parent: &OwnedFd, name: &str, bytes: &[u8]) -> io::Result<()>
     let mut file = File::from(fd);
     file.write_all(bytes)?;
     file.sync_all()
+}
+
+fn validate_directory(fd: &OwnedFd, expected_uid: u32) -> io::Result<()> {
+    let metadata = fstat(fd).map_err(io_error)?;
+    if FileType::from_raw_mode(metadata.st_mode) != FileType::Directory
+        || metadata.st_uid != expected_uid
+        || metadata.st_mode & 0o022 != 0
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "publication directory must be owned by the root owner and not writable by group/other",
+        ));
+    }
+    Ok(())
 }
 
 fn validate_root_and_lock(root_fd: &OwnedFd, lock_fd: &OwnedFd) -> io::Result<()> {
@@ -117,6 +132,7 @@ fn validate_leaf(name: &str) -> io::Result<()> {
 pub struct PinnedGeneration {
     fd: OwnedFd,
     generation: String,
+    owner_uid: u32,
 }
 
 impl PinnedGeneration {
@@ -137,7 +153,11 @@ impl PinnedGeneration {
         )
         .map_err(io_error)?;
         let metadata = fstat(&fd).map_err(io_error)?;
-        if FileType::from_raw_mode(metadata.st_mode) != FileType::RegularFile {
+        if FileType::from_raw_mode(metadata.st_mode) != FileType::RegularFile
+            || metadata.st_uid != self.owner_uid
+            || metadata.st_nlink != 1
+            || metadata.st_mode & 0o022 != 0
+        {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "generation entry is not a regular file",
@@ -215,9 +235,13 @@ impl Root {
         )
         .map_err(io_error)?;
         let manifest_metadata = fstat(&manifest_fd).map_err(io_error)?;
+        let root_uid = fstat(&self.fd).map_err(io_error)?.st_uid;
         if FileType::from_raw_mode(manifest_metadata.st_mode) != FileType::RegularFile
             || manifest_metadata.st_size <= 0
             || manifest_metadata.st_size > 4096
+            || manifest_metadata.st_uid != root_uid
+            || manifest_metadata.st_nlink != 1
+            || manifest_metadata.st_mode & 0o022 != 0
         {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -255,10 +279,13 @@ impl Root {
         // The generation is opened relative to a pinned generations FD.
         // No later current.json lookup occurs, and no GC is implemented.
         let generations_fd = open_dir(&self.fd, GENERATIONS_NAME)?;
+        validate_directory(&generations_fd, root_uid)?;
         let generation_fd = open_dir(&generations_fd, &manifest.generation)?;
+        validate_directory(&generation_fd, root_uid)?;
         Ok(PinnedGeneration {
             fd: generation_fd,
             generation: manifest.generation,
+            owner_uid: root_uid,
         })
     }
 
@@ -319,6 +346,8 @@ impl Root {
             Err(error) => return Err(io_error(error)),
         }
         let generations_fd = open_dir(&self.fd, GENERATIONS_NAME)?;
+        let root_uid = fstat(&self.fd).map_err(io_error)?.st_uid;
+        validate_directory(&generations_fd, root_uid)?;
         // Persist creation of the generations entry when it was newly made.
         fsync(&self.fd).map_err(io_error)?;
         after_generations_open();
@@ -326,6 +355,7 @@ impl Root {
         let generation = uuid::Uuid::new_v4().to_string();
         mkdirat(&generations_fd, generation.as_str(), PRIVATE_DIR).map_err(io_error)?;
         let generation_fd = open_dir(&generations_fd, generation.as_str())?;
+        validate_directory(&generation_fd, root_uid)?;
 
         for (name, contents) in files {
             write_exclusive(&generation_fd, name, contents)?;
@@ -609,6 +639,41 @@ mod tests {
 
         let root = root_cap(temp.path());
         assert!(root.open_current_generation().is_err());
+    }
+
+    #[test]
+    fn publisher_rejects_group_writable_preexisting_generations_directory() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let temp = tempdir().unwrap();
+        fs::create_dir(temp.path().join(GENERATIONS_NAME)).unwrap();
+        fs::set_permissions(
+            temp.path().join(GENERATIONS_NAME),
+            fs::Permissions::from_mode(0o777),
+        )
+        .unwrap();
+
+        let root = root_cap(temp.path());
+        let error = root.publish(&fixture_files()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        assert!(!temp.path().join(CURRENT_NAME).exists());
+    }
+
+    #[test]
+    fn reader_rejects_hardlinked_generation_file() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        let generation = root.publish(&fixture_files()).unwrap();
+        let data_path = temp.path().join(GENERATIONS_NAME).join(&generation).join("data.txt");
+        let outside = external.path().join("outside.txt");
+        fs::write(&outside, b"external-content").unwrap();
+        fs::remove_file(&data_path).unwrap();
+        fs::hard_link(&outside, &data_path).unwrap();
+
+        let reader = root.open_current_generation().unwrap();
+        assert!(reader.read_file("data.txt").is_err());
+        assert_eq!(fs::read(&outside).unwrap(), b"external-content");
     }
 
     #[test]
