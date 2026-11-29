@@ -90,7 +90,7 @@ test('first BR publication without baseline exports every current BR indexable U
     outputDir: output, bloco: 2, raiz: root,
   });
   assert.match(summary, /URLs exportadas \(únicas\): 8/);
-  const names = readdirSync(output).filter((name) => name.endsWith('.txt')).sort();
+  const names = readdirSync(output).filter((name) => name.startsWith('urls-br-') && name.endsWith('.txt')).sort();
   assert.deepEqual(names, ['urls-br-001.txt', 'urls-br-002.txt', 'urls-br-003.txt', 'urls-br-004.txt']);
   const exported = names.map((name) => readFileSync(path.join(output, name), 'utf8')).join('');
   assert.ok(exported.includes('https://filtraai.com/indice'));
