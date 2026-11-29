@@ -86,6 +86,8 @@ class PublisherGitIntegration(unittest.TestCase):
         (d / "indice/data").mkdir(parents=True)
         (d / "indice/data/meta.json").write_text('{"old":true}\n')
         (d / "indice/data/old-stale.json").write_text("stale\n")
+        (d / "frontend/src/generated").mkdir(parents=True)
+        (d / "frontend/src/generated/indice-snapshot.json").write_text('{"old":true}\n')
         result = self.invoke("br", d)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("changed=false", self.output.read_text())
