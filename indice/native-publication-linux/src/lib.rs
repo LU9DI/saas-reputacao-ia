@@ -53,11 +53,7 @@ fn write_exclusive(parent: &OwnedFd, name: &str, bytes: &[u8]) -> io::Result<()>
     let fd = openat2(
         parent,
         name,
-        OFlags::WRONLY
-            | OFlags::CREATE
-            | OFlags::EXCL
-            | OFlags::CLOEXEC
-            | OFlags::NOFOLLOW,
+        OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL | OFlags::CLOEXEC | OFlags::NOFOLLOW,
         PRIVATE_FILE,
         RESOLVE,
     )
@@ -169,16 +165,13 @@ impl Root {
         fsync(&generations_fd).map_err(io_error)?;
 
         let manifest_temp = format!(".current.{generation}.tmp");
-        let manifest = format!(
-            "{{\"schema\":1,\"generation\":\"{generation}\"}}\n"
-        );
+        let manifest = format!("{{\"schema\":1,\"generation\":\"{generation}\"}}\n");
         write_exclusive(&self.fd, &manifest_temp, manifest.as_bytes())?;
 
         // Both names are single components relative to the same pinned root.
         // renameat atomically replaces current.json; it does not follow a
         // symlink at the destination. No unlink-then-rename gap.
-        renameat(&self.fd, manifest_temp.as_str(), &self.fd, CURRENT_NAME)
-            .map_err(io_error)?;
+        renameat(&self.fd, manifest_temp.as_str(), &self.fd, CURRENT_NAME).map_err(io_error)?;
 
         // If this fails, the rename may already be visible but durability is
         // uncertain. The caller must not blindly retry as if nothing committed.
@@ -203,8 +196,12 @@ mod tests {
     use tempfile::tempdir;
 
     fn root_cap(path: &std::path::Path) -> Root {
-        let fd = open(path, OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC, Mode::empty())
-            .expect("open trusted test root");
+        let fd = open(
+            path,
+            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+            Mode::empty(),
+        )
+        .expect("open trusted test root");
         Root::from_trusted_fd(fd).expect("openat2 trusted root capability")
     }
 
@@ -226,8 +223,13 @@ mod tests {
         assert_eq!(manifest["schema"], 1);
         assert_eq!(manifest["generation"], generation);
         assert_eq!(
-            fs::read(temp.path().join(GENERATIONS_NAME).join(generation).join("data.txt"))
-                .unwrap(),
+            fs::read(
+                temp.path()
+                    .join(GENERATIONS_NAME)
+                    .join(generation)
+                    .join("data.txt")
+            )
+            .unwrap(),
             b"synthetic-data"
         );
     }
@@ -266,7 +268,10 @@ mod tests {
             .join(generation)
             .join("data.txt")
             .exists());
-        assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
+        assert_eq!(
+            fs::read(external.path().join("sentinel")).unwrap(),
+            b"untouched"
+        );
         assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
     }
 
