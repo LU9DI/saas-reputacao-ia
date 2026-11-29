@@ -166,10 +166,27 @@ impl PinnedGeneration {
         Ok(File::from(fd))
     }
 
-    pub fn read_file(&self, name: &str) -> io::Result<Vec<u8>> {
-        let mut file = self.open_file(name)?;
+    /// Reads a file only up to the caller-supplied byte limit.
+    ///
+    /// The extra byte distinguishes an exact-limit file from an oversized one;
+    /// callers needing streaming access should use `open_file` directly.
+    pub fn read_file(&self, name: &str, max_bytes: u64) -> io::Result<Vec<u8>> {
+        if max_bytes == u64::MAX {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "read limit must be smaller than u64::MAX",
+            ));
+        }
+        let file = self.open_file(name)?;
+        let mut limited = file.take(max_bytes + 1);
         let mut contents = Vec::new();
-        file.read_to_end(&mut contents)?;
+        limited.read_to_end(&mut contents)?;
+        if contents.len() as u64 > max_bytes {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "generation file exceeds caller-supplied read limit",
+            ));
+        }
         Ok(contents)
     }
 }
@@ -604,7 +621,7 @@ mod tests {
             .unwrap();
 
         assert_eq!(reader.generation(), first_generation);
-        assert_eq!(reader.read_file("data.txt").unwrap(), b"synthetic-data");
+        assert_eq!(reader.read_file("data.txt", 1024).unwrap(), b"synthetic-data");
         let current: serde_json::Value =
             serde_json::from_slice(&fs::read(temp.path().join(CURRENT_NAME)).unwrap()).unwrap();
         assert_ne!(current["generation"], first_generation);
@@ -621,6 +638,17 @@ mod tests {
 
         let error = root.open_current_generation().unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+    }
+
+    #[test]
+    fn reader_rejects_generation_file_over_caller_limit() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        root.publish(&fixture_files()).unwrap();
+
+        let reader = root.open_current_generation().unwrap();
+        let error = reader.read_file("data.txt", 4).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
     }
 
     #[test]
@@ -690,7 +718,7 @@ mod tests {
         fs::hard_link(&outside, &data_path).unwrap();
 
         let reader = root.open_current_generation().unwrap();
-        assert!(reader.read_file("data.txt").is_err());
+        assert!(reader.read_file("data.txt", 1024).is_err());
         assert_eq!(fs::read(&outside).unwrap(), b"external-content");
     }
 
