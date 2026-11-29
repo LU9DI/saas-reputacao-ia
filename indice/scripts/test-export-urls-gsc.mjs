@@ -124,7 +124,7 @@ test('US baseline and UK baseline use the same country-specific dataset contract
   criarUK(uk);
   assert.ok(caminhosDoDataset('us', us, root).every((p) => p.startsWith('/us')));
   assert.ok(caminhosDoDataset('uk', uk, root).every((p) => p.startsWith('/uk')));
-  assert.throws(() => caminhosDoDataset('br', us, root), /--base inválida/);
+  assert.throws(() => caminhosDoDataset('invalid', us, root), /--base inválida/);
 });
 
 test('deduplicates current paths and excludes exactly the matching baseline paths', () => {
