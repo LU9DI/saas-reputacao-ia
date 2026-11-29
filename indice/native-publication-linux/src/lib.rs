@@ -166,7 +166,6 @@ struct Manifest {
 /// The caller must acquire the initial FD through a trusted supervisor/anchor.
 /// This constructor duplicates the directory identity via openat2(".") and
 /// refuses unsupported kernels or resolution behavior.
-
 pub struct Root {
     fd: OwnedFd,
 }
