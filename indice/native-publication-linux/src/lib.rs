@@ -15,7 +15,7 @@
 
 use rustix::fd::OwnedFd;
 use rustix::fs::{
-    flock, fsync, fstat, mkdirat, openat2, renameat, FileType, FlockOperation, Mode, OFlags,
+    flock, fstat, fsync, mkdirat, openat2, renameat, FileType, FlockOperation, Mode, OFlags,
     ResolveFlags,
 };
 use rustix::io::Errno;
@@ -70,9 +70,7 @@ fn validate_root_and_lock(root_fd: &OwnedFd, lock_fd: &OwnedFd) -> io::Result<()
 
     // The root must not be writable by group/other. Parent ACLs and trusted
     // supervisor provisioning remain external requirements.
-    if FileType::from_raw_mode(root.st_mode) != FileType::Directory
-        || root.st_mode & 0o022 != 0
-    {
+    if FileType::from_raw_mode(root.st_mode) != FileType::Directory || root.st_mode & 0o022 != 0 {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
             "publication root must be a directory not writable by group/other",
