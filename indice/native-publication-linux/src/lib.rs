@@ -456,8 +456,7 @@ mod tests {
             fs::read(temp.path().join(CURRENT_NAME)).unwrap(),
             previous_manifest
         );
-        let manifest: serde_json::Value =
-            serde_json::from_slice(&previous_manifest).unwrap();
+        let manifest: serde_json::Value = serde_json::from_slice(&previous_manifest).unwrap();
         assert_eq!(manifest["generation"], first_generation);
     }
 
