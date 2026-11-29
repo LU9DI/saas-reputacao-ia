@@ -65,6 +65,32 @@ jobs:
           echo "PASS: distinct unprivileged identity cannot write, rename, or remove the root under root-owned 0700 anchor/root"
           echo "NOTE: this verifies Unix DAC mode/ownership separation, not deployment-specific POSIX ACL entries."
 
+      - name: Parent-boundary negative control
+        shell: bash
+        run: |
+          set -euo pipefail
+          anchor="$(mktemp -d /tmp/sec03-parent-negative.XXXXXX)"
+          cleanup() {
+            sudo rm -rf "$anchor"
+          }
+          trap cleanup EXIT
+          sudo chown root:root "$anchor"
+          sudo chmod 0733 "$anchor"
+          sudo mkdir "$anchor/publication"
+          sudo chown root:root "$anchor/publication"
+          sudo chmod 0700 "$anchor/publication"
+
+          # A private child directory is not enough if its parent allows an
+          # untrusted identity to rename entries. This is an expected negative
+          # control: the move should succeed, proving why the parent must be
+          # protected independently of the child's mode.
+          if ! sudo -u nobody -- mv "$anchor/publication" "$anchor/moved" 2>/dev/null; then
+            echo "FAIL: expected the writable-parent negative control to permit rename"
+            exit 1
+          fi
+          sudo test -d "$anchor/moved"
+          echo "CONFIRMED: nobody renamed a root-owned 0700 child through a 0733 parent; protecting the parent is mandatory."
+
       - name: RESOLVE_NO_XDEV mount-boundary test
         shell: bash
         run: |
