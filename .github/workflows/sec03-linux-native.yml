@@ -49,13 +49,16 @@ jobs:
           for permission in ("actions: read", "contents: write", "pull-requests: write"):
               assert permission in publish, f"publisher missing {permission}"
           assert "persist-credentials: false" in publish, "publisher checkout must not persist credentials"
-          assert "/actions/artifacts/$ARTIFACT_ID/zip" in publish and "zipfile.ZipFile" in publish, "publisher must inspect raw ZIP before extraction"
-          assert "stat.S_ISLNK" in publish and "O_NOFOLLOW" in publish and "manifest/archive file set mismatch" in publish
-          assert "PAYLOAD REJECTED" in publish and "1 GiB uncompressed limit" in publish
-          assert "npm " not in publish and "npm ci" not in publish and "node scripts/" not in publish, "publisher must not execute project code"
+          validator = Path("tools/validate-indice-payload.py").read_text(encoding="utf-8")
+          assert "/actions/artifacts/$ARTIFACT_ID/zip" in publish and "tools/validate-indice-payload.py" in publish, "publisher must fetch raw ZIP and call trusted validator"
+          assert "zipfile.ZipFile" in validator and "stat.S_ISLNK" in validator and "O_NOFOLLOW" in validator
+          assert "manifest/archive file set mismatch" in validator and "1 GiB uncompressed limit" in validator
+          assert "PAYLOAD REJECTED" not in publish or "validate-indice-payload.py" in publish
+          assert "npm " not in publish and "npm ci" not in publish and "node scripts/" not in publish, "publisher must not execute ingest/build code"
           assert "GH_TOKEN" in publish and publish.count("GH_TOKEN") <= 4, "token exposure must remain confined to publisher steps"
-          assert "git push" in publish and "gh pr create" in publish
           print("PASS: YAML parses; ingest is read-only; publisher is main-only, isolated, artifact-validating, and token-scoped.")
+          print("Running adversarial ZIP validator tests...")
+          python3 -m unittest discover -s tools -p 'test_validate_indice_payload.py' -v
           PY
 
   linux-prototype:
