@@ -1,0 +1,37 @@
+name: SEC-03 Linux native publication prototype
+
+on:
+  push:
+    branches:
+      - research/sec-03-immutable-publication
+    paths:
+      - 'indice/native-publication-linux/**'
+      - '.github/workflows/sec03-linux-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Record kernel and filesystem
+        run: |
+          uname -a
+          findmnt -T "$GITHUB_WORKSPACE" -o TARGET,FSTYPE,OPTIONS
+      - name: Formatting
+        run: cargo fmt --manifest-path indice/native-publication-linux/Cargo.toml -- --check
+      - name: Tests
+        run: cargo test --manifest-path indice/native-publication-linux/Cargo.toml --all-targets -- --nocapture
+      - name: Clippy
+        run: cargo clippy --manifest-path indice/native-publication-linux/Cargo.toml --all-targets -- -D warnings
