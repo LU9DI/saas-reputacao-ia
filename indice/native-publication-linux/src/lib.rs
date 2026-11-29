@@ -606,7 +606,9 @@ mod tests {
     #[test]
     fn resolve_no_xdev_rejects_mountpoint_when_fixture_is_provided() {
         let Some(root_path) = std::env::var_os("SEC03_MOUNT_TEST_ROOT") else {
-            eprintln!("SKIP: SEC03_MOUNT_TEST_ROOT is not set; privileged mount fixture unavailable");
+            eprintln!(
+                "SKIP: SEC03_MOUNT_TEST_ROOT is not set; privileged mount fixture unavailable"
+            );
             return;
         };
         let root = root_cap(std::path::Path::new(&root_path));
