@@ -15,7 +15,8 @@
 
 use rustix::fd::OwnedFd;
 use rustix::fs::{
-    flock, fsync, fstat, mkdirat, openat2, renameat, FileType, FlockOperation, Mode, OFlags,\n    ResolveFlags,
+    flock, fsync, fstat, mkdirat, openat2, renameat, FileType, FlockOperation, Mode, OFlags,
+    ResolveFlags,
 };
 use rustix::io::Errno;
 use std::collections::BTreeMap;
