@@ -46,7 +46,9 @@ jobs:
           assert "GH_TOKEN" not in ingest and "github.token" not in ingest, "ingest must not receive a token explicitly"
           assert "npm ci && npm test" in ingest and "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" in ingest
           assert "retention-days: 1" in ingest and "github.run_attempt" in ingest, "payload must be run/attempt scoped and short-lived"
+          assert "artifact_digest: ${{ steps.payload.outputs.artifact-digest }}" in ingest, "publisher must receive upload-artifact digest"
           assert "needs: ingest" in publish, "publisher must depend on ingest"
+          assert "EXPECTED_DIGEST" in publish and "sha256sum --check --status" in publish, "publisher must verify archive digest before parsing"
           assert "if: github.ref == 'refs/heads/main'" in publish, "publisher must only run from the trusted default branch"
           for permission in ("actions: read", "contents: write", "pull-requests: write"):
               assert permission in publish, f"publisher missing {permission}"
