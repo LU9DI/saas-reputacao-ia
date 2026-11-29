@@ -61,3 +61,15 @@ R3's secure boundary must cover all five output publishers in section 1, not jus
 **Not established:** no external deletion/write has yet been reproduced for the sitemap, ingest, or GSC scripts in this inventory. No production data loss or exploitation is claimed.
 
 **SEC-03 remains OPEN.** No production code, workflow, `main`, PR, deployment, GSC, or IndexNow was changed by this inventory.
+
+
+## 6. Current execution topology (from repository workflows and deployment notes)
+
+- `.github/workflows/indice-data.yml` runs the BR/US/UK ingestion job on `ubuntu-latest`. It runs the relevant Node ingestion script in the checkout, stages `indice/data*` and the frontend snapshot, creates a dataset branch, pushes it, and opens a PR. The workflow is an ephemeral GitHub-hosted runner; it is not a persistent multi-user publication server.
+- `.github/workflows/indice-sitemaps-kv.yml` also runs on `ubuntu-latest`. It builds the sitemap output under `$RUNNER_TEMP/sm`, and only writes to Cloudflare KV when the manually supplied `dry_run` input is false (default true).
+- `.github/workflows/indice-ci.yml` runs the main build/test job on Ubuntu and the output-path regression suite on Ubuntu and Windows. The Windows matrix is test coverage, not evidence that Windows is a production publisher platform.
+- `indice/DEPLOY.md` describes the runtime Index as a separate Node service on Render, while ingestion is performed by the GitHub Actions workflow and reviewed through a PR.
+
+**Implication:** Linux is the first implementation target for the current production publication path. Windows still needs correct regression behavior for scripts developers may run there, but a Windows native publisher backend is not a prerequisite for the current GitHub Actions production writer if the application explicitly refuses secure-publication mode on Windows. Do not silently run the legacy pathname publisher on Windows while claiming the hostile-writer guarantee.
+
+**Important boundary:** GitHub-hosted runner isolation reduces persistence and cross-job exposure, but it does not isolate workflow steps from one another. A process executing with the same runner identity and workspace permissions can directly alter the checkout/output and is outside what a helper can defend against. The workflow must therefore treat all code executed in the publication job as trusted; untrusted build/test/plugin code must not share that privileged job. This is a deployment trust assumption, not a property established by the filesystem helper.
