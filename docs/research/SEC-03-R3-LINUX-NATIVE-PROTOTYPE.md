@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (23/23); SEPARATE-IDENTITY DAC + TMPFS MOUNT-CROSSING TESTS PASS; DEPLOYMENT ACL/SUPERVISOR AND PORTABILITY GATES OPEN  
+**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (23/23); SEPARATE-IDENTITY DAC, WRITABLE-PARENT NEGATIVE CONTROL, AND TMPFS MOUNT-CROSSING TESTS PASS; DEPLOYMENT ACL/SUPERVISOR AND PORTABILITY GATES OPEN  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -89,10 +89,13 @@ The current suite contains 23 tests: publisher race/lock/root checks, manifest p
 
 ## 9. OS-boundary checks and remaining gates
 
-Run [46214561219](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214561219) includes two new adversarial environment checks:
+Run [46214686126](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214686126) includes three adversarial environment checks:
 
 - **Separate identity / protected parent:** the workflow creates a root-owned `0700` anchor and publication directory, then runs write, rename, and remove attempts as `nobody`. All attempts are denied and the publication directory remains present. This demonstrates Unix DAC ownership/mode separation and protected-parent behavior in the hosted runner. It is not a test of deployment-specific POSIX ACL entries, service-account provisioning, or the real supervisor.
+- **Writable-parent negative control:** the workflow deliberately creates a root-owned `0733` parent containing a root-owned `0700` publication directory. The `nobody` identity successfully renames the child through the writable parent. This is an expected negative control, not a regression: it experimentally demonstrates that protecting the child/root alone is insufficient. The parent must independently deny untrusted write/delete/rename rights.
 - **Mount crossing:** the workflow successfully mounts a small tmpfs at `mountpoint` under a temporary root, then opens it through `openat2` using the shared `RESOLVE_NO_XDEV` policy. The operation fails with `EXDEV`, as required. This is a real mount-boundary test on the runner, not broad filesystem coverage.
+
+The exact run passed formatting, 23/23 unit tests, the separate-identity check, the writable-parent negative control, the tmpfs mount test, and Clippy with warnings denied. The current source tested was commit `e916874c69b77da7a59342c17981957a2637441e`; the CI workflow including the negative control was tested from workflow commit `3600a6064c57408ae1919583ffdb7c23e09c2a73`.
 
 Remaining gates:
 
