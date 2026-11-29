@@ -57,7 +57,7 @@ class PublisherGitIntegration(unittest.TestCase):
         return d
 
     def invoke(self, base, payload, branch="indice/dados-test-1-1"):
-        return run([str(HELPER), base, str(payload), branch], self.repo,
+        return run(["bash", str(HELPER), base, str(payload), branch], self.repo,
                    {"GITHUB_OUTPUT": str(self.output)}, check=False)
 
     def reset_to_main(self):
