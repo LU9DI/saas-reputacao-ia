@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Exporta URLs novas de US ou UK em blocos de até 50.000.
-//   node scripts/export-urls-gsc.mjs --base=us|uk [--bloco=50000] [--out=DIR] [--baseline=REF_GIT] [--dados=DIR]
+// Exporta URLs novas de BR, US ou UK em blocos de até 50.000.
+//   node scripts/export-urls-gsc.mjs --base=br|us|uk [--bloco=50000] [--out=DIR] [--baseline=REF_GIT] [--dados=DIR]
 // --baseline=origin/main compara apenas com o dataset do país no ref.
 // Não faz rede, não publica e não envia URLs ao Google Search Console.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ export function caminhosDoDataset(base, dir, raiz) {
   if (base === 'br') {
     const municipios = JSON.parse(readFileSync(path.join(dir, 'municipios.json'), 'utf8'));
     const stats = {};
-    for (const arquivo of readdirSync(path.join(dir, 'stats')).filter((x) => /^[A-Z]{2}\\.json$/.test(x)).sort()) {
+    for (const arquivo of readdirSync(path.join(dir, 'stats')).filter((x) => /^[A-Z]{2}\.json$/.test(x)).sort()) {
       stats[arquivo.slice(0, -5)] = JSON.parse(readFileSync(path.join(dir, 'stats', arquivo), 'utf8'));
     }
     return caminhosIndexaveis({ meta, municipios, stats, rankings: { anosPublicados, calcularRanking, podePublicar } });
@@ -53,7 +53,7 @@ export function filtrarCaminhosNovos(caminhosAtuais, caminhosBaseline = []) {
 
 export function montarArquivosExportacao({ base, caminhos, bloco = 50000 }) {
   const config = CONFIG[base];
-  if (!config) throw new Error(`--base inválida: ${base}; use us ou uk`);
+  if (!config) throw new Error(`--base inválida: ${base}; use br, us ou uk`);
   if (!Number.isInteger(bloco) || bloco < 1 || bloco > 50000) throw new Error('--bloco deve estar entre 1 e 50000');
   const urls = caminhos.map((p) => `${BASE}${p}`);
   const arquivos = [];
