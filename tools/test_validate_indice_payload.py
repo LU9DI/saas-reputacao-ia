@@ -127,14 +127,14 @@ class ValidateIndicePayloadTests(unittest.TestCase):
 
     def test_rejects_symlink_entry(self):
         files = _payload("br")
-        info = zipfile.ZipInfo("indice/data/stats/GO.json")
+        info = zipfile.ZipInfo("indice/data/stats/CA.json")
         info.create_system = 3
         info.external_attr = (stat.S_IFLNK | 0o777) << 16
         self._reject("br", files, extra_entries=((info, b"../../outside"),))
 
     def test_rejects_executable_entry(self):
         files = _payload("br")
-        info = zipfile.ZipInfo("indice/data/stats/GO.json")
+        info = zipfile.ZipInfo("indice/data/stats/CA.json")
         info.create_system = 3
         info.external_attr = (stat.S_IFREG | 0o755) << 16
         self._reject("br", files, extra_entries=((info, files["indice/data/stats/GO.json"]),))
