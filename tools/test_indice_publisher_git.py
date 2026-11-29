@@ -32,8 +32,14 @@ class PublisherGitIntegration(unittest.TestCase):
             p.mkdir(parents=True)
             (p / "meta.json").write_text('{"old":true}\n')
             (p / "old-stale.json").write_text("stale\n")
+        (self.repo / "frontend/scripts").mkdir(parents=True)
+        (self.repo / "frontend/scripts/sync-indice-snapshot.mjs").write_text(
+            'import { mkdirSync, writeFileSync } from "node:fs";\n'
+            'mkdirSync("frontend/src/generated", { recursive: true });\n'
+            'writeFileSync("frontend/src/generated/indice-snapshot.json", \'{"trusted":true}\\n\');\n'
+        )
         (self.repo / "frontend/src/generated").mkdir(parents=True)
-        (self.repo / "frontend/src/generated/indice-snapshot.json").write_text('{"old":true}\n')
+        (self.repo / "frontend/src/generated/indice-snapshot.json").write_text('{"trusted":true}\n')
         (self.repo / "README.md").write_text("keep\n")
         run(["git", "add", "-A"], self.repo)
         run(["git", "commit", "-qm", "fixture base"], self.repo)
@@ -48,8 +54,6 @@ class PublisherGitIntegration(unittest.TestCase):
         target = {"br":"indice/data", "us":"indice/data-us", "uk":"indice/data-uk"}[base]
         (d / target).mkdir(parents=True)
         (d / target / "meta.json").write_text(f'{{"version":"{version}"}}\n')
-        (d / "frontend/src/generated").mkdir(parents=True)
-        (d / "frontend/src/generated/indice-snapshot.json").write_text('{"urls":{}}\n')
         # An unexpected extra file is intentionally ignored by the apply helper.
         (d / "outside").mkdir()
         (d / "outside/evil.txt").write_text("not staged\n")
@@ -73,12 +77,11 @@ class PublisherGitIntegration(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.output.read_text().strip().splitlines()[-1], "changed=true")
                 staged = run(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], self.repo).stdout.splitlines()
-                allowed = {target}
-                allowed.add("frontend/src/generated/indice-snapshot.json")
+                allowed = {target, "frontend/src/generated/indice-snapshot.json"}
                 self.assertTrue(staged)
                 self.assertTrue(all(any(p == a or p.startswith(a + "/") for a in allowed) for p in staged), staged)
                 self.assertFalse((self.repo / target / "old-stale.json").exists())
-                self.assertEqual((self.repo / "frontend/src/generated/indice-snapshot.json").read_text(), '{"urls":{}}\n')
+                self.assertEqual((self.repo / "frontend/src/generated/indice-snapshot.json").read_text(), '{"trusted":true}\n')
                 self.assertFalse((self.repo / "outside/evil.txt").exists())
 
     def test_noop_does_not_create_branch_or_commit(self):
@@ -86,8 +89,6 @@ class PublisherGitIntegration(unittest.TestCase):
         (d / "indice/data").mkdir(parents=True)
         (d / "indice/data/meta.json").write_text('{"old":true}\n')
         (d / "indice/data/old-stale.json").write_text("stale\n")
-        (d / "frontend/src/generated").mkdir(parents=True)
-        (d / "frontend/src/generated/indice-snapshot.json").write_text('{"old":true}\n')
         result = self.invoke("br", d)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("changed=false", self.output.read_text())
