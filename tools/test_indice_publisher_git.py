@@ -48,9 +48,8 @@ class PublisherGitIntegration(unittest.TestCase):
         target = {"br":"indice/data", "us":"indice/data-us", "uk":"indice/data-uk"}[base]
         (d / target).mkdir(parents=True)
         (d / target / "meta.json").write_text(f'{{"version":"{version}"}}\n')
-        if base != "br":
-            (d / "frontend/src/generated").mkdir(parents=True)
-            (d / "frontend/src/generated/indice-snapshot.json").write_text('{"urls":{}}\n')
+        (d / "frontend/src/generated").mkdir(parents=True)
+        (d / "frontend/src/generated/indice-snapshot.json").write_text('{"urls":{}}\n')
         # An unexpected extra file is intentionally ignored by the apply helper.
         (d / "outside").mkdir()
         (d / "outside/evil.txt").write_text("not staged\n")
@@ -75,11 +74,11 @@ class PublisherGitIntegration(unittest.TestCase):
                 self.assertEqual(self.output.read_text().strip().splitlines()[-1], "changed=true")
                 staged = run(["git", "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], self.repo).stdout.splitlines()
                 allowed = {target}
-                if base != "br":
-                    allowed.add("frontend/src/generated/indice-snapshot.json")
+                allowed.add("frontend/src/generated/indice-snapshot.json")
                 self.assertTrue(staged)
                 self.assertTrue(all(any(p == a or p.startswith(a + "/") for a in allowed) for p in staged), staged)
                 self.assertFalse((self.repo / target / "old-stale.json").exists())
+                self.assertEqual((self.repo / "frontend/src/generated/indice-snapshot.json").read_text(), '{"urls":{}}\n')
                 self.assertFalse((self.repo / "outside/evil.txt").exists())
 
     def test_noop_does_not_create_branch_or_commit(self):
