@@ -21,8 +21,8 @@ case "$BASE" in
 esac
 # Never accept a dirty publisher checkout: otherwise unrelated changes could
 # accidentally be included in the publication commit.
-if ! git diff --quiet || ! git diff --cached --quiet; then
-  echo "publisher checkout is not clean" >&2
+if [[ -n "$(git status --porcelain --untracked-files=all --ignored=matching)" ]]; then
+  echo "publisher checkout is not clean (tracked, untracked, or ignored paths present)" >&2
   exit 3
 fi
 # Replace only the selected dataset; git rm removes stale tracked files.
