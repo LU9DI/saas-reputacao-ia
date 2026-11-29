@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -28,6 +29,13 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _reject_constant(value: str) -> None:
     raise ValueError(f"non-finite JSON constant rejected: {value}")
+
+
+def _parse_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"non-finite JSON number rejected: {value}")
+    return number
 
 
 def _allowed(base: str, path: str) -> bool:
@@ -62,6 +70,7 @@ def _parse_json(path: Path) -> Any:
         path.read_text(encoding="utf-8"),
         object_pairs_hook=_unique_object,
         parse_constant=_reject_constant,
+        parse_float=_parse_float,
     )
 
 
@@ -171,11 +180,7 @@ def _validate_semantics(base: str, extracted: Path, records: dict[str, dict[str,
                         raise ValueError(f"invalid US stats county/segments: {path}")
                     for record in segments_data.values():
                         value = record.get("e") if isinstance(record, dict) else "invalid"
-                        if value is not None and (
-                            not isinstance(value, (int, float))
-                            or isinstance(value, bool)
-                            or value < 0
-                        ):
+                        if value is not None and (not _is_int(value) or value < 0):
                             raise ValueError(f"invalid US aggregate record: {path}")
     else:
         nations = {"england", "scotland", "wales", "northern-ireland"}
@@ -287,10 +292,12 @@ def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str,
                 archive.read(file_infos["manifest.json"]),
                 object_pairs_hook=_unique_object,
                 parse_constant=_reject_constant,
+                parse_float=_parse_float,
             )
             if (
                 not isinstance(manifest, dict)
                 or set(manifest) != {"schema", "base", "files"}
+                or not _is_int(manifest["schema"])
                 or manifest["schema"] != 1
                 or manifest["base"] != base
                 or not isinstance(manifest["files"], list)
