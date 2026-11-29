@@ -120,6 +120,16 @@ pub struct Root {
     fd: OwnedFd,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FailurePoint {
+    BeforeManifestRename,
+    AfterManifestRenameBeforeRootSync,
+}
+
+fn injected_failure(point: FailurePoint) -> io::Error {
+    io::Error::other(format!("INJECTED_FAILURE: {point:?}"))
+}
+
 impl Root {
     pub fn from_trusted_fd(trusted_fd: OwnedFd) -> io::Result<Self> {
         let fd = openat2(
@@ -142,6 +152,18 @@ impl Root {
         &self,
         files: &BTreeMap<String, Vec<u8>>,
         after_generations_open: F,
+    ) -> io::Result<String>
+    where
+        F: FnOnce(),
+    {
+        self.publish_with_failure_hook(files, after_generations_open, None)
+    }
+
+    fn publish_with_failure_hook<F>(
+        &self,
+        files: &BTreeMap<String, Vec<u8>>,
+        after_generations_open: F,
+        fail_at: Option<FailurePoint>,
     ) -> io::Result<String>
     where
         F: FnOnce(),
@@ -199,10 +221,24 @@ impl Root {
         let manifest = format!("{{\"schema\":1,\"generation\":\"{generation}\"}}\n");
         write_exclusive(&self.fd, &manifest_temp, manifest.as_bytes())?;
 
+        // Inject a deterministic pre-commit error after all staged data is
+        // durable but before the atomic manifest switch.
+        if fail_at == Some(FailurePoint::BeforeManifestRename) {
+            return Err(injected_failure(FailurePoint::BeforeManifestRename));
+        }
+
         // Both names are single components relative to the same pinned root.
         // renameat atomically replaces current.json; it does not follow a
         // symlink at the destination. No unlink-then-rename gap.
         renameat(&self.fd, manifest_temp.as_str(), &self.fd, CURRENT_NAME).map_err(io_error)?;
+
+        // Simulate the uncertain durability boundary: the new manifest is
+        // already visible, but the root directory fsync has not been confirmed.
+        if fail_at == Some(FailurePoint::AfterManifestRenameBeforeRootSync) {
+            return Err(io::Error::other(
+                "COMMIT_STATE_UNCERTAIN: injected failure after manifest rename and before root fsync",
+            ));
+        }
 
         // If this fails, the rename may already be visible but durability is
         // uncertain. The caller must not blindly retry as if nothing committed.
@@ -397,6 +433,57 @@ mod tests {
         let error = root.publish(&fixture_files()).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
         assert!(!temp.path().join(CURRENT_NAME).exists());
+    }
+
+    #[test]
+    fn pre_commit_failure_preserves_previous_manifest() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        let first_generation = root.publish(&fixture_files()).unwrap();
+        let previous_manifest = fs::read(temp.path().join(CURRENT_NAME)).unwrap();
+
+        let error = root
+            .publish_with_failure_hook(
+                &fixture_files(),
+                || {},
+                Some(FailurePoint::BeforeManifestRename),
+            )
+            .unwrap_err();
+
+        assert_eq!(error.kind(), io::ErrorKind::Other);
+        assert!(error.to_string().contains("INJECTED_FAILURE"));
+        assert_eq!(
+            fs::read(temp.path().join(CURRENT_NAME)).unwrap(),
+            previous_manifest
+        );
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&previous_manifest).unwrap();
+        assert_eq!(manifest["generation"], first_generation);
+    }
+
+    #[test]
+    fn post_rename_failure_reports_uncertain_commit_and_new_manifest_is_visible() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+
+        let error = root
+            .publish_with_failure_hook(
+                &fixture_files(),
+                || {},
+                Some(FailurePoint::AfterManifestRenameBeforeRootSync),
+            )
+            .unwrap_err();
+
+        assert!(error.to_string().contains("COMMIT_STATE_UNCERTAIN"));
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(temp.path().join(CURRENT_NAME)).unwrap()).unwrap();
+        let generation = manifest["generation"].as_str().unwrap();
+        assert!(temp
+            .path()
+            .join(GENERATIONS_NAME)
+            .join(generation)
+            .join("data.txt")
+            .exists());
     }
 
     #[test]
