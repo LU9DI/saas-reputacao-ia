@@ -34,7 +34,6 @@ def _payload(base):
             "indice/data/stats/GO.json": _json({
                 "goiania": {"restaurantes": {"a": 20, "sub": {}}},
             }),
-            "frontend/src/generated/indice-snapshot.json": _json(snapshot),
         }
     if base == "us":
         return {
@@ -134,6 +133,11 @@ class ValidateIndicePayloadTests(unittest.TestCase):
     def test_rejects_unexpected_data_file(self):
         files = _payload("br")
         files["indice/data/extra.json"] = b"{}"
+        self._reject("br", files)
+
+    def test_rejects_generated_snapshot_in_untrusted_payload(self):
+        files = _payload("br")
+        files["frontend/src/generated/indice-snapshot.json"] = _json({"urls": {"total": 999999}})
         self._reject("br", files)
 
     def test_rejects_symlink_entry(self):
