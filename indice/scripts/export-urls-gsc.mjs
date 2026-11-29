@@ -104,19 +104,15 @@ function main() {
   const dadosDir = path.resolve(args.dados || path.join(raiz, config.diretorio));
   let baselineDir = null;
   let tmp = null;
-  if (args.baseline) {
-    tmp = mkdtempSync(path.join(os.tmpdir(), 'gsc-base-'));
-    try {
+  try {
+    if (args.baseline) {
+      tmp = mkdtempSync(path.join(os.tmpdir(), 'gsc-base-'));
       const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: raiz }).toString().trim();
       const tar = execFileSync('git', ['archive', args.baseline, config.baseline], { cwd: repo, maxBuffer: 1 << 30 });
       execFileSync('tar', ['-x', '-C', tmp], { input: tar });
       baselineDir = path.join(tmp, config.baseline);
       if (!existsSync(path.join(baselineDir, 'meta.json'))) throw new Error(`baseline ${args.baseline} não contém ${config.baseline}`);
-    } finally {
-      // A extração precisa permanecer disponível até a comparação; limpeza ocorre abaixo.
     }
-  }
-  try {
     const resumo = executarExportacao({ base, dadosDir, baselineDir, outputDir, bloco, raiz });
     console.log(resumo);
   } finally {
