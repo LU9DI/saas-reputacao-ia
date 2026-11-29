@@ -57,9 +57,10 @@ jobs:
           assert "npm " not in publish and "npm ci" not in publish and "node scripts/" not in publish, "publisher must not execute ingest/build code"
           assert "GH_TOKEN" in publish and publish.count("GH_TOKEN") <= 4, "token exposure must remain confined to publisher steps"
           print("PASS: YAML parses; ingest is read-only; publisher is main-only, isolated, artifact-validating, and token-scoped.")
-          print("Running adversarial ZIP validator tests...")
-          python3 -m unittest discover -s tools -p 'test_validate_indice_payload.py' -v
+          print("Static privilege-separation assertions passed.")
           PY
+          echo "Running adversarial ZIP validator tests..."
+          python3 -m unittest discover -s tools -p 'test_validate_indice_payload.py' -v
 
   linux-prototype:
     runs-on: ubuntu-latest
