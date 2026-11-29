@@ -222,10 +222,15 @@ def _validate_semantics(base: str, extracted: Path, records: dict[str, dict[str,
 
 def _read_limited(stream: Any, limit: int) -> bytes:
     """Read at most limit+1 bytes so declared ZIP sizes cannot bypass the cap."""
-    data = stream.read(limit + 1)
-    if len(data) > limit or stream.read(1):
+    data = bytearray()
+    while len(data) <= limit:
+        chunk = stream.read(min(64 * 1024, limit + 1 - len(data)))
+        if not chunk:
+            break
+        data.extend(chunk)
+    if len(data) > limit:
         raise ValueError("manifest exceeds 2 MiB actual decompressed limit")
-    return data
+    return bytes(data)
 
 def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str, str]:
     if base not in {"br", "us", "uk"}:
