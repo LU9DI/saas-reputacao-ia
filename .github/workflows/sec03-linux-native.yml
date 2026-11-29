@@ -49,6 +49,7 @@ jobs:
           assert "artifact_digest: ${{ steps.payload.outputs.artifact-digest }}" in ingest, "publisher must receive upload-artifact digest"
           assert "needs: ingest" in publish, "publisher must depend on ingest"
           assert "EXPECTED_DIGEST" in publish and "sha256sum --check --status" in publish, "publisher must verify archive digest before parsing"
+          assert "--max-filesize 1073741824" in publish and "artifact ZIP exceeds 1 GiB limit" in validator, "archive size must be bounded before parsing"
           assert "if: github.ref == 'refs/heads/main'" in publish, "publisher must only run from the trusted default branch"
           for permission in ("actions: read", "contents: write", "pull-requests: write"):
               assert permission in publish, f"publisher missing {permission}"
