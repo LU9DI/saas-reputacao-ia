@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** IMPLEMENTED AS AN ISOLATED RESEARCH PROTOTYPE — CI NOT YET VERIFIED  
+**Status:** IMPLEMENTED AS AN ISOLATED RESEARCH PROTOTYPE — CI EXECUTION NOT YET CONFIRMED  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -26,13 +26,19 @@ The crate intentionally has no API that accepts an arbitrary output pathname. Th
 
 ## 3. Tests authored
 
+Seven unit tests are currently authored:
+
 1. Publishes a generation and checks the manifest and file contents.
 2. Rejects empty generations and traversal filenames.
-3. Rejects a symlinked `generations` directory without touching its external target.
-4. Deterministically renames the opened `generations` directory and replaces its old name with a symlink before the publisher creates the generation. The publisher writes through the retained directory FD into the original directory object; the external symlink target remains untouched.
-5. Places a symlink at `current.json` and verifies atomic rename replaces the link entry rather than following it to modify the external target.
+3. Pins the root FD, then renames the root pathname and replaces it with a symlink; publication remains in the original directory object.
+4. Rejects a symlinked `generations` directory without touching its external target.
+5. Deterministically renames the opened `generations` directory and replaces its old name with a symlink before the publisher creates the generation. The publisher writes through the retained directory FD into the original directory object; the external symlink target remains untouched.
+6. Uses two concurrent publishers to verify nonblocking `flock` rejects the contender.
+7. Places a symlink at `current.json` and verifies atomic rename replaces the link entry rather than following it to modify the external target.
 
 These are unit-test designs in the committed source. They must not be reported as executed until the GitHub Actions run is observed and its exact SHA and logs are checked.
+
+The implementation also syncs the root directory after first creating the `generations` entry. A persistent lock inode is used with `flock`, so a crashed process releases kernel lock ownership without leaving a stale lock state; the lock file itself is intentionally retained.
 
 ## 4. Threat-model boundary — non-negotiable
 
@@ -55,7 +61,7 @@ The current prototype does not inspect or prove ACLs, ownership, mount options, 
 
 Workflow: `.github/workflows/sec03-linux-native.yml`
 
-It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. Results remain pending until the run is independently retrieved.
+It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The GitHub connector currently exposes commit status contexts but not push-triggered workflow runs/job logs. The available combined commit status for the workflow-file commit showed only a pending Vercel context; this does not establish the Rust workflow result. Do not report CI green until the exact run for the latest Rust source commit and its test/Clippy steps are independently retrieved.
 
 ## 7. Next gates
 
