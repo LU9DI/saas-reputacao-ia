@@ -101,7 +101,9 @@ jobs:
         env:
           BASE: ${{ steps.context.outputs.base }}
           COMP: ${{ github.event.inputs.competencia }}
-          INDICE_RFB_SHARE_TOKEN: ${{ secrets.INDICE_RFB_SHARE_TOKEN }}
+          # O código de branches de pesquisa não recebe o segredo. Só a ingestão BR
+          # executada a partir de main (código confiável) pode acessar o token WebDAV.
+          INDICE_RFB_SHARE_TOKEN: ${{ github.ref == 'refs/heads/main' && steps.context.outputs.base == 'br' && secrets.INDICE_RFB_SHARE_TOKEN || '' }}
         shell: bash
         run: |
           set -uo pipefail
