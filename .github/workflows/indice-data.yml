@@ -127,7 +127,9 @@ jobs:
         working-directory: indice
         env:
           BASE: ${{ steps.context.outputs.base }}
+          TMPDIR: ${{ runner.temp }}
         run: |
+          set -euo pipefail
           node scripts/export-urls-gsc.mjs --base="$BASE" --baseline=origin/main --out="$RUNNER_TEMP/gsc-export" | tee "$RUNNER_TEMP/export.log"
           echo "::notice title=URLs novas ($BASE)::$(head -4 "$RUNNER_TEMP/gsc-export/RESUMO.txt" | tr '\n' ' ')"
       - name: Anexar URLs exportadas

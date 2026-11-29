@@ -63,6 +63,13 @@ class IndiceWorkflowContractTests(unittest.TestCase):
         self.assertRegex(publish, r"(?m)^\s*if:\s*github\.ref == 'refs/heads/main'\s*$")
         self.assertRegex(publish, r"(?m)^\s*needs:\s*ingest\s*$")
 
+    def test_url_export_uses_runner_temp_and_fails_on_pipeline_errors(self):
+        block = step_block(self.source, "Exportar URLs novas (blocos de 50 mil)")
+        self.assertIn("TMPDIR: ${{ runner.temp }}", block)
+        self.assertRegex(block, r"(?m)^\s*set -euo pipefail\s*$")
+        self.assertIn('--out="$RUNNER_TEMP/gsc-export"', block)
+        self.assertIn('tee "$RUNNER_TEMP/export.log"', block)
+
 
 if __name__ == "__main__":
     unittest.main()
