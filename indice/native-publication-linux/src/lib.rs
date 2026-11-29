@@ -15,7 +15,7 @@
 
 use rustix::fd::OwnedFd;
 use rustix::fs::{
-    flock, fsync, mkdirat, openat2, renameat, FlockOperation, Mode, OFlags, ResolveFlags,
+    flock, fsync, fstat, mkdirat, openat2, renameat, FileType, FlockOperation, Mode, OFlags,\n    ResolveFlags,
 };
 use rustix::io::Errno;
 use std::collections::BTreeMap;
@@ -61,6 +61,37 @@ fn write_exclusive(parent: &OwnedFd, name: &str, bytes: &[u8]) -> io::Result<()>
     let mut file = File::from(fd);
     file.write_all(bytes)?;
     file.sync_all()
+}
+
+fn validate_root_and_lock(root_fd: &OwnedFd, lock_fd: &OwnedFd) -> io::Result<()> {
+    let root = fstat(root_fd).map_err(io_error)?;
+    let lock = fstat(lock_fd).map_err(io_error)?;
+
+    // The root must not be writable by group/other. Parent ACLs and trusted
+    // supervisor provisioning remain external requirements.
+    if FileType::from_raw_mode(root.st_mode) != FileType::Directory
+        || root.st_mode & 0o022 != 0
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "publication root must be a directory not writable by group/other",
+        ));
+    }
+
+    // O_NOFOLLOW rejects a final symlink, but not hardlinks or special files.
+    // Require a single-link regular lock owned by the root owner and not
+    // writable by group/other before relying on flock for coordination.
+    if FileType::from_raw_mode(lock.st_mode) != FileType::RegularFile
+        || lock.st_nlink != 1
+        || lock.st_uid != root.st_uid
+        || lock.st_mode & 0o022 != 0
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "publication lock must be a single-link regular file owned by root owner and not writable by group/other",
+        ));
+    }
+    Ok(())
 }
 
 fn validate_leaf(name: &str) -> io::Result<()> {
