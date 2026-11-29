@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** IMPLEMENTED AS AN ISOLATED RESEARCH PROTOTYPE — CI EXECUTION NOT YET CONFIRMED  
+**Status:** ISOLATED RESEARCH PROTOTYPE — INITIAL LINUX CI PASS (7/7); SECURITY GATES OPEN  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -36,7 +36,7 @@ Seven unit tests are currently authored:
 6. Uses two concurrent publishers to verify nonblocking `flock` rejects the contender.
 7. Places a symlink at `current.json` and verifies atomic rename replaces the link entry rather than following it to modify the external target.
 
-These are unit-test designs in the committed source. They must not be reported as executed until the GitHub Actions run is observed and its exact SHA and logs are checked.
+All seven tests were executed successfully by GitHub Actions run [46212152149](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212152149), on exact source commit `7fcd7bc4a6a5c2f0791a7c4d44b6d2f1e8ea91fa`. The run passed formatting, all seven tests, and Clippy with warnings denied. Runner: Ubuntu 26.04, Linux kernel `7.0.0-1020-azure`, workspace filesystem `ext4`. This is one hosted-runner environment, not broad filesystem or crash-durability validation.
 
 The implementation also syncs the root directory after first creating the `generations` entry. A persistent lock inode is used with `flock`, so a crashed process releases kernel lock ownership without leaving a stale lock state; the lock file itself is intentionally retained.
 
