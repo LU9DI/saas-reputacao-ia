@@ -121,7 +121,7 @@ jobs:
             exit "$CODE"
           fi
       - name: Exportar URLs novas (blocos de 50 mil)
-        if: ${{ steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
+        if: ${{ steps.context.outputs.base == 'br' || steps.context.outputs.base == 'us' || steps.context.outputs.base == 'uk' }}
         working-directory: indice
         env:
           BASE: ${{ steps.context.outputs.base }}
@@ -150,7 +150,7 @@ jobs:
           STAGE="$RUNNER_TEMP/publication-payload"
           mkdir -p "$STAGE"
           case "$BASE" in
-            br) mkdir -p "$STAGE/indice"; cp -a indice/data "$STAGE/indice/data" ;;
+            br) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data "$STAGE/indice/data"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
             us) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data-us "$STAGE/indice/data-us"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
             uk) mkdir -p "$STAGE/indice" "$STAGE/frontend/src/generated"; cp -a indice/data-uk "$STAGE/indice/data-uk"; cp frontend/src/generated/indice-snapshot.json "$STAGE/frontend/src/generated/indice-snapshot.json" ;;
           esac
