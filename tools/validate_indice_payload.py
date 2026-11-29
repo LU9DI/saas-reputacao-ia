@@ -225,6 +225,8 @@ def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str,
         raise ValueError("invalid base")
     if destination.exists():
         raise ValueError("destination unexpectedly exists")
+    if zip_path.stat().st_size > 1024 * 1024 * 1024:
+        raise ValueError("artifact ZIP exceeds 1 GiB limit")
     destination.mkdir(mode=0o700, parents=False)
 
     try:
