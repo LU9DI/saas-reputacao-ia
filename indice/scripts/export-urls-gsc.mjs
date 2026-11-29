@@ -68,7 +68,7 @@ function parseArgs(argv) {
   }));
 }
 
-export function executarExportacao({ base, dadosDir, baselineDir, outputDir, bloco = 50000, raiz }) {
+export function executarExportacao({ base, dadosDir, baselineDir, baselineLabel = baselineDir ? 'baseline' : '(sem baseline)', outputDir, bloco = 50000, raiz }) {
   const config = CONFIG[base];
   if (!config) throw new Error(`--base inválida: ${base}; use us ou uk`);
   const atuais = caminhosDoDataset(base, dadosDir, raiz);
@@ -83,7 +83,7 @@ export function executarExportacao({ base, dadosDir, baselineDir, outputDir, blo
   }
   const resumo = [
     `URLs de ${config.rotulo} nos dados atuais: ${new Set(atuais).size}`,
-    `Excluídas por já existirem em ${baselineDir ? 'baseline' : '(sem baseline)'}: ${new Set(atuais).size - novos.length}`,
+    `Excluídas por já existirem em ${baselineLabel}: ${new Set(atuais).size - novos.length}`,
     `URLs exportadas (únicas): ${resultado.total}`,
     `Blocos de até ${bloco}: ${resultado.arquivos.length}`,
     ...resultado.arquivos.map(({ nome, urls }) => `  ${nome}: ${urls.length}`),
@@ -105,15 +105,23 @@ function main() {
   let baselineDir = null;
   let tmp = null;
   try {
+    let baselineLabel = '(sem baseline)';
     if (args.baseline) {
-      tmp = mkdtempSync(path.join(os.tmpdir(), 'gsc-base-'));
       const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: raiz }).toString().trim();
-      const tar = execFileSync('git', ['archive', args.baseline, config.baseline], { cwd: repo, maxBuffer: 1 << 30 });
-      execFileSync('tar', ['-x', '-C', tmp], { input: tar });
-      baselineDir = path.join(tmp, config.baseline);
-      if (!existsSync(path.join(baselineDir, 'meta.json'))) throw new Error(`baseline ${args.baseline} não contém ${config.baseline}`);
+      const arquivosBaseline = execFileSync('git', ['ls-tree', '-r', '--name-only', args.baseline, '--', config.baseline], { cwd: repo, encoding: 'utf8' }).trim();
+      if (arquivosBaseline) {
+        tmp = mkdtempSync(path.join(os.tmpdir(), 'gsc-base-'));
+        const tar = execFileSync('git', ['archive', args.baseline, config.baseline], { cwd: repo, maxBuffer: 1 << 30 });
+        execFileSync('tar', ['-x', '-C', tmp], { input: tar });
+        baselineDir = path.join(tmp, config.baseline);
+        if (!existsSync(path.join(baselineDir, 'meta.json'))) throw new Error(`baseline ${args.baseline} contém ${config.baseline}, mas não tem meta.json`);
+        baselineLabel = args.baseline;
+      } else {
+        baselineLabel = `${args.baseline} (sem ${config.baseline})`;
+        console.warn(`[gsc-export] ${baselineLabel}; todas as URLs atuais serão consideradas novas.`);
+      }
     }
-    const resumo = executarExportacao({ base, dadosDir, baselineDir, outputDir, bloco, raiz });
+    const resumo = executarExportacao({ base, dadosDir, baselineDir, baselineLabel, outputDir, bloco, raiz });
     console.log(resumo);
   } finally {
     if (tmp) rmSync(tmp, { recursive: true, force: true });
