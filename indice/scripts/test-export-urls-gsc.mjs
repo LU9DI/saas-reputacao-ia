@@ -136,6 +136,10 @@ test('deduplicates current paths and excludes exactly the matching baseline path
 });
 
 test('export filenames and chunks are country-specific and never exceed 50,000', () => {
+  const br = montarArquivosExportacao({ base: 'br', caminhos: ['/', '/sp'], bloco: 1 });
+  assert.deepEqual(br.arquivos.map((f) => f.nome), ['urls-br-001.txt', 'urls-br-002.txt']);
+  assert.equal(br.arquivos[0].urls[0], 'https://filtraai.com/indice');
+
   const us = montarArquivosExportacao({ base: 'us', caminhos: ['/us', '/us/a'], bloco: 1 });
   assert.deepEqual(us.arquivos.map((f) => f.nome), ['urls-us-001.txt', 'urls-us-002.txt']);
   assert.equal(us.arquivos[0].urls[0], 'https://filtraai.com/indice/us');
