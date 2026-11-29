@@ -40,7 +40,7 @@ def _parse_float(value: str) -> float:
 
 def _allowed(base: str, path: str) -> bool:
     if base == "br":
-        return bool(re.fullmatch(
+        return path == "frontend/src/generated/indice-snapshot.json" or bool(re.fullmatch(
             r"indice/data/(?:meta|municipios|subclasses|lastmod)\.json|indice/data/stats/[A-Z]{2}\.json",
             path,
         ))
@@ -369,6 +369,7 @@ def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str,
                 "indice/data/municipios.json",
                 "indice/data/subclasses.json",
                 "indice/data/lastmod.json",
+                "frontend/src/generated/indice-snapshot.json",
             },
             "us": {
                 "indice/data-us/meta.json",
