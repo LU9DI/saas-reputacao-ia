@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — INITIAL LINUX CI PASS (7/7); SECURITY GATES OPEN  
+**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX CI PASS (10/10); FAILURE-INJECTION TESTS ADDED, CI PENDING  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -26,7 +26,9 @@ The crate intentionally has no API that accepts an arbitrary output pathname. Th
 
 ## 3. Tests authored
 
-Seven unit tests are currently authored:
+Ten unit tests have passed in Linux CI on commit `7e9aacff018dae9cc440b5efbeb761db105e1cab`: seven original publication/race tests plus three lock/root metadata rejection tests. The CI run [46212368407](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212368407) passed `cargo fmt --check`, all 10 tests, and Clippy with warnings denied.
+
+The test cases are:
 
 1. Publishes a generation and checks the manifest and file contents.
 2. Rejects empty generations and traversal filenames.
@@ -36,7 +38,7 @@ Seven unit tests are currently authored:
 6. Uses two concurrent publishers to verify nonblocking `flock` rejects the contender.
 7. Places a symlink at `current.json` and verifies atomic rename replaces the link entry rather than following it to modify the external target.
 
-All seven tests were executed successfully by GitHub Actions run [46212152149](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46212152149), on exact source commit `7fcd7bc4a6a5c2f0791a7c4d44b6d2f1e8ea91fa`. The run passed formatting, all seven tests, and Clippy with warnings denied. Runner: Ubuntu 26.04, Linux kernel `7.0.0-1020-azure`, workspace filesystem `ext4`. This is one hosted-runner environment, not broad filesystem or crash-durability validation.
+The 10-test run above executed on the exact source commit and runner configuration recorded by GitHub Actions; it is one hosted-runner environment, not broad filesystem or crash-durability validation.
 
 The implementation also syncs the root directory after first creating the `generations` entry. A persistent lock inode is used with `flock`, so a crashed process releases kernel lock ownership without leaving a stale lock state; the lock file itself is intentionally retained.
 
@@ -65,18 +67,26 @@ Workflow: `.github/workflows/sec03-linux-native.yml`
 
 It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The GitHub connector currently exposes commit status contexts but not push-triggered workflow runs/job logs. The available combined commit status for the workflow-file commit showed only a pending Vercel context; this does not establish the Rust workflow result. Do not report CI green until the exact run for the latest Rust source commit and its test/Clippy steps are independently retrieved.
 
-## 7. Next gates
+## 7. Failure-injection work added after the 10-test pass
 
-1. Verify the exact workflow run and fix compiler, test, and Clippy findings.
-2. Add deterministic lock contention and failure-injection tests, including pre-commit write/fsync/rename failures and post-rename directory-fsync uncertainty.
-3. Add a reader that opens `current.json` once through the root FD and pins the selected generation FD for the complete read.
-4. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
-5. Expand adversarial tests to root and parent replacement, mount boundaries, and separate OS identities. Tests that run under one identity do not prove ACL isolation.
-6. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
+Two additional deterministic failure tests have now been added to the Rust source, but their CI execution is still pending:
+
+- A pre-commit injected error after staged data is synced but before manifest rename must preserve the previous `current.json` byte-for-byte.
+- A post-rename/pre-root-fsync injected error must report `COMMIT_STATE_UNCERTAIN` while demonstrating that the new manifest is already visible and its generation exists.
+
+These are control-flow injection tests, not power-loss or filesystem fault simulation. The new source revision must pass its exact CI run before these tests count as evidence.
+
+## 8. Next gates
+
+1. Verify the CI run for the new failure-injection tests; fix any compile, test, formatting, or Clippy findings.
+2. Add a reader that opens `current.json` once through the root FD, validates schema and generation, then pins the selected generation FD for the complete read.
+3. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
+4. Expand adversarial tests to root and parent replacement, mount boundaries (including whether `RESOLVE_NO_XDEV` is required), and separate OS identities. Tests under one identity do not prove ACL isolation.
+5. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
 
 **No production code or data was changed. No PR, merge, deployment, GSC, or IndexNow action was performed. SEC-03 remains OPEN.**
 
-## 8. References
+## 9. References
 
 - `openat2(2)`: https://man7.org/linux/man-pages/man2/openat2.2.html
 - rustix `openat2`: https://docs.rs/rustix/latest/rustix/fs/fn.openat2.html
