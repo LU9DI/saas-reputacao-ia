@@ -19,10 +19,10 @@ use rustix::fs::{
     ResolveFlags,
 };
 use rustix::io::Errno;
+use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{self, Read, Write};
-use serde::Deserialize;
 
 const RESOLVE: ResolveFlags = ResolveFlags::from_bits_truncate(
     ResolveFlags::BENEATH.bits()
