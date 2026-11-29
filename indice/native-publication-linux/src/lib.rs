@@ -168,6 +168,7 @@ impl Root {
             RESOLVE,
         )
         .map_err(io_error)?;
+        validate_root_and_lock(&self.fd, &lock_fd)?;
         flock(&lock_fd, FlockOperation::NonBlockingLockExclusive).map_err(io_error)?;
 
         // Create-if-absent, then reopen relative to the pinned root with
@@ -355,6 +356,48 @@ mod tests {
             b"untouched"
         );
         assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn rejects_hardlinked_publish_lock() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        let external_lock = external.path().join("external-lock");
+        fs::write(&external_lock, b"not-a-private-lock").unwrap();
+        fs::hard_link(&external_lock, temp.path().join(LOCK_NAME)).unwrap();
+
+        let root = root_cap(temp.path());
+        let error = root.publish(&fixture_files()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(fs::read(&external_lock).unwrap(), b"not-a-private-lock");
+    }
+
+    #[test]
+    fn rejects_group_or_other_writable_publish_lock() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let temp = tempdir().unwrap();
+        let lock_path = temp.path().join(LOCK_NAME);
+        fs::write(&lock_path, b"").unwrap();
+        fs::set_permissions(&lock_path, fs::Permissions::from_mode(0o666)).unwrap();
+
+        let root = root_cap(temp.path());
+        let error = root.publish(&fixture_files()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        assert!(!temp.path().join(CURRENT_NAME).exists());
+    }
+
+    #[test]
+    fn rejects_group_or_other_writable_publication_root() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let temp = tempdir().unwrap();
+        fs::set_permissions(temp.path(), fs::Permissions::from_mode(0o777)).unwrap();
+
+        let root = root_cap(temp.path());
+        let error = root.publish(&fixture_files()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        assert!(!temp.path().join(CURRENT_NAME).exists());
     }
 
     #[test]
