@@ -112,6 +112,10 @@ class ValidateIndicePayloadTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "actual decompressed limit"):
             _read_limited(io.BytesIO(b"x" * (limit + 1)), limit)
         self.assertEqual(_read_limited(io.BytesIO(b"small"), limit), b"small")
+        class PartialReader(io.BytesIO):
+            def read(self, size=-1):
+                return super().read(min(size, 3) if size >= 0 else 3)
+        self.assertEqual(_read_limited(PartialReader(b"partial stream"), limit), b"partial stream")
     def test_accepts_valid_br_payload(self):
         self._accept("br")
 
