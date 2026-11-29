@@ -1,6 +1,6 @@
 # SEC-03-R3 — Linux native publication prototype
 
-**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (22/22); TRUST BOUNDARY, ACL PROOF, MOUNT TESTING, AND PORTABILITY GATES OPEN  
+**Status:** ISOLATED RESEARCH PROTOTYPE — LINUX PUBLISHER + PINNED READER CI PASS (23/23); SEPARATE-IDENTITY DAC + TMPFS MOUNT-CROSSING TESTS PASS; DEPLOYMENT ACL/SUPERVISOR AND PORTABILITY GATES OPEN  
 **Branch:** `research/sec-03-immutable-publication`  
 **Production status:** SEC-03 remains OPEN  
 **Code:** `indice/native-publication-linux/`
@@ -73,7 +73,7 @@ The current prototype does not inspect or prove ACLs, ownership, mount options, 
 
 Workflow: `.github/workflows/sec03-linux-native.yml`
 
-It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The exact push-triggered run and job logs were retrieved for source commit `026d1ead04379acae51c1eea66975e3bc260fd0b`. Run [46214250549](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214250549) completed successfully on Ubuntu 26.04, kernel `7.0.0-1020-azure`, ext4, Rust `1.100.1`: formatting PASS, 22/22 tests PASS, and Clippy with `-D warnings` PASS. This is one hosted-runner environment, not broad filesystem, ACL, or crash-durability validation.
+It is configured to run on pushes to this research branch when the crate or workflow changes. It checks formatting, runs all Rust tests, runs Clippy with warnings denied, and records `uname` plus the filesystem containing the checkout. The exact push-triggered run and job logs were retrieved for source commit `e916874c69b77da7a59342c17981957a2637441e`. Run [46214561219](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214561219) completed successfully on Ubuntu 26.04, kernel `7.0.0-1020-azure`, ext4, Rust `1.100.1`: formatting PASS, 23/23 unit tests PASS, separate-identity DAC check PASS, tmpfs mount-crossing test PASS, and Clippy with `-D warnings` PASS. The tmpfs fixture was mounted successfully and the `openat2` operation returned Linux `EXDEV` as required by `RESOLVE_NO_XDEV`. This remains one hosted-runner environment, not broad filesystem, deployment ACL, or crash-durability validation.
 
 ## 7. Failure-injection results
 
@@ -85,14 +85,21 @@ The Rust source now includes `Root::open_current_generation` and `PinnedGenerati
 
 The reader opens `current.json` once relative to the pinned root FD, requires a bounded regular file, validates a strict schema and canonical UUID, then opens the selected generation relative to a pinned `generations` FD. Subsequent file opens are relative to the pinned generation FD and reject symlinks, hard links, non-regular files, and group/other-writable files. Nonblocking opens prevent a FIFO from hanging the reader before type validation. `read_file(name, max_bytes)` reads at most the caller-supplied limit plus one byte and returns `InvalidData` if the file exceeds that limit; callers needing streaming access use `open_file`. Manifest reads are capped at 4097 bytes, independently of the initial `fstat` size check.
 
-The current suite contains 22 tests: the publisher race/lock/root checks, manifest pinning and schema validation, symlink/FIFO/hard-link rejection, writable-directory rejection, commit-boundary failure injection, the bounded generation-file read regression, and the bounded manifest read regression. Run [46214250549](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214250549) passed formatting, all 22 tests, and Clippy with warnings denied on source commit `026d1ead04379acae51c1eea66975e3bc260fd0b`. The reader still depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
+The current suite contains 23 tests: publisher race/lock/root checks, manifest pinning and schema validation, symlink/FIFO/hard-link rejection, writable-directory rejection, commit-boundary failure injection, bounded manifest/file reads, and a conditional mount-boundary test. In the ordinary unit-test pass, the mount test reports a skip unless the workflow provides a privileged fixture. The dedicated workflow step mounted tmpfs and reran that test against the real mount point; it passed by receiving `EXDEV`. The reader still depends on the explicit no-GC policy: selected generations must not be removed while readers may still hold them.
 
-## 9. Next gates
+## 9. OS-boundary checks and remaining gates
 
-1. CI for the current Linux publisher/reader prototype is verified: 21/21 tests, formatting, and Clippy pass in run `46214143167`. Keep this scoped to the tested source commit and runner.
-2. Add an explicit trusted-root provisioning/ACL proof on the actual GitHub Actions writer model and any future persistent publisher.
-3. Expand adversarial tests to root and parent replacement, mount boundaries (including whether `RESOLVE_NO_XDEV` is required), and separate OS identities. Tests under one identity do not prove ACL isolation.
-4. Only after the Linux backend and trust boundary pass independent review, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
+Run [46214561219](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46214561219) includes two new adversarial environment checks:
+
+- **Separate identity / protected parent:** the workflow creates a root-owned `0700` anchor and publication directory, then runs write, rename, and remove attempts as `nobody`. All attempts are denied and the publication directory remains present. This demonstrates Unix DAC ownership/mode separation and protected-parent behavior in the hosted runner. It is not a test of deployment-specific POSIX ACL entries, service-account provisioning, or the real supervisor.
+- **Mount crossing:** the workflow successfully mounts a small tmpfs at `mountpoint` under a temporary root, then opens it through `openat2` using the shared `RESOLVE_NO_XDEV` policy. The operation fails with `EXDEV`, as required. This is a real mount-boundary test on the runner, not broad filesystem coverage.
+
+Remaining gates:
+
+1. Prove the actual deployment's service identities, parent/root ownership and ACL policy, and trusted-anchor/FD acquisition chain. The current DAC test is a controlled fixture, not deployment proof.
+2. Repeat on at least one additional supported filesystem and test parent/root replacement under the separate untrusted identity.
+3. Independently review the Linux syscall boundary, lock behavior, crash/durability assumptions, and Node API shape.
+4. Only after those gates, design a narrow Node binding and migrate one synthetic publisher. Production consumers remain out of scope until all five destructive publishers and their workflows are covered.
 
 **No production code or data was changed. No PR, merge, deployment, GSC, or IndexNow action was performed. SEC-03 remains OPEN.**
 
