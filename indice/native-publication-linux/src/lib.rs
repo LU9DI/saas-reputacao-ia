@@ -236,6 +236,7 @@ impl Root {
         .map_err(io_error)?;
         let manifest_metadata = fstat(&manifest_fd).map_err(io_error)?;
         let root_uid = fstat(&self.fd).map_err(io_error)?.st_uid;
+        validate_directory(&self.fd, root_uid)?;
         if FileType::from_raw_mode(manifest_metadata.st_mode) != FileType::RegularFile
             || manifest_metadata.st_size <= 0
             || manifest_metadata.st_size > 4096
@@ -607,6 +608,19 @@ mod tests {
         let current: serde_json::Value =
             serde_json::from_slice(&fs::read(temp.path().join(CURRENT_NAME)).unwrap()).unwrap();
         assert_ne!(current["generation"], first_generation);
+    }
+
+    #[test]
+    fn reader_rejects_group_writable_publication_root() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        root.publish(&fixture_files()).unwrap();
+        fs::set_permissions(temp.path(), fs::Permissions::from_mode(0o777)).unwrap();
+
+        let error = root.open_current_generation().unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
     }
 
     #[test]
