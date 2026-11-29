@@ -284,7 +284,10 @@ mod tests {
 
         let root = root_cap(temp.path());
         assert!(root.publish(&fixture_files()).is_err());
-        assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
+        assert_eq!(
+            fs::read(external.path().join("sentinel")).unwrap(),
+            b"untouched"
+        );
         assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
     }
 
@@ -316,7 +319,10 @@ mod tests {
             .unwrap(),
             b"synthetic-data"
         );
-        assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
+        assert_eq!(
+            fs::read(external.path().join("sentinel")).unwrap(),
+            b"untouched"
+        );
         assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
     }
 
