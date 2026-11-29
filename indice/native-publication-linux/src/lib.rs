@@ -148,6 +148,8 @@ impl Root {
             Err(error) => return Err(io_error(error)),
         }
         let generations_fd = open_dir(&self.fd, GENERATIONS_NAME)?;
+        // Persist creation of the generations entry when it was newly made.
+        fsync(&self.fd).map_err(io_error)?;
         after_generations_open();
 
         let generation = uuid::Uuid::new_v4().to_string();
@@ -285,6 +287,33 @@ mod tests {
         );
         assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
         assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn flock_rejects_a_concurrent_cooperative_publisher() {
+        use std::sync::{Arc, Barrier};
+        use std::thread;
+
+        let temp = tempdir().unwrap();
+        let root = Arc::new(root_cap(temp.path()));
+        let barrier = Arc::new(Barrier::new(2));
+        let worker_root = Arc::clone(&root);
+        let worker_barrier = Arc::clone(&barrier);
+
+        let worker = thread::spawn(move || {
+            worker_root
+                .publish_with_hook(&fixture_files(), || {
+                    worker_barrier.wait();
+                    worker_barrier.wait();
+                })
+                .unwrap()
+        });
+
+        barrier.wait();
+        let contender = root.publish(&fixture_files()).unwrap_err();
+        assert_eq!(contender.kind(), io::ErrorKind::WouldBlock);
+        barrier.wait();
+        assert!(!worker.join().unwrap().is_empty());
     }
 
     #[test]
