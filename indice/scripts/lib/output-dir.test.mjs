@@ -170,6 +170,7 @@ test('aceita .gsc-export existente só com produtos de exportação', () => {
     const alvo = path.join(base, '.gsc-export');
     mkdirSync(alvo);
     writeFileSync(path.join(alvo, 'RESUMO.txt'), 'ok');
+    writeFileSync(path.join(alvo, 'urls-br-001.txt'), 'https://example.test/br');
     writeFileSync(path.join(alvo, 'urls-us-001.txt'), 'https://example.test/');
     writeFileSync(path.join(alvo, 'urls-uk-001.txt'), 'https://example.test/uk');
     assert.equal(validarDestino(alvo, repo, 'gsc'), alvo);
