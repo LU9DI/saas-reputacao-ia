@@ -239,7 +239,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tools/apply_indice_payload.sh "$BASE" "$RUNNER_TEMP/validated-payload" "$BRANCH"
+          bash tools/apply_indice_payload.sh "$BASE" "$RUNNER_TEMP/validated-payload" "$BRANCH"
       - name: Push branch and open PR (token only in this step)
         if: steps.commit.outputs.changed == 'true'
         env:
