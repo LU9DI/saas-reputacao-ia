@@ -9,6 +9,11 @@ on:
       - 'indice/scripts/test-export-urls-gsc.mjs'
       - 'indice/scripts/lib/output-dir.mjs'
       - 'indice/scripts/lib/output-dir.test.mjs'
+      - 'tools/validate_indice_payload.py'
+      - 'tools/test_validate_indice_payload.py'
+      - 'tools/apply_indice_payload.sh'
+      - 'tools/test_indice_publisher_git.py'
+      - '.github/workflows/indice-data.yml'
       - '.github/workflows/gsc-export-tests.yml'
   workflow_dispatch:
 
@@ -32,3 +37,5 @@ jobs:
       - name: Run country-specific exporter and output guard tests
         working-directory: indice
         run: node --test scripts/test-export-urls-gsc.mjs scripts/lib/output-dir.test.mjs
+      - name: Test payload validation and isolated Git publisher
+        run: python3 -m unittest tools.test_validate_indice_payload tools.test_indice_publisher_git -v
