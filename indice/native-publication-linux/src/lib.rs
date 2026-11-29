@@ -621,7 +621,10 @@ mod tests {
             .unwrap();
 
         assert_eq!(reader.generation(), first_generation);
-        assert_eq!(reader.read_file("data.txt", 1024).unwrap(), b"synthetic-data");
+        assert_eq!(
+            reader.read_file("data.txt", 1024).unwrap(),
+            b"synthetic-data"
+        );
         let current: serde_json::Value =
             serde_json::from_slice(&fs::read(temp.path().join(CURRENT_NAME)).unwrap()).unwrap();
         assert_ne!(current["generation"], first_generation);
