@@ -115,19 +115,19 @@ def _validate_semantics(base: str, extracted: Path, records: dict[str, dict[str,
                 data = _parse_json(extracted / path)
                 if not isinstance(data, dict):
                     raise ValueError(f"invalid BR stats root: {path}")
-                for uf, cities in data.items():
-                    if not re.fullmatch(r"[A-Z]{2}", uf) or not isinstance(cities, dict):
-                        raise ValueError(f"invalid BR stats state: {path}")
-                    for city, segments_data in cities.items():
-                        if (
-                            not _slug(city)
-                            or not isinstance(segments_data, dict)
-                            or not set(segments_data).issubset(segment_slugs)
-                        ):
-                            raise ValueError(f"invalid BR stats municipality/segments: {path}")
-                        for record in segments_data.values():
-                            if not isinstance(record, dict) or not _is_int(record.get("a")) or record["a"] < 0:
-                                raise ValueError(f"invalid BR aggregate record: {path}")
+                state = PurePosixPath(path).stem
+                if not re.fullmatch(r"[A-Z]{2}", state) or not isinstance(data, dict):
+                    raise ValueError(f"invalid BR stats state/root: {path}")
+                for city, segments_data in data.items():
+                    if (
+                        not _slug(city)
+                        or not isinstance(segments_data, dict)
+                        or not set(segments_data).issubset(segment_slugs)
+                    ):
+                        raise ValueError(f"invalid BR stats municipality/segments: {path}")
+                    for record in segments_data.values():
+                        if not isinstance(record, dict) or not _is_int(record.get("a")) or record["a"] < 0:
+                            raise ValueError(f"invalid BR aggregate record: {path}")
         return version
 
     version = str(meta.get("ano", ""))
