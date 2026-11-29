@@ -124,7 +124,7 @@ The design above is now implemented in .github/workflows/indice-data.yml on rese
 The exact push-triggered run for source commit 874e52e206fbbcb36268de4680f7334e497189e5 is [46216279586](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46216279586). This run includes the scoped Receita source-token check, the 1 GiB archive bound, and the artifact archive SHA-256 comparison against the upload-artifact output before ZIP parsing.
 
 - Workflow YAML parsed successfully.
-- Static privilege audit passed: ingest is read-only; publisher is main-only and isolated; token references are confined to the publishing steps; action references are full-SHA pinned.
+- Static privilege audit passed: ingest is read-only; publisher is main-only and isolated; repository write-token references are confined to publisher steps; the Receita source token is confined to the ingestion step; action references are full-SHA pinned.
 - Payload validator tests: **16 passed, 0 failed**. Three valid fixtures (BR/US/UK) were accepted. Thirteen hostile fixtures were rejected, including traversal, unexpected files, symlinks, executable entries, duplicate ZIP entries, digest mismatch, invalid aggregate schema, duplicate JSON keys, NaN and exponent-overflow values, fractional US counts, a boolean schema version, and suspicious compression ratios.
 - Linux native prototype: **23/23 tests**, formatting and Clippy passed.
 - Separate-identity DAC check passed.
