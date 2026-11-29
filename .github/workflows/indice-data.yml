@@ -220,7 +220,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/validate-indice-payload.py \
+          python3 tools/validate_indice_payload.py \
             --zip "$RUNNER_TEMP/payload.zip" \
             --destination "$RUNNER_TEMP/validated-payload" \
             --base "$BASE"
