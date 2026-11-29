@@ -101,6 +101,7 @@ jobs:
         env:
           BASE: ${{ steps.context.outputs.base }}
           COMP: ${{ github.event.inputs.competencia }}
+          INDICE_RFB_SHARE_TOKEN: ${{ secrets.INDICE_RFB_SHARE_TOKEN }}
         shell: bash
         run: |
           set -uo pipefail
