@@ -106,11 +106,15 @@ Remaining gates:
 
 **No production code or data was changed. No PR, merge, deployment, GSC, or IndexNow action was performed. SEC-03 remains OPEN.**
 
-## 10. Additional workflow trust-boundary finding
+## 10. Additional workflow trust-boundary finding and R4 remediation
 
-A separate audit of `.github/workflows/indice-data.yml` found that checkout, `npm ci`, tests, ingestion, and PR publication currently execute in one job with `contents: write` and `pull-requests: write`. The workflow uses `actions/checkout@v4` without opting out of credential persistence; the documented v4 default persists the job token in local Git configuration. This means dependency lifecycle scripts execute in the same job identity while a write-capable checkout credential is available in the workspace. No malicious dependency was identified; this is a concrete exposure boundary, not proof of compromise.
+The initial audit found that the original `.github/workflows/indice-data.yml` combined checkout, `npm ci`, tests, ingestion, and PR publication in one job with write-capable permissions. Checkout credential persistence was enabled by default. No malicious dependency was identified; the finding was an exposure boundary, not proof of compromise.
 
-The native helper cannot defend against same-identity code that can bypass it or read ambient credentials. Before production integration, split ingestion into an unprivileged read-only job and PR creation into a fresh privileged job that consumes only a validated data artifact and never executes artifact code. Full analysis and a validation plan are in `docs/research/SEC-03-R4-WORKFLOW-TRUST-SEPARATION.md`.
+The R4 remediation is now implemented on the isolated research branch. Ingest runs with `contents: read` and checkout credential persistence disabled. A separate publisher job is guarded to run only from `refs/heads/main`, receives only the required artifact-read/repository-write/PR-write permissions, downloads the run-specific artifact ZIP without automatic extraction, and invokes the trusted standard-library validator `tools/validate_indice_payload.py`. The validator checks exact allowlisted paths, ZIP metadata, manifest hashes, duplicate JSON keys, and BR/US/UK dataset structures before extraction. The publisher creates a unique branch and PR only; it does not merge or deploy.
+
+Run [46215684979](https://github.com/LU9DI/saas-reputacao-ia/actions/runs/46215684979) passed the workflow static audit and all 12 synthetic artifact-validator tests. The same run passed the Linux native prototype's 23 tests, formatting, Clippy, separate-identity DAC, writable-parent negative control, and tmpfs mount-boundary test.
+
+This is **branch-level implementation and CI evidence only**. The privileged publisher is deliberately main-only and was not executed from this research branch; no real data artifact, PR, merge, deployment, GSC or IndexNow action was performed. R4 therefore has a validated isolated implementation, but main-branch end-to-end operation remains unverified. SEC-03 remains OPEN pending deployment-specific ACL and trusted-supervisor proof, independent review, and eventual synthetic integration. Full analysis is in `docs/research/SEC-03-R4-WORKFLOW-TRUST-SEPARATION.md`.
 
 ## 11. References
 
