@@ -679,7 +679,11 @@ mod tests {
         let external = tempdir().unwrap();
         let root = root_cap(temp.path());
         let generation = root.publish(&fixture_files()).unwrap();
-        let data_path = temp.path().join(GENERATIONS_NAME).join(&generation).join("data.txt");
+        let data_path = temp
+            .path()
+            .join(GENERATIONS_NAME)
+            .join(&generation)
+            .join("data.txt");
         let outside = external.path().join("outside.txt");
         fs::write(&outside, b"external-content").unwrap();
         fs::remove_file(&data_path).unwrap();
