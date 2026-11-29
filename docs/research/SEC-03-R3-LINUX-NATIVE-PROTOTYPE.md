@@ -46,6 +46,8 @@ This crate does **not** defend against a process with the same effective identit
 
 A deployment claiming resistance to hostile local writers must provision the root and its parent under a trusted OS identity/ACL that denies untrusted principals write, delete, and rename rights. The initial FD must be opened by a trusted supervisor from a protected anchor. A pinned FD protects the helper from re-resolving a replaced name; it does not stop another principal with direct directory permissions from moving or modifying the directory object.
 
+The root-replacement test demonstrates namespace pinning, not containment against an attacker allowed to rename the protected root itself. If an attacker can move the directory object outside its trusted parent, operations through the retained FD follow that object to its new location. The protected-parent ACL is what must prevent that move.
+
 The current prototype does not inspect or prove ACLs, ownership, mount options, filesystem type, or supervisor identity. Those are external deployment preconditions and remain unverified.
 
 ## 5. Durability and portability limits
