@@ -1,0 +1,313 @@
+//! SEC-03 Linux-only publication primitive prototype.
+//!
+//! Security preconditions:
+//! - `Root::from_trusted_fd` must receive a directory FD opened by a trusted
+//!   supervisor from a trusted anchor.
+//! - The root and its parent must be protected by OS ownership/ACLs so untrusted
+//!   identities cannot create, rename, unlink, or write entries there.
+//! - This module does not defend against a same-identity process with direct
+//!   write permission to the tree. Such a process can bypass this API.
+//! - No pathname fallback is provided when openat2 is unavailable.
+//!
+//! Research prototype only. Not wired into Node or production publishers.
+
+#![cfg(target_os = "linux")]
+
+use rustix::fd::OwnedFd;
+use rustix::fs::{
+    flock, fsync, mkdirat, openat2, renameat, FlockOperation, Mode, OFlags, ResolveFlags,
+};
+use rustix::io::Errno;
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{self, Write};
+
+const RESOLVE: ResolveFlags =
+    ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS;
+const PRIVATE_DIR: Mode = Mode::from_bits_truncate(0o700);
+const PRIVATE_FILE: Mode = Mode::from_bits_truncate(0o600);
+const LOCK_NAME: &str = ".publish.lock";
+const GENERATIONS_NAME: &str = "generations";
+const CURRENT_NAME: &str = "current.json";
+
+fn io_error(error: Errno) -> io::Error {
+    io::Error::from_raw_os_error(error.raw_os_error())
+}
+
+fn open_dir(parent: &OwnedFd, name: &str) -> io::Result<OwnedFd> {
+    openat2(
+        parent,
+        name,
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        Mode::empty(),
+        RESOLVE,
+    )
+    .map_err(io_error)
+}
+
+fn write_exclusive(parent: &OwnedFd, name: &str, bytes: &[u8]) -> io::Result<()> {
+    validate_leaf(name)?;
+    let fd = openat2(
+        parent,
+        name,
+        OFlags::WRONLY
+            | OFlags::CREATE
+            | OFlags::EXCL
+            | OFlags::CLOEXEC
+            | OFlags::NOFOLLOW,
+        PRIVATE_FILE,
+        RESOLVE,
+    )
+    .map_err(io_error)?;
+    let mut file = File::from(fd);
+    file.write_all(bytes)?;
+    file.sync_all()
+}
+
+fn validate_leaf(name: &str) -> io::Result<()> {
+    let valid = !name.is_empty()
+        && name.len() <= 128
+        && name != "."
+        && name != ".."
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'));
+    if valid {
+        Ok(())
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "filename must be one safe ASCII path component",
+        ))
+    }
+}
+
+/// A pinned publication-root capability.
+///
+/// The caller must acquire the initial FD through a trusted supervisor/anchor.
+/// This constructor duplicates the directory identity via openat2(".") and
+/// refuses unsupported kernels or resolution behavior.
+pub struct Root {
+    fd: OwnedFd,
+}
+
+impl Root {
+    pub fn from_trusted_fd(trusted_fd: OwnedFd) -> io::Result<Self> {
+        let fd = openat2(
+            &trusted_fd,
+            ".",
+            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+            Mode::empty(),
+            RESOLVE,
+        )
+        .map_err(io_error)?;
+        Ok(Self { fd })
+    }
+
+    pub fn publish(&self, files: &BTreeMap<String, Vec<u8>>) -> io::Result<String> {
+        self.publish_with_hook(files, || {})
+    }
+
+    // Private deterministic seam used only by the adversarial unit test.
+    fn publish_with_hook<F>(
+        &self,
+        files: &BTreeMap<String, Vec<u8>>,
+        after_generations_open: F,
+    ) -> io::Result<String>
+    where
+        F: FnOnce(),
+    {
+        if files.is_empty() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "generation must contain at least one file",
+            ));
+        }
+        for name in files.keys() {
+            validate_leaf(name)?;
+        }
+
+        // A persistent lock inode avoids stale pathname locks: flock ownership
+        // is released by the kernel when the process exits. The root ACL is
+        // still required; flock is cooperative coordination, not authorization.
+        let lock_fd = openat2(
+            &self.fd,
+            LOCK_NAME,
+            OFlags::RDWR | OFlags::CREATE | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+            PRIVATE_FILE,
+            RESOLVE,
+        )
+        .map_err(io_error)?;
+        flock(&lock_fd, FlockOperation::NonBlockingLockExclusive).map_err(io_error)?;
+
+        // Create-if-absent, then reopen relative to the pinned root with
+        // openat2 restrictions. No canonicalize/pathname fallback.
+        match mkdirat(&self.fd, GENERATIONS_NAME, PRIVATE_DIR) {
+            Ok(()) => {}
+            Err(Errno::EXIST) => {}
+            Err(error) => return Err(io_error(error)),
+        }
+        let generations_fd = open_dir(&self.fd, GENERATIONS_NAME)?;
+        after_generations_open();
+
+        let generation = uuid::Uuid::new_v4().to_string();
+        mkdirat(&generations_fd, generation.as_str(), PRIVATE_DIR).map_err(io_error)?;
+        let generation_fd = open_dir(&generations_fd, generation.as_str())?;
+
+        for (name, contents) in files {
+            write_exclusive(&generation_fd, name, contents)?;
+        }
+
+        // Persist file contents and the generation directory entry before
+        // making the manifest visible.
+        fsync(&generation_fd).map_err(io_error)?;
+        fsync(&generations_fd).map_err(io_error)?;
+
+        let manifest_temp = format!(".current.{generation}.tmp");
+        let manifest = format!(
+            "{{\"schema\":1,\"generation\":\"{generation}\"}}\n"
+        );
+        write_exclusive(&self.fd, &manifest_temp, manifest.as_bytes())?;
+
+        // Both names are single components relative to the same pinned root.
+        // renameat atomically replaces current.json; it does not follow a
+        // symlink at the destination. No unlink-then-rename gap.
+        renameat(&self.fd, manifest_temp.as_str(), &self.fd, CURRENT_NAME)
+            .map_err(io_error)?;
+
+        // If this fails, the rename may already be visible but durability is
+        // uncertain. The caller must not blindly retry as if nothing committed.
+        fsync(&self.fd).map_err(|error| {
+            io::Error::new(
+                error.kind(),
+                format!("COMMIT_STATE_UNCERTAIN: manifest rename succeeded but root fsync failed: {error}"),
+            )
+        })?;
+
+        drop(lock_fd); // kernel releases flock; persistent lock inode remains.
+        Ok(generation)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rustix::fs::{open, OFlags};
+    use std::fs;
+    use std::os::unix::fs::symlink;
+    use tempfile::tempdir;
+
+    fn root_cap(path: &std::path::Path) -> Root {
+        let fd = open(path, OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC, Mode::empty())
+            .expect("open trusted test root");
+        Root::from_trusted_fd(fd).expect("openat2 trusted root capability")
+    }
+
+    fn fixture_files() -> BTreeMap<String, Vec<u8>> {
+        BTreeMap::from([
+            ("meta.json".to_string(), br#"{"ok":true}"#.to_vec()),
+            ("data.txt".to_string(), b"synthetic-data".to_vec()),
+        ])
+    }
+
+    #[test]
+    fn publishes_complete_generation_and_manifest() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        let generation = root.publish(&fixture_files()).unwrap();
+
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(temp.path().join(CURRENT_NAME)).unwrap()).unwrap();
+        assert_eq!(manifest["schema"], 1);
+        assert_eq!(manifest["generation"], generation);
+        assert_eq!(
+            fs::read(temp.path().join(GENERATIONS_NAME).join(generation).join("data.txt"))
+                .unwrap(),
+            b"synthetic-data"
+        );
+    }
+
+    #[test]
+    fn rejects_path_components_and_empty_generations() {
+        let temp = tempdir().unwrap();
+        let root = root_cap(temp.path());
+        assert_eq!(
+            root.publish(&BTreeMap::new()).unwrap_err().kind(),
+            io::ErrorKind::InvalidInput
+        );
+        let bad = BTreeMap::from([("../outside".to_string(), b"no".to_vec())]);
+        assert_eq!(
+            root.publish(&bad).unwrap_err().kind(),
+            io::ErrorKind::InvalidInput
+        );
+    }
+
+    #[test]
+    fn openat2_rejects_symlinked_generations_directory() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        fs::write(external.path().join("sentinel"), b"untouched").unwrap();
+        symlink(external.path(), temp.path().join(GENERATIONS_NAME)).unwrap();
+
+        let root = root_cap(temp.path());
+        assert!(root.publish(&fixture_files()).is_err());
+        assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
+        assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn pinned_generations_fd_does_not_follow_replaced_path() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        fs::write(external.path().join("sentinel"), b"untouched").unwrap();
+
+        let root = root_cap(temp.path());
+        let generation = root
+            .publish_with_hook(&fixture_files(), || {
+                let original = temp.path().join(GENERATIONS_NAME);
+                let moved = temp.path().join("generations-pinned-object");
+                fs::rename(&original, &moved).unwrap();
+                symlink(external.path(), &original).unwrap();
+            })
+            .unwrap();
+
+        // The open directory FD still identifies the original directory object.
+        // The write follows that FD, not the attacker-replaced pathname.
+        assert_eq!(
+            fs::read(
+                temp.path()
+                    .join("generations-pinned-object")
+                    .join(&generation)
+                    .join("data.txt")
+            )
+            .unwrap(),
+            b"synthetic-data"
+        );
+        assert_eq!(fs::read(external.path().join("sentinel")).unwrap(), b"untouched");
+        assert_eq!(fs::read_dir(external.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn atomic_manifest_replace_replaces_symlink_entry_without_following_it() {
+        let temp = tempdir().unwrap();
+        let external = tempdir().unwrap();
+        fs::write(external.path().join("sentinel.json"), b"do-not-touch").unwrap();
+        symlink(
+            external.path().join("sentinel.json"),
+            temp.path().join(CURRENT_NAME),
+        )
+        .unwrap();
+
+        let root = root_cap(temp.path());
+        root.publish(&fixture_files()).unwrap();
+
+        assert_eq!(
+            fs::read(external.path().join("sentinel.json")).unwrap(),
+            b"do-not-touch"
+        );
+        assert!(!fs::symlink_metadata(temp.path().join(CURRENT_NAME))
+            .unwrap()
+            .file_type()
+            .is_symlink());
+    }
+}
