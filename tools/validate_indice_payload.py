@@ -248,11 +248,12 @@ def validate_archive(zip_path: Path, destination: Path, base: str) -> tuple[str,
                     raise ValueError(f"symlink entry rejected: {name}")
                 if info.flag_bits & 1:
                     raise ValueError("encrypted ZIP entries are forbidden")
+                file_type = stat.S_IFMT(mode)
                 if info.is_dir():
-                    if mode and not stat.S_ISDIR(mode):
+                    if file_type and file_type != stat.S_IFDIR:
                         raise ValueError(f"non-directory ZIP entry: {name}")
                     continue
-                if mode and not stat.S_ISREG(mode):
+                if file_type and file_type != stat.S_IFREG:
                     raise ValueError(f"non-regular ZIP entry: {name}")
                 if mode & 0o111:
                     raise ValueError(f"executable payload entry rejected: {name}")
