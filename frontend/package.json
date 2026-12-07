@@ -49,6 +49,7 @@
     "test:p1-internal-links": "node --test scripts/test-p1-internal-links.mjs",
     "test:seo:gsc": "node --test scripts/test-gsc-export.mjs",
     "test:seo:gsc:indexing": "node --test scripts/test-gsc-indexing.mjs",
+    "test:seo:redirects": "node --test scripts/test-seo-redirects.mjs",
     "seo:gsc:analyze": "node scripts/gsc-export.mjs",
     "seo:gsc:indexing": "node scripts/gsc-indexing.mjs"
   },

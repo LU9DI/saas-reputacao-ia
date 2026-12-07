@@ -53,11 +53,11 @@ export function targetFor(pathname: string, language: Language): string {
     return language === 'pt' ? '/blog' : `/${language}/blog`;
   }
 
-  const prefixed = normalized.match(/^\/(en|es|zh)(\/.*)?$/);
-  if (prefixed) {
-    const rest = prefixed[2] || '';
-    if (language === 'pt') return rest || '/';
-    return `/${language}${rest}`;
+  // Rota prefixada sem família conhecida: não inventar o mesmo slug em outro
+  // idioma (ex.: /en/ia, /zh/como-funciona), pois o slug traduzido é outro e
+  // a URL inventada retorna 404. Voltar para a home do idioma escolhido.
+  if (/^\/(?:en|es|zh)(?:\/.*)?$/.test(normalized)) {
+    return language === 'pt' ? '/' : `/${language}`;
   }
 
   return normalized;
