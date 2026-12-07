@@ -191,9 +191,45 @@ async function handleFailoverWebhook(request, env) {
   }), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 
+/**
+ * Redirects da origem precisam chegar ao navegador/Google. Se o Worker
+ * seguir o 301 internamente, ele entrega o destino na URL antiga e o
+ * redirect permanente nunca existe para o buscador. Locations absolutas
+ * apontando para a origem interna são reescritas para o domínio público;
+ * redirects externos legítimos ficam intactos.
+ */
+function rewriteOriginRedirect(response, targetUrl, requestUrl) {
+  if (response.status < 300 || response.status >= 400) return response;
+  const location = response.headers.get('location');
+  if (!location) return response;
+  try {
+    const target = new URL(targetUrl);
+    const request = new URL(requestUrl);
+    const destination = new URL(location, target);
+    if (destination.origin !== target.origin) return response;
+    destination.protocol = request.protocol;
+    destination.host = request.host;
+    const headers = new Headers(response.headers);
+    headers.set('location', destination.toString());
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  } catch {
+    return response;
+  }
+}
+
+async function fetchOrigin(request, origin) {
+  const target = buildTarget(origin, request.url);
+  const response = await fetch(target, new Request(request, { redirect: 'manual' }));
+  return rewriteOriginRedirect(response, target, request.url);
+}
+
 async function fetchFallback(request, env) {
   try {
-    const response = await fetch(buildTarget(env.FALLBACK_ORIGIN, request.url), new Request(request));
+    const response = await fetchOrigin(request, env.FALLBACK_ORIGIN);
     return { response, retryable: RETRYABLE.has(response.status) };
   } catch {
     return { response: null, retryable: true };
@@ -202,14 +238,14 @@ async function fetchFallback(request, env) {
 
 async function fetchStatic(request) {
   try {
-    const response = await fetch(buildTarget(STATIC_ORIGIN, request.url), new Request(request));
+    const response = await fetchOrigin(request, STATIC_ORIGIN);
     return { response, retryable: RETRYABLE.has(response.status) };
   } catch { return { response: null, retryable: true }; }
 }
 
 async function fetchRuntime(request, env) {
   try {
-    const response = await fetch(buildTarget(env.FALLBACK_ORIGIN, request.url), new Request(request));
+    const response = await fetchOrigin(request, env.FALLBACK_ORIGIN);
     return { response, retryable: RETRYABLE.has(response.status) };
   } catch { return { response: null, retryable: true }; }
 }
@@ -221,21 +257,22 @@ async function fetchRuntimeFast(request, env) {
     const headers = new Headers(request.headers);
     // O host é controlado pela URL do Request; não definir o cabeçalho Host
     // manualmente (é um cabeçalho reservado pelo Fetch e pode ser rejeitado).
-    const response = await fetch(new Request(target.toString(), { method: request.method, headers, body: ['GET','HEAD'].includes(request.method) ? undefined : request.body, redirect: 'follow' }));
+    const fetched = await fetch(new Request(target.toString(), { method: request.method, headers, body: ['GET','HEAD'].includes(request.method) ? undefined : request.body, redirect: 'manual' }));
+    const response = rewriteOriginRedirect(fetched, target.toString(), request.url);
     return { response, retryable: RETRYABLE.has(response.status) };
   } catch { return { response: null, retryable: true }; }
 }
 
 async function fetchApi(request) {
   try {
-    const response = await fetch(buildTarget(API_ORIGIN, request.url), new Request(request));
+    const response = await fetchOrigin(request, API_ORIGIN);
     return { response, retryable: RETRYABLE.has(response.status) };
   } catch { return { response: null, retryable: true }; }
 }
 
 async function fetchPrimary(request, env) {
   try {
-    const response = await fetch(buildTarget(env.PRIMARY_ORIGIN, request.url), new Request(request));
+    const response = await fetchOrigin(request, env.PRIMARY_ORIGIN);
     return { response, retryable: RETRYABLE.has(response.status) };
   } catch {
     return { response: null, retryable: true };

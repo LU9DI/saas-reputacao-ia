@@ -256,3 +256,72 @@ test("fetchRuntimeFast usa a autoridade da URL de destino sem encaminhar Host ma
     assert.equal(inspected.headers.get("host"), null, "não deve existir Host manual nos headers");
   });
 });
+
+test("redirect 301 da origem chega ao cliente com Location no domínio público", async () => {
+  const kv = makeKV();
+  const cache = makeCache();
+  await withGlobals({
+    cache,
+    kv,
+    fetchImpl: async (input) => {
+      const u = typeof input === "string" ? input : (input?.url ?? String(input));
+      if (u.includes("vercel.example.com/en/ia")) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: "https://vercel.example.com/en/ai" },
+        });
+      }
+      return new Response("origin error", { status: 502 });
+    },
+  }, async (env, ctx) => {
+    const res = await worker.fetch(new Request("https://filtraai.com/en/ia"), env, ctx);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get("location"), "https://filtraai.com/en/ai");
+  });
+});
+
+test("redirect geográfico da origem chega ao cliente para /indice/", async () => {
+  const kv = makeKV();
+  const cache = makeCache();
+  await withGlobals({
+    cache,
+    kv,
+    fetchImpl: async (input) => {
+      const u = typeof input === "string" ? input : (input?.url ?? String(input));
+      if (u.includes("vercel.example.com/pr/iguaracu")) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: "/indice/pr/iguaracu" },
+        });
+      }
+      return new Response("origin error", { status: 502 });
+    },
+  }, async (env, ctx) => {
+    const res = await worker.fetch(new Request("https://filtraai.com/pr/iguaracu"), env, ctx);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get("location"), "https://filtraai.com/indice/pr/iguaracu");
+  });
+});
+
+test("redirect externo legítimo não é reescrito", async () => {
+  const kv = makeKV();
+  const cache = makeCache();
+  await withGlobals({
+    cache,
+    kv,
+    fetchImpl: async (input) => {
+      const u = typeof input === "string" ? input : (input?.url ?? String(input));
+      if (u.includes("vercel.example.com/login")) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: "https://accounts.google.com/o/oauth2/auth" },
+        });
+      }
+      return new Response("origin error", { status: 502 });
+    },
+  }, async (env, ctx) => {
+    const res = await worker.fetch(new Request("https://filtraai.com/login"), env, ctx);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "https://accounts.google.com/o/oauth2/auth");
+  });
+});
