@@ -17,6 +17,7 @@ const graph = {
       legalName: 'Filtra Ai Tecnologia LTDA',
       brand: { '@type': 'Brand', name: 'Filtra.AI', url: siteUrl },
       identifier: { '@type': 'PropertyValue', propertyID: 'CNPJ', value: '69.113.166/0001-10' },
+      areaServed: { '@type': 'Country', name: 'Brasil' },
       knowsAbout: ['gestão de reputação online', 'avaliações Google', 'feedback de clientes', 'SEO local', 'inteligência artificial'],
     },
     {
