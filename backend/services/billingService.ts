@@ -75,6 +75,9 @@ export async function activatePlan(
     const emp = await db.get('SELECT nome_empresa, slug, cnpj FROM empresas WHERE id = ?', [
       empresaId,
     ]);
+    // O aviso administrativo é independente do e-mail transacional do cliente.
+    // Tenta enviá-lo primeiro para que uma falha no e-mail do cliente não o suprima.
+    await notificarAdminEvento('pagamento confirmado / plano ativado', { empresa: emp?.nome_empresa || 'Empresa', empresa_id: empresaId, plano: normalized, validade: expira });
     const email = await emailDaEmpresa(db, empresaId);
     if (email) {
       await notificarPagamentoConfirmado({
@@ -86,7 +89,6 @@ export async function activatePlan(
         empresaId,
       });
     }
-    await notificarAdminEvento('pagamento confirmado / plano ativado', { empresa: emp?.nome_empresa || 'Empresa', empresa_id: empresaId, plano: normalized, validade: expira });
     notifyN8n('payment.confirmado', {
       empresa_id: empresaId,
       slug: emp?.slug,
