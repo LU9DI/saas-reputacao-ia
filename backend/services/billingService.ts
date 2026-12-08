@@ -9,6 +9,7 @@ import {
   notificarAcessoExpirado,
 } from '../lib/notifications.js';
 import { notifyN8n } from '../lib/n8n.js';
+import { notificarAdminEvento } from '../lib/adminNotifications.js';
 
 function normalizePlanDb(planDb: string): string {
   const p = String(planDb || '').toLowerCase();
@@ -85,6 +86,7 @@ export async function activatePlan(
         empresaId,
       });
     }
+    await notificarAdminEvento('pagamento confirmado / plano ativado', { empresa: emp?.nome_empresa || 'Empresa', empresa_id: empresaId, plano: normalized, validade: expira });
     notifyN8n('payment.confirmado', {
       empresa_id: empresaId,
       slug: emp?.slug,
