@@ -9,6 +9,7 @@ import { getDb, slugify, slugUnico } from '../lib/db.js';
 import { createUsuarioForEmpresa } from '../passwordResetRoutes.js';
 import { normalizarWhatsapp } from '../lib/whatsapp.js';
 import { notificarTrialAtivado, notificarTrialVerificacao } from '../lib/notifications.js';
+import { notificarAdminEvento } from '../lib/adminNotifications.js';
 import { mailConfigured } from '../lib/mailer.js';
 import { setAuthCookie, signAccessToken } from '../lib/auth.js';
 import { notifyN8n } from '../lib/n8n.js';
@@ -266,6 +267,7 @@ export async function ativarTrial(
       empresaId: id,
       expiraEm: expiraAtivacao,
     }).catch((e) => console.warn('[trial] e-mail trial:', e?.message || e));
+    await notificarAdminEvento('trial ativado', { empresa: nome, empresa_id: id, origem: 'cadastro sem verificação' });
     notifyN8n('trial.ativado', {
       empresa_id: id,
       slug,
@@ -357,6 +359,7 @@ export async function verificarTrialEmail(
   const accessToken = signAccessToken(tokenPayload);
   if (res) { try { setAuthCookie(res, accessToken); } catch (e: any) { console.warn('[trial] cookie:', e?.message || e); } }
   await notificarTrialAtivado({ email: row.email, nomeEmpresa: row.nome_empresa, slug: row.slug, empresaId: row.empresa_id, expiraEm }).catch((e) => console.warn('[trial] e-mail trial:', e?.message || e));
+  await notificarAdminEvento('trial ativado', { empresa: row.nome_empresa, empresa_id: row.empresa_id, origem: 'e-mail confirmado' });
   notifyN8n('trial.ativado', { empresa_id: row.empresa_id, slug: row.slug, nome_empresa: row.nome_empresa, email: row.email, expira_em: expiraEm, link_painel: `${APP_URL}/painel/${row.slug}`, link_avaliacao: `${APP_URL}/avaliacao/${row.slug}` });
   return { success: true, empresa_id: String(row.empresa_id), slug: String(row.slug), link_acesso: `${APP_URL}/avaliacao/${row.slug}`, link_painel: `${APP_URL}/painel/${row.slug}`, expira_em: expiraEm, token: accessToken, tokenPayload };
 }
