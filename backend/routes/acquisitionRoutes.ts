@@ -1,6 +1,7 @@
 
 import { enviarEmail } from '../lib/mailer.js';
 import { syncConsentedAcquisitionLead } from '../services/crmAcquisitionSync.js';
+import { notificarAdminEvento } from '../lib/adminNotifications.js';
 
 function acquisitionDailyLimit(): number {
   const configured = Number(process.env.ACQUISITION_DAILY_LIMIT || 80);
@@ -333,6 +334,10 @@ export function mountAcquisitionRoutes(app: Express) {
         'INSERT INTO acquisition_events (id,lead_id,event_type,source,occurred_at,metadata_json) VALUES (?,?,?, ?,CURRENT_TIMESTAMP,?)',
         [crypto.randomUUID(), leadId, crmSync.ok ? 'crm.sync.completed' : 'crm.sync.partial', source, JSON.stringify(crmSync).slice(0, 20000)]
       );
+      if (!existing) {
+        const maskedEmail = email.replace(/^(.{2}).+(@.+)$/, '$1***$2');
+        await notificarAdminEvento('novo lead com consentimento', { empresa: company || 'não informada', email: maskedEmail, origem: source, crm_sync: crmSync.ok ? 'ok' : 'parcial' });
+      }
       return res.status(existing ? 200 : 201).json({ ok: true, lead_id: row.id, lead: row, crm_sync: crmSync });
     } catch (error: any) {
       console.error('[acquisition] consent:', error?.message || error);

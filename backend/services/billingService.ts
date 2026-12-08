@@ -9,6 +9,7 @@ import {
   notificarAcessoExpirado,
 } from '../lib/notifications.js';
 import { notifyN8n } from '../lib/n8n.js';
+import { notificarAdminEvento } from '../lib/adminNotifications.js';
 
 function normalizePlanDb(planDb: string): string {
   const p = String(planDb || '').toLowerCase();
@@ -74,6 +75,9 @@ export async function activatePlan(
     const emp = await db.get('SELECT nome_empresa, slug, cnpj FROM empresas WHERE id = ?', [
       empresaId,
     ]);
+    // O aviso administrativo é independente do e-mail transacional do cliente.
+    // Tenta enviá-lo primeiro para que uma falha no e-mail do cliente não o suprima.
+    await notificarAdminEvento('pagamento confirmado / plano ativado', { empresa: emp?.nome_empresa || 'Empresa', empresa_id: empresaId, plano: normalized, validade: expira });
     const email = await emailDaEmpresa(db, empresaId);
     if (email) {
       await notificarPagamentoConfirmado({
