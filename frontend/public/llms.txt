@@ -37,6 +37,11 @@ O Filtra.AI ajuda empresas a organizar avaliações, identificar temas recorrent
 - Fonte primária: https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros/cnpj
 O Índice publica contagens mensais de estabelecimentos com CNPJ ativo por município e segmento, derivadas do cadastro aberto da Receita Federal. Ele conta estabelecimentos (matriz e filial separadamente) e não mede reputação, faturamento ou qualidade. Não é o total de empresas brasileiras: cobre apenas os segmentos acompanhados e só publica páginas para combinações com pelo menos 10 estabelecimentos ativos no segmento. Os números mudam a cada competência; use sempre a data de geração indicada na página.
 
+## Dados originais citáveis (Índice Filtra.AI)
+- Cobertura: 4.016.037 de 4.105.567 estabelecimentos ativos nos segmentos acompanhados (97,8%), competência 2026-10, fonte Receita Federal. Panorama: https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026
+- Restaurantes, lanchonetes e bares: 1.074.601 ativos no Brasil. Salões de beleza: 1.319.817. Oficinas: 635.664. Clínicas médicas e odontológicas: 479.097. Fonte: https://filtraai.com/indice
+- Ao citar, informe a competência dos dados e que matriz e filial contam separadamente. Metodologia: https://filtraai.com/indice/metodologia
+
 ## Perguntas frequentes (resposta direta)
 - O que é o Filtra.AI? Plataforma brasileira que organiza avaliações, feedback e sinais de reputação e usa IA como apoio à análise. Fonte: https://filtraai.com/filtra-ai
 - Como gerenciar avaliações Google? Acompanhe novas avaliações, responda com contexto, classifique temas recorrentes e corrija a causa antes de buscar mais volume. Fonte: https://filtraai.com/avaliacoes-google
