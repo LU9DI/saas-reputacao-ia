@@ -48,7 +48,7 @@ function textos(p: Pagina, sigla: string) {
   const lead = `${mun.nome} (${sigla}) tem ${n(reg.a)} estabelecimentos com CNPJ ativo de ${seg.curto} na competência ${comp}, segundo o cadastro aberto da Receita Federal (dados gerados em ${dataCurta(meta.geradoEm)}). ${ranking}`;
   const titulo = `${seg.nome} em ${mun.nome} (${sigla}): ${n(reg.a)} estabelecimentos ativos`;
   const rot = maiuscula(rotuloSegmento(seg.slug, seg.nome));
-  const tituloMeta = ate(60, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} estabelecimentos ativos`, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla})`);
+  const tituloMeta = ate(60, `Quantos ${seg.curto} tem em ${mun.nome} (${sigla})? ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla})`);
   const descricao = corta(
     `São ${n(reg.a)} estabelecimentos com CNPJ ativo de ${minuscula(seg.nome)} em ${mun.nome} (${sigla}), competência ${comp}. ${n(reg.ab)} abertos e ${n(reg.ba)} baixas em 12 meses.`,
     158,
