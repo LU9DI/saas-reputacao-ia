@@ -9,7 +9,7 @@ import { OG_IMAGE_META } from '../../lib/socialMetadata';
 const canonical = 'https://filtraai.com/blog/gestao-reputacao-online-guia';
 
 export const metadata: Metadata = {
-  title: 'Como fazer gestão de reputação online: guia prático',
+  title: 'Como fazer gestão de reputação online: guia prático 2026',
   description:
     'Aprenda como fazer gestão de reputação online com um processo prático, indicadores, checklist e um plano de 30 dias para transformar avaliações em melhorias.',
   alternates: { canonical, languages: { 'pt-BR': canonical, en: 'https://filtraai.com/en/blog/online-reputation-management-guide', es: 'https://filtraai.com/es/blog/guia-gestion-reputacion-online', 'x-default': canonical } },
