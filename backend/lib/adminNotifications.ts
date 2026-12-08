@@ -26,7 +26,7 @@ export async function notificarAdminEvento(
     ...linhas,
     '',
     'Mensagem automática; não responder aos clientes por este aviso.',
-  ].join('\\n');
+  ].join('\n');
 
   try {
     const result = await enviarEmail({ to: ADMIN_EMAIL, subject, text });
