@@ -49,6 +49,8 @@ const nextConfig = {
       { source: '/en/turismo', destination: '/en/tourism', statusCode: 301 },
       { source: '/es/parceiros', destination: '/es/socios', statusCode: 301 },
       { source: '/es/feedback-de-clientes', destination: '/es/feedback-clientes', statusCode: 301 },
+      { source: '/gestao-de-reputacao', destination: '/gestao-de-reputacao-online', statusCode: 301 },
+      { source: '/gestao-de-reputacao-digital', destination: '/gestao-de-reputacao-online', statusCode: 301 },
       { source: '/zh/gestao-de-reputacao-online', destination: '/zh/online-reputation-management', statusCode: 301 },
       { source: '/zh/agencias', destination: '/zh/agencies', statusCode: 301 },
       { source: '/zh/restaurantes', destination: '/zh/restaurants', statusCode: 301 },
