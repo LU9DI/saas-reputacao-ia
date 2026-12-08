@@ -64,9 +64,9 @@ type Copy = {
 const copy: Record<Language, Copy> = {
   pt: {
     badge: 'Inteligência de reputação para empresas',
-    heroTitle: 'Sua reputação pode trabalhar',
-    heroAccent: 'por você.',
-    heroText: 'Centralize feedbacks, entenda o que seus clientes estão dizendo e use IA para transformar avaliações em ações que melhoram a experiência.',
+    heroTitle: 'Gestão de reputação online',
+    heroAccent: 'com IA.',
+    heroText: 'Centralize avaliações do Google e feedbacks, entenda o que seus clientes estão dizendo e use IA para transformar reputação em ações que melhoram a experiência.',
     start: 'Começar 7 dias grátis',
     howCta: 'Ver como funciona',
     noCard: 'Sem cartão',

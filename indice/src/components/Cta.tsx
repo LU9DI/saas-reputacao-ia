@@ -5,6 +5,7 @@ export function Cta({ campanha, texto, botao = 'Fazer auditoria gratuita da repu
   return (
     <aside className={compacto ? 'cta cta-topo' : 'cta'}>
       <p>{texto}</p>
+      <p>Conheça a <a href="https://filtraai.com/gestao-de-reputacao-online">gestão de reputação online</a> da Filtra.AI.</p>
       <a className="botao" href={href}>{botao}</a>
     </aside>
   );

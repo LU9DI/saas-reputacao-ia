@@ -5,7 +5,7 @@ import PreviewLanding from './preview/page';
 export const metadata: Metadata = {
   title: 'Filtra.AI | Gestão de reputação online e avaliações Google com IA',
   description:
-    'Colete feedback de clientes por link ou QR Code, analise padrões com IA e transforme a voz do cliente em prioridades de melhoria.',
+    'Gestão de reputação online e avaliações Google com IA: colete feedback por link ou QR Code, analise padrões e aja. Teste 7 dias grátis.',
   alternates: {
     canonical: 'https://filtraai.com/',
     languages: {
