@@ -51,6 +51,14 @@ const faq = [
     question: 'Como a IA ajuda na gestão de reputação?',
     answer: 'A IA pode classificar comentários, agrupar temas, resumir padrões e acelerar a triagem de grandes volumes de feedback, com revisão humana para situações que exigem contexto.',
   },
+  {
+    question: 'Quanto custa um software de gestão de reputação online?',
+    answer: 'Na Filtra.AI, os planos começam em R$ 69,90 por mês, com 7 dias de teste grátis. O valor final depende do volume de feedback e do número de unidades.',
+  },
+  {
+    question: 'Qual o melhor software de gestão de reputação online para pequenas empresas?',
+    answer: 'Para pequenas empresas, o ideal é uma ferramenta simples de coletar feedback por link ou QR Code, classificar temas com IA e mostrar prioridades sem exigir equipe dedicada. A Filtra.AI foi feita para esse perfil.',
+  },
 ];
 
 export default function Page() {
