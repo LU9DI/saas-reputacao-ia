@@ -283,28 +283,39 @@ export function getPagina(uf: string, munSlug: string, segSlug: string): Pagina 
 }
 
 /**
- * Itera os caminhos indexáveis sem manter a lista completa em memória.
- * A ordem é a mesma de todosOsCaminhos() para preservar a divisão estável dos shards.
+ * Itera os caminhos indexáveis em ordem de prioridade para o sitemap:
+ * hubs e rankings primeiro, depois municípios por total de estabelecimentos
+ * e células município × segmento por ativos (maior para menor). Assim os
+ * primeiros shards concentram as páginas com mais chance de indexar e as
+ * células finas (10–19 ativos) ficam no fim da fila. A ordem é a mesma de
+ * todosOsCaminhos() e de scripts/lib/static-sitemaps.mjs.
  */
 export function* iterarCaminhos(): Generator<string> {
   yield '/';
   yield '/metodologia';
   yield '/rankings/aberturas';
   yield '/rankings/ativos';
-  for (const u of ufsComDados()) {
-    const uf = u.sigla.toLowerCase();
-    yield `/${uf}`;
-    for (const { mun } of municipiosDaUF(u.sigla)) {
-      yield `/${uf}/${mun.slug}`;
-      for (const { seg } of segmentosDoMunicipio(u.sigla, mun.slug)) {
-        yield `/${uf}/${mun.slug}/${seg.slug}`;
-      }
-    }
-  }
   // Rankings de aberturas por ano (lib/rankings).
   yield* caminhosDeRankings();
   // Rankings de ativos por segmento, Brasil e UF.
   yield* caminhosDeRanking();
+
+  const municipios: { caminho: string; total: number }[] = [];
+  const celulas: { caminho: string; a: number }[] = [];
+  for (const u of ufsComDados()) {
+    const uf = u.sigla.toLowerCase();
+    yield `/${uf}`;
+    for (const { mun, total } of municipiosDaUF(u.sigla)) {
+      municipios.push({ caminho: `/${uf}/${mun.slug}`, total });
+      for (const { seg, reg } of segmentosDoMunicipio(u.sigla, mun.slug)) {
+        celulas.push({ caminho: `/${uf}/${mun.slug}/${seg.slug}`, a: reg.a });
+      }
+    }
+  }
+  municipios.sort((x, y) => y.total - x.total || x.caminho.localeCompare(y.caminho));
+  for (const m of municipios) yield m.caminho;
+  celulas.sort((x, y) => y.a - x.a || x.caminho.localeCompare(y.caminho));
+  for (const c of celulas) yield c.caminho;
 }
 
 /** Todos os caminhos indexáveis (relativos ao basePath), para consumidores que precisam da lista. */
