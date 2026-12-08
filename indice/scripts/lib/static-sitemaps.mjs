@@ -35,6 +35,10 @@ const caminho = (p) => (p === '/' ? BASE : `${BASE}${p}`);
  * base, UFs com dados, municípios com ao menos uma célula publicada, células com
  * `ativos >= minimoParaIndexar`, rankings de aberturas de anos fechados e
  * rankings de ativos (nacional e por UF com pelo menos 10 municípios).
+ * Ordem de prioridade (mesma de src/lib/data.ts: iterarCaminhos): hubs e
+ * rankings, UFs, municípios por total de estabelecimentos e células por
+ * ativos, do maior para o menor. Os primeiros shards concentram as páginas
+ * fortes; células finas ficam no fim.
  */
 export function caminhosIndexaveis({ meta, municipios, stats, rankings }) {
   const minimo = meta.minimoParaIndexar;
@@ -43,28 +47,6 @@ export function caminhosIndexaveis({ meta, municipios, stats, rankings }) {
 
   const temCelula = (sigla, mun) =>
     meta.segmentos.some((seg) => (stats[sigla][mun][seg.slug]?.a ?? 0) >= minimo);
-
-  const ufsComDados = Object.keys(stats)
-    .sort()
-    .filter((sigla) => Object.keys(stats[sigla]).some((mun) => temCelula(sigla, mun)));
-
-  for (const sigla of ufsComDados) {
-    const uf = sigla.toLowerCase();
-    const municipiosPublicados = Object.keys(stats[sigla])
-      .filter((mun) => nomeDoMunicipio.has(`${sigla}/${mun}`))
-      .filter((mun) => temCelula(sigla, mun))
-      .sort((a, b) => compararPtBr(nomeDoMunicipio.get(`${sigla}/${a}`), nomeDoMunicipio.get(`${sigla}/${b}`)));
-
-    caminhos.push(`/${uf}`);
-    for (const mun of municipiosPublicados) {
-      caminhos.push(`/${uf}/${mun}`);
-      const celulas = meta.segmentos
-        .map((seg) => ({ slug: seg.slug, a: stats[sigla][mun][seg.slug]?.a ?? 0 }))
-        .filter((c) => c.a >= minimo)
-        .sort((a, b) => b.a - a.a || a.slug.localeCompare(b.slug));
-      for (const celula of celulas) caminhos.push(`/${uf}/${mun}/${celula.slug}`);
-    }
-  }
 
   // Rankings de aberturas: apenas anos fechados com base suficiente.
   for (const seg of meta.segmentos) {
@@ -93,6 +75,33 @@ export function caminhosIndexaveis({ meta, municipios, stats, rankings }) {
       }
     }
   }
+
+  const ufsComDados = Object.keys(stats)
+    .sort()
+    .filter((sigla) => Object.keys(stats[sigla]).some((mun) => temCelula(sigla, mun)));
+
+  const municipiosPublicados = [];
+  const celulas = [];
+  for (const sigla of ufsComDados) {
+    const uf = sigla.toLowerCase();
+    caminhos.push(`/${uf}`);
+    for (const mun of Object.keys(stats[sigla])) {
+      if (!nomeDoMunicipio.has(`${sigla}/${mun}`) || !temCelula(sigla, mun)) continue;
+      let total = 0;
+      for (const seg of meta.segmentos) {
+        const a = stats[sigla][mun][seg.slug]?.a ?? 0;
+        if (a >= minimo) {
+          total += a;
+          celulas.push({ caminho: `/${uf}/${mun}/${seg.slug}`, a });
+        }
+      }
+      municipiosPublicados.push({ caminho: `/${uf}/${mun}`, total });
+    }
+  }
+  municipiosPublicados.sort((a, b) => b.total - a.total || a.caminho.localeCompare(b.caminho));
+  for (const m of municipiosPublicados) caminhos.push(m.caminho);
+  celulas.sort((a, b) => b.a - a.a || a.caminho.localeCompare(b.caminho));
+  for (const c of celulas) caminhos.push(c.caminho);
   return caminhos;
 }
 

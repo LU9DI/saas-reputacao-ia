@@ -71,6 +71,15 @@ test('exclui UF, município e célula abaixo do mínimo', () => {
   assert.ok(!caminhos.includes('/sp/sao-paulo/hoteis'), 'célula com 3 ativos não deve entrar');
 });
 
+test('ordena por prioridade: hubs, município maior e célula maior primeiro', () => {
+  assert.ok(caminhos.indexOf('/rankings/ativos/restaurantes') < caminhos.indexOf('/sp'));
+  assert.ok(caminhos.indexOf('/sp/sao-paulo') < caminhos.indexOf('/sp/campinas'));
+  assert.ok(
+    caminhos.indexOf('/sp/sao-paulo/restaurantes') < caminhos.indexOf('/sp/campinas/restaurantes'),
+    'célula com 42 ativos vem antes da célula com 15',
+  );
+});
+
 test('não duplica caminhos e não usa barra final nem parâmetros', () => {
   assert.equal(new Set(caminhos).size, caminhos.length);
   assert.ok(caminhos.every((c) => !c.endsWith('/') || c === '/'));
