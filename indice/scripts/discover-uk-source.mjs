@@ -2,7 +2,7 @@
 // Descoberta read-only da estrutura UK Business Counts (ONS/Nomis).
 // Não baixa microdados, não escreve em data-uk/ e não publica nada.
 // Uso: node scripts/discover-uk-source.mjs
-const ENDPOINT = 'https://www.nomisweb.co.uk/api/v01/dataset/IDBRLU.overview.json?select=DatasetInfo,Dimensions,DateMetadata,Coverage,Contact';
+const ENDPOINT = 'https://www.nomisweb.co.uk/api/v01/dataset/IDBRLU.overview.json?select=DatasetInfo,Dimensions,Codes,DimensionMetadata,DateMetadata,DatasetMetadata,Coverage,Units,ContentTypes,Contact';
 
 const exigir = (condicao, mensagem) => {
   if (!condicao) throw new Error(mensagem);
@@ -28,13 +28,18 @@ export function resumirEstrutura(payload) {
       codeList: d.codelist ?? d.CodeList ?? d.codeList ?? null,
     })),
     dateMetadata: root.DateMetadata ?? root.dateMetadata ?? null,
+    datasetMetadata: root.DatasetMetadata ?? root.datasetMetadata ?? null,
+    dimensionMetadata: root.DimensionMetadata ?? root.dimensionMetadata ?? null,
+    codes: root.Codes ?? root.codes ?? null,
     coverage: root.Coverage ?? root.coverage ?? null,
+    units: root.Units ?? root.units ?? null,
+    contentTypes: root.ContentTypes ?? root.contentTypes ?? null,
     contact: root.Contact ?? root.contact ?? null,
   };
 }
 
 async function main() {
-  const response = await fetch(ENDPOINT, { headers: { accept: 'application/json' } });
+  const response = await fetch(ENDPOINT, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`Nomis respondeu HTTP ${response.status}`);
   const payload = await response.json();
   const report = resumirEstrutura(payload);
