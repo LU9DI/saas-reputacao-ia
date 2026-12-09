@@ -18,11 +18,12 @@
 
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calcularLastmod } from './lib/lastmod.mjs';
+import { validarDestino } from './lib/output-dir.mjs';
 import { descreverArquivoFonte } from './lib/source-manifest.mjs';
 import {
   bloqueioTokenWebdav,
@@ -48,7 +49,7 @@ const args = Object.fromEntries(
   }),
 );
 
-const OUT = path.resolve(args.out || path.join(raiz, 'data'));
+const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data')), raiz, 'dados', 'br');
 const TMP = path.join(raiz, '.tmp');
 const MINIMO = Number(args.min || 10);
 // Compartilhamento público (Nextcloud) da Receita; o acesso por WebDAV usa o token do link público como usuário
@@ -298,6 +299,8 @@ async function main() {
   // lastmod por página: lido antes de apagar a saída, para herdar datas de páginas que não mudaram.
   let lastmodPrevio = {};
   try { lastmodPrevio = JSON.parse(await readFile(path.join(OUT, 'lastmod.json'), 'utf8')); } catch { /* primeira execução */ }
+  // Revalidar imediatamente antes da remoção: a saída pode ter mudado durante o download.
+  validarDestino(OUT, raiz, 'dados', 'br');
   await rm(OUT, { recursive: true, force: true });
   await mkdir(path.join(OUT, 'stats'), { recursive: true });
   const usadosMun = new Set();
@@ -335,7 +338,9 @@ async function main() {
   if (semMatch.length) {
     log(`atenção: ${semMatch.length} municípios sem correspondência no IBGE (nome sem acento): ${semMatch.slice(0, 15).map((m) => `${m.nome}/${m.uf}`).join(', ')}`);
   }
-  await rm(TMP, { recursive: true, force: true });
+  // `.tmp` só contém arquivos baixados; se sobrar algo, preservar. Nunca
+  // apagar a árvore recursivamente sem validar o conteúdo.
+  await rmdir(TMP).catch(() => {});
   log(`pronto: ${listaMun.length} municípios, saída em ${OUT}`);
 }
 
