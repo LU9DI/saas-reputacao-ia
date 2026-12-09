@@ -21,7 +21,8 @@
     "seo:indexnow": "node scripts/submit-indexnow.mjs",
     "typecheck": "tsc --noEmit",
     "build:static": "INDICE_STATIC_EXPORT=1 next build",
-    "cloudflare:slices": "node scripts/build-cloudflare-slices.mjs"
+    "cloudflare:slices": "node scripts/build-cloudflare-slices.mjs",
+    "discover:uk": "node scripts/discover-uk-source.mjs"
   },
   "dependencies": {
     "next": "^16.4.2",
