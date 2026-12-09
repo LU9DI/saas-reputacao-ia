@@ -47,7 +47,7 @@ A publicação exige credenciais no ambiente. Nunca coloque token em argumentos,
 3. Gravar os shards versionados em lotes.
 4. Ler cada shard de volta e conferir tamanho e SHA-256.
 5. Gravar o índice e, em seguida, o manifesto.
-6. Ler e conferir índice e manifesto; validar também `success: true` em todas as respostas JSON de escrita da API.
+6. Ler e conferir índice e manifesto; validar também `success: true` em todas as respostas JSON de escrita da API, incluindo `successful_key_count` quando fornecido.
 7. Atualizar `sitemap-active.json` por último, preservando a release anteriormente ativa como `previous_release_id`.
 
 Se uma fase falhar antes do passo 7, o ponteiro não é atualizado. As chaves parcialmente gravadas permanecem órfãs e o ID não deve ser reutilizado; gere outro ID. A ferramenta não apaga releases.
@@ -63,4 +63,4 @@ Se uma fase falhar antes do passo 7, o ponteiro não é atualizado. As chaves pa
 
 ## Testes
 
-`npm test` executa os testes de validação, simulação, ordem das escritas, rejeição de gravação parcial, respostas HTTP 200 com `success: false`, verificação pós-escrita, IDs inseguros e ponteiros inválidos. Os testes usam uma API Cloudflare simulada; não escrevem no namespace real.
+`npm test` executa os testes de validação, simulação, ordem das escritas, rejeição de gravação parcial, contagem incompleta de bulk, respostas HTTP 200 com `success: false`, verificação pós-escrita, IDs inseguros e ponteiros inválidos. Os testes usam uma API Cloudflare simulada; não escrevem no namespace real.
