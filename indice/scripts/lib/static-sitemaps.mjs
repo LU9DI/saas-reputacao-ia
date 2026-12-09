@@ -122,10 +122,13 @@ export function xmlUrlset(caminhos, lastmodDe) {
 }
 
 /** XML do índice (`<sitemapindex>`) com os shards deste artefato. */
-export function xmlSitemapIndex(quantidade, lastmod) {
+export function xmlSitemapIndex(quantidade, lastmod, releaseId = null) {
+  const shardBase = releaseId
+    ? `${BASE}/releases/${encodeURIComponent(releaseId)}/sitemap`
+    : `${BASE}/sitemap`;
   const itens = Array.from(
     { length: quantidade },
-    (_, id) => `  <sitemap><loc>${esc(`${BASE}/sitemap/${id}.xml`)}</loc><lastmod>${esc(lastmod)}</lastmod></sitemap>`,
+    (_, id) => `  <sitemap><loc>${esc(`${shardBase}/${id}.xml`)}</loc><lastmod>${esc(lastmod)}</lastmod></sitemap>`,
   ).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itens}\n</sitemapindex>\n`;
 }
