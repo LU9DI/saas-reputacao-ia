@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -267,7 +267,7 @@ test("rejects Windows-style traversal in manifest artifact keys", async () => {
   try {
     const releaseId = "release-test";
     const dir = path.join(root, "releases", releaseId);
-    await (await import("node:fs/promises")).mkdir(dir, { recursive: true });
+    await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, "manifest.json"), JSON.stringify({
       schema_version: 1,
       release_id: releaseId,
