@@ -31,7 +31,7 @@ function fixture(releaseId = "release-test") {
     [shardKey, shard],
     [`releases/${releaseId}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n"],
   ]);
-  return { files, indexKey, shardKey, manifestKey: `releases/${releaseId}/manifest.json`, index, shard };
+  return { files, indexKey, shardKey, manifestKey: `releases/${releaseId}/manifest.json`, index, shard, manifest };
 }
 
 function mockCloudflare({ pointer = null, failBulk = false, failShardRead = false } = {}) {
