@@ -1,0 +1,67 @@
+name: UK exporter smoke test
+
+on:
+  push:
+    branches:
+      - feat/indice-uk-on-us-main-sync
+    paths:
+      - '.github/workflows/uk-exporter-smoke.yml'
+      - 'indice/scripts/export-urls-gsc.mjs'
+      - 'indice/scripts/make-sample-uk.mjs'
+      - 'indice/scripts/lib/output-dir.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'indice/config/segments-uk.json'
+  pull_request:
+    paths:
+      - '.github/workflows/uk-exporter-smoke.yml'
+      - 'indice/scripts/export-urls-gsc.mjs'
+      - 'indice/scripts/make-sample-uk.mjs'
+      - 'indice/scripts/lib/output-dir.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'indice/config/segments-uk.json'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: indice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: indice/package-lock.json
+      - name: Fetch main baseline
+        run: git fetch --depth=1 origin main
+        working-directory: .
+      - name: Install dependencies
+        run: npm ci
+      - name: Create explicitly synthetic UK fixture
+        run: node scripts/make-sample-uk.mjs
+      - name: Export UK URLs against main (which has no UK dataset)
+        run: node scripts/export-urls-gsc.mjs --base=uk --dados=data-uk.sample --baseline=origin/main --out=/tmp/gsc-export | tee /tmp/uk-export.log
+      - name: Verify UK export accounting and output names
+        run: |
+          set -euo pipefail
+          test -s /tmp/gsc-export/RESUMO.txt
+          current=$(sed -n 's/^URLs do Reino Unido no total (dados atuais): //p' /tmp/gsc-export/RESUMO.txt)
+          excluded=$(sed -n 's/^Excluídas por já existirem em .*: //p' /tmp/gsc-export/RESUMO.txt)
+          exported=$(sed -n 's/^URLs exportadas (únicas): //p' /tmp/gsc-export/RESUMO.txt)
+          test -n "$current" && test -n "$excluded" && test -n "$exported"
+          test "$((current - excluded))" -eq "$exported"
+          test "$excluded" -eq 0
+          test "$exported" -gt 0
+          find /tmp/gsc-export -maxdepth 1 -type f -name 'urls-uk-*.txt' | grep -q .
+          if find /tmp/gsc-export -maxdepth 1 -type f -name 'urls-us-*.txt' | grep -q .; then
+            echo "unexpected US artifact in UK export" >&2
+            exit 1
+          fi
+          echo "UK_CURRENT=$current"
+          echo "UK_BASELINE_EXCLUDED=$excluded"
+          echo "UK_NEW_UNIQUE=$exported"

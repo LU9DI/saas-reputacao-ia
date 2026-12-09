@@ -16,3 +16,4 @@ npm-debug.log*
 /.static-sitemaps/
 /.cloudflare-slices/
 .gsc-export/
+/data-uk.sample/
