@@ -44,8 +44,16 @@ export function resumirEstrutura(payload) {
 
 async function main() {
   const response = await fetch(ENDPOINT, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+  const contentType = response.headers.get('content-type') ?? 'ausente';
+  const body = await response.text();
+  let payload;
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    const preview = body.replace(/\\s+/g, ' ').slice(0, 180);
+    throw new Error(`resposta não-JSON do Nomis (HTTP ${response.status}, content-type: ${contentType}): ${preview}`);
+  }
   if (!response.ok) throw new Error(`Nomis respondeu HTTP ${response.status}`);
-  const payload = await response.json();
   const report = resumirEstrutura(payload);
   const serializado = JSON.stringify(report, null, 2);
   if (report.dimensions.some((d) => !d.id || !d.name)) {
