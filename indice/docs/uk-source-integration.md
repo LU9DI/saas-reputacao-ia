@@ -78,3 +78,7 @@ The read-only structural discovery command is implemented as npm run discover:uk
 - Do not infer that the Nomis dataset is unavailable or that the HTML is a specific WAF/challenge page without inspecting its body. Investigate the HTML response / an approved official API route before ingestion.
 
 Current discovery gate: **BLOCKED_NOMIS_NON_JSON_RESPONSE**. No UK source data was downloaded, normalized, or published. No GSC submission or deployment occurred.
+
+## Structural discovery fallback
+
+The read-only discovery script first requests the Nomis-specific `IDBRLU.overview.json`. If the response is not JSON, it falls back to the official SDMX dataset definition endpoint `/api/v01/dataset/IDBRLU/def.sdmx.json`, documented by Nomis for retrieving an individual KeyFamily definition. The fallback must locate the exact `IDBRLU` KeyFamily and preserve its returned structure for inspection; it must not infer dimension identifiers or codelists. A successful SDMX response is only a structural-discovery input: the actual dimension/codelist semantics, reference period, geographic coverage and SIC mapping still require independent validation before ingestion.
