@@ -67,9 +67,9 @@ for (let i = 0, n = 1; i < urls.length; i += BLOCO, n += 1) {
   writeFileSync(path.join(OUT, nome), urls.slice(i, i + BLOCO).join('\n') + '\n');
   arquivos.push([nome, Math.min(BLOCO, urls.length - i)]);
 }
-const rotulo = base === 'us' ? 'EUA' : 'Reino Unido';
+const rotulo = base === 'us' ? 'dos EUA' : 'do Reino Unido';
 const resumo = [
-  'URLs de ' + rotulo + ' no total (dados atuais): ' + new Set(todas).size,
+  'URLs ' + rotulo + ' no total (dados atuais): ' + new Set(todas).size,
   'Excluídas por já existirem em ' + (args.baseline || '(sem baseline)') + ': ' + (new Set(todas).size - unicas.length),
   'URLs exportadas (únicas): ' + unicas.length,
   'Blocos de até ' + BLOCO + ': ' + arquivos.length,
