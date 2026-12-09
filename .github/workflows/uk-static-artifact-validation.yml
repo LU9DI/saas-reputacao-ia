@@ -1,0 +1,54 @@
+name: Combined sitemap static artifact validation
+
+on:
+  push:
+    branches:
+      - feat/indice-uk-data-main-sync
+    paths:
+      - '.github/workflows/uk-static-artifact-validation.yml'
+      - 'indice/data/**'
+      - 'indice/data-us/**'
+      - 'indice/data-uk/**'
+      - 'indice/scripts/build-static-sitemaps.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'frontend/src/generated/indice-snapshot.json'
+  pull_request:
+    paths:
+      - '.github/workflows/uk-static-artifact-validation.yml'
+      - 'indice/data/**'
+      - 'indice/data-us/**'
+      - 'indice/data-uk/**'
+      - 'indice/scripts/build-static-sitemaps.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'frontend/src/generated/indice-snapshot.json'
+
+permissions:
+  contents: read
+
+jobs:
+  artifact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: indice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: indice/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate combined BR + US + UK static artifact (temporary only)
+        run: npm run sitemaps:static -- --out=/tmp/static-sitemaps > /tmp/static-sitemaps.log
+      - name: Verify artifact against the same data and snapshot
+        run: |
+          set -euo pipefail
+          npm run sitemaps:static:check -- --out=/tmp/static-sitemaps
+          grep -q '"total": 151685' /tmp/static-sitemaps.log
+          test "$(find /tmp/static-sitemaps -maxdepth 1 -type f -name 'sitemap-*.xml' ! -name 'sitemap-index.xml' | wc -l)" -eq 16
+          test "$(grep -c '<sitemap>' /tmp/static-sitemaps/sitemap-index.xml)" -eq 16
+          echo "STATIC_URLS=151685"
+          echo "STATIC_SHARDS=16"
