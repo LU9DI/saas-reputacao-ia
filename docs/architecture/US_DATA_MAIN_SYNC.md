@@ -1,7 +1,7 @@
 # US CBP dataset — main-synced successor
 
 Date: 2026-12-09  
-Status: `PORT_COMPLETE_CI_PENDING`
+Status: `PORT_COMPLETE_CI_PASS_INVENTORY_RECONCILED`
 
 ## Scope
 
@@ -18,7 +18,8 @@ Source: U.S. Census Bureau, County Business Patterns 2023.
 - Candidate US indexable URLs in snapshot: `91,497`.
 - Brazil snapshot baseline: `28,853`.
 - Combined candidate: `120,350` URLs, `13` shards (0–12).
-- Snapshot's US total is 921 above the prior arithmetic estimate of 90,576. This discrepancy is preserved and explicitly requires reconciliation against generated URL inventory; it is not treated as an error-free expected count.
+- Exact baseline comparison run `48365313739`: 91,497 current US URLs minus 15,067 URLs already present in `origin/main` = **76,430 unique new US URLs**.
+- This resolves the earlier +921 discrepancy: the prior 75,509 candidate count was understated by 921. The generated export contains two files: 50,000 + 26,430 URLs. Summary artifact SHA-256: `19ba8e9bf5a0849ace31bbec4efc7d431e12457a749b017c80a29026024ed15f`.
 
 ## Data quality controls carried forward
 
@@ -37,7 +38,7 @@ These fixes are present in the ported files, but the outdated threads have not b
 
 ## Validation
 
-PR #220's latest recorded CI run `46190063797` passed on its original head `de4209a50d2523112d5bdea24499f4ea423c237d`. This is source-branch evidence only; the new successor must run CI independently because its base is PR #258.
+PR #220's latest recorded CI run `46190063797` passed on its original head `de4209a50d2523112d5bdea24499f4ea423c237d`. Successor CI run `48364627511` passed on the code/data head; the later documentation/workflow changes are separately validated by run `48365313739` (inventory export). The inventory artifact is retained until 2027-01-08.
 
 ## Boundaries
 
@@ -45,3 +46,7 @@ PR #220's latest recorded CI run `46190063797` passed on its original head `de42
 - No production deployment or route changes.
 - No Google Search Console or IndexNow submission.
 - No merge performed.
+
+## Inventory reconciliation workflow
+
+`.github/workflows/us-inventory-reconciliation.yml` runs the real exporter against `origin/main`, writes only to the OS temporary directory, verifies `current - baseline = unique new`, and uploads the URL blocks as an artifact. An initial run exposed that `runner.temp` is outside the path allowed by `validarDestino`; the workflow was corrected to use `/tmp/gsc-export`. No external submission or remote publication occurs.
