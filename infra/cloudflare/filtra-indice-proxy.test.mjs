@@ -474,3 +474,20 @@ test("rejects a versioned shard whose bytes do not match its manifest", async ()
     assert.equal(response.headers.get("cache-control"), "no-store");
   });
 });
+
+test("returns no-store 503 for malformed or null active release pointers", async () => {
+  const releaseId = "rel-valid";
+  const indexXml = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml</loc></sitemapindex>`;
+  const shardXml = '<?xml version="1.0"?><urlset><url/></urlset>';
+  const fixture = releaseFixture(releaseId, indexXml, shardXml);
+  for (const rawPointer of ["null", "[]", '{"schema_version":2,"active_release_id":"rel-valid","previous_release_id":null}', '{"schema_version":1,"active_release_id":"../bad","previous_release_id":null}']) {
+    const values = new Map(fixture.values);
+    values.set("sitemap-active.json", rawPointer);
+    const env = { SITEMAPS: { get: async (key) => values.has(key) ? values.get(key) : null } };
+    await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+      const response = await worker.fetch(new Request("https://filtraai.com/indice/sitemap-index.xml"), env);
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+    });
+  }
+});
