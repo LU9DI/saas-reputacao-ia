@@ -4,6 +4,8 @@
 // Baixa cbp{AA}co.zip (arquivo público, sem chave de API) e national_county2020.txt (nomes dos condados).
 // Só guarda contagens agregadas por condado e segmento. Requer curl e unzip.
 import { createInterface } from 'node:readline';
+import { randomUUID } from 'node:crypto';
+import os from 'node:os';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -20,7 +22,9 @@ const args = Object.fromEntries(
 );
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = validarDestino(path.resolve(args.out || path.join(raiz, 'data-us')), raiz, 'dados', 'us');
-const TMP = path.join(raiz, '.tmp', 'us');
+// Cada execução possui seu próprio diretório temporário fora da árvore compartilhada.
+// A limpeza nunca pode remover dados de outra execução.
+const TMP = path.join(os.tmpdir(), `filtra-indice-us-${process.pid}-${randomUUID()}`);
 const MIN = Number(args.min || 10);
 const MIN_CONDADOS_OPCIONAL = Number(args['min-condados'] || 25); // categorias opcionais com menos condados são descartadas
 const BASE = 'https://www2.census.gov/programs-surveys/cbp/datasets';
@@ -62,7 +66,7 @@ function lerLinhasZip(zip, aoLer) {
 }
 
 async function main() {
-  await mkdir(TMP, { recursive: true });
+  await mkdir(TMP, { recursive: false });
   const segmentos = JSON.parse(await readFile(path.join(raiz, 'config', 'segments-us.json'), 'utf8'));
 
   // 1) Escolhe o ano e obtém o zip
