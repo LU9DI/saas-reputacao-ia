@@ -19,7 +19,8 @@
     "sitemaps:static": "node scripts/build-static-sitemaps.mjs",
     "sitemaps:static:check": "node scripts/build-static-sitemaps.mjs --check",
     "seo:indexnow": "node scripts/submit-indexnow.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sitemaps:release:publish": "node scripts/publish-static-sitemap-release.mjs"
   },
   "dependencies": {
     "next": "^16.4.2",
