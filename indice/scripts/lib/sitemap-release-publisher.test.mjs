@@ -35,7 +35,7 @@ function fixture(releaseId = "release-test") {
   return { files, indexKey, shardKey, manifestKey: `releases/${releaseId}/manifest.json`, index, shard, manifest };
 }
 
-function mockCloudflare({ pointer = null, pointerRaw = null, failBulk = false, failShardRead = false, failPutKey = null } = {}) {
+function mockCloudflare({ pointer = null, pointerRaw = null, failBulk = false, failBulkCount = false, failShardRead = false, failPutKey = null } = {}) {
   const values = new Map();
   if (pointerRaw !== null) values.set("sitemap-active.json", pointerRaw);
   else if (pointer) values.set("sitemap-active.json", JSON.stringify(pointer));
@@ -48,7 +48,13 @@ function mockCloudflare({ pointer = null, pointerRaw = null, failBulk = false, f
     if (url.pathname.endsWith("/bulk")) {
       if (failBulk) return new Response(JSON.stringify({ success: false, result: { unsuccessful_keys: ["releases/release-test/sitemap/0.xml"] } }), { status: 200 });
       for (const entry of JSON.parse(init.body)) values.set(entry.key, entry.value);
-      return new Response(JSON.stringify({ success: true, result: { unsuccessful_keys: [] } }), { status: 200 });
+      return new Response(JSON.stringify({
+        success: true,
+        result: {
+          successful_key_count: failBulkCount ? 0 : JSON.parse(init.body).length,
+          unsuccessful_keys: [],
+        },
+      }), { status: 200 });
     }
     if ((init.method ?? "GET") === "GET") {
       if (failShardRead && key.endsWith("/sitemap/0.xml")) return new Response("missing", { status: 404 });
@@ -235,4 +241,20 @@ test("rejects an existing but invalid JSON-null active pointer", async () => {
 
 test("rejects an unsafe release id before reading the artifact path", async () => {
   await assert.rejects(() => loadReleaseFiles("../outside", "/tmp"), /release_id inválido/);
+});
+
+test("does not activate when bulk successful_key_count is lower than requested", async () => {
+  const f = fixture();
+  const mock = mockCloudflare({ failBulkCount: true });
+  await assert.rejects(() => publishRelease({
+    releaseId: "release-test",
+    files: f.files,
+    accountId: "account",
+    namespaceId: "ns",
+    token: "test-token",
+    fetchImpl: mock.fetchImpl,
+    expectEmpty: true,
+    dryRun: false,
+  }), /bulk incompleto/);
+  assert.equal(mock.calls.some((call) => call.key === "sitemap-active.json" && call.method === "PUT"), false);
 });
