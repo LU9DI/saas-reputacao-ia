@@ -72,7 +72,7 @@ async function lerObjetoRelease(env, releaseId, key) {
     if (typeof value !== "string" || !value.startsWith("<?xml")) return null;
     const bytes = new TextEncoder().encode(value);
     if (bytes.byteLength !== object.bytes) return null;
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
     if (hex(digest) !== object.sha256) return null;
     return { value, manifest };
   } catch {
