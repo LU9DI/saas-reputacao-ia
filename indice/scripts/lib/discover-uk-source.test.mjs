@@ -12,12 +12,22 @@ test('normaliza dimensões Nomis sem inventar códigos', () => {
       ],
       DateMetadata: { latest: '2026' },
       Coverage: { geography: 'United Kingdom' },
+      Units: { unit: 'local units' },
+      ContentTypes: { industry: 'SIC 2007' },
+      Codes: { INDUSTRY: ['01110'] },
+      DatasetMetadata: { reference: 'March 2026' },
+      DimensionMetadata: { INDUSTRY: { version: 'SIC 2007' } },
     },
   });
   assert.equal(r.dataset.id, 'IDBRLU');
   assert.equal(r.dimensions.length, 2);
   assert.equal(r.dimensions[1].id, 'INDUSTRY');
   assert.equal(r.dimensions[1].codeList, 'CL_SIC');
+  assert.deepEqual(r.units, { unit: 'local units' });
+  assert.deepEqual(r.contentTypes, { industry: 'SIC 2007' });
+  assert.deepEqual(r.codes, { INDUSTRY: ['01110'] });
+  assert.deepEqual(r.datasetMetadata, { reference: 'March 2026' });
+  assert.deepEqual(r.dimensionMetadata, { INDUSTRY: { version: 'SIC 2007' } });
 });
 
 test('falha fechada quando Nomis não informa dimensões', () => {
