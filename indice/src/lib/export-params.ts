@@ -125,7 +125,7 @@ export function paramsCelulaUK() {
  */
 export function paramsMarkdown() {
   if (!EXPORT_ESTATICO) return [];
-  const todos = [...caminhosBR(), ...caminhosUS(), ...caminhosUK()];
+  const todos = [...caminhosBR(), ...caminhosUS()]; // UK twins generated post-export: Next stack overflows at 151k params
   return todos.map((caminho) => ({
     caminho: caminho.length === 0 ? ['index.md'] : [...caminho.slice(0, -1), `${caminho.at(-1)}.md`],
   }));
