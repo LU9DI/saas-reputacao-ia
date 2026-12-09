@@ -33,3 +33,14 @@ test('normaliza dimensões Nomis sem inventar códigos', () => {
 test('falha fechada quando Nomis não informa dimensões', () => {
   assert.throws(() => resumirEstrutura({ NOMIS: { DatasetInfo: { id: 'IDBRLU' } } }), /Dimensions/);
 });
+
+test('falha fechada quando uma dimensão não tem identificador ou nome', () => {
+  assert.throws(
+    () => resumirEstrutura({ NOMIS: { Dimensions: [{ id: 'GEOGRAPHY' }] } }),
+    /sem nome\/conceito/,
+  );
+  assert.throws(
+    () => resumirEstrutura({ NOMIS: { Dimensions: [{ name: 'Geography' }] } }),
+    /sem identificador/,
+  );
+});
