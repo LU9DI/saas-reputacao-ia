@@ -197,7 +197,7 @@ export async function publishRelease({
   let batchBytes = 0;
   for (const shard of shards) {
     const bytes = Buffer.byteLength(shard.value);
-    if (batch.length && (batch.length >= 1000 || batchBytes + bytes > 90 * 1024 * 1024)) {
+    if (batch.length && (batch.length >= 1000 || batchBytes + bytes > 80 * 1024 * 1024)) {
       await putBulk(fetchImpl, accountId, namespaceId, token, batch);
       batch = [];
       batchBytes = 0;
