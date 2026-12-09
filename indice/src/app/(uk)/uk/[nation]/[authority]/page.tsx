@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { paramsAutoridadeUK } from '@/lib/export-params';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { temDadosUK, ukMeta, ukAutoridade, ukSegsDaAutoridade } from '@/lib/uk';
@@ -13,7 +14,7 @@ import { Migalhas } from '@/components/Migalhas';
 type Props = { params: Promise<{ nation: string; authority: string }> };
 export const revalidate = 86400;
 export async function generateStaticParams() {
-  return [];
+  return paramsAutoridadeUK();
 }
 
 function resolver(nation: string, authority: string) {

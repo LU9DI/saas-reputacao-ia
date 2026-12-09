@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { paramsCelulaUK } from '@/lib/export-params';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { temDadosUK, ukMeta, ukPagina, ukTopAutoridades, type UkPagina } from '@/lib/uk';
@@ -13,7 +14,7 @@ import { Migalhas } from '@/components/Migalhas';
 type Props = { params: Promise<{ nation: string; authority: string; segment: string }> };
 export const revalidate = 86400;
 export async function generateStaticParams() {
-  return [];
+  return paramsCelulaUK();
 }
 
 const FAIXAS = ['0 to 4 employees', '5 to 9', '10 to 19', '20 to 49', '50 to 99', '100 or more'];
