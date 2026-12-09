@@ -150,7 +150,10 @@ async function putBulk(fetchImpl, accountId, namespaceId, token, entries) {
     ...(Array.isArray(payload.result?.unsuccessful_keys) ? payload.result.unsuccessful_keys : []),
     ...(Array.isArray(payload.unsuccessful_keys) ? payload.unsuccessful_keys : []),
   ];
-  if (!response.ok || payload.success !== true || unsuccessful.length || (Array.isArray(payload.errors) && payload.errors.length)) {
+  const successfulCount = payload.result?.successful_key_count;
+  if (!response.ok || payload.success !== true || unsuccessful.length ||
+      (successfulCount !== undefined && successfulCount !== entries.length) ||
+      (Array.isArray(payload.errors) && payload.errors.length)) {
     throw new Error(`Cloudflare bulk incompleto: HTTP ${response.status}; ${JSON.stringify(payload).slice(0, 1200)}`);
   }
 }
