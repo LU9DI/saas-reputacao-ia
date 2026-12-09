@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMeta, getRegistro, getSegmento, getSegmentos, minimo } from '@/lib/data';
+import { paramsRankingAberturas } from '@/lib/export-params';
 import { anosPublicadosDoSegmento, getPaginaRanking, nomeDoMunicipio, type PaginaRanking } from '@/lib/rankings';
 import { UFS } from '@/lib/ufs';
 import { n, ord, pct, mesPorExtenso, mesCurto, corta, dataCurta, minuscula } from '@/lib/format';
@@ -19,7 +20,7 @@ type Props = { params: Promise<{ segmento: string; ano: string }> };
 
 export const revalidate = 86400;
 export async function generateStaticParams() {
-  return [];
+  return paramsRankingAberturas();
 }
 
 function resolver(segmento: string, ano: string) {

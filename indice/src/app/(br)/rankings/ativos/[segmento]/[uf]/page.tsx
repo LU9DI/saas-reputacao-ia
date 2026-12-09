@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MIN_MUNICIPIOS_RANKING_UF, rankingDoSegmento } from '@/lib/data';
+import { paramsRankingAtivosUF } from '@/lib/export-params';
 import { modeloDoRanking } from '@/lib/ranking-textos';
 import { OG_IMAGE, urlAbsoluta } from '@/lib/seo';
 import { ufDeSlug } from '@/lib/ufs';
@@ -10,7 +11,7 @@ type Props = { params: Promise<{ segmento: string; uf: string }> };
 
 export const revalidate = 86400;
 export async function generateStaticParams() {
-  return [];
+  return paramsRankingAtivosUF();
 }
 
 function resolver(segmento: string, uf: string) {

@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chaveDoArquivo, empacotarFatias, rotasDaFatia } from './cloudflare-slices.mjs';
+
+test('classifica HTML e gêmea Markdown na mesma geografia', () => {
+  assert.equal(chaveDoArquivo('indice/sp/sao-paulo/restaurantes.html'), 'br:sp');
+  assert.equal(chaveDoArquivo('indice/md/sp/sao-paulo/restaurantes'), 'br:sp');
+  assert.equal(chaveDoArquivo('indice/sp.html'), 'br:sp');
+  assert.equal(chaveDoArquivo('indice/us/california/los-angeles/restaurants.html'), 'us:california');
+  assert.equal(chaveDoArquivo('indice/md/us/texas'), 'us:texas');
+  assert.equal(chaveDoArquivo('indice/md/us/texas.md'), 'us:texas');
+  assert.equal(chaveDoArquivo('indice/md/us/methodology.md'), 'hub');
+  assert.equal(chaveDoArquivo('indice/md/sp.md'), 'br:sp');
+});
+
+test('hub reúne raiz, rankings, llms, sitemaps e assets', () => {
+  for (const caminho of [
+    'indice.html',
+    'indice/metodologia.html',
+    'indice/rankings/ativos/restaurantes.html',
+    'indice/llms.txt',
+    'indice/sitemap/0.xml',
+    'indice/_next/static/chunks/main.js',
+    'indice/us.html',
+    'indice/us/methodology.html',
+    'indice/md',
+    '404.html',
+  ]) {
+    assert.equal(chaveDoArquivo(caminho), 'hub', caminho);
+  }
+});
+
+test('empacota abaixo do limite, hub isolado, determinístico', () => {
+  const contagens = new Map([
+    ['hub', 500],
+    ['br:sp', 12000],
+    ['br:mg', 9000],
+    ['br:rj', 8000],
+    ['us:california', 7000],
+    ['br:ba', 6000],
+  ]);
+  const fatias = empacotarFatias(contagens, 19000);
+  assert.equal(fatias[0].nome, 'hub');
+  assert.deepEqual(fatias[0].chaves, ['hub']);
+  for (const fatia of fatias) assert.ok(fatia.arquivos <= 19000, fatia.nome);
+  const todas = fatias.flatMap((f) => f.chaves).sort();
+  assert.deepEqual(todas, [...contagens.keys()].sort());
+  assert.deepEqual(empacotarFatias(contagens, 19000), fatias);
+});
+
+test('grupo maior que o limite é erro explícito, não fatia estourada', () => {
+  assert.throws(() => empacotarFatias(new Map([['br:sp', 20001]]), 19000), /br:sp/);
+});
+
+test('rotas cobrem HTML e Markdown da geografia; hub é o curinga', () => {
+  assert.deepEqual(rotasDaFatia({ nome: 'hub', chaves: ['hub'] }), [
+    'filtraai.com/indice',
+    'filtraai.com/indice/*',
+  ]);
+  const rotas = rotasDaFatia({ nome: 'geo-1', chaves: ['br:sp', 'us:texas'] });
+  assert.ok(rotas.includes('filtraai.com/indice/sp/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/md/sp/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/us/texas/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/md/us/texas/*'));
+});

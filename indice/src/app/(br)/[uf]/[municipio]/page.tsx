@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMeta, getMunicipio, segmentosDoMunicipio } from '@/lib/data';
+import { paramsMunicipio } from '@/lib/export-params';
 import { ufDeSlug, UFS } from '@/lib/ufs';
 import { n, pct, mesPorExtenso, mesCurto, corta, dataCurta } from '@/lib/format';
 import { JsonLd, urlAbsoluta, OG_IMAGE, datasetDoRecorte } from '@/lib/seo';
@@ -16,7 +17,7 @@ type Props = { params: Promise<{ uf: string; municipio: string }> };
 
 export const revalidate = 86400;
 export async function generateStaticParams() {
-  return [];
+  return paramsMunicipio();
 }
 
 function resolver(uf: string, municipio: string) {

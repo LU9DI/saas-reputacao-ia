@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getMeta, getPagina, nomeSubclasse, type Pagina } from '@/lib/data';
+import { paramsCelula } from '@/lib/export-params';
 import { anosPublicadosDoSegmento, rankingsAtivosDaUF } from '@/lib/rankings';
 import { ufDeSlug, UFS } from '@/lib/ufs';
 import { n, ord, pct, minuscula, mesPorExtenso, mesCurto, corta, dataCurta } from '@/lib/format';
@@ -21,7 +22,7 @@ type Props = { params: Promise<{ uf: string; municipio: string; segmento: string
 // estabelecimentos suficientes. Sem lista no build: as dezenas de milhares de URLs não são pré-renderizadas.
 export const revalidate = 86400;
 export async function generateStaticParams() {
-  return [];
+  return paramsCelula();
 }
 
 function resolver(uf: string, municipio: string, segmento: string) {

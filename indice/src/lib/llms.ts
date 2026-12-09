@@ -25,7 +25,11 @@ import { anosPublicadosDoSegmento, getPaginaRanking, nomeDoMunicipio } from './r
  */
 
 const html = (caminho: string) => `${BASE}${caminho === '/' ? '' : caminho}`;
-const md = (caminho: string) => `${BASE}/md${caminho === '/' ? '' : caminho}`;
+// No export estático as gêmeas têm sufixo .md (ver export-params.ts).
+const md = (caminho: string) =>
+  process.env.INDICE_STATIC_EXPORT === '1'
+    ? `${BASE}/md${caminho === '/' ? '/index.md' : `${caminho}.md`}`
+    : `${BASE}/md${caminho === '/' ? '' : caminho}`;
 
 function cabecalho(caminho: string) {
   const meta = getMeta();
