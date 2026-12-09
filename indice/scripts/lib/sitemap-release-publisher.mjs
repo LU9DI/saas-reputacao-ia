@@ -84,12 +84,17 @@ export function createReleasePointer(releaseId, previousReleaseId) {
 }
 
 export async function loadReleaseFiles(releaseId, artifactRoot) {
+  if (typeof releaseId !== "string" || !RELEASE_ID.test(releaseId)) throw new Error("release_id inválido");
   const dir = path.join(artifactRoot, "releases", releaseId);
   const manifestText = await readFile(path.join(dir, "manifest.json"), "utf8");
   const manifest = JSON.parse(manifestText);
   const files = new Map([[ `releases/${releaseId}/manifest.json`, manifestText ]]);
   for (const object of manifest.objects ?? []) {
-    const relative = object.key.slice(`releases/${releaseId}/`.length);
+    const prefix = `releases/${releaseId}/`;
+    if (typeof object.key !== "string" || !object.key.startsWith(prefix)) {
+      throw new Error(`chave fora da release: ${object.key}`);
+    }
+    const relative = object.key.slice(prefix.length);
     if (!relative || relative.startsWith("/") || relative.split("/").includes("..")) {
       throw new Error(`caminho de artefato inválido: ${object.key}`);
     }
@@ -171,11 +176,20 @@ export async function publishRelease({
 
   const pointerKey = "sitemap-active.json";
   const currentPointerText = await getValue(fetchImpl, accountId, namespaceId, token, pointerKey);
+  const pointerExists = currentPointerText !== null;
   let currentPointer = null;
-  if (currentPointerText !== null) {
+  if (pointerExists) {
     try { currentPointer = JSON.parse(currentPointerText); } catch { throw new Error("ponteiro atual inválido; abortando sem sobrescrever"); }
+    if (!currentPointer || currentPointer.schema_version !== 1 ||
+        typeof currentPointer.active_release_id !== "string" || !RELEASE_ID.test(currentPointer.active_release_id) ||
+        !(currentPointer.previous_release_id === null ||
+          (typeof currentPointer.previous_release_id === "string" &&
+           RELEASE_ID.test(currentPointer.previous_release_id) &&
+           currentPointer.previous_release_id !== currentPointer.active_release_id))) {
+      throw new Error("ponteiro atual tem schema ou IDs inválidos; abortando sem sobrescrever");
+    }
   }
-  if (expectEmpty && currentPointer !== null) throw new Error("ponteiro já existe; expected empty não confere");
+  if (expectEmpty && pointerExists) throw new Error("ponteiro já existe; expected empty não confere");
   if (expectedActiveReleaseId !== null && currentPointer?.active_release_id !== expectedActiveReleaseId) {
     throw new Error("active_release_id mudou desde a revisão; abortando para evitar sobrescrever release concorrente");
   }
