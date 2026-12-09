@@ -6,7 +6,7 @@ This runbook is for a future production publication window. It describes a **can
 
 Keep these three states separate:
 
-- **Generated locally:** the snapshot and static artifact produced from `indice/data` and `indice/data-us`. The current candidate totals **120,350** URLs (28,853 Brazil + 91,497 US) in **13** shards.
+- **Generated locally:** the snapshot and static artifact produced from `indice/data`, `indice/data-us`, and `indice/data-uk`. The current candidate totals **151,685** URLs (28,853 Brazil + 91,497 US + 31,335 UK) in **16** shards.
 - **Validated in CI:** only the total reported by a successful workflow on the exact commit, plus the static-artifact `--check`. A green unit test or a local build alone does not establish this state.
 - **Published and served:** only after the production endpoints and shard responses have been verified after an authorized deploy. This runbook makes no such claim for the candidate snapshot.
 
@@ -26,7 +26,7 @@ Keep these three states separate:
 ## Google Search Console
 
 1. Open the verified Domain property for `filtraai.com`. If no Domain property exists, verify it using the DNS TXT method in Search Console.
-2. Open **Sitemaps** and submit the central index `https://filtraai.com/sitemap-index.xml` (not only `/sitemap.xml`). The central index lists the main site sitemap plus **all 13** Índice shards (0–12), covering **120,350** candidate URLs (28,853 Brazil + 91,497 US). If Search Console shows only about 106 discovered URLs, first verify which sitemap entry was submitted and whether the central index was successfully read.
+2. Open **Sitemaps** and submit the central index `https://filtraai.com/sitemap-index.xml` (not only `/sitemap.xml`). The central index lists the main site sitemap plus **all 16** Índice shards (0–15), covering **151,685** candidate URLs (28,853 Brazil + 91,497 US + 31,335 UK). If Search Console shows only about 106 discovered URLs, first verify which sitemap entry was submitted and whether the central index was successfully read.
 3. Review the sitemap status and discovered URL count. Resolve fetch/parsing errors before requesting individual indexing.
 4. Use **URL inspection** for a small priority set after deployment: homepage, core product/solution pages, free audit page, and representative translated pages.
 5. Use **Test live URL** first. If the page is accessible and indexable, request indexing. Requests are rate-limited and do not guarantee inclusion.
@@ -43,7 +43,7 @@ Keep these three states separate:
 - `https://filtraai.com/indice/sitemap/3.xml` through `11.xml` — 10,000 US URLs each (9 shards).
 - `https://filtraai.com/indice/sitemap/12.xml` — 350 US URLs.
 
-Current candidate total: **120,350** URLs (28,853 Brazil + 91,497 US) in **13** shards; shards 0–11 have 10,000 URLs and shard 12 has 350. This is a generated/CI-checked snapshot reference, not evidence that the production deployment is serving it. Do **not** read the sitemap API's `indexed` field as a measurement — it is deprecated and always `0` for domain properties. The only real per-bucket numbers come from the **Page indexing** report export.
+Current candidate total: **151,685** URLs (28,853 Brazil + 91,497 US + 31,335 UK) in **16** shards; shards 0–14 have 10,000 URLs and shard 15 has 1,685. This is a generated/CI-checked snapshot reference, not evidence that the production deployment is serving it. Do **not** read the sitemap API's `indexed` field as a measurement — it is deprecated and always `0` for domain properties. The only real per-bucket numbers come from the **Page indexing** report export.
 
 Rules this artifact must keep satisfying:
 
