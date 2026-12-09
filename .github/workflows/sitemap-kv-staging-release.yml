@@ -41,9 +41,6 @@ jobs:
     defaults:
       run:
         working-directory: indice
-    env:
-      RELEASE_ID: staging-${{ github.run_id }}
-      ARTIFACT_ROOT: ${{ runner.temp }}/sitemaps
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +48,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: indice/package-lock.json
+      - name: Set isolated release paths
+        shell: bash
+        run: |
+          echo "RELEASE_ID=staging-${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ROOT=${RUNNER_TEMP}/sitemaps" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: npm ci
       - name: Generate immutable versioned release
