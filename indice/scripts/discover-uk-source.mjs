@@ -74,7 +74,7 @@ async function obterJson(url) {
   try {
     payload = JSON.parse(body);
   } catch {
-    const preview = body.replace(/\\s+/g, ' ').slice(0, 180);
+    const preview = body.replace(/\s+/g, ' ').slice(0, 180);
     return { ok: false, status: response.status, contentType, preview };
   }
   if (!response.ok) throw new Error(`Nomis respondeu HTTP ${response.status}`);
@@ -89,7 +89,7 @@ async function main() {
     if (overview.ok) {
       const report = resumirEstrutura(overview.payload);
       console.log(JSON.stringify({ source: 'Nomis dataset overview', url: overviewUrl, ...report }, null, 2));
-      console.log('\\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
+      console.log('\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
       return;
     }
     failures.push({ url: overviewUrl, ...overview });
