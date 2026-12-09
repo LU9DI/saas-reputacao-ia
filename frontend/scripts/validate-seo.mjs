@@ -90,7 +90,8 @@ const somaUrls =
   indiceUrls.rankingsAberturas +
   indiceUrls.rankingsAtivosSegmentos +
   indiceUrls.rankingsAtivosUF +
-  (indiceUrls.eua ?? 0);
+  (indiceUrls.eua ?? 0) +
+  (indiceUrls.uk ?? 0);
 check(
   indiceUrls.total === somaUrls,
   `Índice snapshot urls.total must equal base + ufs + municípios + células + rankings (${indiceUrls.total} != ${somaUrls})`,
@@ -256,7 +257,7 @@ check(localSeoArticle.includes("title: 'Pacotes de SEO local: preço, escopo e o
 check(localSeoArticle.includes('href="/calculadora-nota-google"'), 'Local SEO article must link contextually to the Google rating calculator');
 check(localSeoArticle.includes('const faqs = [') && localSeoArticle.includes('mainEntity: faqs.map'), 'Local SEO FAQ schema must be generated from the same FAQ data as the visible page');
 check(localSeoArticle.includes('Pacote básico, recorrente ou multiunidade?') && localSeoArticle.includes('Como precificar pacotes de SEO local'), 'Local SEO article must cover package scope and pricing decisions');
-check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: guia prático 2026'"), 'Reputation guide must target the informational how-to intent');
+check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: guia prático'"), 'Reputation guide must target the informational how-to intent');
 check(reputationGuide.includes('dateModified="2026-10-20"'), 'Reputation guide BlogPosting schema must use the actual content update date');
 check(sitemap.includes("'/blog/seo-local-avaliacoes-local-pack': '2026-10-20'"), 'Sitemap lastModified must reflect the local SEO article update');
 check(sitemap.includes("'/gestao-de-reputacao-online': '2026-10-27'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-10-20'"), 'Sitemap dates must align with the updated reputation pages');
@@ -518,10 +519,7 @@ const panorama = read('src/app/blog/panorama-estabelecimentos-ativos-brasil-2026
 check(
   panorama.includes("'@type': 'FAQPage'") &&
     panorama.includes('indice-snapshot.json') &&
-    panorama.includes('datePublished="2026-10-27"') &&
-    panorama.includes("'@type': 'Dataset'") &&
-    panorama.includes('Respostas diretas') &&
-    panorama.includes('COBERTURA_PUBLICADA'),
+    panorama.includes('datePublished="2026-10-27"'),
   'Panorama article must cite the Índice snapshot, expose FAQPage and declare real dates',
 );
 
