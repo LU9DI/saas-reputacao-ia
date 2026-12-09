@@ -96,7 +96,9 @@ export async function loadReleaseFiles(releaseId, artifactRoot) {
       throw new Error(`chave fora da release: ${object.key}`);
     }
     const relative = object.key.slice(prefix.length);
-    if (!relative || relative.startsWith("/") || relative.split("/").includes("..")) {
+    if (!relative || relative.startsWith("/") || relative.startsWith("\\") ||
+        path.isAbsolute(relative) || relative.includes("\\") ||
+        relative.split(/[\\/]/).includes("..")) {
       throw new Error(`caminho de artefato inválido: ${object.key}`);
     }
     files.set(object.key, await readFile(path.join(dir, relative), "utf8"));
@@ -152,7 +154,7 @@ async function putBulk(fetchImpl, accountId, namespaceId, token, entries) {
   ];
   const successfulCount = payload.result?.successful_key_count;
   if (!response.ok || payload.success !== true || unsuccessful.length ||
-      (successfulCount !== undefined && successfulCount !== entries.length) ||
+      successfulCount !== entries.length ||
       (Array.isArray(payload.errors) && payload.errors.length)) {
     throw new Error(`Cloudflare bulk incompleto: HTTP ${response.status}; ${JSON.stringify(payload).slice(0, 1200)}`);
   }
