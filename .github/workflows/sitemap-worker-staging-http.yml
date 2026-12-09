@@ -32,6 +32,8 @@ jobs:
             body="$(mktemp)"
             status="$(curl --silent --show-error --max-time 20 -D "$headers" -o "$body" -w '%{http_code}' "$STAGING_BASE$path")"
             echo "GET $path -> $status"
+            echo "headers: $(tr '\n' ' ' < "$headers")"
+            echo "body: $(head -c 400 "$body")"
             test "$status" = "$expected"
             grep -Eiq '^cache-control:.*no-store' "$headers"
             if [ -n "$needle" ]; then grep -Fq "$needle" "$body"; fi
