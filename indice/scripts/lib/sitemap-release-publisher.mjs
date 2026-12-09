@@ -24,6 +24,7 @@ export function validateReleaseFiles(releaseId, files) {
   if (manifest.index_key !== expectedIndex) throw new Error("index_key inválida");
   if (!Number.isSafeInteger(manifest.total_urls) || manifest.total_urls < 1) throw new Error("total_urls inválido");
   if (!Array.isArray(manifest.objects)) throw new Error("objects inválido");
+  if (Buffer.byteLength(manifestText) > 25 * 1024 * 1024) throw new Error("manifesto excede limite de 25 MiB do KV");
 
   const expectedKeys = new Set([expectedIndex]);
   for (let i = 0; i < manifest.shard_count; i += 1) {
@@ -213,16 +214,20 @@ export async function publishRelease({
 
   // Fase 1: gravar shards, em lotes e sem índice/ponteiro.
   let batch = [];
-  let batchBytes = 0;
+  const maxBulkBodyBytes = 90 * 1024 * 1024; // margem abaixo do limite documentado de 100 MB
   for (const shard of shards) {
-    const bytes = Buffer.byteLength(shard.value);
-    if (batch.length && (batch.length >= 1000 || batchBytes + bytes > 80 * 1024 * 1024)) {
+    const candidate = [...batch, shard];
+    const candidateBody = JSON.stringify(candidate.map(({ key, value }) => ({ key, value })));
+    if (batch.length && (batch.length >= 1000 || Buffer.byteLength(candidateBody) > maxBulkBodyBytes)) {
       await putBulk(fetchImpl, accountId, namespaceId, token, batch);
-      batch = [];
-      batchBytes = 0;
+      batch = [shard];
+      const singleBody = JSON.stringify([{ key: shard.key, value: shard.value }]);
+      if (Buffer.byteLength(singleBody) > maxBulkBodyBytes) {
+        throw new Error(`objeto excede limite seguro de lote: ${shard.key}`);
+      }
+    } else {
+      batch = candidate;
     }
-    batch.push(shard);
-    batchBytes += bytes;
   }
   if (batch.length) await putBulk(fetchImpl, accountId, namespaceId, token, batch);
   // Ler cada shard de volta pela API e conferir o digest. Isso confirma a escrita
