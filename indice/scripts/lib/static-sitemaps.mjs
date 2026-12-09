@@ -113,10 +113,13 @@ export function xmlUrlset(caminhos, lastmodDe) {
 }
 
 /** XML do índice (`<sitemapindex>`) com os shards deste artefato. */
-export function xmlSitemapIndex(quantidade, lastmod) {
+export function xmlSitemapIndex(quantidade, lastmod, releaseId = null) {
+  const shardBase = releaseId
+    ? `${BASE}/releases/${encodeURIComponent(releaseId)}/sitemap`
+    : `${BASE}/sitemap`;
   const itens = Array.from(
     { length: quantidade },
-    (_, id) => `  <sitemap><loc>${esc(`${BASE}/sitemap/${id}.xml`)}</loc><lastmod>${esc(lastmod)}</lastmod></sitemap>`,
+    (_, id) => `  <sitemap><loc>${esc(`${shardBase}/${id}.xml`)}</loc><lastmod>${esc(lastmod)}</lastmod></sitemap>`,
   ).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itens}\n</sitemapindex>\n`;
 }
@@ -133,7 +136,7 @@ export function criarLastmodDe(mapaLastmod, geradoEm) {
  * Checagens de integridade de um artefato já serializado.
  * Devolve a lista de erros; vazia significa íntegro.
  */
-export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_ARQUIVO, lastmodDe }) {
+export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_ARQUIVO, lastmodDe, releaseId = null }) {
   const erros = [];
   const totalShards = Number((xmlIndex.match(/<sitemap>/g) ?? []).length);
   if (totalShards !== shards.length) erros.push(`índice declara ${totalShards} shards, artefato tem ${shards.length}`);
@@ -157,7 +160,8 @@ export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_A
     if (Buffer.byteLength(xml) > 50 * 1024 * 1024) erros.push(`shard ${i} excede 50 MB`);
     const ocorrencias = (xml.match(/<loc>/g) ?? []).length;
     if (ocorrencias !== shard.length) erros.push(`shard ${i}: ${ocorrencias} <loc> para ${shard.length} URLs`);
-    if (!xmlIndex.includes(`${BASE}/sitemap/${i}.xml`)) erros.push(`índice não declara o shard ${i}`);
+    const shardUrl = releaseId ? `${BASE}/releases/${encodeURIComponent(releaseId)}/sitemap/${i}.xml` : `${BASE}/sitemap/${i}.xml`;
+    if (!xmlIndex.includes(shardUrl)) erros.push(`índice não declara o shard ${i}`);
   }
   return erros;
 }
