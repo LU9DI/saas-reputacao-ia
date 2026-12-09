@@ -44,7 +44,7 @@ const dirAtual = path.resolve(args.dados || path.join(raiz, base === 'us' ? 'dat
 const todas = caminhosDe(dirAtual);
 let excluir = new Set();
 if (args.baseline) {
-  const tmp = path.join(os.tmpdir(), \`gsc-base-\${base}-\${process.pid}\`);
+  const tmp = path.join(os.tmpdir(), `gsc-base-${base}-${process.pid}`);
   mkdirSync(tmp, { recursive: true });
   try {
     const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: raiz }).toString().trim();
@@ -64,20 +64,20 @@ if (args.baseline) {
 const unicas = [...new Set(todas)].filter((p) => !excluir.has(p));
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-const urls = unicas.map((p) => \`\${BASE}\${p}\`);
+const urls = unicas.map((p) => `${BASE}${p}`);
 const arquivos = [];
 for (let i = 0, n = 1; i < urls.length; i += BLOCO, n += 1) {
-  const nome = \`urls-\${base}-\${String(n).padStart(3, '0')}.txt\`;
-  writeFileSync(path.join(OUT, nome), \`\${urls.slice(i, i + BLOCO).join('\n')}\n\`);
+  const nome = `urls-${base}-${String(n).padStart(3, '0')}.txt`;
+  writeFileSync(path.join(OUT, nome), `${urls.slice(i, i + BLOCO).join('\n')}\n`);
   arquivos.push([nome, Math.min(BLOCO, urls.length - i)]);
 }
 const rotulo = base === 'us' ? 'EUA' : 'Reino Unido';
 const resumo = [
-  \`URLs do \${rotulo} no total (dados atuais): \${new Set(todas).size}\`,
-  \`Excluídas por já existirem em \${args.baseline || '(sem baseline)'}: \${new Set(todas).size - unicas.length}\`,
-  \`URLs exportadas (únicas): \${unicas.length}\`,
-  \`Blocos de até \${BLOCO}: \${arquivos.length}\`,
-  ...arquivos.map(([n, q]) => \`  \${n}: \${q}\`),
+  `URLs do ${rotulo} no total (dados atuais): ${new Set(todas).size}`,
+  `Excluídas por já existirem em ${args.baseline || '(sem baseline)'}: ${new Set(todas).size - unicas.length}`,
+  `URLs exportadas (únicas): ${unicas.length}`,
+  `Blocos de até ${BLOCO}: ${arquivos.length}`,
+  ...arquivos.map(([n, q]) => `  ${n}: ${q}`),
 ].join('\n');
-writeFileSync(path.join(OUT, 'RESUMO.txt'), \`\${resumo}\n\`);
+writeFileSync(path.join(OUT, 'RESUMO.txt'), `${resumo}\n`);
 console.log(resumo);
