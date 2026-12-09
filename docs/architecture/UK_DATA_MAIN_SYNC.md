@@ -1,7 +1,7 @@
 # UK Business Counts dataset — main-synced successor
 
 Date: 2026-12-09
-Status: `UK_DATA_PORTED_INVENTORY_CI_PENDING`
+Status: `UK_DATA_PORTED_INVENTORY_RECONCILED_CI_PENDING`
 
 ## Source
 
@@ -14,8 +14,9 @@ Status: `UK_DATA_PORTED_INVENTORY_CI_PENDING`
 ## Candidate URL inventory
 
 - Snapshot reports 31,335 UK indexable URLs.
-- The current `main` branch has no `indice/data-uk/meta.json`; therefore the matching UK baseline is absent at this base. The exporter must confirm the unique new URL count rather than relying on arithmetic estimates.
-- Earlier candidate arithmetic used 27,633 UK URLs; the snapshot is 3,702 higher. The dedicated exporter workflow records the exact current/baseline/new counts and uploads URL blocks for review.
+- The current `main` branch has no `indice/data-uk/meta.json`; the matching UK baseline is empty.
+- Exact exporter run `48368854409`: 31,335 current UK URLs - 0 existing in `origin/main` = **31,335 unique new UK URLs**.
+- This resolves the earlier estimate: 27,633 understated the unique UK inventory by 3,702.
 - Combined snapshot: 28,853 BR + 91,497 US + 31,335 UK = 151,685 URLs, 16 shards.
 
 ## Validation
@@ -27,3 +28,5 @@ Status: `UK_DATA_PORTED_INVENTORY_CI_PENDING`
 ## Boundaries
 
 No production deployment, KV writes, Worker deploy, GSC submission, IndexNow submission or merge.
+
+Artifact SHA-256: `401335b50bf48d4bf26ae5497bf1c87beedf8ef0ce764c0ba665183682e7b3c6` (retained until 2027-01-08).
