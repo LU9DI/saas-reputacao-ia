@@ -32,6 +32,11 @@ jobs:
             body="$(mktemp)"
             status="$(curl --silent --show-error --max-time 20 -D "$headers" -o "$body" -w '%{http_code}' "$STAGING_BASE$path")"
             echo "GET $path -> $status"
+            echo "--- response headers ---"
+            cat "$headers"
+            echo "--- response body (first 1000 bytes) ---"
+            head -c 1000 "$body"
+            echo
             test "$status" = "$expected"
             if [ "$cache" = "no-store" ]; then
               grep -Eiq '^cache-control:.*no-store' "$headers"
