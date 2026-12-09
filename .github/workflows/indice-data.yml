@@ -104,8 +104,8 @@ jobs:
           BASE: ${{ inputs.base }}
         run: |
           git fetch --depth=1 origin main
-          node scripts/export-urls-gsc.mjs --base="$BASE" --baseline=origin/main --out="$RUNNER_TEMP/gsc-export" | tee "$RUNNER_TEMP/export.log"
-          echo "::notice title=URLs novas ($BASE)::$(head -4 "$RUNNER_TEMP/gsc-export/RESUMO.txt" | tr '\n' ' ')"
+          node scripts/export-urls-gsc.mjs --base="$BASE" --baseline=origin/main --out="/tmp/gsc-export" | tee "/tmp/export.log"
+          echo "::notice title=URLs novas ($BASE)::$(head -4 "/tmp/gsc-export/RESUMO.txt" | tr '\n' ' ')"
       - name: Anexar URLs exportadas
         if: ${{ inputs.base == 'us' || inputs.base == 'uk' }}
         uses: actions/upload-artifact@v4
@@ -121,6 +121,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ inputs.base }}
+          BASE_REF: ${{ github.ref_name }}
         run: |
           if [ "$BASE" = "us" ]; then
             COMP=$(node -p "require('./indice/data-us/meta.json').ano")
@@ -139,4 +140,4 @@ jobs:
           git add -f frontend/src/generated/indice-snapshot.json 2>/dev/null || true
           git commit -m "chore(indice): dados $BASE, $COMP"
           git push -u origin "$BR"
-          gh pr create --title "$TIT" --body "Dados regenerados pelo workflow. Conferir meta.json antes do merge." --base main || echo "::warning title=PR::Não foi possível abrir o PR automaticamente. A branch $BR foi enviada; abra o PR manualmente."
+          gh pr create --title "$TIT" --body "Dados regenerados pelo workflow. Conferir meta.json antes do merge." --base "$BASE_REF" || echo "::warning title=PR::Não foi possível abrir o PR automaticamente. A branch $BR foi enviada; abra o PR manualmente."
