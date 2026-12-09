@@ -40,6 +40,7 @@ jobs:
             echo "x-indice-proxy: $(grep -i '^x-indice-proxy:' "$headers" | tail -1 | tr -d '\r')"
             rm -f "$headers" "$body"
           }
+          check /indice/sitemap-index.xml 503 'Staging sitemap index unavailable.'
           check /indice/releases/stg-missing-shard-20261209/sitemap/0.xml 503 'Versioned sitemap unavailable.'
           check /indice/releases/stg-tamper-20261209/sitemap/0.xml 503 'Versioned sitemap unavailable.'
           check /indice/releases/no-such-release-20261209/sitemap/0.xml 503 'Versioned sitemap unavailable.'
