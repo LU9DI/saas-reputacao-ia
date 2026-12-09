@@ -34,7 +34,7 @@ test('exporta caminhos UK, usa nome de bloco correto e aceita baseline sem datas
     ], { cwd: indice, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const resumo = readFileSync(path.join(saida, 'RESUMO.txt'), 'utf8');
-    assert.match(resumo, /URLs de Reino Unido no total \(dados atuais\): 5/);
+    assert.match(resumo, /URLs do Reino Unido no total \(dados atuais\): 5/);
     assert.match(resumo, /URLs exportadas \(únicas\): 5/);
     const bloco = readFileSync(path.join(saida, 'urls-uk-001.txt'), 'utf8');
     assert.match(bloco, /https:\/\/filtraai\.com\/indice\/uk\/england\/test-authority\/restaurants/);
