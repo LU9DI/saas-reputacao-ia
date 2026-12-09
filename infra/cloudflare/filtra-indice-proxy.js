@@ -90,6 +90,16 @@ async function lerIndiceAtivo(env) {
   } catch {
     return { configured: true, value: null };
   }
+  if (!pointer || typeof pointer !== "object" || Array.isArray(pointer) ||
+      pointer.schema_version !== 1 ||
+      typeof pointer.active_release_id !== "string" ||
+      !RELEASE_ID.test(pointer.active_release_id) ||
+      !(pointer.previous_release_id === null ||
+        (typeof pointer.previous_release_id === "string" &&
+         RELEASE_ID.test(pointer.previous_release_id) &&
+         pointer.previous_release_id !== pointer.active_release_id))) {
+    return { configured: true, value: null };
+  }
   const ids = [pointer.active_release_id, pointer.previous_release_id]
     .filter((id, index, all) => typeof id === "string" && RELEASE_ID.test(id) && all.indexOf(id) === index);
   for (const releaseId of ids) {
