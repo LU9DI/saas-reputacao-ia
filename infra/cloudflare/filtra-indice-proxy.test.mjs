@@ -376,3 +376,33 @@ test("fora da janela, HEAD de sitemap tenta a origem uma vez e não devolve corp
     configureOriginWindow({ enabled: false });
   }
 });
+
+test("fora da janela: página prioritária no KV é servida sem tocar na origem", async () => {
+  configureOriginWindow({ enabled: true, now: () => new Date("2026-11-24T12:00:00Z") });
+  try {
+    const cache = makeCache();
+    await withGlobals({ cache, fetchImpl: noFetch }, async () => {
+      const env = { SITEMAPS: { get: async (k) => (k === "page:/indice/rankings/ativos" ? "<!doctype html><html>ranking</html>" : null) } };
+      const res = await worker.fetch(new Request("https://filtraai.com/indice/rankings/ativos"), env);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("x-indice-proxy"), "kv-page");
+      assert.match(await res.text(), /ranking/);
+      assert.equal(cache.entries.size, 1);
+    });
+  } finally {
+    configureOriginWindow({ enabled: false });
+  }
+});
+
+test("KV com HTML inválido não substitui o 503 fora da janela", async () => {
+  configureOriginWindow({ enabled: true, now: () => new Date("2026-11-24T12:00:00Z") });
+  try {
+    await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+      const env = { SITEMAPS: { get: async () => "lixo" } };
+      const res = await worker.fetch(new Request("https://filtraai.com/indice/sp"), env);
+      assert.equal(res.status, 503);
+    });
+  } finally {
+    configureOriginWindow({ enabled: false });
+  }
+});
