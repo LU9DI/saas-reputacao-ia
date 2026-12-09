@@ -140,7 +140,7 @@ const manifesto = releaseId ? {
   total_urls: caminhos.length,
   objects: objetosManifesto,
 } : null;
-if (manifesto) esperadoArquivos['manifest.json'] = `${JSON.stringify(manifesto, null, 2)}\\n`;
+if (manifesto) esperadoArquivos['manifest.json'] = `${JSON.stringify(manifesto, null, 2)}\n`;
 
 if (apenasChecar) {
   const assinatura = (conteudo) => Buffer.from(conteudo).length;
