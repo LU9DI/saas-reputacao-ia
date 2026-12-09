@@ -4,6 +4,9 @@ name: Índice UK - descobrir estrutura Nomis
 # não altera data-uk/, não publica sitemaps e não acessa o Google Search Console.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/indice-uk-discovery.yml
 
 permissions:
   contents: read
