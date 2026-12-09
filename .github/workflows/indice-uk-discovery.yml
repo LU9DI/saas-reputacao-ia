@@ -7,6 +7,8 @@ on:
   push:
     paths:
       - .github/workflows/indice-uk-discovery.yml
+      - indice/scripts/discover-uk-source.mjs
+      - indice/scripts/lib/discover-uk-source.test.mjs
 
 permissions:
   contents: read
