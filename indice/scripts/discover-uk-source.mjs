@@ -47,7 +47,7 @@ async function main() {
   console.log('\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1]?.endsWith('discover-uk-source.mjs')) {
   main().catch((error) => {
     console.error(`[uk-source] BLOCKED: ${error.message}`);
     process.exitCode = 1;
