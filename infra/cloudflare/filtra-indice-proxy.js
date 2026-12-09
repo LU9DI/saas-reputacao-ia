@@ -52,6 +52,93 @@ async function lerSitemapKv(env, pathname) {
   }
 }
 
+const RELEASE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$/;
+const VERSIONED_SITEMAP_PATH = /^\/indice\/releases\/([A-Za-z0-9][A-Za-z0-9._-]{2,79})\/(sitemap-index\.xml|sitemap\/(\d+)\.xml)$/;
+
+function hex(bytes) {
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function lerObjetoRelease(env, releaseId, key) {
+  if (!RELEASE_ID.test(releaseId) || !env?.SITEMAPS || typeof env.SITEMAPS.get !== "function") return null;
+  try {
+    const rawManifest = await env.SITEMAPS.get(`releases/${releaseId}/manifest.json`);
+    if (typeof rawManifest !== "string") return null;
+    const manifest = JSON.parse(rawManifest);
+    if (manifest.schema_version !== 1 || manifest.release_id !== releaseId || !Array.isArray(manifest.objects)) return null;
+    const object = manifest.objects.find((entry) => entry?.key === key);
+    if (!object || !/^[a-f0-9]{64}$/.test(object.sha256) || !Number.isSafeInteger(object.bytes)) return null;
+    const value = await env.SITEMAPS.get(key);
+    if (typeof value !== "string" || !value.startsWith("<?xml")) return null;
+    const bytes = new TextEncoder().encode(value);
+    if (bytes.byteLength !== object.bytes) return null;
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    if (hex(digest) !== object.sha256) return null;
+    return { value, manifest };
+  } catch {
+    return null;
+  }
+}
+
+async function lerIndiceAtivo(env) {
+  if (!env?.SITEMAPS || typeof env.SITEMAPS.get !== "function") return { configured: false };
+  let pointer;
+  try {
+    const raw = await env.SITEMAPS.get("sitemap-active.json");
+    if (typeof raw !== "string") return { configured: false };
+    pointer = JSON.parse(raw);
+  } catch {
+    return { configured: true, value: null };
+  }
+  if (!pointer || typeof pointer !== "object" || Array.isArray(pointer) ||
+      pointer.schema_version !== 1 ||
+      typeof pointer.active_release_id !== "string" ||
+      !RELEASE_ID.test(pointer.active_release_id) ||
+      !(pointer.previous_release_id === null ||
+        (typeof pointer.previous_release_id === "string" &&
+         RELEASE_ID.test(pointer.previous_release_id) &&
+         pointer.previous_release_id !== pointer.active_release_id))) {
+    return { configured: true, value: null };
+  }
+  const ids = [pointer.active_release_id, pointer.previous_release_id]
+    .filter((id, index, all) => typeof id === "string" && RELEASE_ID.test(id) && all.indexOf(id) === index);
+  for (const releaseId of ids) {
+    const manifestKey = `releases/${releaseId}/manifest.json`;
+    const rawManifest = await env.SITEMAPS.get(manifestKey).catch(() => null);
+    if (typeof rawManifest !== "string") continue;
+    let manifest;
+    try { manifest = JSON.parse(rawManifest); } catch { continue; }
+    if (manifest.release_id !== releaseId || manifest.index_key !== `releases/${releaseId}/sitemap-index.xml`) continue;
+    const result = await lerObjetoRelease(env, releaseId, manifest.index_key);
+    if (result) return { configured: true, value: result.value, releaseId };
+  }
+  return { configured: true, value: null };
+}
+
+function respostaSitemapKv(request, xml, proxy = "kv-release") {
+  return new Response(request.method === "HEAD" ? null : xml, {
+    status: 200,
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=300, s-maxage=3600",
+      "x-indice-proxy": proxy,
+      "x-indice-cache": "kv-release",
+    },
+  });
+}
+
+function respostaReleaseIndisponivel() {
+  return new Response("Sitemap versionado temporariamente indisponível.", {
+    status: 503,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+      "retry-after": "60",
+      "x-indice-proxy": "kv-release-miss",
+    },
+  });
+}
+
 function cacheKeyFor(url) {
   return new Request(`${url.origin}${url.pathname}`, { method: "GET" });
 }
@@ -228,6 +315,34 @@ export default {
           "x-indice-proxy": "static-fetch-failed",
         },
       });
+    }
+
+    const eligibleReleaseRead = (request.method === "GET" || request.method === "HEAD") &&
+      incoming.search === "" &&
+      !request.headers.has("authorization") &&
+      !request.headers.has("cookie");
+
+    // URLs de shards versionados nunca fazem fallback cruzado para outra geração.
+    const versionedMatch = incoming.pathname.match(VERSIONED_SITEMAP_PATH);
+    if (versionedMatch && eligibleReleaseRead) {
+      const releaseId = versionedMatch[1];
+      const isIndex = versionedMatch[2] === "sitemap-index.xml";
+      const key = isIndex
+        ? `releases/${releaseId}/sitemap-index.xml`
+        : `releases/${releaseId}/sitemap/${versionedMatch[3]}.xml`;
+      const result = await lerObjetoRelease(env, releaseId, key);
+      return result ? respostaSitemapKv(request, result.value) : respostaReleaseIndisponivel();
+    }
+
+    // O índice canônico pode apontar para uma release ativa; shards legados
+    // permanecem nas chaves antigas para preservar índices antigos em cache.
+    if (incoming.pathname === "/indice/sitemap-index.xml" && eligibleReleaseRead) {
+      const active = await lerIndiceAtivo(env);
+      if (active.configured) {
+        return active.value
+          ? respostaSitemapKv(request, active.value)
+          : respostaReleaseIndisponivel();
+      }
     }
 
     const isSitemap = CACHEABLE_PATH.test(incoming.pathname) &&
