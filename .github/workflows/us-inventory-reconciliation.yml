@@ -43,11 +43,11 @@ jobs:
         run: npm ci
       - name: Export current US URLs not present in main
         env:
-          OUT: ${{ runner.temp }}/gsc-export
-        run: node scripts/export-urls-gsc.mjs --baseline=origin/main --out="$OUT" | tee "$RUNNER_TEMP/us-inventory.log"
+          OUT: /tmp/gsc-export
+        run: node scripts/export-urls-gsc.mjs --baseline=origin/main --out="$OUT" | tee "/tmp/us-inventory.log"
       - name: Assert internally consistent inventory summary
         env:
-          OUT: ${{ runner.temp }}/gsc-export
+          OUT: /tmp/gsc-export
         run: |
           set -euo pipefail
           test -s "$OUT/RESUMO.txt"
@@ -62,5 +62,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: us-inventory-reconciliation
-          path: ${{ runner.temp }}/gsc-export/
+          path: /tmp/gsc-export/
           retention-days: 30
