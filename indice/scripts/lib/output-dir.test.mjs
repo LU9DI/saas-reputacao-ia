@@ -171,6 +171,7 @@ test('aceita .gsc-export existente só com produtos de exportação', () => {
     mkdirSync(alvo);
     writeFileSync(path.join(alvo, 'RESUMO.txt'), 'ok');
     writeFileSync(path.join(alvo, 'urls-us-001.txt'), 'https://example.test/');
+    writeFileSync(path.join(alvo, 'urls-uk-001.txt'), 'https://filtraai.com/indice/uk');
     assert.equal(validarDestino(alvo, repo, 'gsc'), alvo);
   } finally { limpar(base); }
 });
@@ -208,6 +209,20 @@ test('falha antes de remover: script US recusa keep.txt e preserva o conteúdo',
     dadosUS(alvo);
     writeFileSync(path.join(alvo, 'stats', 'keep.txt'), 'preservar');
     const r = spawnSync(process.execPath, [path.join(repo, 'scripts', 'ingest-us.mjs'), `--out=${alvo}`], { encoding: 'utf8' });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /arquivo desconhecido em stats/);
+    assert.equal(readFileSync(path.join(alvo, 'stats', 'keep.txt'), 'utf8'), 'preservar');
+  } finally { limpar(base); }
+});
+
+
+test('falha antes de remover: script UK recusa keep.txt e preserva o conteúdo', () => {
+  const base = temp();
+  try {
+    const alvo = path.join(base, 'data-uk');
+    dadosUK(alvo);
+    writeFileSync(path.join(alvo, 'stats', 'keep.txt'), 'preservar');
+    const r = spawnSync(process.execPath, [path.join(repo, 'scripts', 'ingest-uk.mjs'), `--out=${alvo}`], { encoding: 'utf8' });
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /arquivo desconhecido em stats/);
     assert.equal(readFileSync(path.join(alvo, 'stats', 'keep.txt'), 'utf8'), 'preservar');

@@ -14,5 +14,5 @@ npm-debug.log*
 
 # Sitemap materializado como artefato estático (npm run sitemaps:static).
 /.static-sitemaps/
-/.cloudflare-slices/
 .gsc-export/
+/data-uk.sample/
