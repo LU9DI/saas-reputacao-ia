@@ -34,7 +34,7 @@ function fixture(releaseId = "release-test") {
   return { files, indexKey, shardKey, manifestKey: `releases/${releaseId}/manifest.json`, index, shard, manifest };
 }
 
-function mockCloudflare({ pointer = null, failBulk = false, failShardRead = false } = {}) {
+function mockCloudflare({ pointer = null, failBulk = false, failShardRead = false, failPutKey = null } = {}) {
   const values = new Map();
   if (pointer) values.set("sitemap-active.json", JSON.stringify(pointer));
   const calls = [];
@@ -52,8 +52,11 @@ function mockCloudflare({ pointer = null, failBulk = false, failShardRead = fals
       if (failShardRead && key.endsWith("/sitemap/0.xml")) return new Response("missing", { status: 404 });
       return values.has(key) ? new Response(values.get(key), { status: 200 }) : new Response("missing", { status: 404 });
     }
+    if (key === failPutKey) {
+      return new Response(JSON.stringify({ success: false, errors: [{ code: 1000, message: "simulated write failure" }] }), { status: 200 });
+    }
     values.set(key, init.body);
-    return new Response("", { status: 200 });
+    return new Response(JSON.stringify({ success: true, errors: [], messages: [], result: null }), { status: 200 });
   };
   return { fetchImpl, values, calls };
 }
@@ -161,4 +164,36 @@ test("aborts if active release changed after operator review", async () => {
 
 test("release pointer rejects same active and previous id", () => {
   assert.throws(() => createReleasePointer("release-a", "release-a"), /não podem ser iguais/);
+});
+
+test("does not activate if the index PUT returns HTTP 200 with success=false", async () => {
+  const f = fixture();
+  const mock = mockCloudflare({ failPutKey: f.indexKey });
+  await assert.rejects(() => publishRelease({
+    releaseId: "release-test",
+    files: f.files,
+    accountId: "account",
+    namespaceId: "ns",
+    token: "test-token",
+    fetchImpl: mock.fetchImpl,
+    expectEmpty: true,
+    dryRun: false,
+  }), /Cloudflare PUT .*success/);
+  assert.equal(mock.calls.some((call) => call.key === "sitemap-active.json" && call.method === "PUT"), false);
+});
+
+test("does not activate if the manifest PUT returns success=false", async () => {
+  const f = fixture();
+  const mock = mockCloudflare({ failPutKey: f.manifestKey });
+  await assert.rejects(() => publishRelease({
+    releaseId: "release-test",
+    files: f.files,
+    accountId: "account",
+    namespaceId: "ns",
+    token: "test-token",
+    fetchImpl: mock.fetchImpl,
+    expectEmpty: true,
+    dryRun: false,
+  }), /Cloudflare PUT .*success/);
+  assert.equal(mock.calls.some((call) => call.key === "sitemap-active.json" && call.method === "PUT"), false);
 });
