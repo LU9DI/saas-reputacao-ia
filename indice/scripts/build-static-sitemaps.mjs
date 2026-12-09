@@ -18,6 +18,7 @@
 // Não faz rede, não publica e não altera dados.
 
 import { mkdirSync, readFileSync, readdirSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { anosPublicados, calcularRanking, podePublicar } from './lib/rankings.mjs';
@@ -39,7 +40,12 @@ const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dirDados = path.resolve(process.env.INDICE_DATA_DIR || path.join(raiz, 'data'));
 const apenasChecar = process.argv.includes('--check');
 const argOut = process.argv.find((a) => a.startsWith('--out='));
+const argRelease = process.argv.find((a) => a.startsWith('--release-id='));
+const releaseId = argRelease ? argRelease.slice('--release-id='.length) : null;
+if (releaseId && !/^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$/.test(releaseId)) falhar('release-id inválido; use 3–80 caracteres alfanuméricos, ponto, hífen ou underscore.');
+if (apenasChecar && !releaseId) console.warn('[static-sitemaps] --check legado; para validar release versionada, informe --release-id.');
 const dirSaida = path.resolve(argOut ? argOut.slice('--out='.length) : path.join(raiz, '.static-sitemaps'));
+const dirArtefato = releaseId ? path.join(dirSaida, 'releases', releaseId) : dirSaida;
 
 const ler = (arquivo) => JSON.parse(readFileSync(path.join(dirDados, arquivo), 'utf8'));
 const falhar = (mensagem) => {
@@ -98,9 +104,9 @@ const shards = dividirShards(caminhos, POR_ARQUIVO);
 const lastmodBrasil = criarLastmodDe(lastmodMapa, meta.geradoEm);
 // US: a página não tem lastmod por página; usa a data de geração da base, como o app.
 const lastmodDe = (p) => (p.startsWith('/us') && usGeradoEm ? usGeradoEm : p.startsWith('/uk') && ukGeradoEm ? ukGeradoEm : lastmodBrasil(p));
-const xmlIndex = xmlSitemapIndex(shards.length, meta.geradoEm);
+const xmlIndex = xmlSitemapIndex(shards.length, meta.geradoEm, releaseId);
 
-const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe });
+const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe, releaseId });
 
 // Coerência com o snapshot que o site principal usa para declarar os shards.
 // Divergência aqui significa que o índice central passaria a apontar para um
@@ -136,17 +142,33 @@ if (erros.length) {
   process.exit(1);
 }
 
+const esperadoArquivos = { 'sitemap-index.xml': xmlIndex };
+shards.forEach((shard, id) => {
+  esperadoArquivos[releaseId ? `sitemap/${id}.xml` : `sitemap-${id}.xml`] = xmlUrlset(shard, lastmodDe);
+});
+const prefixoKV = releaseId ? `releases/${releaseId}/` : '';
+const objetosManifesto = Object.entries(esperadoArquivos).map(([nome, conteudo]) => ({
+  key: `${prefixoKV}${nome}`,
+  sha256: createHash('sha256').update(conteudo, 'utf8').digest('hex'),
+  bytes: Buffer.byteLength(conteudo),
+}));
+const manifesto = releaseId ? {
+  schema_version: 1,
+  release_id: releaseId,
+  created_at: meta.geradoEm,
+  previous_release_id: null,
+  index_key: `${prefixoKV}sitemap-index.xml`,
+  shard_count: shards.length,
+  total_urls: caminhos.length,
+  objects: objetosManifesto,
+} : null;
+if (manifesto) esperadoArquivos['manifest.json'] = `${JSON.stringify(manifesto, null, 2)}\n`;
+
 if (apenasChecar) {
-  const existentes = existsSync(dirSaida) ? readdirSync(dirSaida).filter((f) => f.endsWith('.xml')) : [];
-  if (!existentes.length) falhar(`--check exige artefato prévio em ${dirSaida} (rode sem --check antes).`);
   const assinatura = (conteudo) => Buffer.from(conteudo).length;
   const divergencias = [];
-  const esperadoArquivos = { 'sitemap-index.xml': xmlIndex };
-  shards.forEach((shard, id) => {
-    esperadoArquivos[`sitemap-${id}.xml`] = xmlUrlset(shard, lastmodDe);
-  });
   for (const [nome, conteudo] of Object.entries(esperadoArquivos)) {
-    const destino = path.join(dirSaida, nome);
+    const destino = path.join(dirArtefato, nome);
     if (!existsSync(destino)) {
       divergencias.push(`${nome} ausente no artefato`);
       continue;
@@ -166,11 +188,21 @@ if (apenasChecar) {
   process.exit(0);
 }
 
-validarDestino(dirSaida, raiz, 'sitemaps');
-rmSync(dirSaida, { recursive: true, force: true });
-mkdirSync(dirSaida, { recursive: true });
-writeFileSync(path.join(dirSaida, 'sitemap-index.xml'), xmlIndex, 'utf8');
-shards.forEach((shard, id) => writeFileSync(path.join(dirSaida, `sitemap-${id}.xml`), xmlUrlset(shard, lastmodDe), 'utf8'));
+if (releaseId) {
+  // Releases são imutáveis: nunca apague o diretório pai nem reutilize um ID.
+  if (existsSync(dirSaida)) falhar(`--release-id exige raiz de saída nova e vazia: ${dirSaida}`);
+  validarDestino(dirSaida, raiz, 'sitemaps');
+  mkdirSync(dirArtefato, { recursive: true });
+} else {
+  validarDestino(dirSaida, raiz, 'sitemaps');
+  rmSync(dirSaida, { recursive: true, force: true });
+  mkdirSync(dirSaida, { recursive: true });
+}
+for (const [nome, conteudo] of Object.entries(esperadoArquivos)) {
+  const destino = path.join(dirArtefato, nome);
+  mkdirSync(path.dirname(destino), { recursive: true });
+  writeFileSync(destino, conteudo, 'utf8');
+}
 
-console.log(JSON.stringify(resumo, null, 1));
-console.log(`[static-sitemaps] gravado em ${dirSaida}`);
+console.log(JSON.stringify({ ...resumo, releaseId, manifesto }, null, 1));
+console.log(`[static-sitemaps] gravado em ${dirArtefato}`);

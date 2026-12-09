@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import worker, { configureOriginWindow, chaveSitemapKv } from "./filtra-indice-proxy.js";
 
 // Os testes legados assumem origem sempre acessível; a janela tem testes próprios abaixo.
@@ -374,5 +375,120 @@ test("fora da janela, HEAD de sitemap tenta a origem uma vez e não devolve corp
     });
   } finally {
     configureOriginWindow({ enabled: false });
+  }
+});
+
+
+function releaseFixture(releaseId, indexXml, shardXml) {
+  const prefix = `releases/${releaseId}/`;
+  const values = new Map([
+    [`${prefix}sitemap-index.xml`, indexXml],
+    [`${prefix}sitemap/0.xml`, shardXml],
+  ]);
+  const objects = [...values.entries()].map(([key, value]) => ({
+    key,
+    sha256: createHash("sha256").update(value, "utf8").digest("hex"),
+    bytes: Buffer.byteLength(value),
+  }));
+  const manifest = {
+    schema_version: 1,
+    release_id: releaseId,
+    index_key: `${prefix}sitemap-index.xml`,
+    shard_count: 1,
+    total_urls: 1,
+    objects,
+  };
+  values.set(`${prefix}manifest.json`, JSON.stringify(manifest));
+  return { values, manifest };
+}
+
+function releaseEnvironment(fixtures, pointer, extra = {}) {
+  const values = new Map(Object.entries(extra));
+  for (const fixture of fixtures) {
+    for (const [key, value] of fixture.values) values.set(key, value);
+  }
+  if (pointer) values.set("sitemap-active.json", JSON.stringify(pointer));
+  return { SITEMAPS: { get: async (key) => values.has(key) ? values.get(key) : null } };
+}
+
+test("serves a versioned shard only from the exact release and verifies its SHA-256", async () => {
+  const releaseId = "rel-a";
+  const indexXml = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml</loc></sitemapindex>`;
+  const shardXml = '<?xml version="1.0"?><urlset><url><loc>https://filtraai.com/indice/go/goiania</loc></url></urlset>';
+  const fixture = releaseFixture(releaseId, indexXml, shardXml);
+  const env = releaseEnvironment([fixture], { active_release_id: releaseId, previous_release_id: null });
+  await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+    const response = await worker.fetch(new Request(`https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml`), env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-indice-proxy"), "kv-release");
+    assert.equal(await response.text(), shardXml);
+  });
+});
+
+test("does not fall back across releases when a versioned shard is missing", async () => {
+  const releaseId = "rel-a";
+  const indexXml = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml</loc></sitemapindex>`;
+  const shardXml = '<?xml version="1.0"?><urlset><url/></urlset>';
+  const fixture = releaseFixture(releaseId, indexXml, shardXml);
+  fixture.values.delete(`releases/${releaseId}/sitemap/0.xml`);
+  const other = releaseFixture("rel-b", indexXml.replaceAll(releaseId, "rel-b"), shardXml);
+  const env = releaseEnvironment([fixture, other], { active_release_id: releaseId, previous_release_id: "rel-b" });
+  await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+    const response = await worker.fetch(new Request(`https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml`), env);
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  });
+});
+
+test("canonical index falls back to the previous complete release when active index is not propagated", async () => {
+  const activeId = "rel-new";
+  const previousId = "rel-old";
+  const activeIndex = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${activeId}/sitemap/0.xml</loc></sitemapindex>`;
+  const previousIndex = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${previousId}/sitemap/0.xml</loc></sitemapindex>`;
+  const shardXml = '<?xml version="1.0"?><urlset/>';
+  const active = releaseFixture(activeId, activeIndex, shardXml);
+  active.values.delete(`releases/${activeId}/sitemap-index.xml`);
+  const previous = releaseFixture(previousId, previousIndex, shardXml);
+  const env = releaseEnvironment([active, previous], {
+    schema_version: 1,
+    active_release_id: activeId,
+    previous_release_id: previousId,
+  });
+  await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+    const response = await worker.fetch(new Request("https://filtraai.com/indice/sitemap-index.xml"), env);
+    assert.equal(response.status, 200);
+    const body = await response.text();
+    assert.match(body, new RegExp(previousId));
+    assert.doesNotMatch(body, new RegExp(activeId));
+  });
+});
+
+test("rejects a versioned shard whose bytes do not match its manifest", async () => {
+  const releaseId = "rel-hash";
+  const indexXml = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml</loc></sitemapindex>`;
+  const fixture = releaseFixture(releaseId, indexXml, '<?xml version="1.0"?><urlset/>');
+  fixture.values.set(`releases/${releaseId}/sitemap/0.xml`, '<?xml version="1.0"?><urlset><url/></urlset>');
+  const env = releaseEnvironment([fixture], null);
+  await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+    const response = await worker.fetch(new Request(`https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml`), env);
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  });
+});
+
+test("returns no-store 503 for malformed or null active release pointers", async () => {
+  const releaseId = "rel-valid";
+  const indexXml = `<?xml version="1.0"?><sitemapindex><loc>https://filtraai.com/indice/releases/${releaseId}/sitemap/0.xml</loc></sitemapindex>`;
+  const shardXml = '<?xml version="1.0"?><urlset><url/></urlset>';
+  const fixture = releaseFixture(releaseId, indexXml, shardXml);
+  for (const rawPointer of ["null", "[]", '{"schema_version":2,"active_release_id":"rel-valid","previous_release_id":null}', '{"schema_version":1,"active_release_id":"../bad","previous_release_id":null}']) {
+    const values = new Map(fixture.values);
+    values.set("sitemap-active.json", rawPointer);
+    const env = { SITEMAPS: { get: async (key) => values.has(key) ? values.get(key) : null } };
+    await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
+      const response = await worker.fetch(new Request("https://filtraai.com/indice/sitemap-index.xml"), env);
+      assert.equal(response.status, 503);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+    });
   }
 });
