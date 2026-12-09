@@ -1,0 +1,66 @@
+name: UK sitemap inventory reconciliation
+
+on:
+  push:
+    branches:
+      - feat/indice-uk-data-on-main-sync
+    paths:
+      - '.github/workflows/uk-inventory-reconciliation.yml'
+      - 'indice/data-uk/**'
+      - 'indice/scripts/export-urls-gsc.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'indice/scripts/lib/output-dir.mjs'
+  pull_request:
+    paths:
+      - '.github/workflows/uk-inventory-reconciliation.yml'
+      - 'indice/data-uk/**'
+      - 'indice/scripts/export-urls-gsc.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'indice/scripts/lib/output-dir.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: indice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: indice/package-lock.json
+      - name: Fetch exact main baseline
+        run: git fetch --depth=1 origin main
+        working-directory: .
+      - name: Install dependencies
+        run: npm ci
+      - name: Export current UK URLs not present in main
+        env:
+          OUT: /tmp/gsc-export
+        run: node scripts/export-urls-gsc.mjs --base=uk --baseline=origin/main --out="$OUT" | tee /tmp/uk-inventory.log
+      - name: Assert internally consistent UK inventory summary
+        env:
+          OUT: /tmp/gsc-export
+        run: |
+          set -euo pipefail
+          test -s "$OUT/RESUMO.txt"
+          current=$(sed -n 's/^URLs do Reino Unido no total (dados atuais): //p' "$OUT/RESUMO.txt")
+          excluded=$(sed -n 's/^Excluídas por já existirem em .*: //p' "$OUT/RESUMO.txt")
+          exported=$(sed -n 's/^URLs exportadas (únicas): //p' "$OUT/RESUMO.txt")
+          test -n "$current" && test -n "$excluded" && test -n "$exported"
+          test "$((current - excluded))" -eq "$exported"
+          echo "UK_CURRENT=$current"
+          echo "UK_BASELINE_EXCLUDED=$excluded"
+          echo "UK_NEW_UNIQUE=$exported"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uk-inventory-reconciliation
+          path: /tmp/gsc-export/
+          retention-days: 30

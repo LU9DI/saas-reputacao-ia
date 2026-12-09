@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 const indice = path.resolve(import.meta.dirname, '..', '..');
 const script = path.join(indice, 'scripts', 'export-urls-gsc.mjs');
 
-test('exporta caminhos UK, usa nome de bloco correto e aceita baseline sem dataset UK', () => {
+test('exporta caminhos UK, subtrai baseline e usa nome de bloco correto', () => {
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'filtraai-gsc-uk-'));
   try {
     const dados = path.join(tmp, 'fixture-uk');
@@ -35,10 +35,11 @@ test('exporta caminhos UK, usa nome de bloco correto e aceita baseline sem datas
     assert.equal(r.status, 0, r.stderr);
     const resumo = readFileSync(path.join(saida, 'RESUMO.txt'), 'utf8');
     assert.match(resumo, /URLs do Reino Unido no total \(dados atuais\): 5/);
-    assert.match(resumo, /URLs exportadas \(únicas\): 5/);
+    assert.match(resumo, /Excluídas por já existirem em HEAD: 3/);
+    assert.match(resumo, /URLs exportadas \(únicas\): 2/);
     const bloco = readFileSync(path.join(saida, 'urls-uk-001.txt'), 'utf8');
     assert.match(bloco, /https:\/\/filtraai\.com\/indice\/uk\/england\/test-authority\/restaurants/);
-    assert.equal(bloco.trim().split('\n').length, 5);
+    assert.equal(bloco.trim().split('\n').length, 2);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
