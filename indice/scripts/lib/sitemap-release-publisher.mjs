@@ -46,6 +46,7 @@ export function validateReleaseFiles(releaseId, files) {
       throw new Error(`XML ausente/inválido: ${object.key}`);
     }
     const bytes = Buffer.byteLength(value);
+    if (bytes > 25 * 1024 * 1024) throw new Error(`objeto excede limite de 25 MiB do KV: ${object.key}`);
     if (bytes !== object.bytes || sha256(Buffer.from(value, "utf8")) !== object.sha256) {
       throw new Error(`hash/tamanho divergente: ${object.key}`);
     }
@@ -134,7 +135,11 @@ async function putBulk(fetchImpl, accountId, namespaceId, token, entries) {
   });
   let payload;
   try { payload = await response.json(); } catch { throw new Error("Cloudflare bulk retornou JSON inválido"); }
-  if (!response.ok || payload.success !== true || (Array.isArray(payload.result?.unsuccessful_keys) && payload.result.unsuccessful_keys.length)) {
+  const unsuccessful = [
+    ...(Array.isArray(payload.result?.unsuccessful_keys) ? payload.result.unsuccessful_keys : []),
+    ...(Array.isArray(payload.unsuccessful_keys) ? payload.unsuccessful_keys : []),
+  ];
+  if (!response.ok || payload.success !== true || unsuccessful.length || (Array.isArray(payload.errors) && payload.errors.length)) {
     throw new Error(`Cloudflare bulk incompleto: HTTP ${response.status}; ${JSON.stringify(payload).slice(0, 1200)}`);
   }
 }
@@ -188,9 +193,19 @@ export async function publishRelease({
     .map((key) => ({ key, value: files.get(key) }));
 
   // Fase 1: gravar shards, em lotes e sem índice/ponteiro.
-  for (let offset = 0; offset < shards.length; offset += 1000) {
-    await putBulk(fetchImpl, accountId, namespaceId, token, shards.slice(offset, offset + 1000));
+  let batch = [];
+  let batchBytes = 0;
+  for (const shard of shards) {
+    const bytes = Buffer.byteLength(shard.value);
+    if (batch.length && (batch.length >= 1000 || batchBytes + bytes > 90 * 1024 * 1024)) {
+      await putBulk(fetchImpl, accountId, namespaceId, token, batch);
+      batch = [];
+      batchBytes = 0;
+    }
+    batch.push(shard);
+    batchBytes += bytes;
   }
+  if (batch.length) await putBulk(fetchImpl, accountId, namespaceId, token, batch);
   // Ler cada shard de volta pela API e conferir o digest. Isso confirma a escrita
   // no endpoint KV, mas não garante propagação simultânea em todos os PoPs.
   for (const { key } of shards) {
