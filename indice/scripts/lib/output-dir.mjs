@@ -28,7 +28,7 @@ const DADOS = {
   },
 };
 const GSC = new Set(['RESUMO.txt']);
-const GSC_URL = /^urls-us-\d{3}\.txt$/;
+const GSC_URL = /^urls-(?:us|uk)-\d{3}\.txt$/;
 const SITEMAP_INDEX = 'sitemap-index.xml';
 const SITEMAP_SHARD = /^sitemap-(0|[1-9]\d*)\.xml$/;
 
