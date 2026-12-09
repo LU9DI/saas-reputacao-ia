@@ -48,5 +48,23 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Generate and verify versioned sitemap release
+        run: |
+          node scripts/build-static-sitemaps.mjs --release-id=ci-release-test --out="$RUNNER_TEMP/sitemaps"
+          node scripts/build-static-sitemaps.mjs --release-id=ci-release-test --out="$RUNNER_TEMP/sitemaps" --check
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { createHash } from "node:crypto";
+            const root = process.env.RUNNER_TEMP + "/sitemaps/releases/ci-release-test";
+            const manifest = JSON.parse(readFileSync(root + "/manifest.json", "utf8"));
+            if (manifest.release_id !== "ci-release-test") throw new Error("release id mismatch");
+            if (manifest.objects.length !== manifest.shard_count + 1) throw new Error("manifest object count mismatch");
+            for (const object of manifest.objects) {
+              const bytes = readFileSync(process.env.RUNNER_TEMP + "/sitemaps/" + object.key);
+              if (bytes.length !== object.bytes) throw new Error("byte length mismatch: " + object.key);
+              if (createHash("sha256").update(bytes).digest("hex") !== object.sha256) throw new Error("SHA-256 mismatch: " + object.key);
+            }
+          '
+
       - name: SEO integration checks
         run: npm run test:seo
