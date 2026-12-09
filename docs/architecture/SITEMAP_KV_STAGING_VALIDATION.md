@@ -53,3 +53,18 @@ After the scenarios completed:
 - No release was activated in production.
 - PRs #256 and #257 remain Draft/open; neither was merged.
 - Before production use, separately review the tracked staging Worker source against the production Worker implementation, exercise the actual publisher against staging, validate the complete release corpus and all shards, and run a controlled propagation/rollback test.
+
+## Real publisher CLI preflight on the staging branch
+
+Workflow: `.github/workflows/sitemap-kv-staging-release.yml`  
+Run: `48365325692`  
+Commit: `154d65599eae732d0353f9096d84fb1cc5875dfc`
+
+- Release generation succeeded.
+- The actual publisher CLI dry-run succeeded: `published=false`, `dryRun=true`, `objectCount=6`, `shardCount=5`.
+- The required dataset-scope gate then failed because the current #257 branch still lacks UK paths. This is the intended fail-closed result, not a publisher failure.
+- The publish step was skipped. Cloudflare KV writes: `0`.
+
+The first attempt had revealed a path-policy mismatch: `runner.temp` resolves outside `os.tmpdir()` on GitHub-hosted runners, while `validarDestino` only permits the repository or OS temp directory. The staging workflow was corrected to use `/tmp/sitemaps`. The same issue was fixed in the US inventory export workflow using `/tmp/gsc-export`.
+
+This is the first verified invocation of the real release publisher CLI in dry-run mode from GitHub Actions. It is not yet a Cloudflare staging publish test; the complete BR+US+UK corpus must be integrated first.
