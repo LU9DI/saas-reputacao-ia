@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   createReleasePointer,
+  loadReleaseFiles,
   publishRelease,
   validateReleaseFiles,
 } from "./sitemap-release-publisher.mjs";
@@ -34,9 +35,10 @@ function fixture(releaseId = "release-test") {
   return { files, indexKey, shardKey, manifestKey: `releases/${releaseId}/manifest.json`, index, shard, manifest };
 }
 
-function mockCloudflare({ pointer = null, failBulk = false, failShardRead = false, failPutKey = null } = {}) {
+function mockCloudflare({ pointer = null, pointerRaw = null, failBulk = false, failShardRead = false, failPutKey = null } = {}) {
   const values = new Map();
-  if (pointer) values.set("sitemap-active.json", JSON.stringify(pointer));
+  if (pointerRaw !== null) values.set("sitemap-active.json", pointerRaw);
+  else if (pointer) values.set("sitemap-active.json", JSON.stringify(pointer));
   const calls = [];
   const fetchImpl = async (input, init = {}) => {
     const url = new URL(input);
@@ -213,4 +215,24 @@ test("does not report publication success if pointer PUT returns success=false",
     dryRun: false,
   }), /Cloudflare PUT sitemap-active.json/);
   assert.equal(mock.values.has("sitemap-active.json"), false);
+});
+
+test("rejects an existing but invalid JSON-null active pointer", async () => {
+  const f = fixture();
+  const mock = mockCloudflare({ pointerRaw: "null" });
+  await assert.rejects(() => publishRelease({
+    releaseId: "release-test",
+    files: f.files,
+    accountId: "account",
+    namespaceId: "ns",
+    token: "test-token",
+    fetchImpl: mock.fetchImpl,
+    expectEmpty: true,
+    dryRun: false,
+  }), /schema ou IDs inválidos/);
+  assert.equal(mock.calls.some((call) => call.method === "PUT"), false);
+});
+
+test("rejects an unsafe release id before reading the artifact path", async () => {
+  await assert.rejects(() => loadReleaseFiles("../outside", "/tmp"), /release_id inválido/);
 });
