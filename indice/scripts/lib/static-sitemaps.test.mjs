@@ -174,6 +174,32 @@ test('lerEstadosUS lê a mesma fonte do app e cobre os arquivos de data-us', () 
   }
 });
 
+test('UK: espelha a regra do app por nação, autoridade e categoria', () => {
+  const meta = {
+    minimoParaIndexar: 10,
+    segmentos: [{ slug: 'restaurants' }, { slug: 'dentists' }],
+  };
+  const authorities = [
+    { nation: 'england', slug: 'leeds', nome: 'Leeds' },
+    { nation: 'scotland', slug: 'glasgow-city', nome: 'Glasgow City' },
+    { nation: 'wales', slug: 'cardiff', nome: 'Cardiff' },
+    { nation: 'northern-ireland', slug: 'belfast', nome: 'Belfast' },
+  ];
+  const stats = {
+    england: { leeds: { restaurants: { e: 120 }, dentists: { e: 8 } } },
+    scotland: { 'glasgow-city': { restaurants: { e: 40 } } },
+    wales: { cardiff: { restaurants: { e: 9 } } },
+    'northern-ireland': { belfast: { dentists: { e: 22 } } },
+  };
+  assert.deepEqual(caminhosUK({ meta, authorities, stats }), [
+    '/uk', '/uk/methodology',
+    '/uk/england', '/uk/england/leeds', '/uk/england/leeds/restaurants',
+    '/uk/scotland', '/uk/scotland/glasgow-city', '/uk/scotland/glasgow-city/restaurants',
+    '/uk/northern-ireland', '/uk/northern-ireland/belfast', '/uk/northern-ireland/belfast/dentists',
+  ]);
+  assert.deepEqual(caminhosUK({ meta: null, authorities: [], stats: {} }), []);
+});
+
 test('dados reais: total do artefato bate com o snapshot do site principal', () => {
   const dir = path.resolve(raiz, 'data');
   const metaReal = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'));
