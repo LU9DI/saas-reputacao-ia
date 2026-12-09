@@ -1,5 +1,6 @@
 import { getLastmod, iterarCaminhos } from './data';
 import { temDadosUS, usCaminhos, usMeta } from './us';
+import { temDadosUK, ukCaminhos, ukMeta } from './uk';
 
 export type Item = { caminho: string; lastmod: string };
 
@@ -9,6 +10,10 @@ export function* iterarItens(): Generator<Item> {
   if (temDadosUS()) {
     const us = usMeta().geradoEm;
     for (const caminho of usCaminhos()) yield { caminho, lastmod: us };
+  }
+  if (temDadosUK()) {
+    const uk = ukMeta().geradoEm;
+    for (const caminho of ukCaminhos()) yield { caminho, lastmod: uk };
   }
 }
 
