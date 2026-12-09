@@ -96,3 +96,9 @@ Difference: `+4,623` URLs in the snapshot, comprising `+921` US and `+3,702` UK.
 - #222: the sitemap parity thread is resolved; the author reports `npm test` 130/130 and static artifact validation at 151,685 URLs / 16 shards.
 
 Outdated status does not itself prove a fix is present in the latest branch head. Confirm the current code and checks before closing or merging these PRs.
+
+## Current mergeability of the data dependency chain
+
+A fresh PR metadata check found PR #219 is `mergeable=false`, `mergeable_state=dirty`. Its base is recorded at `b84fa1c1e0a67823f3c5f6459ca2609266df9a02`, while current `main` is `6ec933eb794cac978e3d8ff91445827c5bd813db`. The compare reports #219 as diverged: 4 commits ahead and 12 behind current main. Therefore the first dependency cannot be merged as-is.
+
+The stacked PRs #220, #221 and #222 report mergeable=true against their immediate parent branches, but their integration still depends on resolving #219 first. Reconcile #219 with current main, resolve conflicts and rerun its checks before advancing the chain. Do not retarget #220–#222 directly to main; preserve the dependency chain and validate each resulting diff.
