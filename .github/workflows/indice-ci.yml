@@ -66,5 +66,9 @@ jobs:
             }
           '
 
+      - name: Cloudflare Índice proxy release tests
+        working-directory: .
+        run: node --test infra/cloudflare/filtra-indice-proxy.test.mjs
+
       - name: SEO integration checks
         run: npm run test:seo
