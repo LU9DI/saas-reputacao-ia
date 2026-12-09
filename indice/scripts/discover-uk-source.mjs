@@ -2,7 +2,9 @@
 // Descoberta read-only da estrutura UK Business Counts (ONS/Nomis).
 // Não baixa microdados, não escreve em data-uk/ e não publica nada.
 // Uso: node scripts/discover-uk-source.mjs
-const ENDPOINT = 'https://www.nomisweb.co.uk/api/v01/dataset/IDBRLU.overview.json?select=DatasetInfo,Dimensions,Codes,DimensionMetadata,DateMetadata,DatasetMetadata,Coverage,Units,ContentTypes,Contact';
+const OVERVIEW_PATH = '/api/v01/dataset/IDBRLU.overview.json?select=DatasetInfo,Dimensions,Codes,DimensionMetadata,DateMetadata,DatasetMetadata,Coverage,Units,ContentTypes,Contact';
+const STRUCTURE_PATH = '/api/v01/dataset/IDBRLU/def.sdmx.json';
+const API_HOSTS = ['https://www.nomisweb.co.uk', 'https://nmweb.dur.ac.uk'];
 
 const exigir = (condicao, mensagem) => {
   if (!condicao) throw new Error(mensagem);
@@ -80,40 +82,39 @@ async function obterJson(url) {
 }
 
 async function main() {
-  const overviewUrl = ENDPOINT;
-  const overview = await obterJson(overviewUrl);
-  if (overview.ok) {
-    const report = resumirEstrutura(overview.payload);
-    console.log(JSON.stringify({ source: 'Nomis dataset overview', url: overviewUrl, ...report }, null, 2));
-    console.log('\\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
-    return;
-  }
+  const failures = [];
+  for (const host of API_HOSTS) {
+    const overviewUrl = host + OVERVIEW_PATH;
+    const overview = await obterJson(overviewUrl);
+    if (overview.ok) {
+      const report = resumirEstrutura(overview.payload);
+      console.log(JSON.stringify({ source: 'Nomis dataset overview', url: overviewUrl, ...report }, null, 2));
+      console.log('\\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
+      return;
+    }
+    failures.push({ url: overviewUrl, ...overview });
 
-  // Fallback oficial documentado pelo Nomis: definição SDMX JSON do dataset.
-  const structureUrl = 'https://www.nomisweb.co.uk/api/v01/dataset/IDBRLU/def.sdmx.json';
-  const structure = await obterJson(structureUrl);
-  if (!structure.ok) {
-    throw new Error(
-      `overview indisponível (HTTP ${overview.status}, ${overview.contentType}); ` +
-      `fallback SDMX também não retornou JSON (HTTP ${structure.status}, ${structure.contentType}): ${structure.preview}`,
-    );
+    const structureUrl = host + STRUCTURE_PATH;
+    const structure = await obterJson(structureUrl);
+    if (structure.ok) {
+      const keyFamily = localizarKeyFamily(structure.payload);
+      exigir(keyFamily, 'definição SDMX JSON não contém KeyFamily com id IDBRLU; não inferir dimensões');
+      console.log(JSON.stringify({
+        source: 'Nomis SDMX dataset definition',
+        url: structureUrl,
+        datasetId: 'IDBRLU',
+        overviewFallback: failures.at(-1),
+        keyFamily,
+      }, null, 2));
+      console.log('\\n[uk-source] definição SDMX obtida; inspeção de dimensões/codelists ainda necessária; nenhuma ingestão/publicação foi executada.');
+      return;
+    }
+    failures.push({ url: structureUrl, ...structure });
   }
-  const keyFamily = localizarKeyFamily(structure.payload);
-  exigir(keyFamily, 'definição SDMX JSON não contém KeyFamily com id IDBRLU; não inferir dimensões');
-  const report = {
-    source: 'Nomis SDMX dataset definition',
-    url: structureUrl,
-    datasetId: 'IDBRLU',
-    overviewFallback: {
-      url: overviewUrl,
-      status: overview.status,
-      contentType: overview.contentType,
-      preview: overview.preview,
-    },
-    keyFamily,
-  };
-  console.log(JSON.stringify(report, null, 2));
-  console.log('\\n[uk-source] definição SDMX obtida; inspeção de dimensões/codelists ainda necessária; nenhuma ingestão/publicação foi executada.');
+  const summary = failures.map((item) =>
+    `${item.url} => HTTP ${item.status}, ${item.contentType}: ${item.preview ?? 'resposta não JSON'}`
+  ).join(' | ');
+  throw new Error(`nenhum endpoint Nomis retornou JSON. Respostas: ${summary}`);
 }
 
 if (process.argv[1]?.endsWith('discover-uk-source.mjs')) {
