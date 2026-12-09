@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chaveDoArquivo, empacotarFatias, rotasDaFatia } from './cloudflare-slices.mjs';
+import { chaveDoArquivo, empacotarFatias, rotasDaFatia, subdividirGrupos } from './cloudflare-slices.mjs';
 
 test('classifica HTML e gêmea Markdown na mesma geografia', () => {
   assert.equal(chaveDoArquivo('indice/sp/sao-paulo/restaurantes.html'), 'br:sp');
@@ -11,6 +11,10 @@ test('classifica HTML e gêmea Markdown na mesma geografia', () => {
   assert.equal(chaveDoArquivo('indice/md/us/texas.md'), 'us:texas');
   assert.equal(chaveDoArquivo('indice/md/us/methodology.md'), 'hub');
   assert.equal(chaveDoArquivo('indice/md/sp.md'), 'br:sp');
+  assert.equal(chaveDoArquivo('indice/uk/england/london/restaurants.html'), 'uk:england');
+  assert.equal(chaveDoArquivo('indice/md/uk/scotland/glasgow.md'), 'uk:scotland');
+  assert.equal(chaveDoArquivo('indice/uk.html'), 'hub');
+  assert.equal(chaveDoArquivo('indice/uk/methodology.html'), 'hub');
 });
 
 test('hub reúne raiz, rankings, llms, sitemaps e assets', () => {
@@ -57,9 +61,23 @@ test('rotas cobrem HTML e Markdown da geografia; hub é o curinga', () => {
     'filtraai.com/indice',
     'filtraai.com/indice/*',
   ]);
-  const rotas = rotasDaFatia({ nome: 'geo-1', chaves: ['br:sp', 'us:texas'] });
+  const rotas = rotasDaFatia({ nome: 'geo-1', chaves: ['br:sp', 'us:texas', 'uk:england:london'] });
   assert.ok(rotas.includes('filtraai.com/indice/sp/*'));
   assert.ok(rotas.includes('filtraai.com/indice/md/sp/*'));
   assert.ok(rotas.includes('filtraai.com/indice/us/texas/*'));
   assert.ok(rotas.includes('filtraai.com/indice/md/us/texas/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/uk/england/london/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/md/uk/england/london/*'));
+});
+
+test('subdivide grupo grande por localidade', () => {
+  const arquivos = [
+    ...Array.from({length: 6}, (_,i)=>`indice/uk/england/london/c${i}.html`),
+    ...Array.from({length: 6}, (_,i)=>`indice/uk/england/manchester/c${i}.html`),
+    'indice/uk/england.html',
+  ];
+  const grupos = subdividirGrupos(arquivos, 10);
+  assert.equal(grupos.get('uk:england:london').length, 6);
+  assert.equal(grupos.get('uk:england:manchester').length, 6);
+  assert.equal(grupos.get('uk:england').length, 1);
 });

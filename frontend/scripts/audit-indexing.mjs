@@ -331,8 +331,8 @@ if (!existsSync(centralIndexPath)) {
   const centralIndex = readFileSync(centralIndexPath, 'utf8');
   const locs = [...centralIndex.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((match) => match[1].trim());
   const snapshot = JSON.parse(readFileSync(resolve(process.cwd(), 'src/generated/indice-snapshot.json'), 'utf8'));
-  const expectedShards = Math.max(1, Math.ceil(snapshot.urls.total / 10000));
-  const indiceShards = locs.filter((loc) => /\/indice\/sitemap\/\d+\.xml$/.test(loc));
+  const expectedNames = [['br', snapshot.urls.total-(snapshot.urls.eua??0)-(snapshot.urls.uk??0)],['us',snapshot.urls.eua??0],['uk',snapshot.urls.uk??0]].flatMap(([pais,total])=>Array.from({length:Math.ceil(total/10000)},(_,id)=>`${pais}-${id}`)); const expectedShards = expectedNames.length||1;
+  const indiceShards = locs.filter((loc) => /\/indice\/sitemap\/(?:br|us|uk)-\d+\.xml$/.test(loc));
 
   if (!locs.includes('https://filtraai.com/sitemap.xml')) {
     fail('central sitemap index must reference https://filtraai.com/sitemap.xml');
@@ -341,12 +341,10 @@ if (!existsSync(centralIndexPath)) {
     fail(`central sitemap index must list ${expectedShards} Índice shard(s) for ${snapshot.urls.total} URLs, found ${indiceShards.length}`);
   }
   indiceShards.forEach((loc, index) => {
-    if (!loc.endsWith(`/indice/sitemap/${index}.xml`)) {
-      fail(`central sitemap index shard ${index} must be /indice/sitemap/${index}.xml, got ${loc}`);
-    }
+    if (!loc.endsWith(`/indice/sitemap/${expectedNames[index]}.xml`)) fail(`central shard mismatch ${loc}`);
   });
-  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|indice\/sitemap\/\d+\.xml)$/.test(loc))) {
-    fail('central sitemap index must list only /sitemap.xml and /indice/sitemap/<n>.xml');
+  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|indice\/sitemap\/(?:br|us|uk)-\d+\.xml)$/.test(loc))) {
+    fail('central sitemap index must list only country shards');
   }
 }
 

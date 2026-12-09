@@ -60,13 +60,13 @@ check(
 check(
   centralIndex.includes('indice-snapshot.json') &&
     centralIndex.includes('snapshot.urls.total') &&
-    centralIndex.includes('Math.ceil(snapshot.urls.total / POR_ARQUIVO)'),
+    centralIndex.includes('nomesShards'),
   'Central sitemap index must derive the Índice shard count from the generated snapshot',
 );
 check(
   centralIndex.includes('`${base}/sitemap.xml`') &&
-    centralIndex.includes('`${base}/indice/sitemap/${id}.xml`'),
-  'Central sitemap index must reference the main leaf and generate /indice/sitemap/<n>.xml children',
+    centralIndex.includes('`${base}/indice/sitemap/${nome}.xml`'),
+  'Central sitemap index must reference main leaf and country shards',
 );
 check(
   !centralIndex.includes('/indice/sitemap-index.xml'),
@@ -90,13 +90,13 @@ const somaUrls =
   indiceUrls.rankingsAberturas +
   indiceUrls.rankingsAtivosSegmentos +
   indiceUrls.rankingsAtivosUF +
-  (indiceUrls.eua ?? 0);
+  (indiceUrls.eua ?? 0) + (indiceUrls.uk ?? indiceUrls.reinoUnido ?? 0);
 check(
   indiceUrls.total === somaUrls,
   `Índice snapshot urls.total must equal base + ufs + municípios + células + rankings (${indiceUrls.total} != ${somaUrls})`,
 );
 check(indiceUrls.total > 0, 'Índice snapshot urls.total must be positive');
-const indiceShards = Math.max(1, Math.ceil(indiceUrls.total / 10000));
+const indiceShards = [indiceUrls.total-(indiceUrls.eua??0)-(indiceUrls.uk??0), indiceUrls.eua??0, indiceUrls.uk??0].reduce((t,n)=>t+(n?Math.ceil(n/10000):0),0)||1;
 check(indiceShards >= 1, `Índice snapshot must declare at least one shard for ${indiceUrls.total} URLs`);
 
 check(robots.includes("disallow: ['/api/']"), 'robots metadata must disallow API endpoints only');

@@ -1080,13 +1080,13 @@ try {
   check('sitemap index é XML', sitemapIndex.final.contentType.includes('xml'), sitemapIndex.final.contentType);
   check('sitemap index usa o namespace do protocolo', sitemapIndexXml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'));
   check('sitemap index fecha corretamente', sitemapIndexXml.trim().endsWith('</sitemapindex>'));
-  check('sitemap index contém o filho 0', sitemapIndexXml.includes(`<loc>${CANONICAL_BASE}/sitemap/0.xml</loc>`));
+  check('sitemap index contém shard br-0', sitemapIndexXml.includes(`<loc>${CANONICAL_BASE}/sitemap/br-0.xml</loc>`));
   check('sitemap index não expõe onrender.com', !/onrender\.com/i.test(sitemapIndexXml));
 
   const filhos = sitemapLocs(sitemapIndexXml);
   check(
     'índice central do site principal declara todos os shards',
-    filhos.length === Math.max(1, Math.ceil(SNAPSHOT_FRONTEND.urls.total / 10000)),
+    filhos.length === [['br',SNAPSHOT_FRONTEND.urls.total-(SNAPSHOT_FRONTEND.urls.eua??0)-(SNAPSHOT_FRONTEND.urls.uk??0)],['us',SNAPSHOT_FRONTEND.urls.eua??0],['uk',SNAPSHOT_FRONTEND.urls.uk??0]].reduce((t,[,n])=>t+(n?Math.ceil(n/10000):0),0),
     `filhos=${filhos.length} snapshot=${SNAPSHOT_FRONTEND.urls.total}`,
   );
   check('sitemap index tem filhos', filhos.length > 0, String(filhos.length));

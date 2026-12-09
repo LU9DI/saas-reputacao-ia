@@ -14,6 +14,8 @@ import {
   lerEstadosUS,
   criarLastmodDe,
   dividirShards,
+  dividirShardsPorPais,
+  idiomaDoCaminho,
   validarArtefato,
   xmlSitemapIndex,
   xmlUrlset,
@@ -103,15 +105,19 @@ test('xmlUrlset emite canaleta canônica, lastmod e escapa caracteres', () => {
   assert.equal((xml.match(/<lastmod>2026-10-26T07:34:27.901Z<\/lastmod>/g) ?? []).length, 2);
 });
 
-test('xmlSitemapIndex declara todos os shards', () => {
-  const xml = xmlSitemapIndex(3, meta.geradoEm);
-  assert.equal((xml.match(/<sitemap>/g) ?? []).length, 3);
-  for (const id of [0, 1, 2]) assert.ok(xml.includes(`https://filtraai.com/indice/sitemap/${id}.xml`));
+test('xmlSitemapIndex declara shards nomeados por país', () => {
+  const shards = dividirShardsPorPais(['/sp', '/us/texas', '/uk/england'], 10000);
+  assert.deepEqual(shards.map(s=>s.nome), ['br-0','us-0','uk-0']);
+  assert.deepEqual(shards.map(s=>s.idioma), ['pt-BR','en-US','en-GB']);
+  assert.equal(idiomaDoCaminho('/uk/england'), 'en-GB');
+  const xml = xmlSitemapIndex(shards, meta.geradoEm);
+  for (const nome of ['br-0','us-0','uk-0']) assert.ok(xml.includes(`https://filtraai.com/indice/sitemap/${nome}.xml`));
+  assert.throws(() => dividirShardsPorPais(['/sp'], 50001));
 });
 
 test('validarArtefato aprova o artefato coerente', () => {
-  const shards = dividirShards(caminhos, POR_ARQUIVO);
-  const xmlIndex = xmlSitemapIndex(shards.length, meta.geradoEm);
+  const shards = dividirShardsPorPais(caminhos, POR_ARQUIVO);
+  const xmlIndex = xmlSitemapIndex(shards, meta.geradoEm);
   const lastmodDe = criarLastmodDe({}, meta.geradoEm);
   assert.deepEqual(validarArtefato({ caminhos, shards, xmlIndex, lastmodDe }), []);
 });

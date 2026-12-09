@@ -243,6 +243,8 @@ const noFetch = async () => { throw new Error("origem não deve ser chamada"); }
 test("chaveSitemapKv mapeia só os caminhos de sitemap", () => {
   assert.equal(chaveSitemapKv("/indice/sitemap-index.xml"), "sitemap-index.xml");
   assert.equal(chaveSitemapKv("/indice/sitemap/3.xml"), "sitemap/3.xml");
+  assert.equal(chaveSitemapKv("/indice/sitemap/uk-0.xml"), "sitemap/uk-0.xml");
+  assert.equal(chaveSitemapKv("/indice/sitemap/br-12.xml"), "sitemap/br-12.xml");
   assert.equal(chaveSitemapKv("/indice/metodologia"), null);
   assert.equal(chaveSitemapKv("/indice/sitemap/x.xml"), null);
 });
