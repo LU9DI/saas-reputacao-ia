@@ -16,17 +16,21 @@ export function resumirEstrutura(payload) {
   exigir(dims, 'metadados não contêm Dimensions; não assumir nomes/códigos de dimensões');
   const dimensionList = Array.isArray(dims) ? dims : Object.entries(dims).map(([id, value]) => ({ id, ...value }));
   exigir(dimensionList.length > 0, 'lista de dimensões vazia');
+  const dimensions = dimensionList.map((d) => {
+    exigir(d && typeof d === 'object', 'dimensão inválida; esperado objeto');
+    const id = d.id ?? d.Id ?? d.name ?? d.Name ?? null;
+    const name = d.name ?? d.Name ?? d.concept ?? d.Concept ?? null;
+    exigir(typeof id === 'string' && id.trim(), 'dimensão sem identificador; descoberta bloqueada');
+    exigir(typeof name === 'string' && name.trim(), `dimensão ${id} sem nome/conceito; descoberta bloqueada`);
+    return { id, name, codeList: d.codelist ?? d.CodeList ?? d.codeList ?? null };
+  });
   return {
     dataset: {
       id: info.id ?? info.Id ?? 'IDBRLU',
       name: info.name ?? info.Name ?? info.description ?? info.Description ?? 'UK Business Counts - local units',
       source: 'Office for National Statistics / Inter-Departmental Business Register',
     },
-    dimensions: dimensionList.map((d) => ({
-      id: d.id ?? d.Id ?? d.name ?? d.Name ?? null,
-      name: d.name ?? d.Name ?? d.concept ?? d.Concept ?? null,
-      codeList: d.codelist ?? d.CodeList ?? d.codeList ?? null,
-    })),
+    dimensions,
     dateMetadata: root.DateMetadata ?? root.dateMetadata ?? null,
     datasetMetadata: root.DatasetMetadata ?? root.datasetMetadata ?? null,
     dimensionMetadata: root.DimensionMetadata ?? root.dimensionMetadata ?? null,
