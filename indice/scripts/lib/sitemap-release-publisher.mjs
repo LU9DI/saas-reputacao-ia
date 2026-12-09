@@ -22,6 +22,7 @@ export function validateReleaseFiles(releaseId, files) {
   }
   const expectedIndex = `releases/${releaseId}/sitemap-index.xml`;
   if (manifest.index_key !== expectedIndex) throw new Error("index_key inválida");
+  if (!Number.isSafeInteger(manifest.total_urls) || manifest.total_urls < 1) throw new Error("total_urls inválido");
   if (!Array.isArray(manifest.objects)) throw new Error("objects inválido");
 
   const expectedKeys = new Set([expectedIndex]);
@@ -52,10 +53,19 @@ export function validateReleaseFiles(releaseId, files) {
   }
   for (const key of expectedKeys) if (!seen.has(key)) throw new Error(`objeto ausente no manifesto: ${key}`);
   const index = files.get(expectedIndex);
+  if (!index.includes("<sitemapindex") || !index.includes("</sitemapindex>")) throw new Error("XML de índice inválido");
+  if ((index.match(/<sitemap>/g) ?? []).length !== manifest.shard_count) {
+    throw new Error("quantidade de entradas do índice não corresponde a shard_count");
+  }
+  let totalUrls = 0;
   for (let i = 0; i < manifest.shard_count; i += 1) {
     const url = `https://filtraai.com/indice/releases/${releaseId}/sitemap/${i}.xml`;
     if (!index.includes(url)) throw new Error(`índice não aponta para o shard versionado ${i}`);
+    const shard = files.get(`releases/${releaseId}/sitemap/${i}.xml`);
+    if (!shard.includes("<urlset") || !shard.includes("</urlset>")) throw new Error(`XML de shard inválido: ${i}`);
+    totalUrls += (shard.match(/<url>/g) ?? []).length;
   }
+  if (totalUrls !== manifest.total_urls) throw new Error("total_urls não corresponde ao conteúdo dos shards");
   return { manifest, manifestText, indexKey: expectedIndex, objectKeys: [...expectedKeys] };
 }
 
