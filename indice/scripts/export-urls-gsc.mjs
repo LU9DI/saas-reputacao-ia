@@ -49,11 +49,16 @@ if (args.baseline) {
   try {
     const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: raiz }).toString().trim();
     const datasetPath = base === 'us' ? 'indice/data-us' : 'indice/data-uk';
-    const tar = execFileSync('git', ['archive', args.baseline, datasetPath], { cwd: repo, maxBuffer: 1 << 30 });
-    execFileSync('tar', ['-x', '-C', tmp], { input: tar });
-    const baselineDir = path.join(tmp, datasetPath);
-    // A main anterior à primeira publicação UK não tem data-uk/: nesse caso o baseline é vazio.
-    if (existsSync(path.join(baselineDir, 'meta.json'))) excluir = new Set(caminhosDe(baselineDir));
+    let baselineExists = false;
+    try {
+      execFileSync('git', ['cat-file', '-e', `${args.baseline}:${datasetPath}/meta.json`], { cwd: repo, stdio: 'ignore' });
+      baselineExists = true;
+    } catch { /* baseline sem este conjunto: inventário anterior vazio */ }
+    if (baselineExists) {
+      const tar = execFileSync('git', ['archive', args.baseline, datasetPath], { cwd: repo, maxBuffer: 1 << 30 });
+      execFileSync('tar', ['-x', '-C', tmp], { input: tar });
+      excluir = new Set(caminhosDe(path.join(tmp, datasetPath)));
+    }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 const unicas = [...new Set(todas)].filter((p) => !excluir.has(p));
