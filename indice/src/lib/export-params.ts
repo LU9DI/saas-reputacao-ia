@@ -1,5 +1,6 @@
 import { todosOsCaminhos } from './data';
 import { usCaminhos } from './us';
+import { ukCaminhos } from './uk';
 
 /**
  * Parâmetros para o export estático (Cloudflare Static Assets).
@@ -23,6 +24,12 @@ let cacheUS: string[][] | null = null;
 function caminhosUS(): string[][] {
   cacheUS ??= usCaminhos().map(partes);
   return cacheUS;
+}
+
+let cacheUK: string[][] | null = null;
+function caminhosUK(): string[][] {
+  cacheUK ??= ukCaminhos().map(partes);
+  return cacheUK;
 }
 
 const ehGeoBR = (p: string[]) => p[0] !== 'rankings' && p[0] !== 'metodologia';
@@ -88,6 +95,27 @@ export function paramsCelulaUS() {
     .map(([, state, county, segment]) => ({ state, county, segment }));
 }
 
+export function paramsNacaoUK() {
+  if (!EXPORT_ESTATICO) return [];
+  return caminhosUK()
+    .filter((p) => p.length === 2 && p[1] !== 'methodology')
+    .map(([, nation]) => ({ nation }));
+}
+
+export function paramsAutoridadeUK() {
+  if (!EXPORT_ESTATICO) return [];
+  return caminhosUK()
+    .filter((p) => p.length === 3)
+    .map(([, nation, authority]) => ({ nation, authority }));
+}
+
+export function paramsCelulaUK() {
+  if (!EXPORT_ESTATICO) return [];
+  return caminhosUK()
+    .filter((p) => p.length === 4)
+    .map(([, nation, authority, segment]) => ({ nation, authority, segment }));
+}
+
 /**
  * Gêmeas Markdown de todas as páginas publicáveis.
  * No export, o último segmento ganha sufixo .md: sem ele, o arquivo da gêmea
@@ -97,7 +125,7 @@ export function paramsCelulaUS() {
  */
 export function paramsMarkdown() {
   if (!EXPORT_ESTATICO) return [];
-  const todos = [...caminhosBR(), ...caminhosUS()];
+  const todos = [...caminhosBR(), ...caminhosUS(), ...caminhosUK()];
   return todos.map((caminho) => ({
     caminho: caminho.length === 0 ? ['index.md'] : [...caminho.slice(0, -1), `${caminho.at(-1)}.md`],
   }));
