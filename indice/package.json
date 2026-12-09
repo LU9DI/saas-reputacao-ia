@@ -19,7 +19,9 @@
     "sitemaps:static": "node scripts/build-static-sitemaps.mjs",
     "sitemaps:static:check": "node scripts/build-static-sitemaps.mjs --check",
     "seo:indexnow": "node scripts/submit-indexnow.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:static": "INDICE_STATIC_EXPORT=1 next build",
+    "cloudflare:slices": "node scripts/build-cloudflare-slices.mjs"
   },
   "dependencies": {
     "next": "^16.4.2",

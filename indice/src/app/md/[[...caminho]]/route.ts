@@ -1,4 +1,5 @@
 import { markdownDaPagina } from '@/lib/llms';
+import { paramsMarkdown } from '@/lib/export-params';
 
 type Props = { params: Promise<{ caminho?: string[] }> };
 
@@ -9,10 +10,23 @@ type Props = { params: Promise<{ caminho?: string[] }> };
  * descoberto por /indice/llms.txt. `X-Robots-Tag: noindex` evita que o texto
  * bruto dispute indexação com a página canônica.
  */
-export const dynamic = 'force-dynamic';
+// force-static nos dois mundos: no Render, generateStaticParams vazio gera sob
+// demanda e cacheia (dynamicParams padrão); no export estático (Cloudflare),
+// todas as gêmeas são pré-geradas e os headers (X-Robots-Tag, Link canonical)
+// passam ao Worker fino, pois arquivo estático não carrega header.
+export const dynamic = 'force-static';
+
+export async function generateStaticParams() {
+  return paramsMarkdown();
+}
 
 export async function GET(_request: Request, { params }: Props) {
-  const { caminho = [] } = await params;
+  const { caminho: bruto = [] } = await params;
+  // Export estático gera .../pagina.md (e md/index.md na raiz); Render, sem sufixo.
+  const caminho =
+    bruto.length === 1 && bruto[0] === 'index.md'
+      ? []
+      : bruto.map((parte, i) => (i === bruto.length - 1 ? parte.replace(/\.md$/, '') : parte));
   const pagina = markdownDaPagina(caminho);
   if (!pagina) {
     return new Response('Not found\n', {

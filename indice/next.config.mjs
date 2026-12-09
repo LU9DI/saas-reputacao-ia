@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Export estático para Cloudflare Static Assets (migração gratuita do
+  // Render). Sem a flag, build e runtime seguem exatamente como hoje.
+  ...(process.env.INDICE_STATIC_EXPORT === '1' ? { output: 'export' } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   // O app é servido em filtraai.com/indice (rota do Cloudflare para este projeto).
