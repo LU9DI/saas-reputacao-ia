@@ -62,7 +62,7 @@ Rules this artifact must keep satisfying:
 
 ### Precondition before submitting
 
-The Índice app must answer consistently before the index points at it. On 2026-10-28 the same shard alternated between `200` and `502` across consecutive requests (`200, 502, 200, 502, 200`), and `/indice/metodologia`, `/indice/llms.txt`, and `/indice/llms-full.txt` returned `502` with `X-Indice-Origem: render`. Require at least 20 consecutive `200` responses from each of `/indice/sitemap/0.xml` through `/indice/sitemap/15.xml` after `npm run seo:verify-production` before submitting or re-submitting the central index. A few successful responses from one shard do not establish stability for the whole sitemap set.
+The Índice app must answer consistently before the index points at it. On 2026-10-28 the same shard alternated between `200` and `502` across consecutive requests (`200, 502, 200, 502, 200`), and `/indice/metodologia`, `/indice/llms.txt`, and `/indice/llms-full.txt` returned `502` with `X-Indice-Origem: render`. Require at least 20 consecutive `200` responses from **every current Índice shard**, deriving the range from `ceil(snapshot.urls.total / 10,000)` (for this candidate: `/indice/sitemap/0.xml` through `/indice/sitemap/15.xml`), after `npm run seo:verify-production` before submitting or re-submitting the central index. Recalculate this range from the exact snapshot under review; never rely on a hard-coded shard count. A few successful responses from one shard do not establish stability for the whole sitemap set.
 
 Before touching Search Console, reproduce the artifact locally and compare it with the snapshot:
 
