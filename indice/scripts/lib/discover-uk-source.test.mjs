@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resumirEstrutura } from '../discover-uk-source.mjs';
+import { localizarKeyFamily, resumirEstrutura } from '../discover-uk-source.mjs';
 
 test('normaliza dimensões Nomis sem inventar códigos', () => {
   const r = resumirEstrutura({
@@ -43,4 +43,20 @@ test('falha fechada quando uma dimensão não tem identificador ou nome', () => 
     () => resumirEstrutura({ NOMIS: { Dimensions: [{ name: 'Geography' }] } }),
     /sem identificador/,
   );
+});
+
+
+test('localiza somente a KeyFamily do dataset solicitado no documento SDMX', () => {
+  const payload = {
+    structure: {
+      KeyFamilies: {
+        KeyFamily: [
+          { id: 'OTHER', Name: 'Other dataset' },
+          { id: 'IDBRLU', Name: 'UK Business Counts', Components: { Dimension: [] } },
+        ],
+      },
+    },
+  };
+  assert.equal(localizarKeyFamily(payload).id, 'IDBRLU');
+  assert.equal(localizarKeyFamily(payload, 'MISSING'), null);
 });
