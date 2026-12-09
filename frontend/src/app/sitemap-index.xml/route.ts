@@ -41,10 +41,15 @@ export const dynamic = 'force-static';
 // crescer além de 10.000 URLs por shard, o índice central precisa declarar o
 // novo /indice/sitemap/<n>.xml na mesma publicação.
 const POR_ARQUIVO = 10000;
-const shards = Math.max(1, Math.ceil(snapshot.urls.total / POR_ARQUIVO));
+const urlsUS = snapshot.urls.eua ?? 0;
+const urlsUK = (snapshot.urls as { uk?: number; reinoUnido?: number }).uk ?? (snapshot.urls as { reinoUnido?: number }).reinoUnido ?? 0;
+const urlsBR = Math.max(0, snapshot.urls.total - urlsUS - urlsUK);
+const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK]] as const).flatMap(([pais, total]) =>
+  Array.from({ length: Math.ceil(total / POR_ARQUIVO) }, (_, id) => `${pais}-${id}`),
+);
 const SITEMAPS = [
-  `${base}/sitemap.xml`, // site principal — mesmo diretório
-  ...Array.from({ length: shards }, (_, id) => `${base}/indice/sitemap/${id}.xml`),
+  `${base}/sitemap.xml`,
+  ...(nomesShards.length ? nomesShards : ['br-0']).map((nome) => `${base}/indice/sitemap/${nome}.xml`),
 ];
 
 export function GET() {

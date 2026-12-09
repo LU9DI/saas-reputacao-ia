@@ -13,10 +13,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   MAX_ARQUIVOS_FATIA,
-  chaveDoArquivo,
   empacotarFatias,
   headersDaFatia,
   rotasDaFatia,
+  subdividirGrupos,
 } from './lib/cloudflare-slices.mjs';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,14 +48,19 @@ const lista = [...arquivos(origem)].filter(
 const temPrefixo = lista.some((f) => f.startsWith('indice/') || f === 'indice.html');
 const normalizar = (f) => (temPrefixo ? f : `indice/${f}`);
 
-const porChave = new Map();
 let bytesTotal = 0;
-for (const arquivo of lista) {
-  const chave = chaveDoArquivo(normalizar(arquivo));
+const tamanhos = new Map(lista.map((arquivo) => {
   const bytes = statSync(path.join(origem, arquivo)).size;
   bytesTotal += bytes;
-  if (!porChave.has(chave)) porChave.set(chave, []);
-  porChave.get(chave).push({ arquivo, bytes });
+  return [arquivo, bytes];
+}));
+const grupos = subdividirGrupos(lista.map(normalizar), MAX_ARQUIVOS_FATIA - 2);
+const porChave = new Map();
+for (const [chave, normalizados] of grupos) {
+  porChave.set(chave, normalizados.map((normalizado) => {
+    const arquivo = temPrefixo ? normalizado : normalizado.replace(/^indice\//, '');
+    return { arquivo, bytes: tamanhos.get(arquivo) };
+  }));
 }
 
 const contagens = new Map([...porChave.entries()].map(([chave, itens]) => [chave, itens.length]));
@@ -105,6 +110,7 @@ for (const fatia of fatias) {
   if (fatia.nome === 'hub') {
     config.main = '../cloudflare/indice-hub-worker.mjs';
     config.assets.binding = 'ASSETS';
+    config.assets.run_worker_first = true;
   }
   writeFileSync(
     path.join(destino, `wrangler.${fatia.nome}.jsonc`),

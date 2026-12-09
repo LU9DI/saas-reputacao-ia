@@ -20,7 +20,7 @@ import {
   caminhosIndexaveis,
   caminhosUS,
   criarLastmodDe,
-  dividirShards,
+  dividirShardsPorPais,
   lerEstadosUS,
   validarArtefato,
   xmlSitemapIndex,
@@ -72,11 +72,11 @@ if (existsSync(path.join(dirUS, 'meta.json'))) {
 }
 
 const caminhos = [...caminhosBR, ...caminhosEUA];
-const shards = dividirShards(caminhos, POR_ARQUIVO);
+const shards = dividirShardsPorPais(caminhos, POR_ARQUIVO);
 const lastmodBrasil = criarLastmodDe(lastmodMapa, meta.geradoEm);
 // US: a página não tem lastmod por página; usa a data de geração da base, como o app.
-const lastmodDe = (p) => (p.startsWith('/us') && usGeradoEm ? usGeradoEm : lastmodBrasil(p));
-const xmlIndex = xmlSitemapIndex(shards.length, meta.geradoEm);
+const lastmodDe = (p) => ((p.startsWith('/us') || p.startsWith('/uk')) && usGeradoEm ? usGeradoEm : lastmodBrasil(p));
+const xmlIndex = xmlSitemapIndex(shards, meta.geradoEm);
 
 const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe });
 
@@ -92,7 +92,10 @@ if (existsSync(caminhoSnapshot)) {
   if (snapshot.competencia !== meta.competencia) {
     erros.push(`snapshot.competencia=${snapshot.competencia} != meta.competencia=${meta.competencia}`);
   }
-  const shardsEsperados = Math.max(1, Math.ceil((snapshot.urls?.total ?? 0) / POR_ARQUIVO));
+  const urlsUS = snapshot.urls?.eua ?? 0;
+  const urlsUK = snapshot.urls?.uk ?? snapshot.urls?.reinoUnido ?? 0;
+  const urlsBR = Math.max(0, (snapshot.urls?.total ?? 0) - urlsUS - urlsUK);
+  const shardsEsperados = [urlsBR, urlsUS, urlsUK].reduce((t, n) => t + (n ? Math.ceil(n / POR_ARQUIVO) : 0), 0) || 1;
   if (shardsEsperados !== shards.length) {
     erros.push(`snapshot implica ${shardsEsperados} shards, artefato tem ${shards.length}`);
   }
@@ -103,7 +106,7 @@ if (existsSync(caminhoSnapshot)) {
 const resumo = {
   competencia: meta.competencia,
   geradoEm: meta.geradoEm,
-  shards: shards.map((shard, id) => ({ id, urls: shard.length, bytes: Buffer.byteLength(xmlUrlset(shard, lastmodDe)) })),
+  shards: shards.map((shard) => ({ nome: shard.nome, pais: shard.pais, idioma: shard.idioma, urls: shard.caminhos.length, bytes: Buffer.byteLength(xmlUrlset(shard.caminhos, lastmodDe)) })),
   total: caminhos.length,
   porArquivo: POR_ARQUIVO,
 };
@@ -120,8 +123,8 @@ if (apenasChecar) {
   const assinatura = (conteudo) => Buffer.from(conteudo).length;
   const divergencias = [];
   const esperadoArquivos = { 'sitemap-index.xml': xmlIndex };
-  shards.forEach((shard, id) => {
-    esperadoArquivos[`sitemap-${id}.xml`] = xmlUrlset(shard, lastmodDe);
+  shards.forEach((shard) => {
+    esperadoArquivos[`sitemap-${shard.nome}.xml`] = xmlUrlset(shard.caminhos, lastmodDe);
   });
   for (const [nome, conteudo] of Object.entries(esperadoArquivos)) {
     const destino = path.join(dirSaida, nome);
@@ -147,7 +150,7 @@ if (apenasChecar) {
 rmSync(dirSaida, { recursive: true, force: true });
 mkdirSync(dirSaida, { recursive: true });
 writeFileSync(path.join(dirSaida, 'sitemap-index.xml'), xmlIndex, 'utf8');
-shards.forEach((shard, id) => writeFileSync(path.join(dirSaida, `sitemap-${id}.xml`), xmlUrlset(shard, lastmodDe), 'utf8'));
+shards.forEach((shard) => writeFileSync(path.join(dirSaida, `sitemap-${shard.nome}.xml`), xmlUrlset(shard.caminhos, lastmodDe), 'utf8'));
 
 console.log(JSON.stringify(resumo, null, 1));
 console.log(`[static-sitemaps] gravado em ${dirSaida}`);

@@ -1,6 +1,6 @@
 const ORIGEM = "https://filtra-indice.onrender.com";
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504, 521, 522, 523, 524]);
-const CACHEABLE_PATH = /^\/indice\/(?:sitemap-index\.xml|sitemap\/\d+\.xml)$/;
+const CACHEABLE_PATH = /^\/indice\/(?:sitemap-index\.xml|sitemap\/(?:\d+|(?:br|us|uk)-\d+)\.xml)$/;
 // Sitemaps só mudam quando os dados mensais são reingeridos ou há deploy.
 // Renovar a cada 60 s acordava o Render o tempo todo durante o crawl.
 const FRESH_CACHE_MS = 86_400_000;

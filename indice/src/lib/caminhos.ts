@@ -21,3 +21,36 @@ export function contarItens(): number {
 export function todosOsItens(): Item[] {
   return Array.from(iterarItens());
 }
+
+export type Pais = 'br' | 'us' | 'uk';
+export const IDIOMA_POR_PAIS: Record<Pais, string> = { br: 'pt-BR', us: 'en-US', uk: 'en-GB' };
+export function paisDoCaminho(caminho: string): Pais {
+  if (caminho === '/us' || caminho.startsWith('/us/')) return 'us';
+  if (caminho === '/uk' || caminho.startsWith('/uk/')) return 'uk';
+  return 'br';
+}
+/** Nomes dos shards por país (10 mil URLs; limite do Google é 50 mil). */
+export function nomesShards(porArquivo = 10000): string[] {
+  const contagens: Record<Pais, number> = { br: 0, us: 0, uk: 0 };
+  for (const { caminho } of iterarItens()) contagens[paisDoCaminho(caminho)] += 1;
+  const nomes: string[] = [];
+  for (const pais of ['br', 'us', 'uk'] as Pais[]) {
+    for (let i = 0; i < contagens[pais]; i += porArquivo) nomes.push(`${pais}-${i / porArquivo}`);
+  }
+  return nomes.length ? nomes : ['br-0'];
+}
+export function itensDoShard(nome: string, porArquivo = 10000): Item[] {
+  const m = nome.match(/^(br|us|uk)-(\d+)$/);
+  if (!m) return [];
+  const pais = m[1] as Pais;
+  const inicio = Number(m[2]) * porArquivo;
+  const itens: Item[] = [];
+  let indice = 0;
+  for (const item of iterarItens()) {
+    if (paisDoCaminho(item.caminho) !== pais) continue;
+    if (indice >= inicio + porArquivo) break;
+    if (indice >= inicio) itens.push(item);
+    indice += 1;
+  }
+  return itens;
+}

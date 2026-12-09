@@ -52,7 +52,7 @@ async function pegar(url, init) {
 
 const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'));
 const snapshot = JSON.parse(readFileSync(path.join(raiz, 'src/generated/indice-snapshot.json'), 'utf8'));
-const shardsEsperados = Math.max(1, Math.ceil(snapshot.urls.total / 10000));
+const nomesShards = [['br', snapshot.urls.total-(snapshot.urls.eua??0)-(snapshot.urls.uk??0)],['us',snapshot.urls.eua??0],['uk',snapshot.urls.uk??0]].flatMap(([pais,total])=>Array.from({length:Math.ceil(total/10000)},(_,id)=>`${pais}-${id}`)); const shardsEsperados = nomesShards.length;
 
 // 1) Índice central -----------------------------------------------------------
 console.log(`\n== Índice central (${BASE}/sitemap-index.xml)`);
@@ -64,8 +64,8 @@ if (indiceCentral.status !== 200) {
   const filhosCentral = locs(indiceCentral.corpo);
   if (/<urlset/.test(indiceCentral.corpo)) fail('sitemap-index.xml deveria ser <sitemapindex>');
   if (!filhosCentral.includes(`${SITE}/sitemap.xml`)) fail('índice central não declara o leaf principal /sitemap.xml');
-  for (let id = 0; id < shardsEsperados; id += 1) {
-    if (!filhosCentral.includes(`${SITE}/indice/sitemap/${id}.xml`)) fail(`índice central não declara /indice/sitemap/${id}.xml`);
+  for (const nome of nomesShards) {
+    if (!filhosCentral.includes(`${SITE}/indice/sitemap/${nome}.xml`)) fail(`índice central não declara /indice/sitemap/${nome}.xml`);
   }
   if (filhosCentral.some((u) => u.includes('/indice/sitemap-index.xml'))) {
     fail('índice central não deve referenciar índice aninhado (/indice/sitemap-index.xml)');
@@ -118,8 +118,8 @@ else {
 // 4) Shards do Índice: disponibilidade real (cache não é prova de disponibilidade)
 console.log(`\n== Shards do Índice (${AMOSTRAS} requisições consecutivas por shard)`);
 const urlsIndice = new Set();
-for (let id = 0; id < shardsEsperados; id += 1) {
-  const url = `${BASE}/indice/sitemap/${id}.xml`;
+for (const nome of nomesShards) {
+  const url = `${BASE}/indice/sitemap/${nome}.xml`;
   const status = [];
   let ultimo = null;
   for (let n = 0; n < AMOSTRAS; n += 1) {

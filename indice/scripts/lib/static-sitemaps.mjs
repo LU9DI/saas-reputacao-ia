@@ -14,6 +14,8 @@
 
 export const BASE = 'https://filtraai.com/indice';
 export const POR_ARQUIVO = 10_000;
+export const LIMITE_GOOGLE_POR_ARQUIVO = 50_000;
+export const IDIOMA_POR_PAIS = { br: 'pt-BR', us: 'en-US', uk: 'en-GB' };
 
 // Mesma regra de src/lib/data.ts (MIN_MUNICIPIOS_RANKING_UF): um ranking por UF
 // só é publicado quando há municípios suficientes para comparação.
@@ -113,6 +115,32 @@ export function dividirShards(caminhos, porArquivo = POR_ARQUIVO) {
   return shards.length ? shards : [[]];
 }
 
+export function paisDoCaminho(caminhoUrl) {
+  if (caminhoUrl === '/us' || caminhoUrl.startsWith('/us/')) return 'us';
+  if (caminhoUrl === '/uk' || caminhoUrl.startsWith('/uk/')) return 'uk';
+  return 'br';
+}
+export function idiomaDoCaminho(caminhoUrl) { return IDIOMA_POR_PAIS[paisDoCaminho(caminhoUrl)]; }
+
+/** Shards nomeados por país, até 10 mil URLs (limite Google: 50 mil). */
+export function dividirShardsPorPais(caminhos, porArquivo = POR_ARQUIVO) {
+  if (!Number.isInteger(porArquivo) || porArquivo < 1 || porArquivo > LIMITE_GOOGLE_POR_ARQUIVO) throw new Error('porArquivo inválido');
+  const porPais = new Map();
+  for (const caminhoUrl of caminhos) {
+    const pais = paisDoCaminho(caminhoUrl);
+    if (!porPais.has(pais)) porPais.set(pais, []);
+    porPais.get(pais).push(caminhoUrl);
+  }
+  const shards = [];
+  for (const pais of ['br', 'us', 'uk']) {
+    const lista = porPais.get(pais) ?? [];
+    for (let i = 0; i < lista.length; i += porArquivo) {
+      shards.push({ nome: `${pais}-${i / porArquivo}`, pais, idioma: IDIOMA_POR_PAIS[pais], caminhos: lista.slice(i, i + porArquivo) });
+    }
+  }
+  return shards.length ? shards : [{ nome: 'br-0', pais: 'br', idioma: 'pt-BR', caminhos: [] }];
+}
+
 /** XML de um shard (`<urlset>`) com `lastmod` por URL. */
 export function xmlUrlset(caminhos, lastmodDe) {
   const urls = caminhos
@@ -122,11 +150,13 @@ export function xmlUrlset(caminhos, lastmodDe) {
 }
 
 /** XML do índice (`<sitemapindex>`) com os shards deste artefato. */
-export function xmlSitemapIndex(quantidade, lastmod) {
-  const itens = Array.from(
-    { length: quantidade },
-    (_, id) => `  <sitemap><loc>${esc(`${BASE}/sitemap/${id}.xml`)}</loc><lastmod>${esc(lastmod)}</lastmod></sitemap>`,
-  ).join('\n');
+export function xmlSitemapIndex(quantidadeOuNomes, lastmod) {
+  const nomes = Array.isArray(quantidadeOuNomes)
+    ? quantidadeOuNomes.map((item) => (typeof item === 'string' ? item : item.nome))
+    : Array.from({ length: quantidadeOuNomes }, (_, id) => String(id));
+  const itens = nomes
+    .map((nome) => `  <sitemap><loc>${esc(`${BASE}/sitemap/${nome}.xml`)}</loc><lastmod>${esc(lastmod)}</lastmod></sitemap>`)
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${itens}\n</sitemapindex>\n`;
 }
 
@@ -147,7 +177,8 @@ export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_A
   const totalShards = Number((xmlIndex.match(/<sitemap>/g) ?? []).length);
   if (totalShards !== shards.length) erros.push(`índice declara ${totalShards} shards, artefato tem ${shards.length}`);
 
-  const urls = shards.flat();
+  const normalizados = shards.map((shard, i) => Array.isArray(shard) ? { nome: String(i), caminhos: shard } : shard);
+  const urls = normalizados.flatMap((shard) => shard.caminhos);
   if (urls.length !== caminhos.length) erros.push(`artefato tem ${urls.length} URLs, esperado ${caminhos.length}`);
 
   const vistos = new Set();
@@ -159,14 +190,16 @@ export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_A
     if (url !== '/' && url.endsWith('/')) erros.push(`URL com barra final: ${url}`);
   }
 
-  for (const [i, shard] of shards.entries()) {
-    if (shard.length > porArquivo) erros.push(`shard ${i} tem ${shard.length} URLs (limite ${porArquivo})`);
-    if (shard.length === 0) erros.push(`shard ${i} está vazio`);
+  for (const [i, { nome, pais, caminhos: shard }] of normalizados.entries()) {
+    if (shard.length > porArquivo) erros.push(`shard ${nome} tem ${shard.length} URLs (limite ${porArquivo})`);
+    if (shard.length > LIMITE_GOOGLE_POR_ARQUIVO) erros.push(`shard ${nome} excede 50.000 URLs do Google`);
+    if (pais && shard.some((url) => paisDoCaminho(url) !== pais)) erros.push(`shard ${nome} mistura países/idiomas`);
+    if (shard.length === 0) erros.push(`shard ${nome} está vazio`);
     const xml = xmlUrlset(shard, lastmodDe);
-    if (Buffer.byteLength(xml) > 50 * 1024 * 1024) erros.push(`shard ${i} excede 50 MB`);
+    if (Buffer.byteLength(xml) > 50 * 1024 * 1024) erros.push(`shard ${nome} excede 50 MB`);
     const ocorrencias = (xml.match(/<loc>/g) ?? []).length;
-    if (ocorrencias !== shard.length) erros.push(`shard ${i}: ${ocorrencias} <loc> para ${shard.length} URLs`);
-    if (!xmlIndex.includes(`${BASE}/sitemap/${i}.xml`)) erros.push(`índice não declara o shard ${i}`);
+    if (ocorrencias !== shard.length) erros.push(`shard ${nome}: ${ocorrencias} <loc> para ${shard.length} URLs`);
+    if (!xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`)) erros.push(`índice não declara o shard ${nome}`);
   }
   return erros;
 }

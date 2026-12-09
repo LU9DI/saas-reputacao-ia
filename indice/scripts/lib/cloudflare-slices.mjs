@@ -26,21 +26,42 @@ const UFS = new Set([
  * ex.: "indice/sp/sao-paulo/restaurantes.html") na chave geográfica da fatia:
  * "br:sp", "us:california" ou "hub".
  */
-export function chaveDoArquivo(relativo) {
+const limpar = (valor) => (valor ?? '').replace(/\.(html|txt|md)$/, '');
+
+export function chaveDoArquivo(relativo, { detalhar = false } = {}) {
   const partes = relativo.split('/').filter(Boolean);
   if (partes[0] !== 'indice') return 'hub';
   const resto = partes.slice(1);
-  // Gêmea Markdown segue a geografia da página HTML.
   const alvo = resto[0] === 'md' || resto[0] === 'md.html' || resto[0] === 'md.md' ? resto.slice(1) : resto;
   if (alvo.length === 0) return 'hub';
-  const primeiro = alvo[0].replace(/\.(html|txt|md)$/, '');
-  if (UFS.has(primeiro)) return `br:${primeiro}`;
-  if (primeiro === 'us') {
-    const estado = (alvo[1] ?? '').replace(/\.(html|md)$/, '');
-    if (estado && estado !== 'methodology') return `us:${estado}`;
-    return 'hub';
+  const primeiro = limpar(alvo[0]);
+  if (UFS.has(primeiro)) {
+    const municipio = limpar(alvo[1]);
+    return detalhar && municipio ? `br:${primeiro}:${municipio}` : `br:${primeiro}`;
+  }
+  if (primeiro === 'us' || primeiro === 'uk') {
+    const geo = limpar(alvo[1]);
+    if (!geo || geo === 'methodology') return 'hub';
+    const localidade = limpar(alvo[2]);
+    return detalhar && localidade ? `${primeiro}:${geo}:${localidade}` : `${primeiro}:${geo}`;
   }
   return 'hub';
+}
+
+/** Reagrupa arquivos de grupos acima do limite pela localidade seguinte. */
+export function subdividirGrupos(arquivos, maxArquivos = MAX_ARQUIVOS_FATIA) {
+  const grupos = new Map();
+  const adicionar = (chave, arquivo) => {
+    if (!grupos.has(chave)) grupos.set(chave, []);
+    grupos.get(chave).push(arquivo);
+  };
+  for (const arquivo of arquivos) adicionar(chaveDoArquivo(arquivo), arquivo);
+  for (const [chave, itens] of [...grupos.entries()]) {
+    if (chave === 'hub' || itens.length <= maxArquivos) continue;
+    grupos.delete(chave);
+    for (const arquivo of itens) adicionar(chaveDoArquivo(arquivo, { detalhar: true }), arquivo);
+  }
+  return grupos;
 }
 
 /**
@@ -76,8 +97,9 @@ export function rotasDaFatia(fatia) {
   if (fatia.nome === 'hub') return ['filtraai.com/indice', 'filtraai.com/indice/*'];
   const rotas = [];
   for (const chave of fatia.chaves) {
-    const [pais, geo] = chave.split(':');
-    const prefixo = pais === 'br' ? geo : `us/${geo}`;
+    const [pais, geo, localidade] = chave.split(':');
+    const base = pais === 'br' ? geo : `${pais}/${geo}`;
+    const prefixo = localidade ? `${base}/${localidade}` : base;
     rotas.push(`filtraai.com/indice/${prefixo}`, `filtraai.com/indice/${prefixo}/*`);
     rotas.push(`filtraai.com/indice/md/${prefixo}`, `filtraai.com/indice/md/${prefixo}/*`);
   }
