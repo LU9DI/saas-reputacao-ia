@@ -518,7 +518,10 @@ const panorama = read('src/app/blog/panorama-estabelecimentos-ativos-brasil-2026
 check(
   panorama.includes("'@type': 'FAQPage'") &&
     panorama.includes('indice-snapshot.json') &&
-    panorama.includes('datePublished="2026-10-27"'),
+    panorama.includes('datePublished="2026-10-27"') &&
+    panorama.includes("'@type': 'Dataset'") &&
+    panorama.includes('Respostas diretas') &&
+    panorama.includes('COBERTURA_PUBLICADA'),
   'Panorama article must cite the Índice snapshot, expose FAQPage and declare real dates',
 );
 

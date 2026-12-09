@@ -53,6 +53,7 @@ O Índice publica contagens mensais de estabelecimentos com CNPJ ativo por munic
 - Quanto custa? Os planos e o teste de 7 dias estão em https://filtraai.com/planos. Preços e condições podem mudar; confira a página vigente.
 - Quanto custa gestão de reputação online? Não existe preço único: depende de escopo, volume, unidades, frequência e suporte. Guia: https://filtraai.com/blog/quanto-custa-gestao-de-reputacao-online
 - Como escolher software de gestão de reputação? Avalie canais, classificação, revisão humana, relatórios, acesso, exportação, suporte e limites. Guia: https://filtraai.com/blog/como-escolher-software-de-gestao-de-reputacao
+- Quantos salões de beleza, oficinas, restaurantes ou clínicas existem no Brasil? Salões de beleza: 1.319.817; restaurantes, lanchonetes e bares: 1.074.601; oficinas: 635.664; clínicas médicas e odontológicas: 479.097 estabelecimentos com CNPJ ativo, competência 2026-10. Estudo citável: https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026
 - Quantos restaurantes, hotéis ou clínicas existem no Brasil? O Índice Filtra.AI publica contagens por município e segmento com fonte na Receita Federal: https://filtraai.com/indice · Panorama por segmento e estado: https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026
 
 ## Princípios

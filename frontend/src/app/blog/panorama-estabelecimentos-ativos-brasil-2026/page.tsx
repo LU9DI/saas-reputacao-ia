@@ -37,6 +37,9 @@ const pct = (parte: number, total: number) =>
   );
 
 const competencia = mesPorExtenso(snapshot.competencia);
+// Cobertura publicada nas células município × segmento (validada em 2026-12-09);
+// o total do recorte, snapshot.todos.ativos, inclui também as células abaixo do mínimo.
+const COBERTURA_PUBLICADA = 4016037;
 const segmentos = Object.entries(snapshot.segmentos);
 const top = snapshot.todos.topEstados[0];
 
@@ -44,6 +47,22 @@ const faq = [
   {
     question: 'Quantos restaurantes, lanchonetes e bares têm CNPJ ativo no Brasil?',
     answer: `Na competência ${competencia}, o Índice Filtra.AI contabiliza ${n(snapshot.segmentos.restaurantes.ativos)} estabelecimentos com CNPJ ativo de restaurantes, lanchonetes e bares no Brasil. Matriz e filial são contadas separadamente.`,
+  },
+  {
+    question: 'Quantos salões de beleza têm CNPJ ativo no Brasil?',
+    answer: `Na competência ${competencia}, são ${n(snapshot.segmentos['saloes-de-beleza'].ativos)} salões de beleza com CNPJ ativo no Brasil, segundo o Índice Filtra.AI. Matriz e filial são contadas separadamente.`,
+  },
+  {
+    question: 'Quantas oficinas de veículos têm CNPJ ativo no Brasil?',
+    answer: `Na competência ${competencia}, são ${n(snapshot.segmentos.oficinas.ativos)} oficinas e estabelecimentos de manutenção de veículos com CNPJ ativo no Brasil, segundo o Índice Filtra.AI.`,
+  },
+  {
+    question: 'Quantas clínicas médicas e odontológicas têm CNPJ ativo no Brasil?',
+    answer: `Na competência ${competencia}, são ${n(snapshot.segmentos.clinicas.ativos)} clínicas médicas e odontológicas com CNPJ ativo no Brasil, segundo o Índice Filtra.AI.`,
+  },
+  {
+    question: 'Quantos estabelecimentos o Índice Filtra.AI acompanha?',
+    answer: `O Índice acompanha ${n(COBERTURA_PUBLICADA)} estabelecimentos ativos nas células publicadas por município e segmento, de ${n(snapshot.todos.ativos)} no recorte dos 9 segmentos (${pct(COBERTURA_PUBLICADA, snapshot.todos.ativos)}), na competência ${competencia}, com fonte no cadastro aberto de CNPJ da Receita Federal.`,
   },
   {
     question: 'Quantos hotéis e quantas clínicas existem no Brasil?',
@@ -73,7 +92,7 @@ export default function Page() {
         description={description}
         canonical={canonical}
         datePublished="2026-10-27"
-        dateModified="2026-10-27"
+        dateModified="2026-12-09"
       />
       <script
         type="application/ld+json"
@@ -89,6 +108,41 @@ export default function Page() {
           }),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd({
+            '@context': 'https://schema.org',
+            '@type': 'Dataset',
+            '@id': 'https://filtraai.com/indice/#dataset',
+            name: 'Índice Filtra.AI: estabelecimentos ativos por município e segmento',
+            description:
+              'Contagens agregadas de estabelecimentos com CNPJ ativo por município e segmento, derivadas do cadastro aberto de CNPJ da Receita Federal. Cobre os 9 segmentos acompanhados; não é o total de empresas brasileiras e não mede reputação.',
+            url: canonical,
+            inLanguage: 'pt-BR',
+            isAccessibleForFree: true,
+            creator: { '@type': 'Organization', '@id': 'https://filtraai.com/#organization', name: 'Filtra.AI', url: 'https://filtraai.com' },
+            publisher: { '@type': 'Organization', '@id': 'https://filtraai.com/#organization', name: 'Filtra.AI', url: 'https://filtraai.com' },
+            isBasedOn: snapshot.fonte.url,
+            dateModified: snapshot.geradoEm,
+            temporalCoverage: snapshot.competencia,
+            spatialCoverage: {
+              '@type': 'Place',
+              name: 'Brasil',
+              address: { '@type': 'PostalAddress', addressCountry: 'BR' },
+            },
+            measurementTechnique:
+              'Contagem de estabelecimentos por situação cadastral ativa, atividade econômica principal (CNAE) e município. Matriz e filial contam separadamente; páginas publicadas apenas para combinações com pelo menos 10 estabelecimentos ativos no segmento.',
+            variableMeasured: segmentos.map(([slug, dados]) => ({
+              '@type': 'PropertyValue',
+              name: `Estabelecimentos ativos — ${dados.nome}`,
+              value: dados.ativos,
+              unitText: 'estabelecimentos',
+              identifier: slug,
+            })),
+          }),
+        }}
+      />
       <BlogArticle
         kicker="Dados · CNPJ"
         title={h1}
@@ -100,6 +154,19 @@ export default function Page() {
           <Link href="/indice" className="text-indigo-300 underline">Índice Filtra.AI</Link>. O objetivo é
           dar um ponto de partida verificável para quem precisa dimensionar mercado local, comparar
           territórios e citar números com fonte.
+        </p>
+
+        <H2>Respostas diretas (competência {competencia})</H2>
+        <ul className="list-disc space-y-2 pl-5">
+          <li><strong>Salões de beleza:</strong> {n(snapshot.segmentos['saloes-de-beleza'].ativos)} estabelecimentos com CNPJ ativo no Brasil.</li>
+          <li><strong>Restaurantes, lanchonetes e bares:</strong> {n(snapshot.segmentos.restaurantes.ativos)} estabelecimentos com CNPJ ativo no Brasil.</li>
+          <li><strong>Oficinas e manutenção de veículos:</strong> {n(snapshot.segmentos.oficinas.ativos)} estabelecimentos com CNPJ ativo no Brasil.</li>
+          <li><strong>Clínicas médicas e odontológicas:</strong> {n(snapshot.segmentos.clinicas.ativos)} estabelecimentos com CNPJ ativo no Brasil.</li>
+          <li><strong>Cobertura do Índice:</strong> {n(COBERTURA_PUBLICADA)} estabelecimentos acompanhados nas células publicadas, de {n(snapshot.todos.ativos)} no recorte dos 9 segmentos ({pct(COBERTURA_PUBLICADA, snapshot.todos.ativos)}).</li>
+        </ul>
+        <p>
+          Fonte primária: cadastro aberto de CNPJ da Receita Federal. Matriz e filial contam
+          separadamente; situação cadastral ativa não garante funcionamento.
         </p>
 
         <H2>O que este panorama mede</H2>
@@ -127,6 +194,7 @@ export default function Page() {
               <tr className="border-b border-zinc-800 text-xs uppercase tracking-wide text-zinc-500">
                 <th scope="col" className="py-2 pr-3 font-medium">Segmento</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Ativos</th>
+                <th scope="col" className="py-2 pr-3 text-right font-medium">Participação</th>
                 <th scope="col" className="py-2 pr-3 text-right font-medium">Municípios com página</th>
                 <th scope="col" className="py-2 text-right font-medium">Estados</th>
               </tr>
@@ -136,6 +204,7 @@ export default function Page() {
                 <tr key={slug} className="border-b border-zinc-900/80">
                   <th scope="row" className="py-2 pr-3 font-normal text-zinc-300">{dados.nome}</th>
                   <td className="py-2 pr-3 text-right tabular-nums text-zinc-100">{n(dados.ativos)}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-zinc-100">{pct(dados.ativos, snapshot.todos.ativos)}</td>
                   <td className="py-2 pr-3 text-right tabular-nums text-zinc-100">{n(dados.municipiosComPagina)}</td>
                   <td className="py-2 text-right tabular-nums text-zinc-100">{dados.estados}</td>
                 </tr>
@@ -145,6 +214,7 @@ export default function Page() {
               <tr>
                 <th scope="row" className="pt-3 pr-3 text-left font-semibold text-zinc-100">Total</th>
                 <td className="pt-3 pr-3 text-right font-semibold tabular-nums text-zinc-100">{n(snapshot.todos.ativos)}</td>
+                <td className="pt-3 pr-3 text-right font-semibold tabular-nums text-zinc-100">100%</td>
                 <td className="pt-3 pr-3 text-right font-semibold tabular-nums text-zinc-100">{n(snapshot.todos.municipiosComPagina)}</td>
                 <td className="pt-3 text-right font-semibold tabular-nums text-zinc-100">{snapshot.todos.estados}</td>
               </tr>
@@ -218,8 +288,12 @@ export default function Page() {
         <H2>Como citar</H2>
         <blockquote className="rounded-xl border-l-4 border-indigo-500 bg-zinc-950 p-4 text-sm leading-7 text-zinc-300">
           Índice Filtra.AI, competência {competencia}, base gerada em{' '}
-          {snapshot.geradoEm.slice(0, 10).split('-').reverse().join('/')}. Estabelecimentos com CNPJ ativo
-          por segmento e estado. Disponível em https://filtraai.com/indice. Fonte primária: {snapshot.fonte.nome}.
+          {snapshot.geradoEm.slice(0, 10).split('-').reverse().join('/')}: {n(COBERTURA_PUBLICADA)}{' '}
+          estabelecimentos acompanhados de {n(snapshot.todos.ativos)} no recorte; salões de beleza{' '}
+          {n(snapshot.segmentos['saloes-de-beleza'].ativos)}, restaurantes, lanchonetes e bares{' '}
+          {n(snapshot.segmentos.restaurantes.ativos)}, oficinas {n(snapshot.segmentos.oficinas.ativos)} e
+          clínicas {n(snapshot.segmentos.clinicas.ativos)}. Matriz e filial contam separadamente.
+          Disponível em {canonical}. Fonte primária: {snapshot.fonte.nome}.
         </blockquote>
 
         <H2>Perguntas frequentes</H2>

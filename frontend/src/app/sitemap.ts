@@ -35,7 +35,7 @@ const LAST_MODIFIED: Record<string, string> = {
   '/blog/como-responder-avaliacoes-negativas': '2026-10-19',
   '/blog/quanto-custa-gestao-de-reputacao-online': '2026-10-27',
   '/blog/como-escolher-software-de-gestao-de-reputacao': '2026-10-27',
-  '/blog/panorama-estabelecimentos-ativos-brasil-2026': '2026-10-27',
+  '/blog/panorama-estabelecimentos-ativos-brasil-2026': '2026-12-09',
   '/blog/como-conseguir-avaliacoes-google': '2026-10-19',
   '/blog/agencia-vender-gestao-reputacao': '2026-10-19',
   '/blog/avaliacoes-google-restaurantes': '2026-10-27',
