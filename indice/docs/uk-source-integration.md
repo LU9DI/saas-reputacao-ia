@@ -67,3 +67,14 @@ The documented overview fields include `Dimensions`, `Codes`, `DimensionMetadata
 ## Current state
 
 The read-only structural discovery command is implemented as npm run discover:uk. It does not ingest or publish data. UK normalized ingestion, SIC mapping, routes and sitemap inclusion remain **NOT IMPLEMENTED** until the metadata response has been inspected and the mapping is approved. This is intentional fail-closed behavior.
+
+## Discovery execution evidence — 2026-12-09
+
+- Run 1 (commit `cb9f18d`) stopped in the parser tests: a fixture containing a dimension name but no identifier was incorrectly accepted because the parser fell back from the identifier field to the name field.
+- Fix: the parser now accepts only explicit `id`/`Id`/`identifier`/`Identifier` fields (or an identifier supplied by the enclosing dimensions map). The fixture test now rejects a name-only dimension.
+- Run 2 (commit `fa5624d`): parser tests passed (3/3); the live request returned HTTP 200 with `text/html; charset=utf-8`, not JSON. The Nomis query was therefore not parsed and the discovery gate remains blocked.
+- Run 3 (commit `9442475`): parser tests passed (3/3); the same endpoint again returned HTTP 200 with `text/html; charset=utf-8`. No dataset dimensions, codelists, period or coverage have been verified from a live response.
+- The workflow now reports non-JSON responses with HTTP status and content type rather than throwing an opaque JSON parser exception.
+- Do not infer that the Nomis dataset is unavailable or that the HTML is a specific WAF/challenge page without inspecting its body. Investigate the HTML response / an approved official API route before ingestion.
+
+Current discovery gate: **BLOCKED_NOMIS_NON_JSON_RESPONSE**. No UK source data was downloaded, normalized, or published. No GSC submission or deployment occurred.
