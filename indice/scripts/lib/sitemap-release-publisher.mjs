@@ -99,7 +99,7 @@ export async function loadReleaseFiles(releaseId, artifactRoot) {
 }
 
 function apiUrl(accountId, namespaceId, key) {
-  return `https://api.cloudflare.com/client/v4/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/${key.split("/").map(encodeURIComponent).join("/")}`;
+  return `https://api.cloudflare.com/client/v4/accounts/${accountId}/storage/kv/namespaces/${namespaceId}/values/${encodeURIComponent(key)}`;
 }
 
 async function cfRequest(fetchImpl, url, token, init = {}) {
@@ -123,7 +123,12 @@ async function putValue(fetchImpl, accountId, namespaceId, token, key, value, co
     headers: { "content-type": contentType },
     body: value,
   });
-  if (!response.ok) throw new Error(`Cloudflare PUT ${key}: HTTP ${response.status} ${(await response.text()).slice(0, 500)}`);
+  const body = await response.text();
+  let payload;
+  try { payload = JSON.parse(body); } catch { throw new Error(`Cloudflare PUT ${key}: resposta JSON inválida (HTTP ${response.status})`); }
+  if (!response.ok || payload.success !== true || (Array.isArray(payload.errors) && payload.errors.length)) {
+    throw new Error(`Cloudflare PUT ${key}: HTTP ${response.status}; ${JSON.stringify(payload).slice(0, 800)}`);
+  }
 }
 
 async function putBulk(fetchImpl, accountId, namespaceId, token, entries) {
