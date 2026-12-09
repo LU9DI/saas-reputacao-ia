@@ -1,0 +1,58 @@
+# UK source integration — technical gate
+
+## Official source selected
+
+Primary source: Nomis UK Business Counts — Local Units by Industry and Employment Size Band (dataset IDBRLU), supplied by the Office for National Statistics (ONS) from the Inter-Departmental Business Register (IDBR).
+
+- Dataset page: https://www.nomisweb.co.uk/datasets/idbrlu
+- ONS statistical publication: https://www.ons.gov.uk/businessindustryandtrade/business/activitysizeandlocation/datasets/ukbusinessactivitysizeandlocation
+- Nomis API structural endpoint: https://www.nomisweb.co.uk/api/v01/dataset/IDBRLU.overview.json?select=DatasetInfo,Dimensions,DateMetadata,Coverage,Contact
+- Reference period: March snapshot; latest published edition must be read from API metadata at ingestion time.
+- Unit: **local units (sites/workplaces)**, not enterprises. Do not label local-unit counts as counts of distinct companies.
+- Industry: UK SIC 2007, detailed classifications; do not relabel SIC codes as NAICS.
+- Geography: dataset supports multiple UK geographies. The ingestion must explicitly select a single supported geography level (recommended first release: local authority districts) and preserve official GSS codes.
+
+## Why this is not a direct CBP equivalent
+
+US County Business Patterns and UK Business Counts differ in administrative coverage, statistical unit, classification and geography. The UK output must carry its own source, reference year, unit, SIC classification and geography metadata. Do not combine UK and US counts into a single cross-country total or ranking.
+
+## Mapping gate
+
+The current US index uses curated NAICS segments. A UK release needs a separately reviewed segments-uk.json mapping from the product's intended business categories to SIC 2007 codes.
+
+- No automatic NAICS-to-SIC conversion.
+- Every mapping must list exact SIC codes, a rationale, and review status.
+- Reject overlapping SIC assignments unless explicitly justified and tested.
+- Keep unmapped SIC categories out of indexable pages; record coverage in the audit manifest.
+- Do not use broad SIC sections as a substitute for specific category mappings.
+
+## Required normalized data contract (proposed; not yet implemented)
+
+data-uk/ must contain:
+
+- meta.json: source, dataset ID, release/reference year, reference date, geography level, unit, SIC version, generation timestamp, minimum publication threshold, segment mapping version, row counts and source checksum.
+- authorities.json: official geography code, slug, display name, nation code and geography type.
+- stats/{nation}.json: local-authority slug -> segment slug -> { localUnits, employmentSizeBands? }.
+- manifest.json: source URL, downloaded bytes, SHA-256, dimensions/codes queried, records received/accepted/rejected, duplicate keys and aggregate totals.
+
+The loader, routes and sitemap generator must all consume the same normalized contract. No sitemap URL may be emitted before the corresponding route returns a real page.
+
+## API acquisition constraints
+
+Nomis documents an anonymous 25,000-cell limit for CSV/TSV downloads. The production extractor must discover dimensions and codelists from the dataset metadata, partition requests below that limit, paginate deterministically, and reconcile the union of partitions. It must not hardcode undocumented internal geography or SIC codes.
+
+## Acceptance gates
+
+1. Structural discovery succeeds and records the actual latest period and dimension/codelist identifiers.
+2. Geography and industry codelists are validated against official names and codes.
+3. The selected local-authority geography set is complete for the declared coverage (England, Wales, Scotland and Northern Ireland) with no duplicate GSS codes.
+4. SIC mapping is reviewed and has zero unexplained overlaps.
+5. Every returned record parses as a non-negative integer; duplicate composite keys are rejected.
+6. Source totals reconcile with official published totals at matching geography, unit and period, allowing only documented rounding.
+7. Route loader and all route-level pages are implemented and tested.
+8. Sitemap count equals the exact set of route paths; every emitted URL resolves, canonicalizes to HTTPS and has no query or fragment.
+9. GSC export separates country cohorts and records per-country counts and hashes.
+
+## Current state
+
+The read-only structural discovery command is implemented as npm run discover:uk. It does not ingest or publish data. UK normalized ingestion, SIC mapping, routes and sitemap inclusion remain **NOT IMPLEMENTED** until the metadata response has been inspected and the mapping is approved. This is intentional fail-closed behavior.
