@@ -38,8 +38,8 @@ jobs:
             echo "x-indice-proxy: $(grep -i '^x-indice-proxy:' "$headers" | tail -1 | tr -d '\r')"
             rm -f "$headers" "$body"
           }
-          check /indice/sitemap-index.xml 200 stg-active-20261209
-          check /indice/releases/stg-active-20261209/sitemap/0.xml 200 staging-fixture/stg-active-20261209
+          check /indice/sitemap-index.xml 200 stg-prev-20261209
+          check /indice/releases/stg-prev-20261209/sitemap/0.xml 200 staging-fixture/stg-prev-20261209
           check /indice/releases/no-such-release-20261209/sitemap/0.xml 503 'Versioned sitemap unavailable.'
           check /indice/sitemap-0.xml 404 'Staging route not enabled.'
           echo "STAGING_HTTP_SMOKE=PASS"
