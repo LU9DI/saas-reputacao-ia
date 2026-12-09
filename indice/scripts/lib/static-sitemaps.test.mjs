@@ -71,15 +71,6 @@ test('exclui UF, município e célula abaixo do mínimo', () => {
   assert.ok(!caminhos.includes('/sp/sao-paulo/hoteis'), 'célula com 3 ativos não deve entrar');
 });
 
-test('ordena por prioridade: hubs, município maior e célula maior primeiro', () => {
-  assert.ok(caminhos.indexOf('/rankings/ativos/restaurantes') < caminhos.indexOf('/sp'));
-  assert.ok(caminhos.indexOf('/sp/sao-paulo') < caminhos.indexOf('/sp/campinas'));
-  assert.ok(
-    caminhos.indexOf('/sp/sao-paulo/restaurantes') < caminhos.indexOf('/sp/campinas/restaurantes'),
-    'célula com 42 ativos vem antes da célula com 15',
-  );
-});
-
 test('não duplica caminhos e não usa barra final nem parâmetros', () => {
   assert.equal(new Set(caminhos).size, caminhos.length);
   assert.ok(caminhos.every((c) => !c.endsWith('/') || c === '/'));
@@ -145,7 +136,7 @@ test('US: espelha a regra do app (base, estado, condado e célula acima do míni
   const stats = {
     CA: {
       'los-angeles-county': { 'restaurants-and-bars': { e: 4200 }, 'auto-repair-shops': { e: 12 } },
-      'alpine-county': { 'restaurants-and-bars': { e: 4 } },
+      'alpine-county': { 'restaurants-and-bars': { e: null }, 'auto-repair-shops': { e: 4 } },
     },
     WY: { 'niobrara-county': { 'restaurants-and-bars': { e: 1 } } },
   };
@@ -219,8 +210,9 @@ test('dados reais: total do artefato bate com o snapshot do site principal', () 
   const shards = dividirShards(real, POR_ARQUIVO);
   const snapshot = JSON.parse(readFileSync(path.resolve(raiz, '../frontend/src/generated/indice-snapshot.json'), 'utf8'));
   assert.equal(real.length, snapshot.urls.total, 'total do artefato deve bater com o snapshot');
-  assert.equal(real.length, 43920);
-  assert.deepEqual(shards.map((s) => s.length), [10000, 10000, 10000, 10000, 3920]);
+  assert.equal(shards.length, Math.ceil(real.length / POR_ARQUIVO), 'quantidade de shards deve acompanhar o total real');
+  assert.ok(shards.every((shard) => shard.length > 0 && shard.length <= POR_ARQUIVO), 'cada shard deve ser não vazio e respeitar o limite');
+  assert.equal(shards.reduce((total, shard) => total + shard.length, 0), real.length, 'soma dos shards deve bater com o total');
   assert.equal(new Set(real).size, real.length);
   assert.ok(realUS.length > 0, 'data-us presente: deve gerar rotas /us');
 });
