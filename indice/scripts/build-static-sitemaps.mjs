@@ -31,6 +31,10 @@ import {
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dirDados = path.resolve(process.env.INDICE_DATA_DIR || path.join(raiz, 'data'));
+const falhar = (mensagem) => {
+  console.error(`[static-sitemaps] ${mensagem}`);
+  process.exit(1);
+};
 const apenasChecar = process.argv.includes('--check');
 const argOut = process.argv.find((a) => a.startsWith('--out='));
 const argRelease = process.argv.find((a) => a.startsWith('--release-id='));
@@ -41,11 +45,6 @@ const dirSaida = path.resolve(argOut ? argOut.slice('--out='.length) : path.join
 const dirArtefato = releaseId ? path.join(dirSaida, 'releases', releaseId) : dirSaida;
 
 const ler = (arquivo) => JSON.parse(readFileSync(path.join(dirDados, arquivo), 'utf8'));
-const falhar = (mensagem) => {
-  console.error(`[static-sitemaps] ${mensagem}`);
-  process.exit(1);
-};
-
 if (!existsSync(path.join(dirDados, 'meta.json'))) falhar(`dados ausentes em ${dirDados} (falta meta.json).`);
 
 const meta = ler('meta.json');
@@ -84,7 +83,7 @@ const lastmodBrasil = criarLastmodDe(lastmodMapa, meta.geradoEm);
 const lastmodDe = (p) => (p.startsWith('/us') && usGeradoEm ? usGeradoEm : lastmodBrasil(p));
 const xmlIndex = xmlSitemapIndex(shards.length, meta.geradoEm, releaseId);
 
-const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe });
+const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe, releaseId });
 
 // Coerência com o snapshot que o site principal usa para declarar os shards.
 // Divergência aqui significa que o índice central passaria a apontar para um
