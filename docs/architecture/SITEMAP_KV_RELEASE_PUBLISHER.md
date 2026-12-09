@@ -47,7 +47,7 @@ A publicação exige credenciais no ambiente. Nunca coloque token em argumentos,
 3. Gravar os shards versionados em lotes.
 4. Ler cada shard de volta e conferir tamanho e SHA-256.
 5. Gravar o índice e, em seguida, o manifesto.
-6. Ler e conferir índice e manifesto.
+6. Ler e conferir índice e manifesto; validar também `success: true` em todas as respostas JSON de escrita da API.
 7. Atualizar `sitemap-active.json` por último, preservando a release anteriormente ativa como `previous_release_id`.
 
 Se uma fase falhar antes do passo 7, o ponteiro não é atualizado. As chaves parcialmente gravadas permanecem órfãs e o ID não deve ser reutilizado; gere outro ID. A ferramenta não apaga releases.
@@ -55,11 +55,12 @@ Se uma fase falhar antes do passo 7, o ponteiro não é atualizado. As chaves pa
 ## Limites de consistência e operação
 
 - Workers KV é eventualmente consistente. Ler um objeto de volta pela API confirma a escrita observada pelo endpoint, não a propagação global em todos os PoPs.
-- O ponteiro é uma escrita separada; KV não oferece transação nem compare-and-swap. A verificação `--expected-active` reduz erro operacional, mas não elimina uma corrida entre dois publicadores. Operações de publicação devem ser serializadas por um único operador/workflow.
+- O ponteiro é uma escrita separada; KV não oferece transação nem compare-and-swap. A verificação `--expected-active` reduz erro operacional, mas não elimina uma corrida entre dois publicadores. Operações de publicação devem ser serializadas por um único operador/workflow. Não execute duas publicações em paralelo.
 - O índice canônico pode cair para a release anterior se o índice ativo ainda não estiver disponível. Cada shard versionado é servido somente da geração indicada pela URL; se não propagou, responde 503 `no-store`, sem fallback cruzado.
 - A release anterior e as chaves legadas devem ser preservadas. Não há rotina de limpeza neste publicador.
+- As chaves com `/` são codificadas como um único `key_name` na URL da API. O publicador valida tanto o status HTTP quanto `success: true` e `errors` nas respostas JSON de PUT.
 - O workflow legado, as rotas de produção e os bindings Cloudflare não são alterados por este documento nem pelo publicador.
 
 ## Testes
 
-`npm test` executa os testes de validação, simulação, ordem das escritas, rejeição de gravação parcial, verificação pós-escrita e conflito de ponteiro. Os testes usam uma API Cloudflare simulada; não escrevem no namespace real.
+`npm test` executa os testes de validação, simulação, ordem das escritas, rejeição de gravação parcial, respostas HTTP 200 com `success: false`, verificação pós-escrita, IDs inseguros e ponteiros inválidos. Os testes usam uma API Cloudflare simulada; não escrevem no namespace real.
