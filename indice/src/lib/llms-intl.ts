@@ -137,7 +137,7 @@ export function markdownIntl(partes: string[]): Markdown | null {
     if (partes.length === 2) {
       const lista = usCondadosDoEstado(sigla);
       if (!lista.length) return null;
-      return { htmlUrl: html(`/us/${partes[1]}`), corpo: [cab(r, `/us/${partes[1]}`), '', `# ${estado}: establishments by county and category`, '', `${nUS(lista.length)} counties with published pages.`, '', ...lista.slice(0, 100).map(({ county, total }) => `- ${county.nome}: ${nUS(total)} — ${html(`/us/${slugEstado(sigla)}/${county.slug}`)}`), '', ...rodape].join('\n') };
+      return { htmlUrl: html(`/us/${partes[1]}`), corpo: [cab(r, `/us/${partes[1]}`), '', `# ${estado}: establishments by county and category`, '', `${nUS(lista.length)} counties with published pages.`, '', ...lista.map(({ county, total }) => `- ${county.nome}: ${nUS(total)} — ${html(`/us/${slugEstado(sigla)}/${county.slug}`)}`), '', ...rodape].join('\n') };
     }
     const county = usCondado(sigla, partes[2]);
     if (!county) return null;
@@ -160,7 +160,7 @@ export function markdownIntl(partes: string[]): Markdown | null {
   if (partes.length === 2) {
     const lista = ukAutoridadesDaNacao(nacao);
     if (!lista.length) return null;
-    return { htmlUrl: html(`/uk/${nacao}`), corpo: [cab(r, `/uk/${nacao}`), '', `# ${nomeNacao}: business sites by local authority and category`, '', `${nUS(lista.length)} local authorities with published pages.`, '', ...lista.slice(0, 100).map(({ auth, total }) => `- ${auth.nome}: about ${nUS(total)} — ${html(`/uk/${nacao}/${auth.slug}`)}`), '', ...rodape].join('\n') };
+    return { htmlUrl: html(`/uk/${nacao}`), corpo: [cab(r, `/uk/${nacao}`), '', `# ${nomeNacao}: business sites by local authority and category`, '', `${nUS(lista.length)} local authorities with published pages.`, '', ...lista.map(({ auth, total }) => `- ${auth.nome}: about ${nUS(total)} — ${html(`/uk/${nacao}/${auth.slug}`)}`), '', ...rodape].join('\n') };
   }
   const auth = ukAutoridade(nacao, partes[2]);
   if (!auth) return null;
