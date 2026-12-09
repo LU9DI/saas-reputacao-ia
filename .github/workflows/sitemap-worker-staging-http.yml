@@ -1,0 +1,46 @@
+name: Sitemap Worker staging HTTP smoke
+
+on:
+  push:
+    branches:
+      - feat/sitemap-kv-release-publisher
+    paths:
+      - '.github/workflows/sitemap-worker-staging-http.yml'
+  pull_request:
+    paths:
+      - '.github/workflows/sitemap-worker-staging-http.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging-http:
+    name: Validate isolated staging Worker over HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public staging endpoint behavior
+        env:
+          STAGING_BASE: https://filtra-indice-proxy-staging.filtra-ai.workers.dev
+        run: |
+          set -euo pipefail
+          check() {
+            local path="$1" expected="$2" cache="$3"
+            local headers body status
+            headers="$(mktemp)"
+            body="$(mktemp)"
+            status="$(curl --silent --show-error --max-time 20 -D "$headers" -o "$body" -w '%{http_code}' "$STAGING_BASE$path")"
+            echo "GET $path -> $status"
+            test "$status" = "$expected"
+            if [ "$cache" = "no-store" ]; then
+              grep -Eiq '^cache-control:.*no-store' "$headers"
+            fi
+            rm -f "$headers" "$body"
+          }
+          # Empty staging namespace must fail closed, not proxy to production.
+          check /indice/sitemap-index.xml 503 no-store
+          check /indice/releases/ci-missing-release/sitemap/0.xml 503 no-store
+          # Disallowed legacy path must be rejected by the staging allowlist.
+          check /indice/sitemap-0.xml 404 no-store
+          echo "STAGING_HTTP_SMOKE=PASS"
