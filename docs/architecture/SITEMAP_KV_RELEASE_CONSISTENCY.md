@@ -51,7 +51,7 @@ Os hashes devem ser calculados sobre os bytes exatos que serão gravados. A vali
 
 ## 4. Ponteiro de ativação e limite de consistência
 
-Uma chave pequena, por exemplo `sitemap-active.json`, pode registrar `active_release_id` e `previous_release_id`. Ela é um seletor, não uma transação.
+Uma chave pequena, por exemplo `sitemap-active.json`, pode registrar `active_release_id` e `previous_release_id`. Ela é um seletor, não uma transação. O índice XML de cada release deve listar URLs públicas versionadas, por exemplo `/indice/releases/<release_id>/sitemap/0.xml`, e nunca os caminhos genéricos `/indice/sitemap/0.xml`. Assim, um índice antigo continua apontando exclusivamente para seus próprios shards, mesmo depois de uma nova ativação.
 
 **Importante:** publicar o ponteiro por último não garante propagação atômica. Um data center pode observar o ponteiro novo antes de observar todos os objetos da geração. Portanto, o Worker deve:
 
@@ -62,9 +62,9 @@ Uma chave pequena, por exemplo `sitemap-active.json`, pode registrar `active_rel
 5. validar cada objeto contra o hash/bytes do manifesto;
 6. somente então responder com conteúdo dessa geração.
 
-Se a geração ativa falhar em qualquer etapa, o Worker deve repetir a leitura usando `previous_release_id` e validar a geração anterior como conjunto. Se ambas falharem, não servir conteúdo parcial: usar o fallback legado somente se ele for explicitamente validado como conjunto íntegro; caso contrário, responder 503 com `Cache-Control: no-store`.
+Se a geração ativa não estiver pronta quando o Worker tentar servir o índice canônico, ele pode tentar o índice da geração anterior, mas deve retornar o XML anterior sem reescrever suas URLs versionadas. Para uma solicitação já versionada (`/indice/releases/<release_id>/...`), o Worker **nunca** pode substituir silenciosamente o shard solicitado por um shard de outra geração: se a chave exata não estiver disponível ou falhar na validação, responder 503 com `Cache-Control: no-store`. O consumidor que recebeu o índice da geração A continuará pedindo apenas shards da geração A; se algum shard ainda não propagou, haverá falha temporária explícita, não mistura com a geração B.
 
-A leitura do índice pode validar todos os shards antes de responder. Para solicitações de um shard, o Worker precisa validar o manifesto e o shard solicitado. Não manter cache positivo de uma geração incompleta.
+A leitura do índice pode validar todos os shards antes de responder, mas essa verificação é uma melhoria de disponibilidade, não uma garantia de propagação atômica. Para solicitações de um shard, o Worker valida o manifesto e o shard solicitado. O isolamento real entre gerações vem das URLs versionadas e da proibição de fallback cruzado. Não manter cache positivo de uma geração incompleta.
 
 ## 5. Sequência de publicação proposta
 
@@ -75,11 +75,12 @@ A leitura do índice pode validar todos os shards antes de responder. Para solic
 5. Consultar novamente cada chave gravada e verificar bytes/hash; falha interrompe o processo.
 6. Gravar o índice da geração e validar novamente índice + shards.
 7. Gravar o manifesto e validar o manifesto recuperado.
-8. Atualizar o ponteiro ativo com a nova geração e a geração anterior.
-9. Não apagar a geração anterior nessa execução.
-10. Executar verificação de leitura/fallback e registrar release_id, hashes e resultados.
+8. Confirmar que o XML do índice contém somente URLs versionadas para o mesmo `release_id`.
+9. Atualizar o ponteiro ativo com a nova geração e a geração anterior.
+10. Não apagar a geração anterior nessa execução.
+11. Executar verificação de leitura/fallback e registrar release_id, hashes e resultados.
 
-A etapa 8 não é tratada como commit atômico. A segurança depende da validação feita pelo Worker em cada leitura e da preservação da geração anterior.
+A ativação do ponteiro não é tratada como commit atômico. A segurança contra mistura depende principalmente de URLs versionadas no índice e da proibição de servir um shard de outra geração. A geração anterior permanece disponível para índices antigos e rollback.
 
 ## 6. Retenção e limpeza
 
@@ -98,7 +99,9 @@ A implementação só pode sair de Draft depois de testes determinísticos cobri
 
 - rejeição de uma chave no bulk write;
 - timeout após gravar parte dos shards;
-- ponteiro novo visível antes de um shard;
+- ponteiro novo visível antes de um shard (o índice novo pode falhar temporariamente, mas nenhum shard de outra geração pode ser servido);
+- índice antigo em cache após a ativação de uma geração nova (deve continuar funcionando com seus shards versionados antigos);
+- pedido de shard versionado ausente (deve retornar 503, nunca fallback cruzado);
 - manifesto novo ausente ou inválido;
 - hash/bytes divergentes;
 - shard referenciado ausente;
