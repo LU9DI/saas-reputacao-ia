@@ -450,6 +450,7 @@ test("canonical index falls back to the previous complete release when active in
   active.values.delete(`releases/${activeId}/sitemap-index.xml`);
   const previous = releaseFixture(previousId, previousIndex, shardXml);
   const env = releaseEnvironment([active, previous], {
+    schema_version: 1,
     active_release_id: activeId,
     previous_release_id: previousId,
   });
