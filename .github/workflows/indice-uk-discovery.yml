@@ -1,0 +1,53 @@
+name: Índice UK - descobrir estrutura Nomis
+
+# Execução manual e somente leitura. Não ingere dados, não cria PR,
+# não altera data-uk/, não publica sitemaps e não acessa o Google Search Console.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/indice-uk-discovery.yml
+      - indice/scripts/discover-uk-source.mjs
+      - indice/scripts/lib/discover-uk-source.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indice-uk-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: indice
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: indice/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Testes do parser de descoberta
+        run: node --test scripts/lib/discover-uk-source.test.mjs
+      - name: Consultar overview oficial do Nomis (read-only)
+        run: |
+          set -o pipefail
+          node scripts/discover-uk-source.mjs | tee "$RUNNER_TEMP/nomis-idbrlu-overview.json"
+      - name: Preservar relatório bruto normalizado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nomis-idbrlu-overview
+          path: ${{ runner.temp }}/nomis-idbrlu-overview.json
+          if-no-files-found: warn
+          retention-days: 14
