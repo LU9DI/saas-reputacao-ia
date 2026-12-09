@@ -42,7 +42,7 @@ function mockCloudflare({ pointer = null, failBulk = false, failShardRead = fals
     const url = new URL(input);
     const prefix = "/storage/kv/namespaces/ns/";
     const key = decodeURIComponent(url.pathname.slice(url.pathname.indexOf(prefix) + prefix.length).replace(/^values\//, ""));
-    calls.push({ method: init.method ?? "GET", key, body: init.body });
+    calls.push({ method: init.method ?? "GET", key, rawPath: url.pathname, body: init.body });
     if (url.pathname.endsWith("/bulk")) {
       if (failBulk) return new Response(JSON.stringify({ success: false, result: { unsuccessful_keys: ["releases/release-test/sitemap/0.xml"] } }), { status: 200 });
       for (const entry of JSON.parse(init.body)) values.set(entry.key, entry.value);
@@ -112,6 +112,7 @@ test("publishes shards, verifies them, writes index and manifest, then activates
   assert.ok(indexWrite > bulkWrite);
   assert.ok(manifestWrite > indexWrite);
   assert.ok(pointerWrite > manifestWrite);
+  assert.ok(mock.calls.some((call) => call.key === f.shardKey && call.rawPath.includes("releases%2Frelease-test%2Fsitemap%2F0.xml")));
 });
 
 test("does not activate when Cloudflare reports unsuccessful bulk keys", async () => {
@@ -196,4 +197,20 @@ test("does not activate if the manifest PUT returns success=false", async () => 
     dryRun: false,
   }), /Cloudflare PUT .*success/);
   assert.equal(mock.calls.some((call) => call.key === "sitemap-active.json" && call.method === "PUT"), false);
+});
+
+test("does not report publication success if pointer PUT returns success=false", async () => {
+  const f = fixture();
+  const mock = mockCloudflare({ failPutKey: "sitemap-active.json" });
+  await assert.rejects(() => publishRelease({
+    releaseId: "release-test",
+    files: f.files,
+    accountId: "account",
+    namespaceId: "ns",
+    token: "test-token",
+    fetchImpl: mock.fetchImpl,
+    expectEmpty: true,
+    dryRun: false,
+  }), /Cloudflare PUT sitemap-active.json/);
+  assert.equal(mock.values.has("sitemap-active.json"), false);
 });
