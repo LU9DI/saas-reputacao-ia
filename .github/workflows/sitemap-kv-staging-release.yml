@@ -1,0 +1,94 @@
+name: Sitemap KV staging release preflight
+
+on:
+  push:
+    branches:
+      - feat/sitemap-kv-release-publisher
+    paths:
+      - '.github/workflows/sitemap-kv-staging-release.yml'
+      - 'indice/scripts/build-static-sitemaps.mjs'
+      - 'indice/scripts/lib/static-sitemaps.mjs'
+      - 'indice/scripts/lib/sitemap-release-publisher.mjs'
+      - 'indice/scripts/publish-static-sitemap-release.mjs'
+      - 'indice/data-uk/**'
+      - 'indice/data-us/**'
+  workflow_dispatch:
+    inputs:
+      publish_staging:
+        description: 'Publicar somente no namespace isolado de staging (exige secret CLOUDFLARE_API_TOKEN)'
+        type: boolean
+        required: true
+        default: false
+      expect_empty:
+        description: 'Exigir sitemap-active.json ausente no staging'
+        type: boolean
+        required: true
+        default: true
+      expected_active_release_id:
+        description: 'ID ativo esperado; obrigatório quando expect_empty=false'
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Build, scope gate and publisher dry-run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: indice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: indice/package-lock.json
+      - name: Set isolated release paths
+        shell: bash
+        run: |
+          echo "RELEASE_ID=staging-${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ROOT=/tmp/sitemaps" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate immutable versioned release
+        run: node scripts/build-static-sitemaps.mjs --release-id="$RELEASE_ID" --out="$ARTIFACT_ROOT"
+      - name: Validate release with the real publisher in dry-run mode
+        run: node scripts/publish-static-sitemap-release.mjs --release-id="$RELEASE_ID" --artifact-root="$ARTIFACT_ROOT"
+      - name: Require Brazil baseline plus US and UK; reject Asia
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_dir="$ARTIFACT_ROOT/releases/$RELEASE_ID"
+          test -s "$release_dir/manifest.json"
+          test -d "$release_dir/sitemap"
+          grep -Rqs 'https://filtraai.com/indice/us' "$release_dir/sitemap"
+          grep -Rqs 'https://filtraai.com/indice/uk' "$release_dir/sitemap"
+          if grep -Rqs 'https://filtraai.com/indice/asia' "$release_dir/sitemap"; then
+            echo "::error::Escopo inesperado: páginas /asia encontradas."
+            exit 1
+          fi
+          echo "RELEASE_SCOPE=BR_BASELINE+US+UK; ASIA=ABSENT"
+      - name: Publish to isolated staging KV only
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_staging }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: aece1b8443957c1c37b4fd48f933379b
+          CLOUDFLARE_KV_SITEMAPS_ID: 2f2749567ae444b88ed90d2ea4266db3
+          EXPECT_EMPTY: ${{ inputs.expect_empty }}
+          EXPECTED_ACTIVE: ${{ inputs.expected_active_release_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Secret CLOUDFLARE_API_TOKEN ausente."; exit 1; }
+          if [[ "$EXPECT_EMPTY" == "true" ]]; then
+            test -z "$EXPECTED_ACTIVE" || { echo "::error::Não combine expect_empty com expected_active_release_id."; exit 1; }
+            node scripts/publish-static-sitemap-release.mjs --release-id="$RELEASE_ID" --artifact-root="$ARTIFACT_ROOT" --publish --expect-empty
+          else
+            test -n "$EXPECTED_ACTIVE" || { echo "::error::Informe expected_active_release_id ou use expect_empty=true."; exit 1; }
+            node scripts/publish-static-sitemap-release.mjs --release-id="$RELEASE_ID" --artifact-root="$ARTIFACT_ROOT" --publish --expected-active="$EXPECTED_ACTIVE"
+          fi
