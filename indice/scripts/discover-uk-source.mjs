@@ -8,6 +8,25 @@ const exigir = (condicao, mensagem) => {
   if (!condicao) throw new Error(mensagem);
 };
 
+
+export function localizarKeyFamily(payload, datasetId = 'IDBRLU') {
+  const visitados = new Set();
+  function visitar(value) {
+    if (!value || typeof value !== 'object' || visitados.has(value)) return null;
+    visitados.add(value);
+    if (!Array.isArray(value)) {
+      const id = value.id ?? value.Id ?? value['@id'] ?? value['structure:id'];
+      if (id === datasetId) return value;
+    }
+    for (const child of Array.isArray(value) ? value : Object.values(value)) {
+      const found = visitar(child);
+      if (found) return found;
+    }
+    return null;
+  }
+  return visitar(payload);
+}
+
 export function resumirEstrutura(payload) {
   exigir(payload && typeof payload === 'object', 'resposta Nomis não é um objeto JSON');
   const root = payload.NOMIS ?? payload.nomis ?? payload;
@@ -42,8 +61,11 @@ export function resumirEstrutura(payload) {
   };
 }
 
-async function main() {
-  const response = await fetch(ENDPOINT, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+async function obterJson(url) {
+  const response = await fetch(url, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(30_000),
+  });
   const contentType = response.headers.get('content-type') ?? 'ausente';
   const body = await response.text();
   let payload;
@@ -51,17 +73,47 @@ async function main() {
     payload = JSON.parse(body);
   } catch {
     const preview = body.replace(/\\s+/g, ' ').slice(0, 180);
-    throw new Error(`resposta não-JSON do Nomis (HTTP ${response.status}, content-type: ${contentType}): ${preview}`);
+    return { ok: false, status: response.status, contentType, preview };
   }
   if (!response.ok) throw new Error(`Nomis respondeu HTTP ${response.status}`);
-  const report = resumirEstrutura(payload);
-  const serializado = JSON.stringify(report, null, 2);
-  if (report.dimensions.some((d) => !d.id || !d.name)) {
-    console.error(serializado);
-    throw new Error('dimensão sem identificador/nome; descoberta requer inspeção manual');
+  return { ok: true, payload, status: response.status, contentType };
+}
+
+async function main() {
+  const overviewUrl = ENDPOINT;
+  const overview = await obterJson(overviewUrl);
+  if (overview.ok) {
+    const report = resumirEstrutura(overview.payload);
+    console.log(JSON.stringify({ source: 'Nomis dataset overview', url: overviewUrl, ...report }, null, 2));
+    console.log('\\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
+    return;
   }
-  console.log(serializado);
-  console.log('\n[uk-source] descoberta concluída; nenhuma ingestão/publicação foi executada.');
+
+  // Fallback oficial documentado pelo Nomis: definição SDMX JSON do dataset.
+  const structureUrl = 'https://www.nomisweb.co.uk/api/v01/dataset/IDBRLU/def.sdmx.json';
+  const structure = await obterJson(structureUrl);
+  if (!structure.ok) {
+    throw new Error(
+      `overview indisponível (HTTP ${overview.status}, ${overview.contentType}); ` +
+      `fallback SDMX também não retornou JSON (HTTP ${structure.status}, ${structure.contentType}): ${structure.preview}`,
+    );
+  }
+  const keyFamily = localizarKeyFamily(structure.payload);
+  exigir(keyFamily, 'definição SDMX JSON não contém KeyFamily com id IDBRLU; não inferir dimensões');
+  const report = {
+    source: 'Nomis SDMX dataset definition',
+    url: structureUrl,
+    datasetId: 'IDBRLU',
+    overviewFallback: {
+      url: overviewUrl,
+      status: overview.status,
+      contentType: overview.contentType,
+      preview: overview.preview,
+    },
+    keyFamily,
+  };
+  console.log(JSON.stringify(report, null, 2));
+  console.log('\\n[uk-source] definição SDMX obtida; inspeção de dimensões/codelists ainda necessária; nenhuma ingestão/publicação foi executada.');
 }
 
 if (process.argv[1]?.endsWith('discover-uk-source.mjs')) {
