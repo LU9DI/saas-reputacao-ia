@@ -37,21 +37,21 @@ function caminhosDe(dir) {
   return caminhosUK({ meta, authorities, stats });
 }
 
-const datasetPath = \`indice/data-\${base}\`;
-const dirAtual = path.resolve(args.dados || path.join(raiz, \`data-\${base}\`));
+const datasetPath = 'indice/data-' + base;
+const dirAtual = path.resolve(args.dados || path.join(raiz, 'data-' + base));
 const todas = caminhosDe(dirAtual);
 let excluir = new Set();
 if (args.baseline) {
-  const tmp = path.join(os.tmpdir(), \`gsc-base-\${base}-\${process.pid}\`);
+  const tmp = path.join(os.tmpdir(), 'gsc-base-' + base + '-' + process.pid);
   mkdirSync(tmp, { recursive: true });
   try {
     const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: raiz }).toString().trim();
     let baselineExiste = true;
     try {
-      execFileSync('git', ['cat-file', '-e', \`\${args.baseline}:\${datasetPath}/meta.json\`], { cwd: repo, stdio: 'ignore' });
+      execFileSync('git', ['cat-file', '-e', String(args.baseline) + ':' + datasetPath + '/meta.json'], { cwd: repo, stdio: 'ignore' });
     } catch { baselineExiste = false; }
     if (baselineExiste) {
-      const tar = execFileSync('git', ['archive', args.baseline, datasetPath], { cwd: repo, maxBuffer: 1 << 30 });
+      const tar = execFileSync('git', ['archive', String(args.baseline), datasetPath], { cwd: repo, maxBuffer: 1 << 30 });
       execFileSync('tar', ['-x', '-C', tmp], { input: tar });
       excluir = new Set(caminhosDe(path.join(tmp, datasetPath)));
     }
@@ -60,20 +60,20 @@ if (args.baseline) {
 const unicas = [...new Set(todas)].filter((p) => !excluir.has(p));
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-const urls = unicas.map((p) => \`\${BASE}\${p}\`);
+const urls = unicas.map((p) => BASE + p);
 const arquivos = [];
 for (let i = 0, n = 1; i < urls.length; i += BLOCO, n += 1) {
-  const nome = \`urls-\${base}-\${String(n).padStart(3, '0')}.txt\`;
-  writeFileSync(path.join(OUT, nome), \`\${urls.slice(i, i + BLOCO).join('\\n')}\\n\`);
+  const nome = 'urls-' + base + '-' + String(n).padStart(3, '0') + '.txt';
+  writeFileSync(path.join(OUT, nome), urls.slice(i, i + BLOCO).join('\n') + '\n');
   arquivos.push([nome, Math.min(BLOCO, urls.length - i)]);
 }
 const rotulo = base === 'us' ? 'EUA' : 'Reino Unido';
 const resumo = [
-  \`URLs de \${rotulo} no total (dados atuais): \${new Set(todas).size}\`,
-  \`Excluídas por já existirem em \${args.baseline || '(sem baseline)'}: \${new Set(todas).size - unicas.length}\`,
-  \`URLs exportadas (únicas): \${unicas.length}\`,
-  \`Blocos de até \${BLOCO}: \${arquivos.length}\`,
-  ...arquivos.map(([n, q]) => \`  \${n}: \${q}\`),
-].join('\\n');
-writeFileSync(path.join(OUT, 'RESUMO.txt'), \`\${resumo}\\n\`);
+  'URLs de ' + rotulo + ' no total (dados atuais): ' + new Set(todas).size,
+  'Excluídas por já existirem em ' + (args.baseline || '(sem baseline)') + ': ' + (new Set(todas).size - unicas.length),
+  'URLs exportadas (únicas): ' + unicas.length,
+  'Blocos de até ' + BLOCO + ': ' + arquivos.length,
+  ...arquivos.map(([n, q]) => '  ' + n + ': ' + q),
+].join('\n');
+writeFileSync(path.join(OUT, 'RESUMO.txt'), resumo + '\n');
 console.log(resumo);
