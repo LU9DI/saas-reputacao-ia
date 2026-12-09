@@ -39,7 +39,18 @@ The loader, routes and sitemap generator must all consume the same normalized co
 
 ## API acquisition constraints
 
-Nomis documents an anonymous 25,000-cell limit for CSV/TSV downloads. The production extractor must discover dimensions and codelists from the dataset metadata, partition requests below that limit, paginate deterministically, and reconcile the union of partitions. It must not hardcode undocumented internal geography or SIC codes.
+Nomis documents a 25,000-cell limit for anonymous downloads across multiple formats, including CSV/TSV, JSON-stat, SDMX and spreadsheet outputs. The limit is not specific to CSV/TSV. The production extractor must:
+
+- Discover dimension identifiers, codelists and selectable values from the dataset overview/structure; do not assume dimension names such as `GEOGRAPHY`, `INDUSTRY` or `TIME` until the returned structure confirms them.
+- Request `Dimensions` whenever the overview selects `Codes` or `DimensionMetadata`; the API documents these dependencies.
+- Select only required output columns and use explicit dimension selections. Never leave a high-cardinality dimension unrestricted: Nomis may return all available values for unspecified dimensions unless `setallwherenotspecified=false` is used.
+- Partition data requests so each anonymous response remains below 25,000 data cells. Calculate the expected cell count from the selected dimension cardinalities before issuing a request; do not treat a row limit as a cell limit.
+- Use the API's returned geography GSS code/name fields where available rather than maintaining an unverified geography-name lookup.
+- Record the exact query parameters, selected codes, response format, response byte count and SHA-256 for every partition. Reconcile partition keys for duplicates and omissions before aggregating.
+- Treat HTTP 500/API error payloads, truncated responses, unexpected dimensions and missing metadata as hard failures; never accept an error document as a data file.
+- Keep any Nomis UID/signature out of source control and logs. Anonymous access is preferred for the initial bounded discovery; a credential is not a prerequisite for the design.
+
+The documented overview fields include `Dimensions`, `Codes`, `DimensionMetadata`, `DateMetadata`, `DatasetMetadata`, `Coverage`, `Units` and `ContentTypes`. `Codes` requires `Dimensions`; `DimensionMetadata` also requires dimensions (or a specific dimension selection). For data downloads, the API supports explicit `select` columns and `setallwherenotspecified=false`. These are structural/API rules, not evidence that the production query has already been executed.
 
 ## Acceptance gates
 
