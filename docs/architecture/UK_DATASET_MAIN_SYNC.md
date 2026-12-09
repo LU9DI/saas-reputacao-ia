@@ -1,7 +1,7 @@
 # UK Business Counts dataset — main-synced successor
 
 Date: 2026-12-09
-Status: `DATASET_PORTED_CI_AND_INVENTORY_PENDING`
+Status: `DATASET_PORTED_INVENTORY_RECONCILED_CI_PENDING`
 
 ## Dataset
 
@@ -9,7 +9,7 @@ Source: ONS UK Business Counts 2026, via Nomis local-units series `NM_141_1`.
 
 - 4 nations represented: England, Scotland, Wales, Northern Ireland.
 - 361 local authorities in the source dataset.
-- 31,335 candidate indexable UK URLs.
+- 31,335 candidate indexable UK URLs; exact export against `origin/main` confirms 0 already present and 31,335 net-new.
 - UK metadata explicitly declares `serie: NM_141_1` and `unidade: local units`.
 - The ONS rounded/suppressed size-band semantics are retained; size bands are not used to infer missing values.
 
