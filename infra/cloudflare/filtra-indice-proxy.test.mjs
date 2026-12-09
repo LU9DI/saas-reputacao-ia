@@ -456,8 +456,9 @@ test("canonical index falls back to the previous complete release when active in
   await withGlobals({ cache: makeCache(), fetchImpl: noFetch }, async () => {
     const response = await worker.fetch(new Request("https://filtraai.com/indice/sitemap-index.xml"), env);
     assert.equal(response.status, 200);
-    assert.match(await response.text(), new RegExp(previousId));
-    assert.doesNotMatch(await response.text(), new RegExp(activeId));
+    const body = await response.text();
+    assert.match(body, new RegExp(previousId));
+    assert.doesNotMatch(body, new RegExp(activeId));
   });
 });
 
