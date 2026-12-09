@@ -72,3 +72,27 @@ The failed scope gate is intentional and protective. It prevents a technically v
 ## Production boundary
 
 No production KV key, production Worker, route, domain, secret, deployment, or Google indexing submission was changed. This gate does not authorize production publication.
+## Inventory reconciliation required
+
+The #222 snapshot reports `151,685` total URLs:
+
+- Brazil: `28,853`
+- US: `91,497`
+- UK: `31,335`
+
+The candidate inventory previously reported for the same expansion implies `147,062`:
+
+- Brazil baseline: `28,853`
+- US: `15,067` baseline + `75,509` new = `90,576`
+- UK: `27,633` new
+
+Difference: `+4,623` URLs in the snapshot, comprising `+921` US and `+3,702` UK. These values must be reconciled against the actual generated release and duplicate/eligibility rules before activation. Do not infer that all 151,685 are new URLs or indexable merely because the snapshot contains them.
+
+## Review-thread status in the data chain
+
+- #219: no review submissions or inline threads returned.
+- #220: three outdated inline threads remain formally unresolved. The author replied with claimed fixes for parity/runbook counts and CBP missing size-band semantics; verify the current head contains those fixes before integration.
+- #221: one outdated P1 thread remains formally unresolved. The author replied that the ingestion uses Nomis local-units series `NM_141_1`; verify current code and tests before integration.
+- #222: the sitemap parity thread is resolved; the author reports `npm test` 130/130 and static artifact validation at 151,685 URLs / 16 shards.
+
+Outdated status does not itself prove a fix is present in the latest branch head. Confirm the current code and checks before closing or merging these PRs.
