@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import {
   createReleasePointer,
   loadReleaseFiles,
@@ -257,4 +260,21 @@ test("does not activate when bulk successful_key_count is lower than requested",
     dryRun: false,
   }), /bulk incompleto/);
   assert.equal(mock.calls.some((call) => call.key === "sitemap-active.json" && call.method === "PUT"), false);
+});
+
+test("rejects Windows-style traversal in manifest artifact keys", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "sitemap-release-"));
+  try {
+    const releaseId = "release-test";
+    const dir = path.join(root, "releases", releaseId);
+    await (await import("node:fs/promises")).mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "manifest.json"), JSON.stringify({
+      schema_version: 1,
+      release_id: releaseId,
+      objects: [{ key: `releases/${releaseId}/..\\\\..\\\\outside.xml` }],
+    }));
+    await assert.rejects(() => loadReleaseFiles(releaseId, root), /caminho de artefato inválido/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
