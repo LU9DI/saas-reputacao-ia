@@ -1,0 +1,54 @@
+name: Sitemap release protocol tests
+
+on:
+  pull_request:
+    paths:
+      - "infra/cloudflare/filtra-indice-proxy.js"
+      - "infra/cloudflare/filtra-indice-proxy.test.mjs"
+      - "indice/scripts/build-static-sitemaps.mjs"
+      - "indice/scripts/lib/static-sitemaps.mjs"
+      - ".github/workflows/sitemap-release-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test Worker
+        run: node --test infra/cloudflare/filtra-indice-proxy.test.mjs
+
+  generator-release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: indice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate versioned release
+        run: node scripts/build-static-sitemaps.mjs --release-id=ci-release-test --out="$RUNNER_TEMP/sitemaps"
+      - name: Verify deterministic release and manifest
+        run: |
+          node scripts/build-static-sitemaps.mjs --release-id=ci-release-test --out="$RUNNER_TEMP/sitemaps" --check
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { createHash } from "node:crypto";
+            const root = process.env.RUNNER_TEMP + "/sitemaps/releases/ci-release-test";
+            const manifest = JSON.parse(readFileSync(root + "/manifest.json", "utf8"));
+            if (manifest.release_id !== "ci-release-test") throw new Error("release id mismatch");
+            if (manifest.objects.length !== manifest.shard_count + 1) throw new Error("manifest object count mismatch");
+            for (const object of manifest.objects) {
+              const path = process.env.RUNNER_TEMP + "/sitemaps/" + object.key;
+              const bytes = readFileSync(path);
+              if (bytes.length !== object.bytes) throw new Error("byte length mismatch: " + object.key);
+              if (createHash("sha256").update(bytes).digest("hex") !== object.sha256) throw new Error("SHA-256 mismatch: " + object.key);
+            }
+          '
