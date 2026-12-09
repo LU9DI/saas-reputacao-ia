@@ -82,3 +82,6 @@ Current discovery gate: **BLOCKED_NOMIS_NON_JSON_RESPONSE**. No UK source data w
 ## Structural discovery fallback
 
 The read-only discovery script first requests the Nomis-specific `IDBRLU.overview.json`. If the response is not JSON, it falls back to the official SDMX dataset definition endpoint `/api/v01/dataset/IDBRLU/def.sdmx.json`, documented by Nomis for retrieving an individual KeyFamily definition. The fallback must locate the exact `IDBRLU` KeyFamily and preserve its returned structure for inspection; it must not infer dimension identifiers or codelists. A successful SDMX response is only a structural-discovery input: the actual dimension/codelist semantics, reference period, geographic coverage and SIC mapping still require independent validation before ingestion.
+
+- Run 4 (commit `a48321c`): parser tests passed (3/3). The documented SDMX JSON fallback endpoint also returned HTTP 200 with `text/html; charset=utf-8`; no KeyFamily JSON was available to inspect. Both official-format JSON requests are therefore blocked from this GitHub Actions execution context. This does not establish whether the dataset itself is unavailable.
+- Run 4 artifact: `nomis-idbrlu-overview.zip`, artifact ID `16327432240`; the small artifact contains the failure diagnostic, not dataset metadata.
