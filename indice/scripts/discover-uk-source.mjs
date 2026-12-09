@@ -18,7 +18,7 @@ export function resumirEstrutura(payload) {
   exigir(dimensionList.length > 0, 'lista de dimensões vazia');
   const dimensions = dimensionList.map((d) => {
     exigir(d && typeof d === 'object', 'dimensão inválida; esperado objeto');
-    const id = d.id ?? d.Id ?? d.name ?? d.Name ?? null;
+    const id = d.id ?? d.Id ?? d.identifier ?? d.Identifier ?? null;
     const name = d.name ?? d.Name ?? d.concept ?? d.Concept ?? null;
     exigir(typeof id === 'string' && id.trim(), 'dimensão sem identificador; descoberta bloqueada');
     exigir(typeof name === 'string' && name.trim(), `dimensão ${id} sem nome/conceito; descoberta bloqueada`);
