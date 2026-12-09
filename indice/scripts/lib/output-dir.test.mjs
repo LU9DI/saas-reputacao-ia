@@ -171,6 +171,7 @@ test('aceita .gsc-export existente só com produtos de exportação', () => {
     mkdirSync(alvo);
     writeFileSync(path.join(alvo, 'RESUMO.txt'), 'ok');
     writeFileSync(path.join(alvo, 'urls-us-001.txt'), 'https://example.test/');
+    writeFileSync(path.join(alvo, 'urls-uk-001.txt'), 'https://filtraai.com/indice/uk');
     assert.equal(validarDestino(alvo, repo, 'gsc'), alvo);
   } finally { limpar(base); }
 });
