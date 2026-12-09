@@ -41,6 +41,36 @@ export function chaveSitemapKv(pathname) {
   return CACHEABLE_PATH.test(pathname) ? pathname.replace(/^\/indice\//, "") : null;
 }
 
+export function chavePaginaKv(pathname) {
+  return PAGE_CACHEABLE_PATH.test(pathname) && !CACHEABLE_PATH.test(pathname)
+    ? `page:${pathname}`
+    : null;
+}
+
+async function lerPaginaKv(env, pathname) {
+  const chave = chavePaginaKv(pathname);
+  if (!chave || !env?.SITEMAPS || typeof env.SITEMAPS.get !== "function") return null;
+  try {
+    const body = await env.SITEMAPS.get(chave);
+    if (typeof body !== "string" || body.length === 0) return null;
+    const isMarkdown = pathname.endsWith(".txt");
+    if (!isMarkdown && !/^\s*(?:<!doctype html|<html[\s>])/i.test(body)) return null;
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "content-type": isMarkdown ? "text/markdown; charset=utf-8" : "text/html; charset=utf-8",
+        "cache-control": "public, max-age=60, s-maxage=86400",
+        "x-indice-proxy": "kv-page",
+        "x-indice-cache": "kv-stale",
+        "x-indice-upstream-status": "frozen",
+        warning: '110 - "Response is stale"',
+      },
+    });
+  } catch {
+    return null;
+  }
+}
+
 async function lerSitemapKv(env, pathname) {
   const chave = chaveSitemapKv(pathname);
   if (!chave || !env || !env.SITEMAPS || typeof env.SITEMAPS.get !== "function") return null;
@@ -330,6 +360,14 @@ export default {
         }
       }
 
+      if (isPublicPage) {
+        const kvPage = await lerPaginaKv(env, incoming.pathname);
+        if (kvPage) {
+          await storeSuccessfulPage(cache, cacheKey, kvPage.clone());
+          return kvPage;
+        }
+      }
+
       return new Response("Índice temporariamente em manutenção. Tente novamente mais tarde.", {
         status: 503,
         headers: {
@@ -398,6 +436,14 @@ export default {
         "x-indice-upstream-status": upstream ? String(upstream.status) : "network-error",
         warning: '110 - "Response is stale"',
       });
+    }
+
+    if (isPublicPage && retryableFailure) {
+      const kvPage = await lerPaginaKv(env, incoming.pathname);
+      if (kvPage) {
+        await storeSuccessfulPage(cache, cacheKey, kvPage.clone());
+        return kvPage;
+      }
     }
 
     if (upstream) {
