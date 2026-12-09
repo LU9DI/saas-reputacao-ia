@@ -53,7 +53,7 @@ async function lerSitemapKv(env, pathname) {
 }
 
 const RELEASE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$/;
-const VERSIONED_SITEMAP_PATH = /^\\/indice\\/releases\\/([A-Za-z0-9][A-Za-z0-9._-]{2,79})\\/(sitemap-index\\.xml|sitemap\\/(\\d+)\\.xml)$/;
+const VERSIONED_SITEMAP_PATH = /^\/indice\/releases\/([A-Za-z0-9][A-Za-z0-9._-]{2,79})\/(sitemap-index\.xml|sitemap\/(\d+)\.xml)$/;
 
 function hex(bytes) {
   return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
