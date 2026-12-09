@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           echo "RELEASE_ID=staging-${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
-          echo "ARTIFACT_ROOT=${RUNNER_TEMP}/sitemaps" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ROOT=/tmp/sitemaps" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: npm ci
       - name: Generate immutable versioned release
