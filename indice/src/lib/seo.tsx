@@ -203,6 +203,57 @@ export function datasetDoRecorteUK({
   };
 }
 
+/**
+ * Dataset de um recorte dos países genéricos (FR/IE/SG: home, metodologia,
+ * região ou célula). `license` só entra quando a fonte declara uma URL de
+ * licença; texto de licença sem URL fica no corpo da página, não inventa URL.
+ */
+export function datasetDoRecortePais({
+  url,
+  name,
+  description,
+  espacial,
+  locale,
+  meta,
+  variaveis,
+  tecnica,
+}: {
+  url: string;
+  name: string;
+  description: string;
+  espacial: string;
+  locale: string;
+  meta: { geradoEm: string; competencia: string; fonte: { url: string }; licencaUrl?: string };
+  variaveis: VariavelDataset[];
+  tecnica: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    '@id': `${url}#data`,
+    name,
+    description,
+    url,
+    inLanguage: locale,
+    ...(meta.licencaUrl ? { license: meta.licencaUrl } : {}),
+    isAccessibleForFree: true,
+    creator: organization,
+    publisher,
+    isBasedOn: meta.fonte.url,
+    dateModified: meta.geradoEm,
+    temporalCoverage: meta.competencia,
+    spatialCoverage: { '@type': 'Place', name: espacial },
+    measurementTechnique: tecnica,
+    variableMeasured: variaveis.map((v) => ({
+      '@type': 'PropertyValue',
+      name: v.nome,
+      value: v.valor,
+      ...(v.unidade ? { unitText: v.unidade } : {}),
+      ...(v.descricao ? { description: v.descricao } : {}),
+    })),
+  };
+}
+
 /** Dataset de um recorte (estado, município ou célula), ligado ao Dataset principal pelo @id. */
 export function datasetDoRecorte({
   url,

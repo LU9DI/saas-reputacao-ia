@@ -52,7 +52,7 @@ async function pegar(url, init) {
 
 const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'));
 const snapshot = JSON.parse(readFileSync(path.join(raiz, 'src/generated/indice-snapshot.json'), 'utf8'));
-const nomesShards = [['br', snapshot.urls.total-(snapshot.urls.eua??0)-(snapshot.urls.uk??0)],['us',snapshot.urls.eua??0],['uk',snapshot.urls.uk??0]].flatMap(([pais,total])=>Array.from({length:Math.ceil(total/10000)},(_,id)=>`${pais}-${id}`)); const shardsEsperados = nomesShards.length;
+const nomesShards = [['br', snapshot.urls.total-(snapshot.urls.eua??0)-(snapshot.urls.uk??0)-(snapshot.urls.fr??0)-(snapshot.urls.ie??0)-(snapshot.urls.sg??0)],['us',snapshot.urls.eua??0],['uk',snapshot.urls.uk??0],['fr',snapshot.urls.fr??0],['ie',snapshot.urls.ie??0],['sg',snapshot.urls.sg??0]].flatMap(([pais,total])=>Array.from({length:Math.ceil(total/10000)},(_,id)=>`${pais}-${id}`)); const shardsEsperados = nomesShards.length;
 
 // 1) Índice central -----------------------------------------------------------
 console.log(`\n== Índice central (${BASE}/sitemap-index.xml)`);

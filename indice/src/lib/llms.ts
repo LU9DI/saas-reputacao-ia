@@ -15,6 +15,13 @@ import { dataCurta, mesCurto, mesPorExtenso, n, pct } from './format';
 import { BASE, FONTE_DADOS_ABERTOS_URL, FONTE_URL } from './seo';
 import { UFS, ufDeSlug } from './ufs';
 import { anosPublicadosDoSegmento, getPaginaRanking, nomeDoMunicipio } from './rankings';
+import {
+  PAISES_GENERICOS,
+  caminhoMetodologiaPais,
+  ehPaisGenerico,
+  lojaPais,
+  type LojaPais,
+} from './paises';
 
 /**
  * Representações em texto para agentes (GEO/AEO).
@@ -101,6 +108,20 @@ function listaAtivos() {
   return linhas.length ? [`- Hub de rankings de ativos: ${html('/rankings/ativos')}`, '', ...linhas] : [];
 }
 
+/** Hubs FR/IE/SG com dados publicados (sem data-*, o país não é anunciado). */
+function listaPaisesGenericos(): string[] {
+  const linhas: string[] = [];
+  for (const codigo of PAISES_GENERICOS) {
+    const loja = lojaPais(codigo);
+    if (!loja) continue;
+    linhas.push(
+      `- ${loja.config.nomeIndice} (${loja.config.locale}): ${html(`/${codigo}`)} · Markdown: ${md(`/${codigo}`)} — ${loja.resumo.total} ${loja.meta.unidade}, ${loja.resumo.regioes} ${loja.config.regiaoPlural}, ${loja.meta.competencia}, fonte: ${loja.meta.fonte.nome}`,
+      `- ${codigo === 'fr' ? 'Méthodologie' : 'Methodology'} (${loja.config.nomePais}): ${html(caminhoMetodologiaPais(codigo))}`,
+    );
+  }
+  return linhas.length ? ['## Outros países / Other countries', ...linhas, ''] : [];
+}
+
 export function llmsIndex(): string {
   const meta = getMeta();
   const resumo = resumoDoIndice();
@@ -132,6 +153,7 @@ export function llmsIndex(): string {
     '## Segmentos acompanhados',
     getSegmentos().map((s) => `- ${s.nome} (${s.slug}; CNAE ${s.classes.join(', ')})`).join('\n'),
     '',
+    ...listaPaisesGenericos(),
     '## Versões em Markdown',
     'As páginas principais, as UFs e os rankings de aberturas têm uma versão `.md` com o mesmo dado, sem navegação nem scripts, em `https://filtraai.com/indice/md/<caminho>`. A URL canônica continua sendo a página HTML. As versões `.md` ficam fora do sitemap e são descobertas por este arquivo.',
     '',
@@ -190,7 +212,7 @@ export function llmsFull(): string {
     ...ufsComDados().map(
       (u) => `- ${u.nome} (${u.sigla}): ${html(`/${u.sigla.toLowerCase()}`)} · Markdown: ${md(`/${u.sigla.toLowerCase()}`)}`,
     ),
-    '',
+    ...listaPaisesGenericos(),
     '## Fonte e atualização',
     fonte(),
     '',
@@ -201,11 +223,147 @@ export function llmsFull(): string {
 
 type Markdown = { htmlUrl: string; corpo: string };
 
+
+/** Gêmea Markdown das páginas FR/IE/SG, no idioma da edição. */
+function markdownPais(loja: LojaPais, partes: string[]): Markdown | null {
+  const { config, meta, resumo } = loja;
+  const codigo = config.codigo;
+  const fr = codigo === 'fr';
+  const nf = new Intl.NumberFormat(config.locale);
+  const pctLocal = (parte: number, total: number) =>
+    total > 0
+      ? new Intl.NumberFormat(config.locale, { style: 'percent', maximumFractionDigits: 1 }).format(parte / total)
+      : '0%';
+  const cab = (caminho: string) =>
+    `> ${fr ? 'Source canonique' : 'Canonical source'}: ${html(caminho)} · ${fr ? 'Langue' : 'Language'}: ${config.locale} · ${fr ? 'Mis à jour' : 'Updated'}: ${meta.geradoEm.slice(0, 10)} · ${fr ? 'Compétence' : 'Reference period'}: ${meta.competencia}\n`;
+  const fontePais = [
+    `- ${fr ? 'Source' : 'Source'}: ${meta.fonte.nome} — ${meta.fonte.url}`,
+    ...(meta.licenca ? [`- ${fr ? 'Licence' : 'Licence'}: ${meta.licenca}${meta.licencaUrl ? ` — ${meta.licencaUrl}` : ''}`] : []),
+    `- ${fr ? 'Seuil de publication' : 'Publication threshold'}: ${nf.format(meta.minimo)} ${meta.unidade}`,
+    `- ${fr ? 'Méthodologie' : 'Methodology'}: ${html(caminhoMetodologiaPais(codigo))}`,
+  ];
+  const limitesPais = fr
+    ? [
+        `- Seules les cellules d'au moins ${nf.format(meta.minimo)} ${meta.unidade} sont publiées ; totaux nationaux et moyennes portent sur les cellules publiées.`,
+        '- Ne mesure ni chiffre d’affaires, ni qualité, ni réputation.',
+        '- Une donnée absente n’est jamais zéro et aucune valeur n’est imputée.',
+      ]
+    : [
+        `- Only cells of at least ${nf.format(meta.minimo)} ${meta.unidade} are published; national totals and means cover published cells only.`,
+        '- Does not measure revenue, quality or reputation.',
+        '- Missing data is never zero and no value is imputed.',
+      ];
+
+  if (partes.length === 1) {
+    return {
+      htmlUrl: html(`/${codigo}`),
+      corpo: [
+        cab(`/${codigo}`),
+        '',
+        `# ${config.nomeIndice}`,
+        '',
+        fr
+          ? `${nf.format(resumo.total)} ${meta.unidade} dans ${nf.format(resumo.regioes)} ${config.regiaoPlural} et ${resumo.porSegmento.length} segments (${meta.competencia}).`
+          : `${nf.format(resumo.total)} ${meta.unidade} across ${nf.format(resumo.regioes)} ${config.regiaoPlural} and ${resumo.porSegmento.length} segments (${meta.competencia}).`,
+        '',
+        ...resumo.porSegmento.map(
+          ({ segmento, total, regioes }) =>
+            `- ${segmento.nome}: ${nf.format(total)} ${meta.unidade}, ${nf.format(regioes)} ${config.regiaoPlural}`,
+        ),
+        '',
+        ...loja.regioes.map(
+          ({ regiao, total }) => `- ${regiao.nome}: ${html(`/${codigo}/${regiao.slug}`)} — ${nf.format(total)} ${meta.unidade}`,
+        ),
+        '',
+        ...limitesPais,
+        '',
+        ...fontePais,
+        '',
+      ].join('\n'),
+    };
+  }
+  if (partes.length === 2 && partes[1] === config.metodologiaSlug) {
+    const caminho = caminhoMetodologiaPais(codigo);
+    return {
+      htmlUrl: html(caminho),
+      corpo: [
+        cab(caminho),
+        '',
+        `# ${fr ? 'Méthodologie' : 'Methodology'} — ${config.nomeIndice}`,
+        '',
+        ...meta.segmentos.map((seg) => `- ${seg.nome} (${seg.slug}${seg.codigo ? `; ${seg.codigo}` : ''})`),
+        '',
+        ...limitesPais,
+        '',
+        ...fontePais,
+        '',
+      ].join('\n'),
+    };
+  }
+  if (partes.length === 2) {
+    const resumoRegiao = loja.regiaoPorSlug.get(partes[1]);
+    if (!resumoRegiao) return null;
+    const caminho = `/${codigo}/${partes[1]}`;
+    return {
+      htmlUrl: html(caminho),
+      corpo: [
+        cab(caminho),
+        '',
+        `# ${meta.unidade} ${fr ? 'par segment à' : 'by segment in'} ${resumoRegiao.regiao.nome}`,
+        '',
+        `${nf.format(resumoRegiao.total)} ${meta.unidade} (${pctLocal(resumoRegiao.total, resumo.total)} ${fr ? 'du total publié' : 'of the published total'}, ${meta.competencia}).`,
+        '',
+        ...resumoRegiao.segmentos.map(
+          (c) =>
+            `- ${c.segmento.nome}: ${nf.format(c.reg.e)} ${meta.unidade}, ${pctLocal(c.reg.e, c.totalNacional)} ${fr ? 'du total national publié' : 'of the published national total'}, ${fr ? 'rang' : 'rank'} ${c.rank}/${c.regioesNoSegmento} — ${html(`${caminho}/${c.segmento.slug}`)}`,
+        ),
+        '',
+        ...limitesPais,
+        '',
+        ...fontePais,
+        '',
+      ].join('\n'),
+    };
+  }
+  if (partes.length === 3) {
+    const pagina = loja.paginaPorChave.get(`${partes[1]}/${partes[2]}`);
+    if (!pagina) return null;
+    const caminho = `/${codigo}/${partes[1]}/${partes[2]}`;
+    const serie = (titulo: string, itens: { rotulo: string; valor: number }[]) =>
+      itens.length ? ['', `## ${titulo}`, ...itens.map((i) => `- ${i.rotulo}: ${nf.format(i.valor)}`)] : [];
+    return {
+      htmlUrl: html(caminho),
+      corpo: [
+        cab(caminho),
+        '',
+        `# ${pagina.segmento.nome} — ${pagina.regiao.nome}: ${nf.format(pagina.reg.e)} ${meta.unidade}`,
+        '',
+        `- ${fr ? 'Part nationale publiée' : 'Published national share'}: ${pctLocal(pagina.reg.e, pagina.totalNacional)} (${nf.format(pagina.totalNacional)} ${meta.unidade})`,
+        `- ${fr ? 'Rang' : 'Rank'}: ${pagina.rank}/${pagina.regioesNoSegmento}`,
+        `- ${fr ? `Moyenne par ${config.regiaoSingular} publié` : `Mean per published ${config.regiaoSingular}`}: ${new Intl.NumberFormat(config.locale, { maximumFractionDigits: 1 }).format(pagina.media)}`,
+        ...serie(fr ? "Années d'ouverture" : 'Opening years', pagina.reg.anos),
+        ...serie(fr ? "Répartition par tranche d'effectifs" : 'Breakdown by band', pagina.reg.faixas),
+        ...serie(fr ? 'Principales communes' : 'Top components', pagina.reg.top),
+        '',
+        ...limitesPais,
+        '',
+        ...fontePais,
+        '',
+      ].join('\n'),
+    };
+  }
+  return null;
+}
+
 export function markdownDaPagina(caminho: string[]): Markdown | null {
   const meta = getMeta();
   const comp = mesPorExtenso(meta.competencia);
   const partes = caminho.filter(Boolean);
   if (partes.some((p) => p !== p.toLowerCase())) return null;
+  if (partes.length && ehPaisGenerico(partes[0])) {
+    const loja = lojaPais(partes[0]);
+    return loja ? markdownPais(loja, partes) : null;
+  }
 
   if (partes.length === 0) {
     const resumo = resumoDoIndice();

@@ -26,11 +26,15 @@ const DADOS = {
     stat: /^[a-z-]+\.json$/,
     statRotulo: 'nação.json (minúsculas e hífen)',
   },
+  // Países genéricos: um único meta.json (stats embutido), sem stats/.
+  fr: { rotulo: 'França', arquivos: new Set(['meta.json']), semStats: true },
+  ie: { rotulo: 'Irlanda', arquivos: new Set(['meta.json']), semStats: true },
+  sg: { rotulo: 'Singapura', arquivos: new Set(['meta.json']), semStats: true },
 };
 const GSC = new Set(['RESUMO.txt']);
 const GSC_URL = /^urls-us-\d{3}\.txt$/;
 const SITEMAP_INDEX = 'sitemap-index.xml';
-const SITEMAP_SHARD = /^sitemap-(?:(br|us|uk)-)?(0|[1-9]\d*)\.xml$/;
+const SITEMAP_SHARD = /^sitemap-(?:(br|us|uk|fr|ie|sg)-)?(0|[1-9]\d*)\.xml$/;
 
 const comum = (st) => st.isFile() && !st.isSymbolicLink();
 
@@ -66,7 +70,7 @@ function validarDados(dir, cfg, destino) {
     if (!cfg.arquivos.has(entrada)) throw new Error(`--out contém arquivo não gerado por este script (${entrada}); recusando apagar ${destino}`);
     if (!comum(st)) throw new Error(`--out contém ${entrada} que não é arquivo regular; recusando apagar ${destino}`);
   }
-  if (!temStats) throw new Error(`--out sem stats/ reconhecível; recusando apagar ${destino}`);
+  if (!temStats && !cfg.semStats) throw new Error(`--out sem stats/ reconhecível; recusando apagar ${destino}`);
 }
 
 function validarSitemaps(dir, destino) {
@@ -84,7 +88,7 @@ function validarSitemaps(dir, destino) {
       continue;
     }
     const shard = SITEMAP_SHARD.exec(entrada);
-    if (!shard) throw new Error(`--out contém arquivo desconhecido em artefato de sitemap (${entrada}; esperado ${SITEMAP_INDEX} ou sitemap-(br|us|uk)-N.xml); recusando apagar ${destino}`);
+    if (!shard) throw new Error(`--out contém arquivo desconhecido em artefato de sitemap (${entrada}; esperado ${SITEMAP_INDEX} ou sitemap-(br|us|uk|fr|ie|sg)-N.xml); recusando apagar ${destino}`);
     const pais = shard[1] ?? 'legado';
     if (!idsPorPais.has(pais)) idsPorPais.set(pais, []);
     idsPorPais.get(pais).push(Number(shard[2]));
@@ -115,7 +119,7 @@ function validarGsc(dir, destino) {
 /**
  * Valida um diretório de saída antes de qualquer remoção recursiva.
  * Só aceita nomes gerados pelos scripts, dentro do repositório ou do diretório temporário.
- * Para dados, exige o conjunto (br|us|uk) e confere recursivamente stats/: diretório comum,
+ * Para dados, exige o conjunto (br|us|uk|fr|ie|sg) e confere recursivamente stats/: diretório comum,
  * arquivos regulares com o padrão do conjunto, sem links simbólicos nem entradas alheias.
  * Para sitemaps, o diretório existente só pode conter sitemap-index.xml e shards contíguos.
  * A validação e a remoção são operações separadas; um concorrente com permissão no mesmo
@@ -123,7 +127,7 @@ function validarGsc(dir, destino) {
  * @param {string} alvo caminho de saída
  * @param {string} raiz raiz do projeto (indice/)
  * @param {'dados'|'gsc'|'sitemaps'} tipo
- * @param {'br'|'us'|'uk'} [conjunto] obrigatório quando tipo === 'dados'
+ * @param {'br'|'us'|'uk'|'fr'|'ie'|'sg'} [conjunto] obrigatório quando tipo === 'dados'
  * @returns {string} caminho absoluto e resolvido
  */
 export function validarDestino(alvo, raiz, tipo, conjunto) {
@@ -139,7 +143,7 @@ export function validarDestino(alvo, raiz, tipo, conjunto) {
 
   if (tipo !== 'dados' && tipo !== 'gsc' && tipo !== 'sitemaps') throw new Error(`tipo de destino desconhecido: ${tipo}`);
   const cfg = tipo === 'dados' ? DADOS[conjunto] : null;
-  if (tipo === 'dados' && !cfg) throw new Error(`conjunto de dados desconhecido: ${conjunto ?? '(ausente)'}; use br, us ou uk`);
+  if (tipo === 'dados' && !cfg) throw new Error(`conjunto de dados desconhecido: ${conjunto ?? '(ausente)'}; use br, us, uk, fr, ie ou sg`);
   if (tipo === 'dados' && !/^data(?:-[a-z0-9][a-z0-9-]*)?$/i.test(nome)) {
     throw new Error(`nome de --out não permitido para dados: ${nome}`);
   }

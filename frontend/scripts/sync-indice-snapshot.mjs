@@ -177,13 +177,37 @@ function contarUrlsUK() {
   return total;
 }
 
+// Países genéricos FR/IE/SG (indice/data-{fr,ie,sg}/meta.json): mesma regra de
+// indice/src/lib/paises.ts — home, metodologia, regiões e células publicáveis.
+function contarUrlsPaisGenerico(codigo) {
+  const dir = path.resolve(frontendDir, '..', 'indice', `data-${codigo}`);
+  if (!existsSync(path.join(dir, 'meta.json'))) return 0;
+  const metaPais = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+  const minimo = metaPais.minimo ?? metaPais.minimoParaIndexar ?? 1;
+  const regioes = new Set((metaPais.regioes || []).map((r) => r.slug));
+  const segmentos = new Set((metaPais.segmentos || []).map((sg) => sg.slug));
+  const regioesComPagina = new Set();
+  let celulas = 0;
+  for (const [regiao, porSeg] of Object.entries(metaPais.stats || {})) {
+    if (!regioes.has(regiao)) continue;
+    for (const [seg, reg] of Object.entries(porSeg || {})) {
+      if (!segmentos.has(seg) || !Number.isInteger(reg?.e) || reg.e < minimo) continue;
+      regioesComPagina.add(regiao);
+      celulas += 1;
+    }
+  }
+  return celulas ? 2 + regioesComPagina.size + celulas : 0;
+}
+
 const paginasBase = 4;
 const urlsEUA = contarUrlsEUA();
 const urlsUK = contarUrlsUK();
+const urlsGenericos = Object.fromEntries(['fr', 'ie', 'sg'].map((codigo) => [codigo, contarUrlsPaisGenerico(codigo)]));
 const totalUrls =
   paginasBase +
   urlsEUA +
   urlsUK +
+  Object.values(urlsGenericos).reduce((t, n) => t + n, 0) +
   ufsComPagina.size +
   municipiosTodos.size +
   celulasComPagina +
@@ -220,6 +244,8 @@ const snapshot = {
     rankingsAtivosUF,
     eua: urlsEUA,
     uk: urlsUK,
+    // Só declara FR/IE/SG com dados: sem data-*, o snapshot não muda.
+    ...Object.fromEntries(Object.entries(urlsGenericos).filter(([, n]) => n > 0)),
     total: totalUrls,
   },
   segmentos: Object.fromEntries(segmentos),

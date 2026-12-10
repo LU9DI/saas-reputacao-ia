@@ -43,8 +43,15 @@ export const dynamic = 'force-static';
 const POR_ARQUIVO = 10000;
 const urlsUS = snapshot.urls.eua ?? 0;
 const urlsUK = (snapshot.urls as { uk?: number; reinoUnido?: number }).uk ?? (snapshot.urls as { reinoUnido?: number }).reinoUnido ?? 0;
-const urlsBR = Math.max(0, snapshot.urls.total - urlsUS - urlsUK);
-const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK]] as const).flatMap(([pais, total]) =>
+// Países genéricos FR/IE/SG: a chave só existe no snapshot quando há dados.
+const urlsGenericos = (['fr', 'ie', 'sg'] as const).map(
+  (pais) => [pais, (snapshot.urls as Record<string, number | undefined>)[pais] ?? 0] as const,
+);
+const urlsBR = Math.max(
+  0,
+  snapshot.urls.total - urlsUS - urlsUK - urlsGenericos.reduce((t, [, total]) => t + total, 0),
+);
+const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK], ...urlsGenericos] as const).flatMap(([pais, total]) =>
   Array.from({ length: Math.ceil(total / POR_ARQUIVO) }, (_, id) => `${pais}-${id}`),
 );
 const SITEMAPS = [
