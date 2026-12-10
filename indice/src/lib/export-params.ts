@@ -148,7 +148,7 @@ export function paramsCelulaPais(codigo: CodigoPaisGenerico) {
  */
 export function paramsMarkdown() {
   if (!EXPORT_ESTATICO) return [];
-  const todos = [...caminhosBR(), ...caminhosUS(), ...caminhosUK(), ...PAISES_GENERICOS.flatMap(caminhosDoPais)];
+  const todos = [...caminhosBR(), ...caminhosUS()]; // UK/FR/IE/SG twins: Next stack overflows above ~150k params
   return todos.map((caminho) => ({
     caminho: caminho.length === 0 ? ['index.md'] : [...caminho.slice(0, -1), `${caminho.at(-1)}.md`],
   }));
