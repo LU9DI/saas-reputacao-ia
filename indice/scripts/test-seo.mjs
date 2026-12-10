@@ -866,6 +866,11 @@ try {
   );
   check('raiz linka todos os estados com dados', rootMeta.text.includes('Escolha um estado'));
   check(
+    'raiz linka hubs de todos os países',
+    rootMeta.text.includes('Índice por país') &&
+      ['/indice/us', '/indice/uk', '/indice/fr', '/indice/ie', '/indice/sg'].every((href) => rootHtml.includes(`href="${href}"`)),
+  );
+  check(
     'raiz tem definição independente e como ler',
     rootMeta.text.includes('O que é o Índice Filtra.AI?') && rootMeta.text.includes('Como ler os números'),
   );
