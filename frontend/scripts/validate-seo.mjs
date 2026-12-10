@@ -356,6 +356,8 @@ check(blogArticleComponent.includes('<BlogBreadcrumb'), 'Shared blog article lay
 check(pluginDemo.includes('name="robots" content="noindex, nofollow"'), 'Plugin demo page must be noindexed');
 check(!rootLayout.includes('robots: { index: true, follow: true'), 'Root layout must not emit index/follow on the framework 404');
 check(rootLayout.includes("'msvalidate.01': '32AC391CB82ECBFF0046317078C02731'"), 'Root layout must preserve Bing site verification');
+check(rootLayout.includes("'naver-site-verification': 'dbd70c0bb2f98688c0906259c7a8bb7e05582402'"), 'Root layout must preserve Naver site verification');
+check(rootLayout.includes("'seznam-wmt': 'KaEFfmsytxAyYFLTmTyaQe07MlFYChH6'"), 'Root layout must preserve Seznam site verification');
 check(rootLayout.includes("googlebot: 'max-image-preview:large, max-snippet:-1'"), 'Root layout must preserve Googlebot image/snippet directives');
 
 const socialTemplates = [
