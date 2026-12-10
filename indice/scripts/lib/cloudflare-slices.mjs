@@ -24,7 +24,7 @@ const UFS = new Set([
 /**
  * Classifica um arquivo do export (caminho relativo à raiz do domínio,
  * ex.: "indice/sp/sao-paulo/restaurantes.html") na chave geográfica da fatia:
- * "br:sp", "us:california" ou "hub".
+ * "br:sp", "us:california", "fr:<regiao>" ou "hub".
  */
 const limpar = (valor) => (valor ?? '').replace(/\.(html|txt|md)$/, '');
 
@@ -39,9 +39,11 @@ export function chaveDoArquivo(relativo, { detalhar = false } = {}) {
     const municipio = limpar(alvo[1]);
     return detalhar && municipio ? `br:${primeiro}:${municipio}` : `br:${primeiro}`;
   }
-  if (primeiro === 'us' || primeiro === 'uk') {
+  if (primeiro === 'us' || primeiro === 'uk' || primeiro === 'fr' || primeiro === 'ie' || primeiro === 'sg') {
     const geo = limpar(alvo[1]);
-    if (!geo || geo === 'methodology') return 'hub';
+    // Hub do país e metodologia (methodology/methodologie) ficam na fatia hub;
+    // região vira chave fr:/ie:/sg:<regiao> (detalhar subdivide por segmento).
+    if (!geo || geo === 'methodology' || geo === 'methodologie') return 'hub';
     const localidade = limpar(alvo[2]);
     return detalhar && localidade ? `${primeiro}:${geo}:${localidade}` : `${primeiro}:${geo}`;
   }

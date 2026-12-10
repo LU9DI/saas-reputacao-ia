@@ -15,7 +15,11 @@
 export const BASE = 'https://filtraai.com/indice';
 export const POR_ARQUIVO = 10_000;
 export const LIMITE_GOOGLE_POR_ARQUIVO = 50_000;
-export const IDIOMA_POR_PAIS = { br: 'pt-BR', us: 'en-US', uk: 'en-GB' };
+export const IDIOMA_POR_PAIS = { br: 'pt-BR', us: 'en-US', uk: 'en-GB', fr: 'fr-FR', ie: 'en-IE', sg: 'en-SG' };
+export const PAISES = ['br', 'us', 'uk', 'fr', 'ie', 'sg'];
+/** Países genéricos (um único meta.json por país) e o slug da metodologia de cada um. */
+export const PAISES_GENERICOS = ['fr', 'ie', 'sg'];
+export const METODOLOGIA_POR_PAIS = { fr: 'methodologie', ie: 'methodology', sg: 'methodology' };
 
 // Mesma regra de src/lib/data.ts (MIN_MUNICIPIOS_RANKING_UF): um ranking por UF
 // só é publicado quando há municípios suficientes para comparação.
@@ -118,6 +122,9 @@ export function dividirShards(caminhos, porArquivo = POR_ARQUIVO) {
 export function paisDoCaminho(caminhoUrl) {
   if (caminhoUrl === '/us' || caminhoUrl.startsWith('/us/')) return 'us';
   if (caminhoUrl === '/uk' || caminhoUrl.startsWith('/uk/')) return 'uk';
+  for (const codigo of PAISES_GENERICOS) {
+    if (caminhoUrl === `/${codigo}` || caminhoUrl.startsWith(`/${codigo}/`)) return codigo;
+  }
   return 'br';
 }
 export function idiomaDoCaminho(caminhoUrl) { return IDIOMA_POR_PAIS[paisDoCaminho(caminhoUrl)]; }
@@ -132,7 +139,7 @@ export function dividirShardsPorPais(caminhos, porArquivo = POR_ARQUIVO) {
     porPais.get(pais).push(caminhoUrl);
   }
   const shards = [];
-  for (const pais of ['br', 'us', 'uk']) {
+  for (const pais of PAISES) {
     const lista = porPais.get(pais) ?? [];
     for (let i = 0; i < lista.length; i += porArquivo) {
       shards.push({ nome: `${pais}-${i / porArquivo}`, pais, idioma: IDIOMA_POR_PAIS[pais], caminhos: lista.slice(i, i + porArquivo) });
@@ -290,4 +297,33 @@ export function caminhosUK({ meta, authorities, stats }) {
     }
   }
   return caminhos;
+}
+
+/**
+ * Caminhos de um país genérico (FR/IE/SG) a partir do meta.json único.
+ * Espelha `src/lib/paises.ts: criarLojaPais().caminhos`: home, metodologia,
+ * regiões por total publicado e células região x segmento por contagem,
+ * só com região/segmento conhecidos e `e >= minimo`.
+ */
+export function caminhosPais(codigo, meta) {
+  if (!PAISES_GENERICOS.includes(codigo) || !meta?.segmentos?.length || !meta?.regioes?.length) return [];
+  const minimo = meta.minimo ?? meta.minimoParaIndexar ?? 1;
+  const regioesConhecidas = new Set(meta.regioes.map((r) => r.slug));
+  const segmentosConhecidos = new Set(meta.segmentos.map((s) => s.slug));
+  const celulas = [];
+  const totalPorRegiao = new Map();
+  for (const [regiao, porSegmento] of Object.entries(meta.stats ?? {})) {
+    if (!regioesConhecidas.has(regiao)) continue;
+    for (const [segmento, reg] of Object.entries(porSegmento ?? {})) {
+      if (!segmentosConhecidos.has(segmento) || !Number.isInteger(reg?.e) || reg.e < minimo) continue;
+      celulas.push({ caminho: `/${codigo}/${regiao}/${segmento}`, regiao, e: reg.e });
+      totalPorRegiao.set(regiao, (totalPorRegiao.get(regiao) ?? 0) + reg.e);
+    }
+  }
+  if (!celulas.length) return [];
+  const regioes = [...totalPorRegiao.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([slug]) => `/${codigo}/${slug}`);
+  celulas.sort((a, b) => b.e - a.e || a.caminho.localeCompare(b.caminho));
+  return [`/${codigo}`, `/${codigo}/${METODOLOGIA_POR_PAIS[codigo]}`, ...regioes, ...celulas.map((c) => c.caminho)];
 }

@@ -35,14 +35,15 @@ function blocosMigalhas(fonte) {
 const PAGINAS = listarPaginas();
 
 test('toda página do Índice renderiza Migalhas com indice e caminhoAtual', () => {
-  assert.equal(PAGINAS.length, 20, 'o app do Índice deve ter as 20 páginas esperadas (15 + 5 do UK)');
+  assert.equal(PAGINAS.length, 32, 'o app do Índice deve ter as 32 páginas esperadas (15 + 5 do UK + 12 de FR/IE/SG)');
   const falhas = [];
   for (const pagina of PAGINAS) {
     const fonte = lerApp(pagina);
     const blocos = blocosMigalhas(fonte);
     if (blocos.length === 0) {
-      // Rankings compartilham o renderizador; a trilha é validada dentro dele.
-      if (fonte.includes('<RankingPagina')) continue;
+      // Rankings e países genéricos compartilham o renderizador; a trilha é
+      // validada dentro dele (teste próprio abaixo para PaisPaginas).
+      if (fonte.includes('<RankingPagina') || /<Pais(Home|Metodologia|Regiao|Celula)\b/.test(fonte)) continue;
       falhas.push(`${pagina}: sem <Migalhas> nem <RankingPagina>`);
       continue;
     }
@@ -131,4 +132,18 @@ test('breadcrumbs institucionais do frontend permanecem independentes', () => {
   assert.ok(blog.includes('aria-label="Breadcrumb"'), 'BlogBreadcrumb deve manter o breadcrumb visível');
   assert.ok(blog.includes('href="/blog"'), 'BlogBreadcrumb deve manter a trilha Início / Blog');
   assert.ok(jsonld.includes("'@type': 'BreadcrumbList'"), 'BreadcrumbJsonLd deve continuar emitindo BreadcrumbList');
+});
+
+test('páginas FR/IE/SG usam o renderizador compartilhado com Migalhas canônica', () => {
+  const componente = ler('src/components/PaisPaginas.tsx');
+  const blocos = blocosMigalhas(componente);
+  assert.ok(blocos.length >= 4, 'home, metodologia, região e célula têm trilha');
+  for (const bloco of blocos) {
+    assert.ok(/\bindice\b/.test(bloco), 'Migalhas sem prop indice em PaisPaginas');
+    assert.ok(/\bcaminhoAtual=/.test(bloco), 'Migalhas sem caminhoAtual em PaisPaginas');
+    assert.ok(bloco.includes('config.nomeIndice'), 'trilha deve enraizar no nome do índice do país');
+  }
+  for (const pagina of PAGINAS.filter((p) => /^\((fr|ie|sg)\)\//.test(p))) {
+    assert.match(lerApp(pagina), /<Pais(Home|Metodologia|Regiao|Celula)\b/, pagina);
+  }
 });

@@ -26,6 +26,8 @@ import {
   caminhosIndexaveis,
   caminhosUS,
   caminhosUK,
+  caminhosPais,
+  PAISES_GENERICOS,
   criarLastmodDe,
   dividirShardsPorPais,
   lerEstadosUS,
@@ -93,10 +95,29 @@ if (existsSync(path.join(dirUK, 'meta.json'))) {
   ukGeradoEm = metaUK.geradoEm;
 }
 
-const caminhos = [...caminhosBR, ...caminhosEUA, ...caminhosUKLista];
+// Países genéricos FR/IE/SG (opcionais): um único data-{codigo}/meta.json,
+// mesma fonte que o app lê via src/lib/paises.ts.
+const caminhosGenericos = [];
+const geradoEmPorPais = {};
+for (const codigo of PAISES_GENERICOS) {
+  const dirPais = path.resolve(process.env[`INDICE_${codigo.toUpperCase()}_DATA_DIR`] || path.join(raiz, `data-${codigo}`));
+  if (!existsSync(path.join(dirPais, 'meta.json'))) continue;
+  const metaPais = JSON.parse(readFileSync(path.join(dirPais, 'meta.json'), 'utf8'));
+  caminhosGenericos.push(...caminhosPais(codigo, metaPais));
+  geradoEmPorPais[codigo] = metaPais.geradoEm;
+}
+
+const caminhos = [...caminhosBR, ...caminhosEUA, ...caminhosUKLista, ...caminhosGenericos];
 const shards = dividirShardsPorPais(caminhos, POR_ARQUIVO);
 const lastmodBrasil = criarLastmodDe(lastmodMapa, meta.geradoEm);
-const lastmodDe = (p) => (p.startsWith('/us') && usGeradoEm ? usGeradoEm : p.startsWith('/uk') && ukGeradoEm ? ukGeradoEm : lastmodBrasil(p));
+const lastmodDe = (p) => {
+  if (p.startsWith('/us') && usGeradoEm) return usGeradoEm;
+  if (p.startsWith('/uk') && ukGeradoEm) return ukGeradoEm;
+  for (const codigo of PAISES_GENERICOS) {
+    if ((p === `/${codigo}` || p.startsWith(`/${codigo}/`)) && geradoEmPorPais[codigo]) return geradoEmPorPais[codigo];
+  }
+  return lastmodBrasil(p);
+};
 const xmlIndex = xmlSitemapIndex(shards, meta.geradoEm);
 
 const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe });
@@ -115,8 +136,10 @@ if (existsSync(caminhoSnapshot)) {
   }
   const urlsUS = snapshot.urls?.eua ?? 0;
   const urlsUK = snapshot.urls?.uk ?? snapshot.urls?.reinoUnido ?? 0;
-  const urlsBR = Math.max(0, (snapshot.urls?.total ?? 0) - urlsUS - urlsUK);
-  const shardsEsperados = [urlsBR, urlsUS, urlsUK].reduce((t, n) => t + (n ? Math.ceil(n / POR_ARQUIVO) : 0), 0) || 1;
+  const urlsGenericos = PAISES_GENERICOS.map((codigo) => snapshot.urls?.[codigo] ?? 0);
+  const urlsBR = Math.max(0, (snapshot.urls?.total ?? 0) - urlsUS - urlsUK - urlsGenericos.reduce((t, n) => t + n, 0));
+  const shardsEsperados =
+    [urlsBR, urlsUS, urlsUK, ...urlsGenericos].reduce((t, n) => t + (n ? Math.ceil(n / POR_ARQUIVO) : 0), 0) || 1;
   if (shardsEsperados !== shards.length) {
     erros.push(`snapshot implica ${shardsEsperados} shards, artefato tem ${shards.length}`);
   }

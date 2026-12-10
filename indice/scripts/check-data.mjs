@@ -260,3 +260,78 @@ if (existsSync(path.join(dirUk, 'meta.json'))) {
 } else {
   console.log('[check-data] sem dados do Reino Unido (data-uk/): rotas /uk ficam desligadas.');
 }
+
+// Países genéricos FR/IE/SG: opcionais, mas se existirem precisam seguir o
+// schema de src/lib/paises.ts (um único meta.json, só células publicáveis).
+const LOCALE_POR_PAIS = { fr: 'fr-FR', ie: 'en-IE', sg: 'en-SG' };
+const METODOLOGIA_POR_PAIS = { fr: 'methodologie', ie: 'methodology', sg: 'methodology' };
+const slugValido = (valor) => typeof valor === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(valor);
+const serieValida = (valor) =>
+  valor === undefined ||
+  (Array.isArray(valor) &&
+    valor.every(
+      (item) =>
+        (typeof item === 'number' && Number.isFinite(item) && item >= 0) ||
+        (item &&
+          typeof item === 'object' &&
+          [item.e, item.n, item.valor, item.value, item.total, item.count, item.quantidade].some(
+            (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+          )),
+    )) ||
+  (valor &&
+    typeof valor === 'object' &&
+    Object.values(valor).every((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0));
+for (const codigo of Object.keys(LOCALE_POR_PAIS)) {
+  const dirPais = path.resolve(process.env[`INDICE_${codigo.toUpperCase()}_DATA_DIR`] || path.join(raiz, `data-${codigo}`));
+  if (!existsSync(path.join(dirPais, 'meta.json'))) {
+    console.log(`[check-data] sem dados de ${codigo.toUpperCase()} (data-${codigo}/): rotas /${codigo} ficam desligadas.`);
+    continue;
+  }
+  const metaPais = lerJson(path.join(dirPais, 'meta.json'));
+  const rotulo = `data-${codigo}/meta.json`;
+  if (metaPais.sintetico && process.env.INDICE_ALLOW_SAMPLE !== '1') erro(`Os dados de ${codigo.toUpperCase()} são SINTÉTICOS e não podem ser publicados.`);
+  if (String(metaPais.country || '').toLowerCase() !== codigo) erro(`${rotulo}: country deve ser "${codigo}" (maiúsculas aceitas).`);
+  if (metaPais.locale !== LOCALE_POR_PAIS[codigo]) erro(`${rotulo}: locale deve ser "${LOCALE_POR_PAIS[codigo]}".`);
+  if (Number.isNaN(Date.parse(metaPais.geradoEm || ''))) erro(`${rotulo}: geradoEm deve ser uma data ISO válida.`);
+  if (!texto(metaPais.competencia)) erro(`${rotulo}: competencia é obrigatória.`);
+  if (!texto(metaPais.fonte?.nome)) erro(`${rotulo}: fonte.nome é obrigatório.`);
+  if (!/^https:\/\//.test(metaPais.fonte?.url || '')) erro(`${rotulo}: fonte.url deve ser uma URL https.`);
+  const licenca = typeof metaPais.licenca === 'string' ? metaPais.licenca : metaPais.licenca?.nome;
+  if (!texto(licenca)) erro(`${rotulo}: licenca é obrigatória.`);
+  if (!texto(metaPais.unidade)) erro(`${rotulo}: unidade é obrigatória.`);
+  if (!Number.isInteger(metaPais.minimo) || metaPais.minimo < 1) erro(`${rotulo}: minimo deve ser inteiro >= 1.`);
+  if (!Array.isArray(metaPais.segmentos) || !metaPais.segmentos.length) erro(`${rotulo}: segmentos vazio.`);
+  if (!Array.isArray(metaPais.regioes) || !metaPais.regioes.length) erro(`${rotulo}: regioes vazio.`);
+  const segmentosPais = new Set();
+  for (const seg of metaPais.segmentos || []) {
+    if (!slugValido(seg?.slug) || !texto(seg?.nome)) erro(`${rotulo}: segmento inválido ${JSON.stringify(seg?.slug)}.`);
+    if (segmentosPais.has(seg.slug)) erro(`${rotulo}: segmento duplicado ${seg.slug}.`);
+    segmentosPais.add(seg.slug);
+    const codigoSeg = Array.isArray(seg.codigo) ? seg.codigo.join(',') : seg.codigo;
+    if (!texto(String(codigoSeg ?? ''))) erro(`${rotulo}: segmento ${seg.slug} sem codigo.`);
+  }
+  const regioesPais = new Set();
+  for (const regiao of metaPais.regioes || []) {
+    if (!slugValido(regiao?.slug) || !texto(regiao?.nome)) erro(`${rotulo}: região inválida ${JSON.stringify(regiao?.slug)}.`);
+    if (regiao.slug === METODOLOGIA_POR_PAIS[codigo]) erro(`${rotulo}: região ${regiao.slug} colide com a rota de metodologia.`);
+    if (regioesPais.has(regiao.slug)) erro(`${rotulo}: região duplicada ${regiao.slug}.`);
+    regioesPais.add(regiao.slug);
+  }
+  let celulasPais = 0;
+  for (const [regiao, porSeg] of Object.entries(metaPais.stats || {})) {
+    if (!regioesPais.has(regiao)) erro(`${rotulo}: stats de região desconhecida ${regiao}.`);
+    for (const [seg, reg] of Object.entries(porSeg || {})) {
+      const onde = `${rotulo} ${regiao}/${seg}`;
+      if (!segmentosPais.has(seg)) erro(`${onde}: segmento desconhecido.`);
+      if (!Number.isInteger(reg?.e) || reg.e < metaPais.minimo) erro(`${onde}: e deve ser inteiro >= minimo (só células publicáveis).`);
+      for (const campo of ['anos', 'faixas', 'top']) {
+        if (!serieValida(reg?.[campo])) erro(`${onde}: ${campo} fora do schema (mapa ou lista de valores >= 0).`);
+      }
+      celulasPais += 1;
+    }
+  }
+  if (!celulasPais) erro(`${rotulo}: stats sem nenhuma célula publicável.`);
+  console.log(
+    `[check-data] ${codigo.toUpperCase()} ok: competência ${metaPais.competencia}, ${regioesPais.size} regiões, ${segmentosPais.size} segmentos, ${celulasPais} células${metaPais.sintetico ? ' (SINTÉTICO, só local)' : ''}.`,
+  );
+}

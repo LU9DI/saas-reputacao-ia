@@ -90,13 +90,14 @@ const somaUrls =
   indiceUrls.rankingsAberturas +
   indiceUrls.rankingsAtivosSegmentos +
   indiceUrls.rankingsAtivosUF +
-  (indiceUrls.eua ?? 0) + (indiceUrls.uk ?? indiceUrls.reinoUnido ?? 0);
+  (indiceUrls.eua ?? 0) + (indiceUrls.uk ?? indiceUrls.reinoUnido ?? 0) +
+  (indiceUrls.fr ?? 0) + (indiceUrls.ie ?? 0) + (indiceUrls.sg ?? 0);
 check(
   indiceUrls.total === somaUrls,
   `Índice snapshot urls.total must equal base + ufs + municípios + células + rankings (${indiceUrls.total} != ${somaUrls})`,
 );
 check(indiceUrls.total > 0, 'Índice snapshot urls.total must be positive');
-const indiceShards = [indiceUrls.total-(indiceUrls.eua??0)-(indiceUrls.uk??0), indiceUrls.eua??0, indiceUrls.uk??0].reduce((t,n)=>t+(n?Math.ceil(n/10000):0),0)||1;
+const indiceShards = [indiceUrls.total-(indiceUrls.eua??0)-(indiceUrls.uk??0)-(indiceUrls.fr??0)-(indiceUrls.ie??0)-(indiceUrls.sg??0), indiceUrls.eua??0, indiceUrls.uk??0, indiceUrls.fr??0, indiceUrls.ie??0, indiceUrls.sg??0].reduce((t,n)=>t+(n?Math.ceil(n/10000):0),0)||1;
 check(indiceShards >= 1, `Índice snapshot must declare at least one shard for ${indiceUrls.total} URLs`);
 
 check(robots.includes("disallow: ['/api/']"), 'robots metadata must disallow API endpoints only');

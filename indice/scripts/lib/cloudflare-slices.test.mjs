@@ -15,6 +15,15 @@ test('classifica HTML e gêmea Markdown na mesma geografia', () => {
   assert.equal(chaveDoArquivo('indice/md/uk/scotland/glasgow.md'), 'uk:scotland');
   assert.equal(chaveDoArquivo('indice/uk.html'), 'hub');
   assert.equal(chaveDoArquivo('indice/uk/methodology.html'), 'hub');
+  assert.equal(chaveDoArquivo('indice/fr/paris/restaurants.html'), 'fr:paris');
+  assert.equal(chaveDoArquivo('indice/md/fr/lyon/restaurants.md'), 'fr:lyon');
+  assert.equal(chaveDoArquivo('indice/fr.html'), 'hub');
+  assert.equal(chaveDoArquivo('indice/fr/methodologie.html'), 'hub');
+  assert.equal(chaveDoArquivo('indice/md/fr/methodologie.md'), 'hub');
+  assert.equal(chaveDoArquivo('indice/ie/dublin/restaurants.html'), 'ie:dublin');
+  assert.equal(chaveDoArquivo('indice/ie/methodology.html'), 'hub');
+  assert.equal(chaveDoArquivo('indice/sg/central/hotels.html'), 'sg:central');
+  assert.equal(chaveDoArquivo('indice/md/sg/methodology.md'), 'hub');
 });
 
 test('hub reúne raiz, rankings, llms, sitemaps e assets', () => {
@@ -61,13 +70,17 @@ test('rotas cobrem HTML e Markdown da geografia; hub é o curinga', () => {
     'filtraai.com/indice',
     'filtraai.com/indice/*',
   ]);
-  const rotas = rotasDaFatia({ nome: 'geo-1', chaves: ['br:sp', 'us:texas', 'uk:england:london'] });
+  const rotas = rotasDaFatia({ nome: 'geo-1', chaves: ['br:sp', 'us:texas', 'uk:england:london', 'fr:paris', 'ie:dublin', 'sg:central'] });
   assert.ok(rotas.includes('filtraai.com/indice/sp/*'));
   assert.ok(rotas.includes('filtraai.com/indice/md/sp/*'));
   assert.ok(rotas.includes('filtraai.com/indice/us/texas/*'));
   assert.ok(rotas.includes('filtraai.com/indice/md/us/texas/*'));
   assert.ok(rotas.includes('filtraai.com/indice/uk/england/london/*'));
   assert.ok(rotas.includes('filtraai.com/indice/md/uk/england/london/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/fr/paris/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/md/fr/paris/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/ie/dublin/*'));
+  assert.ok(rotas.includes('filtraai.com/indice/sg/central/*'));
 });
 
 test('subdivide grupo grande por localidade', () => {

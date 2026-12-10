@@ -1,13 +1,14 @@
 import { todosOsCaminhos } from './data';
 import { usCaminhos } from './us';
 import { ukCaminhos } from './uk';
+import { PAISES_GENERICOS, caminhosPais, configPais, type CodigoPaisGenerico } from './paises';
 
 /**
  * Parâmetros para o export estático (Cloudflare Static Assets).
  *
  * Sem INDICE_STATIC_EXPORT=1, retorna [] e o app segue como hoje no Render
  * (ISR sob demanda). Com a flag, enumera exatamente os caminhos publicáveis
- * do sitemap (Brasil + EUA), então nenhuma página abaixo do mínimo é gerada
+ * do sitemap (Brasil, EUA, Reino Unido e FR/IE/SG), então nenhuma página abaixo do mínimo é gerada
  * e nenhuma URL do sitemap fica de fora.
  */
 export const EXPORT_ESTATICO = process.env.INDICE_STATIC_EXPORT === '1';
@@ -30,6 +31,12 @@ let cacheUK: string[][] | null = null;
 function caminhosUK(): string[][] {
   cacheUK ??= ukCaminhos().map(partes);
   return cacheUK;
+}
+
+const cachePais = new Map<CodigoPaisGenerico, string[][]>();
+function caminhosDoPais(codigo: CodigoPaisGenerico): string[][] {
+  if (!cachePais.has(codigo)) cachePais.set(codigo, caminhosPais(codigo).map(partes));
+  return cachePais.get(codigo)!;
 }
 
 const ehGeoBR = (p: string[]) => p[0] !== 'rankings' && p[0] !== 'metodologia';
@@ -116,6 +123,22 @@ export function paramsCelulaUK() {
     .map(([, nation, authority, segment]) => ({ nation, authority, segment }));
 }
 
+/** Região dos países genéricos (FR/IE/SG); a metodologia não é região. */
+export function paramsRegiaoPais(codigo: CodigoPaisGenerico) {
+  if (!EXPORT_ESTATICO) return [];
+  const metodologia = configPais(codigo).metodologiaSlug;
+  return caminhosDoPais(codigo)
+    .filter((p) => p.length === 2 && p[1] !== metodologia)
+    .map(([, region]) => ({ region }));
+}
+
+export function paramsCelulaPais(codigo: CodigoPaisGenerico) {
+  if (!EXPORT_ESTATICO) return [];
+  return caminhosDoPais(codigo)
+    .filter((p) => p.length === 3)
+    .map(([, region, segment]) => ({ region, segment }));
+}
+
 /**
  * Gêmeas Markdown de todas as páginas publicáveis.
  * No export, o último segmento ganha sufixo .md: sem ele, o arquivo da gêmea
@@ -125,7 +148,7 @@ export function paramsCelulaUK() {
  */
 export function paramsMarkdown() {
   if (!EXPORT_ESTATICO) return [];
-  const todos = [...caminhosBR(), ...caminhosUS(), ...caminhosUK()];
+  const todos = [...caminhosBR(), ...caminhosUS()]; // UK/FR/IE/SG twins: Next stack overflows above ~150k params
   return todos.map((caminho) => ({
     caminho: caminho.length === 0 ? ['index.md'] : [...caminho.slice(0, -1), `${caminho.at(-1)}.md`],
   }));

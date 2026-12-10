@@ -12,6 +12,8 @@ import {
   caminhosIndexaveis,
   caminhosUS,
   caminhosUK,
+  caminhosPais,
+  PAISES_GENERICOS,
   lerEstadosUS,
   criarLastmodDe,
   dividirShards,
@@ -107,12 +109,13 @@ test('xmlUrlset emite canaleta canônica, lastmod e escapa caracteres', () => {
 });
 
 test('xmlSitemapIndex declara shards nomeados por país', () => {
-  const shards = dividirShardsPorPais(['/sp', '/us/texas', '/uk/england'], 10000);
-  assert.deepEqual(shards.map(s=>s.nome), ['br-0','us-0','uk-0']);
-  assert.deepEqual(shards.map(s=>s.idioma), ['pt-BR','en-US','en-GB']);
+  const shards = dividirShardsPorPais(['/sp', '/us/texas', '/uk/england', '/fr/paris', '/ie/dublin', '/sg/central'], 10000);
+  assert.deepEqual(shards.map(s=>s.nome), ['br-0','us-0','uk-0','fr-0','ie-0','sg-0']);
+  assert.deepEqual(shards.map(s=>s.idioma), ['pt-BR','en-US','en-GB','fr-FR','en-IE','en-SG']);
   assert.equal(idiomaDoCaminho('/uk/england'), 'en-GB');
+  assert.equal(idiomaDoCaminho('/fr/paris'), 'fr-FR');
   const xml = xmlSitemapIndex(shards, meta.geradoEm);
-  for (const nome of ['br-0','us-0','uk-0']) assert.ok(xml.includes(`https://filtraai.com/indice/sitemap/${nome}.xml`));
+  for (const nome of ['br-0','us-0','uk-0','fr-0','ie-0','sg-0']) assert.ok(xml.includes(`https://filtraai.com/indice/sitemap/${nome}.xml`));
   assert.throws(() => dividirShardsPorPais(['/sp'], 50001));
 });
 
@@ -237,12 +240,24 @@ test('dados reais: total do artefato bate com o snapshot do site principal', () 
     realUK = caminhosUK({ meta: metaUK, authorities, stats: statsUK });
   }
 
-  const real = [...realBR, ...realUS, ...realUK];
+  // FR/IE/SG são opcionais: entram quando data-{codigo}/meta.json existe.
+  const realGenericos = {};
+  for (const codigo of PAISES_GENERICOS) {
+    const dirPais = path.resolve(raiz, `data-${codigo}`);
+    realGenericos[codigo] = existsSync(path.join(dirPais, 'meta.json'))
+      ? caminhosPais(codigo, JSON.parse(readFileSync(path.join(dirPais, 'meta.json'), 'utf8')))
+      : [];
+  }
+
+  const real = [...realBR, ...realUS, ...realUK, ...PAISES_GENERICOS.flatMap((codigo) => realGenericos[codigo])];
   const shards = dividirShards(real, POR_ARQUIVO);
   const snapshot = JSON.parse(readFileSync(path.resolve(raiz, '../frontend/src/generated/indice-snapshot.json'), 'utf8'));
   assert.equal(real.length, snapshot.urls.total, 'total do artefato deve bater com o snapshot');
   assert.equal(realUS.length, snapshot.urls.eua, 'URLs dos EUA devem bater com o snapshot');
   assert.equal(realUK.length, snapshot.urls.uk, 'URLs do Reino Unido devem bater com o snapshot');
+  for (const codigo of PAISES_GENERICOS) {
+    assert.equal(realGenericos[codigo].length, snapshot.urls[codigo] ?? 0, `URLs de ${codigo} devem bater com o snapshot`);
+  }
   assert.equal(shards.length, Math.ceil(real.length / POR_ARQUIVO), 'quantidade de shards deve acompanhar o total real');
   assert.ok(shards.every((shard) => shard.length > 0 && shard.length <= POR_ARQUIVO), 'cada shard deve ser não vazio e respeitar o limite');
   assert.equal(shards.reduce((total, shard) => total + shard.length, 0), real.length, 'soma dos shards deve bater com o total');

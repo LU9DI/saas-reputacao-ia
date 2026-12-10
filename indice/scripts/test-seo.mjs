@@ -296,6 +296,41 @@ function caminhosEsperadosUK(uk) {
   return paths;
 }
 
+/** Países genéricos FR/IE/SG: meta.json único, só células publicáveis. */
+const PAISES_GENERICOS = [
+  { codigo: 'fr', locale: 'fr-FR', metodologia: 'methodologie' },
+  { codigo: 'ie', locale: 'en-IE', metodologia: 'methodology' },
+  { codigo: 'sg', locale: 'en-SG', metodologia: 'methodology' },
+];
+function carregarPais(codigo) {
+  const dir = resolve(ROOT, `data-${codigo}`);
+  if (!existsSync(resolve(dir, 'meta.json'))) return null;
+  return { meta: JSON.parse(readFileSync(resolve(dir, 'meta.json'), 'utf8')) };
+}
+function caminhosEsperadosPais(codigo, metodologia, dados) {
+  if (!dados) return [];
+  const { meta } = dados;
+  const minimo = meta.minimo ?? meta.minimoParaIndexar ?? 1;
+  const regioes = new Set((meta.regioes || []).map((r) => r.slug));
+  const segmentos = new Set((meta.segmentos || []).map((sg) => sg.slug));
+  const celulas = [];
+  const totalPorRegiao = new Map();
+  for (const [regiao, porSeg] of Object.entries(meta.stats || {})) {
+    if (!regioes.has(regiao)) continue;
+    for (const [seg, reg] of Object.entries(porSeg || {})) {
+      if (!segmentos.has(seg) || !Number.isInteger(reg?.e) || reg.e < minimo) continue;
+      celulas.push({ caminho: `/${codigo}/${regiao}/${seg}`, e: reg.e });
+      totalPorRegiao.set(regiao, (totalPorRegiao.get(regiao) || 0) + reg.e);
+    }
+  }
+  if (!celulas.length) return [];
+  const hubs = [...totalPorRegiao.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([slug]) => `/${codigo}/${slug}`);
+  celulas.sort((a, b) => b.e - a.e || a.caminho.localeCompare(b.caminho));
+  return [`/${codigo}`, `/${codigo}/${metodologia}`, ...hubs, ...celulas.map((c) => c.caminho)];
+}
+
 function caminhosEsperados({ meta, municipios, stats }) {
   const porChave = new Map(municipios.map((municipio) => [`${municipio.uf}/${municipio.slug}`, municipio]));
   const minimo = meta.minimoParaIndexar;
@@ -767,7 +802,17 @@ const UK_DADOS = carregarUK();
 const UK_DATA = UK_DADOS ? UK_DADOS.meta.geradoEm.slice(0, 10) : null;
 const ESPERADOS_BR = caminhosEsperados(DADOS);
 const ESPERADOS_UK = caminhosEsperadosUK(UK_DADOS);
-const ESPERADOS = [...ESPERADOS_BR, ...caminhosEsperadosUS(US_DADOS), ...ESPERADOS_UK];
+const PAISES_DADOS = PAISES_GENERICOS.map((pais) => ({
+  ...pais,
+  dados: carregarPais(pais.codigo),
+  esperados: caminhosEsperadosPais(pais.codigo, pais.metodologia, carregarPais(pais.codigo)),
+}));
+const ESPERADOS = [
+  ...ESPERADOS_BR,
+  ...caminhosEsperadosUS(US_DADOS),
+  ...ESPERADOS_UK,
+  ...PAISES_DADOS.flatMap((pais) => pais.esperados),
+];
 const SNAPSHOT_FRONTEND = JSON.parse(
   readFileSync(resolve(ROOT, '..', 'frontend', 'src', 'generated', 'indice-snapshot.json'), 'utf8'),
 );
@@ -1144,6 +1189,36 @@ try {
     }
   }
 
+  for (const pais of PAISES_DADOS) {
+    if (!pais.dados) continue;
+    const nome = pais.codigo.toUpperCase();
+    const regiao = pais.esperados.find((item) => item.split('/').length === 3 && item !== `/${pais.codigo}/${pais.metodologia}`);
+    const celula = pais.esperados.find((item) => item.split('/').length === 4);
+    for (const [rotulo, caminho] of [
+      [`${nome} home`, `/${pais.codigo}`],
+      [`${nome} metodologia`, `/${pais.codigo}/${pais.metodologia}`],
+      [`${nome} região`, regiao],
+      [`${nome} célula`, celula],
+    ]) {
+      if (!caminho) continue;
+      const page = await request(`${BASE_PATH}${caminho}`);
+      const pageMeta = parseHtml(page.final.body);
+      checkEqual(`${rotulo}: status`, page.final.status, 200);
+      check(`${rotulo}: canonical próprio`, pageMeta.canonical === canonicalPath(caminho), `${pageMeta.canonical} != ${canonicalPath(caminho)}`);
+      check(`${rotulo}: indexável`, !/noindex/i.test(pageMeta.robots || ''), pageMeta.robots);
+      check(`${rotulo}: idioma ${pais.locale}`, pageMeta.lang === pais.locale, String(pageMeta.lang));
+      check(`${rotulo}: sem hreflang cruzado`, !/hreflang/i.test(page.final.body));
+      check(`${rotulo}: JSON-LD válido`, pageMeta.jsonLdInvalid.length === 0, pageMeta.jsonLdInvalid.join('; '));
+      const datasets = todosOsBlocos(pageMeta).filter((block) => block['@type'] === 'Dataset');
+      check(`${rotulo}: exatamente um Dataset`, datasets.length === 1, String(datasets.length));
+      const dataset = datasets[0] || {};
+      check(`${rotulo}: Dataset usa a data real`, dataset.dateModified === pais.dados.meta.geradoEm, String(dataset.dateModified));
+      check(`${rotulo}: Dataset usa a competência`, dataset.temporalCoverage === pais.dados.meta.competencia, String(dataset.temporalCoverage));
+      check(`${rotulo}: Dataset usa a fonte`, dataset.isBasedOn === pais.dados.meta.fonte.url, String(dataset.isBasedOn));
+      check(`${rotulo}: Dataset usa o idioma`, dataset.inLanguage === pais.locale, String(dataset.inLanguage));
+    }
+  }
+
   const sitemapIndex = await request(`${BASE_PATH}/sitemap-index.xml`);
   const sitemapIndexXml = sitemapIndex.final.body;
   checkEqual('GET /indice/sitemap-index.xml status', sitemapIndex.final.status, 200);
@@ -1156,7 +1231,7 @@ try {
   const filhos = sitemapLocs(sitemapIndexXml);
   check(
     'índice central do site principal declara todos os shards',
-    filhos.length === [['br',SNAPSHOT_FRONTEND.urls.total-(SNAPSHOT_FRONTEND.urls.eua??0)-(SNAPSHOT_FRONTEND.urls.uk??0)],['us',SNAPSHOT_FRONTEND.urls.eua??0],['uk',SNAPSHOT_FRONTEND.urls.uk??0]].reduce((t,[,n])=>t+(n?Math.ceil(n/10000):0),0),
+    filhos.length === [['br',SNAPSHOT_FRONTEND.urls.total-(SNAPSHOT_FRONTEND.urls.eua??0)-(SNAPSHOT_FRONTEND.urls.uk??0)-(SNAPSHOT_FRONTEND.urls.fr??0)-(SNAPSHOT_FRONTEND.urls.ie??0)-(SNAPSHOT_FRONTEND.urls.sg??0)],['us',SNAPSHOT_FRONTEND.urls.eua??0],['uk',SNAPSHOT_FRONTEND.urls.uk??0],['fr',SNAPSHOT_FRONTEND.urls.fr??0],['ie',SNAPSHOT_FRONTEND.urls.ie??0],['sg',SNAPSHOT_FRONTEND.urls.sg??0]].reduce((t,[,n])=>t+(n?Math.ceil(n/10000):0),0),
     `filhos=${filhos.length} snapshot=${SNAPSHOT_FRONTEND.urls.total}`,
   );
   check('sitemap index tem filhos', filhos.length > 0, String(filhos.length));
@@ -1183,8 +1258,12 @@ try {
       const caminho = loc.replace(CANONICAL_BASE, '') || '/';
       const ehUS = caminho === '/us' || caminho.startsWith('/us/');
       const ehUK = caminho === '/uk' || caminho.startsWith('/uk/');
-      const entrada = ehUS || ehUK ? undefined : LAST_MOD[caminho];
-      const dataEsperada = ehUS ? US_DATA : ehUK ? UK_DATA : entrada ? entrada.split('|')[1] : dataGeracao;
+      const paisGenerico = PAISES_DADOS.find(
+        (pais) => pais.dados && (caminho === `/${pais.codigo}` || caminho.startsWith(`/${pais.codigo}/`)),
+      );
+      const dataPais = paisGenerico ? paisGenerico.dados.meta.geradoEm.slice(0, 10) : null;
+      const entrada = ehUS || ehUK || paisGenerico ? undefined : LAST_MOD[caminho];
+      const dataEsperada = ehUS ? US_DATA : ehUK ? UK_DATA : dataPais || (entrada ? entrada.split('|')[1] : dataGeracao);
       check(
         `${caminhoFilho} lastmod de ${caminho} segue lastmod.json (ou a data de geração)`,
         Boolean(lastmod) && lastmod.startsWith(dataEsperada),
@@ -1192,7 +1271,7 @@ try {
       );
       check(
         `${caminhoFilho} lastmod de ${caminho} não é futuro`,
-        Boolean(lastmod) && lastmod.slice(0, 10) <= (ehUS ? US_DATA : ehUK ? UK_DATA : dataGeracao),
+        Boolean(lastmod) && lastmod.slice(0, 10) <= (ehUS ? US_DATA : ehUK ? UK_DATA : dataPais || dataGeracao),
         lastmod,
       );
       if (caminho.startsWith('/rankings/')) {

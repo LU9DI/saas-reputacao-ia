@@ -421,7 +421,7 @@ test('gera e valida artefato de sitemap em destino existente e inexistente', () 
     let r = rodar('build-static-sitemaps.mjs', ['--out=' + existente]);
     assert.equal(r.status, 0, r.stderr);
     assert.ok(existsSync(path.join(existente, 'sitemap-index.xml')));
-    const shards = readdirSync(existente).filter((f) => /^sitemap-(br|us|uk)-\d+\.xml$/.test(f));
+    const shards = readdirSync(existente).filter((f) => /^sitemap-(br|us|uk|fr|ie|sg)-\d+\.xml$/.test(f));
     assert.ok(shards.length > 0);
     const check = rodar('build-static-sitemaps.mjs', ['--out=' + existente, '--check']);
     assert.equal(check.status, 0, check.stderr);
