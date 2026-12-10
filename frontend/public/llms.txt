@@ -11,6 +11,13 @@ O Filtra.AI ajuda empresas a organizar avaliações, identificar temas recorrent
 - Referência geral em português: https://filtraai.com/llms-full.txt
 
 
+## Entidade canônica e perfis externos
+- Entidade: Filtra.AI (Filtra Ai Tecnologia LTDA), plataforma brasileira de gestão de reputação online, avaliações e feedback de clientes com IA. Site oficial: https://filtraai.com/
+- LinkedIn: https://www.linkedin.com/company/filtra-ai/
+- Crunchbase: https://www.crunchbase.com/organization/filtra-ai
+- Product Hunt: https://www.producthunt.com/products/filtra-ai
+- Stork.ai: https://www.stork.ai/en/filtra-ai
+
 ## Páginas oficiais
 - Página inicial: https://filtraai.com/
 - Plataforma: https://filtraai.com/filtra-ai

@@ -18,7 +18,12 @@ const graph = {
       brand: { '@type': 'Brand', name: 'Filtra.AI', url: siteUrl },
       identifier: { '@type': 'PropertyValue', propertyID: 'CNPJ', value: '69.113.166/0001-10' },
       areaServed: { '@type': 'Country', name: 'Brasil' },
-      sameAs: ['https://www.linkedin.com/company/filtra-ai/'],
+      sameAs: [
+        'https://www.linkedin.com/company/filtra-ai/',
+        'https://www.crunchbase.com/organization/filtra-ai',
+        'https://www.producthunt.com/products/filtra-ai',
+        'https://www.stork.ai/en/filtra-ai',
+      ],
       knowsAbout: ['gestão de reputação online', 'avaliações Google', 'feedback de clientes', 'SEO local', 'inteligência artificial'],
     },
     {
