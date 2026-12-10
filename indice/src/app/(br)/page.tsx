@@ -100,6 +100,19 @@ export default function Page() {
         <div className="card"><strong>{coberturaGeral}</strong><small>dos ativos está em municípios com página</small></div>
       </div>
 
+      <h2>Índice por país</h2>
+      <p className="nota">
+        Cada país tem hub próprio, com fonte oficial, idioma e metodologia locais. Esta página é o hub do Brasil.
+      </p>
+      <ul className="grade">
+        <li><Link href="/" hrefLang="pt-BR" lang="pt-BR">Brasil<small>Receita Federal · português</small></Link></li>
+        <li><Link href="/us" hrefLang="en-US" lang="en-US">United States<small>U.S. Census Bureau · English</small></Link></li>
+        <li><Link href="/uk" hrefLang="en-GB" lang="en-GB">United Kingdom<small>ONS · English</small></Link></li>
+        <li><Link href="/fr" hrefLang="fr-FR" lang="fr-FR">France<small>INSEE SIRENE · français</small></Link></li>
+        <li><Link href="/ie" hrefLang="en-IE" lang="en-IE">Ireland<small>CRO · English</small></Link></li>
+        <li><Link href="/sg" hrefLang="en-SG" lang="en-SG">Singapore<small>ACRA · English</small></Link></li>
+      </ul>
+
       <h2>O que o Índice cobre</h2>
       <table>
         <caption>
