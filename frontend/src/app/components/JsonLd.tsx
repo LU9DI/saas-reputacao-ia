@@ -46,13 +46,13 @@ const graph = {
       featureList: ['Organização de avaliações e feedback', 'Análise de feedback com IA', 'Gestão de reputação online', 'Relatórios inteligentes', 'QR Code e links para avaliações'],
       // O teste de 7 dias é gratuito, mas o produto tem assinatura paga. Não declarar price=0:
       // isso faria o Google e outros consumidores de dados estruturados interpretarem o software como gratuito.
-      offers: {
-        '@type': 'Offer',
-        price: '69.90',
-        priceCurrency: 'BRL',
-        description: 'Plano Inicial mensal a partir de R$ 69,90; teste gratuito de 7 dias sem cartão.',
-        url: `${siteUrl}/planos`,
-      },
+      offers: [
+        { '@type': 'Offer', name: 'Plano Inicial', price: '69.90', priceCurrency: 'BRL', description: '100 feedbacks por ciclo; teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
+        { '@type': 'Offer', name: 'Plano Pro', price: '109.90', priceCurrency: 'BRL', description: '300 feedbacks por ciclo; teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
+        { '@type': 'Offer', name: 'Plano Ultra', price: '199.90', priceCurrency: 'BRL', description: '800 feedbacks por ciclo; teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
+        { '@type': 'Offer', name: 'Plano Corporativo', price: '499.90', priceCurrency: 'BRL', description: '2.500 feedbacks por ciclo; teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
+        { '@type': 'Offer', name: 'Plano REI', price: '999.90', priceCurrency: 'BRL', description: '8.000 feedbacks por ciclo; teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
+      ],
       provider: { '@id': `${siteUrl}/#organization` },
     },
   ],
