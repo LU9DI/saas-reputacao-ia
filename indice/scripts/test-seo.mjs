@@ -113,6 +113,12 @@ function parseHtml(html) {
   const tags = [...html.matchAll(/<link\b[^>]*>/gi)].map((match) => match[0]);
   const canonicalTag = tags.find((tag) => /\brel\s*=\s*["']canonical["']/i.test(tag));
   const canonical = canonicalTag?.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1] ?? null;
+  // Só <link rel="alternate" hreflang> declara edição traduzida equivalente.
+  // O atributo hrefLang em <a> de navegação apenas indica o idioma do destino
+  // (links entre hubs de país) e não é hreflang cruzado.
+  const hreflangAlternates = tags.filter(
+    (tag) => /\brel\s*=\s*["']alternate["']/i.test(tag) && /\bhreflang\s*=/i.test(tag),
+  );
 
   const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map((match) => match[0]);
   const robotsTag = metas.find((tag) => /\bname\s*=\s*["']robots["']/i.test(tag));
@@ -149,6 +155,7 @@ function parseHtml(html) {
   const jsonLd = parseJsonLd(html);
   return {
     canonical,
+    hreflangAlternates,
     robots,
     description,
     title: title ? decodeEntities(title).replace(/\s+/g, ' ').trim() : null,
@@ -1212,7 +1219,11 @@ try {
       check(`${rotulo}: canonical próprio`, pageMeta.canonical === canonicalPath(caminho), `${pageMeta.canonical} != ${canonicalPath(caminho)}`);
       check(`${rotulo}: indexável`, !/noindex/i.test(pageMeta.robots || ''), pageMeta.robots);
       check(`${rotulo}: idioma ${pais.locale}`, pageMeta.lang === pais.locale, String(pageMeta.lang));
-      check(`${rotulo}: sem hreflang cruzado`, !/hreflang/i.test(page.final.body));
+      check(
+        `${rotulo}: sem hreflang cruzado`,
+        pageMeta.hreflangAlternates.length === 0,
+        pageMeta.hreflangAlternates.join('; '),
+      );
       check(`${rotulo}: JSON-LD válido`, pageMeta.jsonLdInvalid.length === 0, pageMeta.jsonLdInvalid.join('; '));
       const datasets = todosOsBlocos(pageMeta).filter((block) => block['@type'] === 'Dataset');
       check(`${rotulo}: exatamente um Dataset`, datasets.length === 1, String(datasets.length));
