@@ -39,7 +39,10 @@ export const metadata: Metadata = {
     description: 'Colete feedback de clientes, analise temas com IA e acompanhe oportunidades de melhoria.',
     images: [ogImage],
   },
-  other: { googlebot: 'max-image-preview:large, max-snippet:-1' },
+  other: {
+    'msvalidate.01': '32AC391CB82ECBFF0046317078C02731',
+    googlebot: 'max-image-preview:large, max-snippet:-1',
+  },
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Filtra.AI' },
   formatDetection: { telephone: false },
   icons: {
