@@ -41,6 +41,8 @@ export const metadata: Metadata = {
   },
   other: {
     'msvalidate.01': '32AC391CB82ECBFF0046317078C02731',
+    'naver-site-verification': 'dbd70c0bb2f98688c0906259c7a8bb7e05582402',
+    'seznam-wmt': 'KaEFfmsytxAyYFLTmTyaQe07MlFYChH6',
     googlebot: 'max-image-preview:large, max-snippet:-1',
   },
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Filtra.AI' },
