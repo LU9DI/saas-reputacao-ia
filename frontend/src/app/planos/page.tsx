@@ -1,6 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PlanCards } from '../components/PlanCards';
+import { serializeJsonLd } from '../lib/safeJsonLd';
+
+const planRows = [
+  ['Inicial', 'R$ 69,90/mês', '100 feedbacks/ciclo'],
+  ['Pro', 'R$ 109,90/mês', '300 feedbacks/ciclo'],
+  ['Ultra', 'R$ 199,90/mês', '800 feedbacks/ciclo'],
+  ['Corporativo', 'R$ 499,90/mês', '2.500 feedbacks/ciclo'],
+  ['REI', 'R$ 999,90/mês', '8.000 feedbacks/ciclo'],
+];
+const faq = [
+  { question: 'Quanto custa a Filtra.AI?', answer: 'Os planos mensais começam em R$ 69,90 no Inicial e vão até R$ 999,90 no REI. Há teste gratuito de 7 dias e opções anuais com valores menores por mês.' },
+  { question: 'Qual plano da Filtra.AI escolher?', answer: 'Escolha pelo volume de feedback por ciclo e pela complexidade da operação: Inicial até 100, Pro até 300, Ultra até 800, Corporativo até 2.500 e REI até 8.000 feedbacks.' },
+  { question: 'A Filtra.AI tem teste grátis?', answer: 'Sim, o teste é de 7 dias. Confira na contratação as condições vigentes e os recursos incluídos.' },
+];
 
 export const metadata: Metadata = {
   title: { absolute: 'Planos e preços | Filtra.AI' },
@@ -54,12 +68,16 @@ export default function PlanosPage() {
           Escolha o plano certo para transformar avaliações em ação
         </h1>
         <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-zinc-300">
-          Compare opções para organizar feedback, analisar avaliações com inteligência artificial e acompanhar oportunidades de melhoria da reputação. Os recursos e limites de cada plano são apresentados abaixo.
+          Resposta direta: os planos mensais começam em R$ 69,90, com teste gratuito de 7 dias. Compare abaixo valores, limites de feedback e recursos para organizar feedback, analisar avaliações com inteligência artificial e acompanhar oportunidades de melhoria da reputação.
         </p>
       </section>
       <section aria-labelledby="pricing-heading" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <h2 id="pricing-heading" className="sr-only">Comparação de planos e preços</h2>
         <PlanCards />
+      </section>
+      <section className="mx-auto max-w-4xl px-6 pb-12">
+        <h2 className="text-2xl font-semibold text-white">Tabela de preços e limites</h2>
+        <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[32rem] border-collapse text-left text-sm"><caption className="pb-2 text-left text-xs text-zinc-500">Valores mensais publicados; opções anuais e recursos completos estão nos cartões acima.</caption><thead><tr className="border-b border-zinc-800 text-zinc-400"><th className="py-2 pr-3">Plano</th><th className="py-2 pr-3">Preço mensal</th><th className="py-2">Limite</th></tr></thead><tbody>{planRows.map(([plan, price, limit]) => <tr key={plan} className="border-b border-zinc-900"><th className="py-3 pr-3 font-medium text-white">{plan}</th><td className="py-3 pr-3 text-zinc-300">{price}</td><td className="py-3 text-zinc-300">{limit}</td></tr>)}</tbody></table></div>
       </section>
       <section className="mx-auto max-w-4xl px-6 pb-20">
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
@@ -68,9 +86,12 @@ export default function PlanosPage() {
             Considere o volume mensal de feedbacks, a quantidade de unidades e o nível de análise e acompanhamento que sua operação precisa. Planos superiores incluem recursos para equipes e operações com maior complexidade; confira os recursos listados em cada opção antes de contratar.
           </p>
           <p className="mt-4 text-sm leading-6 text-zinc-400">
-            Precisa conhecer a plataforma primeiro? <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/como-funciona">Veja como funciona</Link> ou volte para a <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/">página inicial</Link>.
+            Precisa conhecer a plataforma primeiro? <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/como-funciona">Veja como funciona</Link>, compare <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/comparativo-software-gestao-reputacao">alternativas de software de reputação</Link> ou volte para a <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/">página inicial</Link>.
           </p>
         </div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) }) }} />
+        <h2 className="mt-10 text-2xl font-semibold text-white">Perguntas frequentes sobre preços</h2>
+        <div className="mt-4 space-y-3">{faq.map((item) => <details key={item.question} className="rounded-xl border border-zinc-800 bg-zinc-950 p-4"><summary className="cursor-pointer font-medium text-white">{item.question}</summary><p className="mt-2 leading-7 text-zinc-300">{item.answer}</p></details>)}</div>
       </section>
     </main>
   );
