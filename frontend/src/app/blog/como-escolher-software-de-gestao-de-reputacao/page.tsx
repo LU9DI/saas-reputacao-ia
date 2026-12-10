@@ -55,7 +55,7 @@ export default function Page() {
         description={description}
         canonical={canonical}
         datePublished="2026-10-27"
-        dateModified="2026-10-27"
+        dateModified="2026-12-10"
       />
       <script
         type="application/ld+json"
@@ -223,7 +223,7 @@ export default function Page() {
           <Link href="/blog/quanto-custa-gestao-de-reputacao-online" className="text-indigo-300 underline">
             quanto custa gestão de reputação online
           </Link>
-          . Para comparar a operação com a sua realidade, comece pela{' '}
+          . Veja também o <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-300 underline">comparativo de alternativas</Link>. Para comparar a operação com a sua realidade, comece pela{' '}
           <Link href="/auditoria-gratuita" className="text-indigo-300 underline">auditoria gratuita</Link>.
         </p>
       </BlogArticle>

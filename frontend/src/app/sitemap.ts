@@ -34,8 +34,10 @@ const LAST_MODIFIED: Record<string, string> = {
   '/blog/seo-local-avaliacoes-local-pack': '2026-10-20',
   '/blog/como-responder-avaliacoes-negativas': '2026-10-19',
   '/blog/quanto-custa-gestao-de-reputacao-online': '2026-10-27',
-  '/blog/como-escolher-software-de-gestao-de-reputacao': '2026-10-27',
   '/blog/panorama-estabelecimentos-ativos-brasil-2026': '2026-12-09',
+  '/planos': '2026-12-10',
+  '/comparativo-software-gestao-reputacao': '2026-12-10',
+  '/blog/como-escolher-software-de-gestao-de-reputacao': '2026-12-10',
   '/blog/como-conseguir-avaliacoes-google': '2026-10-19',
   '/blog/agencia-vender-gestao-reputacao': '2026-10-19',
   '/blog/avaliacoes-google-restaurantes': '2026-10-27',
@@ -158,6 +160,7 @@ const canonicalPaths = [
   '/termos',
   '/privacidade',
   '/planos',
+  '/comparativo-software-gestao-reputacao',
 ];
 
 const localizedPaths = Object.values(SEO_FAMILIES).flatMap((family) =>
@@ -190,6 +193,8 @@ const highPriority = new Set([
   '/parceiros',
   '/pedir-estrela-vs-filtrar',
   '/como-funciona',
+  '/planos',
+  '/comparativo-software-gestao-reputacao',
   '/ia',
 ]);
 
