@@ -7,7 +7,7 @@
 import type { Express, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { getDb, findEmpresa } from '../lib/db.js';
-import { extrairToken, verifyAccessToken, isAdminUser } from '../lib/auth.js';
+import { extrairToken, verifyAccessToken, isAdminUser, isBillingOnlyPayload } from '../lib/auth.js';
 import { isTrialPlan, planLabel } from '../lib/plans.js';
 import { empresaTemAcesso } from '../services/billingService.js';
 import { getFeedbackLimit, planTemIA } from '../lib/quota.js';
@@ -108,6 +108,7 @@ async function resolveAuth(req: Request): Promise<ToolCtx | { error: string; cod
   }
   try {
     const payload = verifyAccessToken(token);
+    if (isBillingOnlyPayload(payload)) return { error: 'Sessão restrita à renovação. Faça login novamente após renovar.', code: -32001 };
     if (isAdminUser({ empresa_id: payload.empresa_id, role: payload.role })) {
       return {
         error: 'Conta admin não possui painel de empresa. Use um JWT de conta empresa.',

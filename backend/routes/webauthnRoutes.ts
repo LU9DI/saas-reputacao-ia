@@ -8,9 +8,17 @@ import {
   autenticarToken,
   setAuthCookie,
   signAccessToken,
+  signBillingToken,
   type AuthRequest,
 } from '../lib/auth.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { empresaTemAcesso } from '../services/billingService.js';
+import {
+  hasAdminPrivilege,
+  isAdminRecord,
+  mfaEnabled,
+} from '../lib/adminIdentity.js';
+import { ensureMfaColumns } from '../mfa.js';
 import {
   ensureWebAuthnSchema,
   registrationOptions,
@@ -140,18 +148,44 @@ export function mountWebAuthnRoutes(app: Express) {
           signature: String(signature),
         });
 
+        // Passkey não contorna MFA nem o fail-closed do admin: conta admin
+        // com MFA ativo (ou sem registro admin válido) só entra pelo
+        // /admin/login. Sem isso, empresa_id='admin' no JWT já é admin.
+        await ensureMfaColumns(db);
+        const fresh = await db.get('SELECT * FROM usuarios WHERE id = ?', [user.id]);
+        const account = fresh || user;
+        if (
+          hasAdminPrivilege(account) &&
+          (!isAdminRecord(account) || mfaEnabled(account))
+        ) {
+          return res.status(403).json({
+            error:
+              'Conta administrativa: faça login pelo painel admin (/admin/login), com MFA se ativo.',
+            code: 'ADMIN_LOGIN_REQUIRED',
+          });
+        }
+
         const tokenPayload = {
           id: user.id,
           nome_funcionario: user.nome_funcionario,
           empresa_id: user.empresa_id,
         };
-        const token = signAccessToken(tokenPayload);
-        setAuthCookie(res, token);
+        // Empresa expirada: mesmo token escopado do login por senha.
+        let billingOnly = false;
+        if (String(user.empresa_id) !== 'admin') {
+          const empresa = await db.get('SELECT status, expira_em FROM empresas WHERE id = ?', [
+            user.empresa_id,
+          ]);
+          billingOnly = !empresa || !empresaTemAcesso(empresa);
+        }
+        const token = billingOnly ? signBillingToken(tokenPayload) : signAccessToken(tokenPayload);
+        setAuthCookie(res, token, billingOnly ? 2 * 60 * 60 * 1000 : undefined);
         res.json({
           success: true,
           token,
           tokenPayload,
           auth: 'webauthn',
+          ...(billingOnly ? { billing_only: true, scope: 'billing' } : {}),
         });
       } catch (e: any) {
         res.status(401).json({ error: e.message || 'Biometria rejeitada.' });
