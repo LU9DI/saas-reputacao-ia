@@ -6,6 +6,7 @@ import { asyncHandler } from '../middleware/errorHandler.js';
 import { wechatConfigured, wechatStatus, createWechatOrder } from '../lib/wechat.js';
 import { resolvePlano } from '../stripeBilling.js';
 import { getDb } from '../lib/db.js';
+import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
 
 export function mountWechatRoutes(app: Express) {
   app.get('/api/wechat/status', (_req, res) => {
@@ -30,6 +31,7 @@ export function mountWechatRoutes(app: Express) {
       }
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      if (!assertCheckoutEmpresa(req, res, empresaId)) return;
       if (empresaId) {
         const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
         if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });

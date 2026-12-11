@@ -1,3 +1,4 @@
+import { resolveClientIp } from '../lib/paymentGuard.js';
 import type { Express, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { validateBody, type Schema } from '../middleware/validate.js';
@@ -17,12 +18,8 @@ const schemaLead: Schema = {
 };
 
 function clientIp(req: Request): string {
-  const xf = req.headers['x-forwarded-for'];
-  if (typeof xf === 'string' && xf.trim()) return xf.split(',')[0].trim();
-  if (Array.isArray(xf) && xf[0]) return String(xf[0]).split(',')[0].trim();
-  const real = req.headers['x-real-ip'];
-  if (typeof real === 'string' && real.trim()) return real.trim();
-  return String(req.ip || req.socket?.remoteAddress || '').trim();
+  // A3: req.ip (trust proxy=1), não o X-Forwarded-For cru forjável.
+  return resolveClientIp(req);
 }
 
 const leadLimiter = rateLimit({

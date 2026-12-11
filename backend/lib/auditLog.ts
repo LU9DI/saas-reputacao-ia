@@ -4,6 +4,7 @@
  */
 import type { Database } from 'sqlite';
 import type { Request } from 'express';
+import { resolveClientIp } from './paymentGuard.js';
 
 export type AuditAction =
   | 'auth.login'
@@ -50,10 +51,8 @@ export async function ensureAuditSchema(db: Database) {
 
 export function clientIp(req?: Request | null): string | null {
   if (!req) return null;
-  const xf = String(req.headers['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  return xf || req.socket?.remoteAddress || null;
+  // A3: req.ip (trust proxy=1), não o X-Forwarded-For cru forjável.
+  return resolveClientIp(req) || null;
 }
 
 export async function writeAudit(

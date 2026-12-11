@@ -7,6 +7,7 @@
  */
 import crypto from 'crypto';
 import type { Database } from 'sqlite';
+import { resolveClientIp } from './paymentGuard.js';
 
 const recentHits = new Map<string, number[]>();
 
@@ -39,11 +40,9 @@ export function clientIp(req: {
   ip?: string;
   socket?: { remoteAddress?: string };
 }): string {
-  const xf = String(req.headers?.['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  if (xf) return xf;
-  return req.ip || req.socket?.remoteAddress || '0.0.0.0';
+  // A3: req.ip (trust proxy=1) — nunca a 1ª entrada do X-Forwarded-For cru,
+  // que é controlada pelo cliente.
+  return resolveClientIp(req) || '0.0.0.0';
 }
 
 function prune(ts: number[], windowMs: number, now: number) {
