@@ -1,32 +1,58 @@
-/* Filtra.IA SW v2 — shell + cache seletivo de API + push */
-const SHELL = 'filtra-shell-v2';
-const API_CACHE = 'filtra-api-v1';
+/* Filtra.IA SW v3 — shell público apenas; API e rotas autenticadas network-only.
+ *
+ * v3 invalida os caches da v2 (filtra-shell-v2 e filtra-api-v1), que podiam
+ * conter respostas autenticadas de painel/assinatura/metrics sem TTL.
+ * Nenhuma resposta de API ou de rota privada é gravada em Cache Storage.
+ */
+const SHELL = 'filtra-shell-v3';
 const PRECACHE = ['/', '/login', '/manifest.webmanifest', '/icons/icon.svg'];
 
-/** GETs públicos/seguros para cache curto (network-first + fallback offline). */
-function isCacheableApi(url) {
-  if (!url.pathname.startsWith('/api/')) return false;
-  // nunca
-  const deny = [
-    '/api/auth/',
-    '/api/admin/',
-    '/api/webhook/',
-    '/api/push/',
-    '/api/webauthn/',
-    '/api/mfa',
-  ];
-  if (deny.some((d) => url.pathname.includes(d))) return false;
-  // allowlist
-  const allow = [
-    /^\/api\/health$/,
-    /^\/api\/metrics$/,
-    /^\/api\/planos-teste$/,
-    /^\/api\/push\/vapid-public-key$/,
-    /^\/api\/empresa\/[^/]+\/validar$/,
-    /^\/api\/empresa\/[^/]+\/painel$/,
-    /^\/api\/empresa\/[^/]+\/assinatura$/,
-  ];
-  return allow.some((re) => re.test(url.pathname));
+/** Prefixos de páginas autenticadas/privadas: nunca cachear. */
+const PRIVATE_PREFIXES = ['/painel', '/admin', '/dot', '/assinatura'];
+
+function isPrivatePath(pathname) {
+  return PRIVATE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+function isApiRequest(url) {
+  return (
+    url.pathname.startsWith('/api/') ||
+    url.port === '5000' ||
+    /:\/\/[^/]*api/i.test(url.origin)
+  );
+}
+
+/**
+ * Requisições que nunca podem ir para o cache: qualquer API, qualquer rota
+ * privada, qualquer requisição com Authorization e URLs com parâmetros
+ * sensíveis (ex.: renovação com empresa_id, tokens).
+ */
+function isNetworkOnly(req, url) {
+  if (isApiRequest(url)) return true;
+  if (isPrivatePath(url.pathname)) return true;
+  if (req.headers && req.headers.get('authorization')) return true;
+  if (
+    url.searchParams.has('empresa_id') ||
+    url.searchParams.has('token') ||
+    url.searchParams.has('poll_token')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function offlineJson() {
+  return new Response(JSON.stringify({ error: 'offline', offline: true }), {
+    status: 503,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+async function clearAllCaches() {
+  const keys = await caches.keys();
+  await Promise.all(keys.map((k) => caches.delete(k)));
 }
 
 self.addEventListener('install', (event) => {
@@ -37,13 +63,30 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k !== SHELL && k !== API_CACHE)
-          .map((k) => caches.delete(k))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k)))
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
+  );
+});
+
+/* Logout: a página pede a limpeza total; só o shell público é recriado. */
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'FILTRA_LOGOUT') return;
+  event.waitUntil(
+    clearAllCaches()
+      .then(() => caches.open(SHELL))
+      .then((c) => c.addAll(PRECACHE))
+      .catch(() => {
+        /* offline no logout: caches já foram apagados, shell recria depois */
+      })
+      .then(() => {
+        if (event.ports && event.ports[0]) {
+          event.ports[0].postMessage({ type: 'FILTRA_CACHES_CLEARED' });
+        }
+      })
   );
 });
 
@@ -52,52 +95,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  const isApi =
-    url.pathname.startsWith('/api/') ||
-    url.port === '5000' ||
-    /:\/\/[^/]*api/i.test(url.origin);
 
-  if (isApi) {
-    if (!isCacheableApi(url)) {
-      event.respondWith(
-        fetch(req).catch(
-          () =>
-            new Response(JSON.stringify({ error: 'offline', offline: true }), {
-              status: 503,
-              headers: { 'Content-Type': 'application/json' },
-            })
-        )
-      );
-      return;
-    }
-
-    // Network-first + grava cache (TTL lógico: sobrescreve a cada sucesso)
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(API_CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(async () => {
-          const cached = await caches.match(req);
-          if (cached) {
-            const headers = new Headers(cached.headers);
-            headers.set('X-Filtra-Cache', 'offline-fallback');
-            return new Response(cached.body, {
-              status: cached.status,
-              statusText: cached.statusText,
-              headers,
-            });
-          }
-          return new Response(
-            JSON.stringify({ error: 'offline', offline: true }),
-            { status: 503, headers: { 'Content-Type': 'application/json' } }
-          );
-        })
-    );
+  if (isNetworkOnly(req, url)) {
+    event.respondWith(fetch(req).catch(() => offlineJson()));
     return;
   }
 
@@ -105,8 +105,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(SHELL).then((c) => c.put(req, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(SHELL).then((c) => c.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req).then((r) => r || caches.match('/')))

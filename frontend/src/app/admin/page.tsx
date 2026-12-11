@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { getEnv } from '../utils/env';
+import { clearServiceWorkerCaches } from '../utils/clearSwCaches';
 
 interface Empresa {
   id: string;
@@ -281,6 +282,7 @@ export default function AdminDashboard() {
     } catch {
       /* */
     }
+    await clearServiceWorkerCaches();
     router.replace('/admin/login');
   };
 
