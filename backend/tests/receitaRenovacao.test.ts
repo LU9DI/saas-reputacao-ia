@@ -3,9 +3,11 @@
  * 1) Cliente expirado renova: login com credencial válida emite token
  *    escopado scope='billing' (só checkout da própria empresa, nunca
  *    painel/produto, outra empresa continua 403).
- * 2) Recorrente MP (preapproval): ativa só com registro do servidor
- *    conferido (empresa/plano/valor); metadata não confiável não ativa;
- *    replay não reativa.
+ * 2) Recorrente MP (preapproval): authorized só registra (sem ativar
+ *    antes da 1ª cobrança); ciclo só renova com cobrança approved, claim
+ *    por preapproval:<id>:payment:<paymentId> (mês 2 estende, replay do
+ *    mesmo payment não); registro do servidor conferido, metadata não
+ *    confiável não ativa.
  * Fixtures sintéticas, DB fake em memória, sem rede.
  */
 import { describe, it, before, after } from 'node:test';
@@ -198,43 +200,105 @@ describe('Alto 1 — expirado renova com token escopado billing', () => {
   });
 });
 
-describe('Alto 3 — preapproval MP ativa só com registro conferido', () => {
-  it('registro confere (sem metadata): ativa uma vez; replay é duplicate', async () => {
-    const { activateMpPreapproval } = await import('../lib/paymentActivation.js');
+describe('Alto 3 — preapproval MP: authorized registra, ciclo approved ativa', () => {
+  it('authorized sem cobrança: só registra, não ativa nem estende', async () => {
+    const { registerMpPreapprovalAuthorized } = await import('../lib/paymentActivation.js');
     const { db, pix, empresas, count } = fakeDb();
     pix.set('pre-1', { empresa_id: 'emp-1', plano_key: 'pro', amount: 109.9 });
+    const expiraAntes = empresas.get('emp-1')!.expira_em;
 
-    const first = await activateMpPreapproval(db, {
+    const r = await registerMpPreapprovalAuthorized(db, {
       empresaId: null,
       planoKey: null,
       preapprovalId: 'pre-1',
       amount: 109.9,
       currency: 'BRL',
+      status: 'authorized',
     });
-    assert.equal(first.duplicate, false);
-    assert.equal(first.plan, 'pro');
-    assert.equal(empresas.get('emp-1')!.status, 'ativo');
-    assert.equal(count(), 1);
-
-    const replay = await activateMpPreapproval(db, {
-      empresaId: 'emp-1',
-      planoKey: 'pro',
-      preapprovalId: 'pre-1',
-      amount: 109.9,
-      currency: 'BRL',
-    });
-    assert.equal(replay.duplicate, true);
-    assert.equal(count(), 1);
+    assert.equal(r.registered, true);
+    assert.equal(empresas.get('emp-1')!.status, 'bloqueado');
+    assert.equal(empresas.get('emp-1')!.expira_em, expiraAntes);
+    assert.equal(count(), 0);
   });
 
-  it('sem registro: metadata alegando empresa/plano não ativa', async () => {
-    const { activateMpPreapproval } = await import('../lib/paymentActivation.js');
+  it('mês 1 approved ativa, replay duplicate sem estender, mês 2 estende de novo', async () => {
+    const { activateMpPreapprovalCycle } = await import('../lib/paymentActivation.js');
+    const { db, pix, empresas, count } = fakeDb();
+    pix.set('pre-1', { empresa_id: 'emp-1', plano_key: 'pro', amount: 109.9 });
+    const ciclo = (paymentId: string, paymentStatus = 'approved') =>
+      activateMpPreapprovalCycle(db, {
+        preapprovalId: 'pre-1',
+        paymentId,
+        paymentStatus,
+        amount: 109.9,
+        currency: 'BRL',
+      });
+
+    const mes1 = await ciclo('111');
+    assert.equal(mes1.duplicate, false);
+    assert.equal(mes1.plan, 'pro');
+    assert.equal(empresas.get('emp-1')!.status, 'ativo');
+    assert.equal(count(), 1);
+    const expiraMes1 = empresas.get('emp-1')!.expira_em;
+
+    const replay = await ciclo('111');
+    assert.equal(replay.duplicate, true);
+    assert.equal(count(), 1);
+    assert.equal(empresas.get('emp-1')!.expira_em, expiraMes1);
+
+    const mes2 = await ciclo('222');
+    assert.equal(mes2.duplicate, false);
+    assert.equal(count(), 2);
+    const ganhoDias =
+      (new Date(empresas.get('emp-1')!.expira_em).getTime() - new Date(expiraMes1).getTime()) /
+      (24 * 60 * 60 * 1000);
+    assert.equal(Math.round(ganhoDias), 30);
+
+    const replayMes2 = await ciclo('222');
+    assert.equal(replayMes2.duplicate, true);
+    assert.equal(count(), 2);
+  });
+
+  it('cobrança não approved não ativa nem consome o claim do payment', async () => {
+    const { activateMpPreapprovalCycle } = await import('../lib/paymentActivation.js');
+    const { db, pix, empresas, count } = fakeDb();
+    pix.set('pre-1', { empresa_id: 'emp-1', plano_key: 'pro', amount: 109.9 });
+    const base = { preapprovalId: 'pre-1', paymentId: '333', amount: 109.9, currency: 'BRL' };
+
+    const pendente = await activateMpPreapprovalCycle(db, { ...base, paymentStatus: 'pending' });
+    assert.equal(pendente.skipped, true);
+    assert.equal(count(), 0);
+    assert.equal(empresas.get('emp-1')!.status, 'bloqueado');
+
+    const aprovado = await activateMpPreapprovalCycle(db, { ...base, paymentStatus: 'approved' });
+    assert.equal(aprovado.duplicate, false);
+    assert.equal(count(), 1);
+    assert.equal(empresas.get('emp-1')!.status, 'ativo');
+  });
+
+  it('sem registro: metadata alegando empresa/plano não registra nem ativa', async () => {
+    const { registerMpPreapprovalAuthorized, activateMpPreapprovalCycle } = await import(
+      '../lib/paymentActivation.js'
+    );
     const { db, empresas, count } = fakeDb();
     await assert.rejects(
-      activateMpPreapproval(db, {
+      registerMpPreapprovalAuthorized(db, {
         empresaId: 'emp-1',
         planoKey: 'rei',
         preapprovalId: 'pre-sem-registro',
+        amount: 999.9,
+        currency: 'BRL',
+        status: 'authorized',
+      }),
+      /sem registro/
+    );
+    await assert.rejects(
+      activateMpPreapprovalCycle(db, {
+        empresaId: 'emp-1',
+        planoKey: 'rei',
+        preapprovalId: 'pre-sem-registro',
+        paymentId: '444',
+        paymentStatus: 'approved',
         amount: 999.9,
         currency: 'BRL',
       }),
@@ -245,52 +309,37 @@ describe('Alto 3 — preapproval MP ativa só com registro conferido', () => {
   });
 
   it('empresa/plano/valor divergentes do registro rejeitam sem ativar', async () => {
-    const { activateMpPreapproval } = await import('../lib/paymentActivation.js');
+    const { activateMpPreapprovalCycle } = await import('../lib/paymentActivation.js');
     const { db, pix, count } = fakeDb();
     pix.set('pre-2', { empresa_id: 'emp-1', plano_key: 'pro', amount: 109.9 });
+    const base = { preapprovalId: 'pre-2', paymentId: '555', paymentStatus: 'approved', currency: 'BRL' };
 
     await assert.rejects(
-      activateMpPreapproval(db, {
-        empresaId: 'emp-2',
-        planoKey: 'pro',
-        preapprovalId: 'pre-2',
-        amount: 109.9,
-        currency: 'BRL',
-      }),
+      activateMpPreapprovalCycle(db, { ...base, empresaId: 'emp-2', planoKey: 'pro', amount: 109.9 }),
       /Empresa do preapproval difere/
     );
     await assert.rejects(
-      activateMpPreapproval(db, {
-        empresaId: 'emp-1',
-        planoKey: 'rei',
-        preapprovalId: 'pre-2',
-        amount: 109.9,
-        currency: 'BRL',
-      }),
+      activateMpPreapprovalCycle(db, { ...base, empresaId: 'emp-1', planoKey: 'rei', amount: 109.9 }),
       /Plano do preapproval difere/
     );
     await assert.rejects(
-      activateMpPreapproval(db, {
-        empresaId: 'emp-1',
-        planoKey: 'pro',
-        preapprovalId: 'pre-2',
-        amount: 69.9,
-        currency: 'BRL',
-      }),
+      activateMpPreapprovalCycle(db, { ...base, empresaId: 'emp-1', planoKey: 'pro', amount: 69.9 }),
       /Valor pago difere/
     );
     assert.equal(count(), 0);
   });
 
   it('registro sem empresa (checkout público) não ativa ninguém', async () => {
-    const { activateMpPreapproval } = await import('../lib/paymentActivation.js');
+    const { activateMpPreapprovalCycle } = await import('../lib/paymentActivation.js');
     const { db, pix, count } = fakeDb();
     pix.set('pre-3', { empresa_id: null, plano_key: 'pro', amount: 109.9 });
     await assert.rejects(
-      activateMpPreapproval(db, {
+      activateMpPreapprovalCycle(db, {
         empresaId: 'emp-1',
         planoKey: 'pro',
         preapprovalId: 'pre-3',
+        paymentId: '666',
+        paymentStatus: 'approved',
         amount: 109.9,
         currency: 'BRL',
       }),

@@ -8,6 +8,7 @@ import rateLimit from 'express-rate-limit';
 import { ensureMfaColumns, issueMfaChallenge } from './mfa.js';
 import { signAccessToken, verifyAccessToken, isBillingOnlyPayload } from './lib/auth.js';
 import { verifyPasswordTimingSafe } from './lib/passwordVerify.js';
+import { isAdminRecord } from './lib/adminIdentity.js';
 
 const adminLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -15,12 +16,10 @@ const adminLoginLimiter = rateLimit({
   message: { error: 'Muitas tentativas de login. Tente novamente mais tarde.' },
 });
 
+// Fail-closed: admin é o registro semeado (empresa_id='admin') com e-mail
+// igual ao ADMIN_EMAIL configurado. Sem ADMIN_EMAIL, sem fallback público.
 function isAdminUser(usuario: any): boolean {
-  const adminMail = (process.env.ADMIN_EMAIL || 'admin@seusaas.com').trim().toLowerCase();
-  return (
-    usuario.empresa_id === 'admin' ||
-    String(usuario.email || '').toLowerCase() === adminMail
-  );
+  return isAdminRecord(usuario);
 }
 
 export function mountAdminLoginRoute(

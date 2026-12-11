@@ -14,6 +14,7 @@ import {
   createPixAvulso,
   createPixAgendado,
   createPixRecorrente,
+  getAuthorizedPayment,
   getPayment,
   getPreapproval,
   parseExternalRef,
@@ -23,7 +24,13 @@ import {
 import { resolvePlano } from '../stripeBilling.js';
 import { blockEmpresa } from '../services/billingService.js';
 import { mpWebhookSignatureRequired, paymentWasActivated } from '../lib/paymentGuard.js';
-import { activateMpPayment, activateMpPreapproval, recordedMpPreapproval } from '../lib/paymentActivation.js';
+import {
+  activateMpPayment,
+  activateMpPreapprovalCycle,
+  mpPreapprovalWasActivated,
+  recordedMpPreapproval,
+  registerMpPreapprovalAuthorized,
+} from '../lib/paymentActivation.js';
 import { enqueueRetry } from '../lib/retryQueue.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
 import { logWebhookEvent } from '../lib/opsLog.js';
@@ -524,9 +531,58 @@ export function mountPixRoutes(app: Express) {
       const qid = String(req.query.id || dataId || '').trim();
 
       try {
+        // Cobrança de ciclo MP: subscription_authorized_payment
+        // (assinado acima). O data.id é o authorized payment; busca o
+        // remoto e só renova com a cobrança approved, claim por ciclo
+        // preapproval:<id>:payment:<paymentId> (replay = duplicate).
+        if (
+          topic.includes('authorized_payment') ||
+          type.includes('authorized_payment')
+        ) {
+          const authorizedPaymentId = qid || dataId;
+          if (!authorizedPaymentId) return res.json({ ok: true, action: 'no_id' });
+
+          const remote = await getAuthorizedPayment(authorizedPaymentId);
+          const preapprovalId = String(remote.preapproval_id || '').trim();
+          const paymentId = remote.payment?.id ? String(remote.payment.id) : '';
+          const paymentStatus = String(remote.payment?.status || '');
+          if (!preapprovalId || !paymentId) {
+            // Cobrança ainda sem payment (ex.: scheduled): nada a ativar.
+            await logWebhookEvent(db, {
+              source: 'mercadopago',
+              event_type: type || topic,
+              status: 'ok',
+              detail: `authorized_payment sem cobrança status=${remote.status || ''}`,
+            });
+            return res.json({ ok: true, action: 'status', status: remote.status || null });
+          }
+          const result = await activateMpPreapprovalCycle(db, {
+            preapprovalId,
+            paymentId,
+            paymentStatus,
+            amount: remote.transaction_amount ?? remote.payment?.transaction_amount,
+            currency: remote.currency_id || 'BRL',
+          });
+          await logWebhookEvent(db, {
+            source: 'mercadopago',
+            event_type: type || topic,
+            status: 'ok',
+            detail: result.duplicate
+              ? `duplicate preapproval=${preapprovalId} payment=${paymentId}`
+              : result.skipped
+                ? `ciclo não aprovado preapproval=${preapprovalId} payment=${paymentId} status=${paymentStatus}`
+                : `activate ciclo preapproval=${preapprovalId} payment=${paymentId} ${result.plan}`,
+          });
+          return res.json({
+            ok: true,
+            action: result.duplicate ? 'duplicate' : result.skipped ? 'status' : 'activate',
+            ...result,
+          });
+        }
+
         // Recorrente MP: subscription_preapproval (assinado acima).
-        // Ativa só com registro do servidor conferido em
-        // activateMpPreapproval; metadata não confiável não ativa.
+        // Authorized só registra (autorizar não é pagar); ativação só
+        // na cobrança de ciclo approved. Metadata não confiável não ativa.
         if (
           topic.includes('preapproval') ||
           topic.includes('subscription') ||
@@ -550,26 +606,21 @@ export function mountPixRoutes(app: Express) {
           ]);
 
           if (status === 'authorized' || status === 'active') {
-            const result = await activateMpPreapproval(db, {
+            const result = await registerMpPreapprovalAuthorized(db, {
               empresaId: claimedEmpresaId ? String(claimedEmpresaId) : null,
               planoKey: claimedPlanoKey,
               preapprovalId,
               amount: remote.auto_recurring?.transaction_amount,
               currency: remote.auto_recurring?.currency_id || 'BRL',
+              status,
             });
             await logWebhookEvent(db, {
               source: 'mercadopago',
               event_type: type || topic,
               status: 'ok',
-              detail: result.duplicate
-                ? `duplicate preapproval=${preapprovalId}`
-                : `activate preapproval ${result.plan}`,
+              detail: `registered preapproval=${preapprovalId} status=${status} (sem ativação até a 1ª cobrança approved)`,
             });
-            return res.json({
-              ok: true,
-              action: result.duplicate ? 'duplicate' : 'activate',
-              ...result,
-            });
+            return res.json({ ok: true, action: 'registered', ...result });
           }
 
           if (status === 'cancelled' || status === 'paused') {
@@ -581,9 +632,7 @@ export function mountPixRoutes(app: Express) {
             if (
               empresaId &&
               matchesClaim &&
-              (await paymentWasActivated(db, 'mercadopago', `preapproval:${preapprovalId}`, [
-                `mp_preapproval:${preapprovalId}`,
-              ]))
+              (await mpPreapprovalWasActivated(db, preapprovalId))
             ) {
               await blockEmpresa(db, empresaId, { notify: true, tipo: 'cancelamento' });
               await logWebhookEvent(db, {

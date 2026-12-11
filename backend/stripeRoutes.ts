@@ -6,6 +6,7 @@ import { stripeConfigured, criarCheckoutSession, criarPortalSession, constructSt
 import { validateBody, schemaCheckout } from './middleware/validate.js';
 import { activatePlan, markCancelAtPeriodEnd, blockEmpresa, empresaTemAcesso, enforcarExpiracoes } from './services/billingService.js';
 import { logWebhookEvent } from './lib/opsLog.js';
+import { claimPaymentActivation, completePaymentClaim, releasePaymentClaim } from './lib/paymentGuard.js';
 import { autenticarToken, extrairToken, isAdminUser, verifyAccessToken, type AuthRequest } from './lib/auth.js';
 async function ensureStripeColumns(db:Database){try{const cols=(await db.all(`PRAGMA table_info(empresas)`)).map((c:any)=>c.name);if(!cols.includes('stripe_customer_id'))await db.exec(`ALTER TABLE empresas ADD COLUMN stripe_customer_id TEXT`);if(!cols.includes('stripe_subscription_id'))await db.exec(`ALTER TABLE empresas ADD COLUMN stripe_subscription_id TEXT`);if(!cols.includes('cancel_at_period_end'))await db.exec(`ALTER TABLE empresas ADD COLUMN cancel_at_period_end INTEGER DEFAULT 0`);}catch{for(const ddl of [`ALTER TABLE empresas ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`,`ALTER TABLE empresas ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT`,`ALTER TABLE empresas ADD COLUMN IF NOT EXISTS cancel_at_period_end INTEGER DEFAULT 0`]){try{await db.exec(ddl);}catch{}}}}
 function fromUnix(sec:unknown):string|null{const n=Number(sec);return Number.isFinite(n)&&n>0?new Date(n*1000).toISOString():null;}
@@ -14,9 +15,64 @@ async function resolveEmpresaId(db:Database,empresaId:string|null,customerId:str
 function formatarDataBR(iso:string|null|undefined):string|null{if(!iso)return null;const d=new Date(iso);return Number.isNaN(d.getTime())?null:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});}
 export function mensagemAcesso(empresa:any):string|null{if(!empresa)return null;const ate=formatarDataBR(empresa.expira_em);if(Number(empresa.cancel_at_period_end)===1&&ate)return`Assinatura cancelada. Você tem direito de usar o sistema até ${ate}, último dia do período já pago. Após essa data o acesso será encerrado automaticamente.`;if(empresa.status==='trial'&&ate)return`Período de testes ativo até ${ate}.`;if(empresa.status==='ativo'&&ate)return`Licença ativa. Próxima renovação / validade até ${ate}.`;if(empresa.status==='bloqueado')return'Acesso encerrado. Renove a assinatura para continuar.';return null;}
 export{empresaTemAcesso,enforcarExpiracoes};
+
+/** Plano Stripe resolvível a partir dos metadados, ou null. Sem fallback
+ * silencioso para 'pro': sem plano, loga e não ativa. */
+export function resolveStripePlanDb(...candidates: Array<string | null | undefined>): string | null {
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const resolved = resolvePlano(String(candidate));
+    if (resolved) return resolved.planDb;
+  }
+  return null;
+}
+
+/** Ativação Stripe idempotente por event.id (claim com lease, como
+ * PayPal/MP): replay do mesmo evento não reativa nem renotifica. */
+export async function activateStripeEventOnce(
+  db: Database,
+  opts: {
+    eventId: string | null;
+    empresaId: string;
+    planDb: string;
+    customerId: string | null;
+    subscriptionId: string | null;
+    periodEnd: string | null;
+  }
+): Promise<'activate' | 'duplicate' | 'no_empresa'> {
+  const empresa = await db.get('SELECT id FROM empresas WHERE id = ?', [opts.empresaId]);
+  if (!empresa) return 'no_empresa';
+  if (!opts.eventId) {
+    await activatePlan(db, opts.empresaId, opts.planDb, opts.customerId, opts.subscriptionId, opts.periodEnd);
+    return 'activate';
+  }
+  const paymentKey = `event:${opts.eventId}`;
+  const claim = await claimPaymentActivation(db, {
+    gateway: 'stripe',
+    paymentKey,
+    empresaId: opts.empresaId,
+    planoKey: opts.planDb,
+    amountCents: 0,
+    currency: 'BRL',
+    intendedExpiraEm: opts.periodEnd,
+  });
+  if (claim.state === 'duplicate') return 'duplicate';
+  if (claim.state === 'in_progress') {
+    throw new Error('Ativação Stripe deste evento já está em andamento; retry necessário.');
+  }
+  try {
+    await activatePlan(db, opts.empresaId, opts.planDb, opts.customerId, opts.subscriptionId, opts.periodEnd);
+  } catch (e) {
+    await releasePaymentClaim(db, 'stripe', paymentKey);
+    throw e;
+  }
+  await completePaymentClaim(db, 'stripe', paymentKey);
+  return 'activate';
+}
+
 export function mountStripeRoutes(app:Express,getDb:()=>Database){
-app.post('/api/webhook/stripe',express.raw({type:'application/json'}),async(req:Request,res:Response)=>{const db=getDb();let eventType='unknown';try{const sig=req.headers['stripe-signature'] as string|undefined;const raw=req.body as Buffer;const event=constructStripeEvent(raw,sig);await ensureStripeColumns(db);await enforcarExpiracoes(db);const type=String(event.type||'');eventType=type;const obj=event.data?.object||{};const done=async(action:string,status:'ok'|'ignored'='ok')=>{await logWebhookEvent(db,{source:'stripe',event_type:type,status,detail:action,payload_summary:JSON.stringify({id:event.id||null,object:obj?.object||null,customer:obj?.customer||null,status:obj?.status||null}).slice(0,400)});return res.json({ok:true,action});};if(type==='customer.subscription.updated'){let{empresaId,planDb,customerId,subscriptionId}=extractFromStripeObject(obj);empresaId=await resolveEmpresaId(db,empresaId,customerId);const periodEnd=periodEndFromStripe(obj);const stripeStatus=String(obj.status||'');if(obj.cancel_at_period_end===true&&empresaId){await markCancelAtPeriodEnd(db,empresaId,periodEnd);return done('cancel_at_period_end');}if(stripeStatus==='canceled'&&empresaId){if(periodEnd&&new Date(periodEnd).getTime()>Date.now()){await markCancelAtPeriodEnd(db,empresaId,periodEnd);return done('grace_until_period_end');}await blockEmpresa(db,empresaId);return done('block');}if(stripeStatus==='active'&&empresaId){const resolved=resolvePlano(planDb||obj.metadata?.plan_db||'pro');await activatePlan(db,empresaId,resolved?.planDb||planDb||'pro',customerId,subscriptionId,periodEnd);return done('activate');}}
-if(type==='checkout.session.completed'||type==='customer.subscription.created'||type==='invoice.paid'){let{empresaId,planDb,customerId,subscriptionId}=extractFromStripeObject(obj);empresaId=await resolveEmpresaId(db,empresaId,customerId);const periodEnd=periodEndFromStripe(obj);if(type==='checkout.session.completed'&&obj.payment_status&&obj.payment_status!=='paid'&&obj.payment_status!=='no_payment_required')return done('pending','ignored');if(empresaId&&(planDb||type==='invoice.paid')){const resolved=resolvePlano(planDb||'pro');await activatePlan(db,empresaId,resolved?.planDb||planDb||'pro',customerId,subscriptionId,periodEnd);return done('activate');}}
+app.post('/api/webhook/stripe',express.raw({type:'application/json'}),async(req:Request,res:Response)=>{const db=getDb();let eventType='unknown';try{const sig=req.headers['stripe-signature'] as string|undefined;const raw=req.body as Buffer;const event=constructStripeEvent(raw,sig);await ensureStripeColumns(db);await enforcarExpiracoes(db);const type=String(event.type||'');eventType=type;const obj=event.data?.object||{};const done=async(action:string,status:'ok'|'ignored'='ok')=>{await logWebhookEvent(db,{source:'stripe',event_type:type,status,detail:action,payload_summary:JSON.stringify({id:event.id||null,object:obj?.object||null,customer:obj?.customer||null,status:obj?.status||null}).slice(0,400)});return res.json({ok:true,action});};if(type==='customer.subscription.updated'){let{empresaId,planDb,customerId,subscriptionId}=extractFromStripeObject(obj);empresaId=await resolveEmpresaId(db,empresaId,customerId);const periodEnd=periodEndFromStripe(obj);const stripeStatus=String(obj.status||'');if(obj.cancel_at_period_end===true&&empresaId){await markCancelAtPeriodEnd(db,empresaId,periodEnd);return done('cancel_at_period_end');}if(stripeStatus==='canceled'&&empresaId){if(periodEnd&&new Date(periodEnd).getTime()>Date.now()){await markCancelAtPeriodEnd(db,empresaId,periodEnd);return done('grace_until_period_end');}await blockEmpresa(db,empresaId);return done('block');}if(stripeStatus==='active'&&empresaId){const planDbResolved=resolveStripePlanDb(planDb,obj.metadata?.plan_db,obj.metadata?.plano);if(!planDbResolved){console.warn('[stripe webhook] plano não resolvível; não ativando',{event_id:event.id||null,empresa_id:empresaId});return done('no_plan','ignored');}const action=await activateStripeEventOnce(db,{eventId:event.id?String(event.id):null,empresaId,planDb:planDbResolved,customerId,subscriptionId,periodEnd});return done(action,action==='activate'?'ok':'ignored');}}
+if(type==='checkout.session.completed'||type==='customer.subscription.created'||type==='invoice.paid'){let{empresaId,planDb,customerId,subscriptionId}=extractFromStripeObject(obj);empresaId=await resolveEmpresaId(db,empresaId,customerId);const periodEnd=periodEndFromStripe(obj);if(type==='checkout.session.completed'&&obj.payment_status&&obj.payment_status!=='paid'&&obj.payment_status!=='no_payment_required')return done('pending','ignored');if(empresaId){const planDbResolved=resolveStripePlanDb(planDb,obj.metadata?.plan_db,obj.metadata?.plano);if(!planDbResolved){console.warn('[stripe webhook] plano não resolvível; não ativando',{event_id:event.id||null,empresa_id:empresaId,type});return done('no_plan','ignored');}const action=await activateStripeEventOnce(db,{eventId:event.id?String(event.id):null,empresaId,planDb:planDbResolved,customerId,subscriptionId,periodEnd});return done(action,action==='activate'?'ok':'ignored');}}
 if(type==='customer.subscription.deleted'){let{empresaId,customerId}=extractFromStripeObject(obj);empresaId=await resolveEmpresaId(db,empresaId,customerId);const periodEnd=periodEndFromStripe(obj);if(empresaId){if(periodEnd&&new Date(periodEnd).getTime()>Date.now()){await markCancelAtPeriodEnd(db,empresaId,periodEnd);return done('grace_until_period_end');}const emp=await db.get('SELECT expira_em FROM empresas WHERE id=?',[empresaId]);if(emp?.expira_em&&new Date(emp.expira_em).getTime()>Date.now()){await markCancelAtPeriodEnd(db,empresaId,emp.expira_em);return done('grace_db_expira_em');}await blockEmpresa(db,empresaId);return done('block_period_ended');}}
 if(type==='charge.refunded'){let{empresaId,customerId}=extractFromStripeObject(obj);empresaId=await resolveEmpresaId(db,empresaId,customerId);if(empresaId){await blockEmpresa(db,empresaId);return done('block_refund');}}return done('ignore','ignored');}catch(e:any){console.error('Stripe webhook:',e.message||e);try{await logWebhookEvent(db,{source:'stripe',event_type:eventType,status:'error',detail:e?.message||'Webhook error'});}catch{}res.status(400).json({error:e.message||'Webhook error'});}});
 app.get('/api/planos',(_req,res)=>res.json({stripe:stripeConfigured(),planos:listPlanosPublicos(),politica_cancelamento:'A assinatura mensal poderá ser cancelada a qualquer momento. Em caso de cancelamento antes do término do ciclo, o acesso permanece ativo até o último dia do período já pago — sem cobrança adicional no mês seguinte.'}));

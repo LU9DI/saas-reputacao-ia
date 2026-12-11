@@ -10,13 +10,22 @@ import {
   getPayPalOrderSummary,
 } from './paypal.js';
 import {
+  getAuthorizedPayment,
   getPayment,
   getPreapproval,
   parseExternalRef,
   mpConfigured,
 } from './mercadopago.js';
 import { blockEmpresa } from '../services/billingService.js';
-import { activatePayPalCapture, activateMpPayment, activateMpPreapproval, recordedMpPreapproval } from './paymentActivation.js';
+import {
+  activatePayPalCapture,
+  activateMpPayment,
+  activateMpPreapprovalCycle,
+  handlePayPalRefund,
+  mpPreapprovalWasActivated,
+  recordedMpPreapproval,
+  registerMpPreapprovalAuthorized,
+} from './paymentActivation.js';
 import { paymentWasActivated, getCheckoutOrder } from './paymentGuard.js';
 import { enviarEmail } from './mailer.js';
 import { logWebhookEvent } from './opsLog.js';
@@ -83,22 +92,9 @@ export function registerAllRetryHandlers() {
       eventType === 'PAYMENT.CAPTURE.REFUNDED' ||
       eventType === 'PAYMENT.CAPTURE.REVERSED'
     ) {
-      const parsed = parseCustomId(resource.custom_id);
-      let empresaId = parsed.empresaId;
-      if (!empresaId && resource.id) {
-        const row = await getDb().get(
-          `SELECT id FROM empresas WHERE stripe_subscription_id = ?`,
-          [`paypal:${resource.id}`]
-        );
-        empresaId = row?.id || null;
-      }
-      if (!empresaId) throw new Error('refund sem empresa');
-      const activated = resource.id
-        ? await paymentWasActivated(getDb(), 'paypal', String(resource.id), [`paypal:${resource.id}`])
-        : false;
-      if (activated) {
-        await blockEmpresa(getDb(), empresaId, { notify: true, tipo: 'assinatura' });
-      }
+      // resource.id é o refund; resolve o capture original e só bloqueia
+      // quem ele ativou. Sem empresa/ativação é terminal (não retry eterno).
+      await handlePayPalRefund(getDb(), resource);
       return;
     }
   });
@@ -134,6 +130,49 @@ export function registerAllRetryHandlers() {
       body.data?.id || body.id || query.id || body['data.id'] || ''
     ).trim();
 
+    // Cobrança de ciclo: mesmo caminho do webhook (busca o authorized
+    // payment remoto, só renova approved, claim por ciclo/payment).
+    if (type.includes('authorized_payment') || String(query.topic || '').includes('authorized_payment')) {
+      const authorizedPaymentId = dataId || String(query.id || '');
+      if (!authorizedPaymentId) throw new Error('mp_webhook: authorized_payment id ausente');
+      const remote = await getAuthorizedPayment(authorizedPaymentId);
+      const preapprovalId = String(remote.preapproval_id || '').trim();
+      const paymentId = remote.payment?.id ? String(remote.payment.id) : '';
+      const paymentStatus = String(remote.payment?.status || '');
+      if (!preapprovalId || !paymentId) return; // scheduled, sem cobrança ainda
+      try {
+        const result = await activateMpPreapprovalCycle(getDb(), {
+          preapprovalId,
+          paymentId,
+          paymentStatus,
+          amount: remote.transaction_amount ?? remote.payment?.transaction_amount,
+          currency: remote.currency_id || 'BRL',
+        });
+        await logWebhookEvent(getDb(), {
+          source: 'mercadopago',
+          event_type: type || 'authorized_payment_retry',
+          status: 'ok',
+          detail: result.duplicate
+            ? `retry duplicate preapproval=${preapprovalId} payment=${paymentId}`
+            : result.skipped
+              ? `retry ciclo não aprovado status=${paymentStatus}`
+              : `retry activate ciclo preapproval=${preapprovalId} payment=${paymentId}`,
+        });
+      } catch (e: any) {
+        if (e?.status === 400) {
+          await logWebhookEvent(getDb(), {
+            source: 'mercadopago',
+            event_type: type || 'authorized_payment_retry',
+            status: 'error',
+            detail: `rejected: ${String(e?.message || e).slice(0, 300)}`,
+          });
+          return;
+        }
+        throw e;
+      }
+      return;
+    }
+
     if (type.includes('preapproval') || type.includes('subscription') || String(query.topic || '').includes('subscription')) {
       const preId = dataId || String(query.id || '');
       if (!preId) throw new Error('mp_webhook: preapproval id ausente');
@@ -141,24 +180,26 @@ export function registerAllRetryHandlers() {
       const status = String(remote.status || '');
       const parsed = parseExternalRef(remote.external_reference);
       // Metadata/external_reference são só alegação: quem manda é o
-      // registro do servidor (activateMpPreapproval confere e rejeita
-      // divergência/sem registro, sem ativar por metadata).
+      // registro do servidor (registerMpPreapprovalAuthorized confere e
+      // rejeita divergência/sem registro, sem ativar por metadata).
       const claimedEmpresaId = remote.metadata?.empresa_id || parsed.empresaId || null;
       const claimedPlanoKey = remote.metadata?.plano || parsed.planoKey || null;
       if (status === 'authorized' || status === 'active') {
         try {
-          const result = await activateMpPreapproval(getDb(), {
+          // Authorized só registra; ativação só na cobrança approved.
+          await registerMpPreapprovalAuthorized(getDb(), {
             empresaId: claimedEmpresaId ? String(claimedEmpresaId) : null,
             planoKey: claimedPlanoKey,
             preapprovalId: preId,
             amount: remote.auto_recurring?.transaction_amount,
             currency: remote.auto_recurring?.currency_id || 'BRL',
+            status,
           });
           await logWebhookEvent(getDb(), {
             source: 'mercadopago',
             event_type: type || 'preapproval_retry',
             status: 'ok',
-            detail: result.duplicate ? `retry duplicate preapproval=${preId}` : 'retry activate preapproval',
+            detail: `retry registered preapproval=${preId} (sem ativação)`,
           });
         } catch (e: any) {
           // Validação (sem registro/divergência/valor): retry não resolve.
@@ -182,9 +223,7 @@ export function registerAllRetryHandlers() {
         if (
           empresaId &&
           matchesClaim &&
-          (await paymentWasActivated(getDb(), 'mercadopago', `preapproval:${preId}`, [
-            `mp_preapproval:${preId}`,
-          ]))
+          (await mpPreapprovalWasActivated(getDb(), preId))
         ) {
           await blockEmpresa(getDb(), empresaId, { notify: true, tipo: 'cancelamento' });
         }

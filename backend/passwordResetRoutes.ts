@@ -9,6 +9,7 @@ import bcrypt from 'bcrypt';
 import rateLimit from 'express-rate-limit';
 import { enviarEmail, smtpConfigured } from './lib/mailer.js';
 import { validarSenhaEmpresa } from './passwordPolicy.js';
+import { isAdminRecord, isReservedAdminEmail } from './lib/adminIdentity.js';
 
 const APP_URL = (process.env.APP_URL || process.env.FRONTEND_URL || 'http://localhost:3000').replace(
   /\/$/,
@@ -20,12 +21,13 @@ function emailValido(email: string): boolean {
 }
 
 function isAdminAccount(usuario: any): boolean {
-  if (!usuario) return false;
-  const adminMail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  const email = String(usuario.email || '').toLowerCase();
-  if (usuario.empresa_id === 'admin') return true;
-  if (adminMail && email === adminMail) return true;
-  return false;
+  // Registro admin semeado, ou qualquer conta com o e-mail admin reservado
+  // (legado): recuperação sempre pelo fluxo protegido do admin.
+  return (
+    isAdminRecord(usuario) ||
+    String(usuario?.empresa_id) === 'admin' ||
+    isReservedAdminEmail(usuario?.email)
+  );
 }
 
 export async function invalidatePasswordResetTokens(
@@ -83,6 +85,10 @@ export async function createUsuarioForEmpresa(
   await ensureAuthColumns(db);
   const email = opts.email.trim().toLowerCase();
   if (!emailValido(email)) throw new Error('E-mail inválido.');
+  // E-mail admin é reservado: cadastro público nunca cria essa conta.
+  if (isReservedAdminEmail(email)) {
+    throw new Error('Este e-mail já está em uso.');
+  }
 
   const pol = validarSenhaEmpresa(opts.senha);
   if (!pol.ok) throw new Error(pol.error);

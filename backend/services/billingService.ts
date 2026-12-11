@@ -18,7 +18,12 @@ function normalizePlanDb(planDb: string): string {
   if (p === 'inicial' || p === 'inicial-anual') return 'inicial';
   if (p === 'pro' || p === 'pro-anual') return 'pro';
   const resolved = resolvePlano(p);
-  return resolved?.planDb || 'pro';
+  if (!resolved) {
+    // Sem fallback silencioso para 'pro': plano não resolvível é erro,
+    // nunca upgrade/downgrade inventado.
+    throw new Error(`Plano inválido para ativação: ${String(planDb || '(ausente)')}`);
+  }
+  return resolved.planDb;
 }
 
 async function emailDaEmpresa(db: Database, empresaId: string): Promise<string | null> {
@@ -54,12 +59,15 @@ export async function activatePlan(
       }
     } catch { /* a gravação abaixo reportará a falha se o schema não estiver disponível */ }
   }
-  await db.run(
+  const updated: any = await db.run(
     `UPDATE empresas SET status = 'ativo', plan = ?, expira_em = ?, cancel_at_period_end = 0,
        relatorio_dia_assinatura = COALESCE(relatorio_dia_assinatura, ?)
      WHERE id = ?`,
     [normalized, expira, now.getUTCDate(), empresaId]
   );
+  if (updated?.changes === 0) {
+    throw new Error(`Empresa não encontrada para ativação: ${empresaId}`);
+  }
   if (customerId) {
     await db.run(`UPDATE empresas SET stripe_customer_id = ? WHERE id = ?`, [customerId, empresaId]);
   }
