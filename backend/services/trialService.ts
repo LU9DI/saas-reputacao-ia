@@ -12,6 +12,7 @@ import { notificarTrialAtivado, notificarTrialVerificacao } from '../lib/notific
 import { mailConfigured } from '../lib/mailer.js';
 import { setAuthCookie, signAccessToken } from '../lib/auth.js';
 import { notifyN8n } from '../lib/n8n.js';
+import { isReservedAdminEmail } from '../lib/adminIdentity.js';
 
 const APP_URL = (process.env.APP_URL || process.env.FRONTEND_URL || 'http://localhost:3000').replace(
   /\/$/,
@@ -135,6 +136,11 @@ export async function ativarTrial(
   }
   if (!EMAIL_RE.test(email)) {
     throw new TrialValidationError('E-mail inválido.');
+  }
+  // E-mail admin reservado: trial público nunca registra essa conta
+  // (resposta genérica, sem revelar que é o e-mail do admin).
+  if (isReservedAdminEmail(email)) {
+    throw new TrialConflictError('Este e-mail já utilizou o período de testes.');
   }
   if (!signupIp || signupIp === 'unknown') {
     throw new TrialValidationError('Não foi possível identificar a conexão. Tente novamente.');

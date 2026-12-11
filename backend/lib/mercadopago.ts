@@ -10,6 +10,11 @@
 
 import crypto from 'crypto';
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
+import {
+  assertMpApiPath,
+  assertMpPaymentId,
+  assertMpPreapprovalId,
+} from './gatewayId.js';
 
 const MP_API = 'https://api.mercadopago.com';
 
@@ -93,6 +98,7 @@ function normalizePayerEmail(email?: string | null): string {
 }
 
 async function mpFetch(path: string, init: RequestInit = {}): Promise<any> {
+  assertMpApiPath(path);
   const res = await fetch(`${MP_API}${path}`, {
     ...init,
     headers: {
@@ -471,11 +477,13 @@ export async function createTransparentPayment(opts: {
 }
 
 export async function getPayment(paymentId: string): Promise<any> {
-  return mpFetch(`/v1/payments/${paymentId}`, { method: 'GET' });
+  const safeId = assertMpPaymentId(paymentId);
+  return mpFetch(`/v1/payments/${encodeURIComponent(safeId)}`, { method: 'GET' });
 }
 
 export async function getPreapproval(id: string): Promise<any> {
-  return mpFetch(`/preapproval/${id}`, { method: 'GET' });
+  const safeId = assertMpPreapprovalId(id);
+  return mpFetch(`/preapproval/${encodeURIComponent(safeId)}`, { method: 'GET' });
 }
 
 export function verifyMpWebhookSignature(opts: {
