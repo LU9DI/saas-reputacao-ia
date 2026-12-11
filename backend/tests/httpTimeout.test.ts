@@ -50,7 +50,7 @@ describe('fetchWithTimeout (saídas HTTP sem timeout — auditoria 2026-12-11)',
     const pending = fetchWithTimeout(
       'https://provider.invalid/x',
       { signal: ctrl.signal },
-      60_000,
+      5_000,
       hangingFetch
     );
     ctrl.abort(new Error('cancelado pelo chamador'));
@@ -68,7 +68,7 @@ describe('fetchWithTimeout (saídas HTTP sem timeout — auditoria 2026-12-11)',
 
   it('tetos por provedor são finitos e sensatos', () => {
     for (const [name, ms] of Object.entries(HTTP_TIMEOUTS)) {
-      assert.ok(Number.isFinite(ms) && ms >= 1_000 && ms <= 60_000, name);
+      assert.ok(Number.isFinite(ms) && ms >= 1_000 && ms <= 5_000, name);
     }
     assert.ok(HTTP_TIMEOUTS.ai > HTTP_TIMEOUTS.payments);
   });
