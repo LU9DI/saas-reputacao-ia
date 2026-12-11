@@ -201,6 +201,8 @@ export function startAcquisitionScheduler() {
 }
 
 import type { Express, Request, Response } from 'express';
+import { consentLimiter, n8nLimiter } from '../lib/rateLimits.js';
+import { timingSafeEqualStr } from '../lib/jobsAuth.js';
 import crypto from 'crypto';
 import type { Database } from 'sqlite';
 
@@ -209,7 +211,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 function secretOk(req: Request) {
   const supplied = String(req.headers['x-filtra-secret'] || req.headers['x-n8n-secret'] || '').trim();
   const expected = String(process.env.N8N_INBOUND_SECRET || process.env.N8N_WEBHOOK_SECRET || '').trim();
-  return Boolean(expected && supplied && supplied === expected);
+  return Boolean(expected && supplied && timingSafeEqualStr(supplied, expected));
 }
 
 async function safeAlter(db: Database, sql: string) {
@@ -289,7 +291,7 @@ function jsonBody(value: unknown) {
 }
 
 export function mountAcquisitionRoutes(app: Express) {
-  app.post('/api/public/acquisition/consent', async (req: Request, res: Response) => {
+  app.post('/api/public/acquisition/consent', consentLimiter, async (req: Request, res: Response) => {
     try {
       const db = (await import('../lib/db.js')).getDb();
       await ensureAcquisitionSchema(db);
@@ -333,14 +335,15 @@ export function mountAcquisitionRoutes(app: Express) {
         'INSERT INTO acquisition_events (id,lead_id,event_type,source,occurred_at,metadata_json) VALUES (?,?,?, ?,CURRENT_TIMESTAMP,?)',
         [crypto.randomUUID(), leadId, crmSync.ok ? 'crm.sync.completed' : 'crm.sync.partial', source, JSON.stringify(crmSync).slice(0, 20000)]
       );
-      return res.status(existing ? 200 : 201).json({ ok: true, lead_id: row.id, lead: row, crm_sync: crmSync });
+      // Resposta mínima: não ecoar lead nem detalhes de CRM para chamador público.
+      return res.status(existing ? 200 : 201).json({ ok: true, lead_id: row.id });
     } catch (error: any) {
       console.error('[acquisition] consent:', error?.message || error);
       return res.status(503).json({ error: 'Não foi possível registrar o consentimento agora.' });
     }
   });
 
-  app.get('/api/n8n/acquisition/queue', async (req: Request, res: Response) => {
+  app.get('/api/n8n/acquisition/queue', n8nLimiter, async (req: Request, res: Response) => {
     if (!secretOk(req)) return res.status(401).json({ error: 'Unauthorized' });
     const db = (await import('../lib/db.js')).getDb();
     await ensureAcquisitionSchema(db);
@@ -364,7 +367,7 @@ export function mountAcquisitionRoutes(app: Express) {
     return res.json({ ok: true, count: rows.length, leads: rows });
   });
 
-  app.post('/api/n8n/acquisition/send', async (req: Request, res: Response) => {
+  app.post('/api/n8n/acquisition/send', n8nLimiter, async (req: Request, res: Response) => {
     if (!secretOk(req)) return res.status(401).json({ error: 'Unauthorized' });
     try {
       const result = await processAcquisitionBatch({
@@ -378,7 +381,7 @@ export function mountAcquisitionRoutes(app: Express) {
     }
   });
 
-  app.post('/api/n8n/acquisition/events', async (req: Request, res: Response) => {
+  app.post('/api/n8n/acquisition/events', n8nLimiter, async (req: Request, res: Response) => {
     if (!secretOk(req)) return res.status(401).json({ error: 'Unauthorized' });
     const db = (await import('../lib/db.js')).getDb();
     await ensureAcquisitionSchema(db);
@@ -407,7 +410,7 @@ export function mountAcquisitionRoutes(app: Express) {
     return res.json({ ok: true, event_id: eventId });
   });
 
-  app.post('/api/n8n/acquisition/campaigns/upsert', async (req: Request, res: Response) => {
+  app.post('/api/n8n/acquisition/campaigns/upsert', n8nLimiter, async (req: Request, res: Response) => {
     if (!secretOk(req)) return res.status(401).json({ error: 'Unauthorized' });
     const db = (await import('../lib/db.js')).getDb();
     await ensureAcquisitionSchema(db);
@@ -428,7 +431,7 @@ export function mountAcquisitionRoutes(app: Express) {
     return res.json({ ok: true, campaign_id: id });
   });
 
-  app.post('/api/n8n/acquisition/content/upsert', async (req: Request, res: Response) => {
+  app.post('/api/n8n/acquisition/content/upsert', n8nLimiter, async (req: Request, res: Response) => {
     if (!secretOk(req)) return res.status(401).json({ error: 'Unauthorized' });
     const db = (await import('../lib/db.js')).getDb();
     await ensureAcquisitionSchema(db);
@@ -452,7 +455,7 @@ export function mountAcquisitionRoutes(app: Express) {
     return res.json({ ok: true, persisted: true, content_id: id, duplicate: false });
   });
 
-  app.get('/api/n8n/acquisition/health', async (req: Request, res: Response) => {
+  app.get('/api/n8n/acquisition/health', n8nLimiter, async (req: Request, res: Response) => {
     if (!secretOk(req)) return res.status(401).json({ error: 'Unauthorized' });
     const db = (await import('../lib/db.js')).getDb();
     await ensureAcquisitionSchema(db);
