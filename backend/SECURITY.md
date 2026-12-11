@@ -24,6 +24,7 @@ API aplica: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Per
 - MFA opcional no admin
 - WebAuthn (digital) opcional
 - Rate limit em login, reviews e WhatsApp patch
+- Empresa expirada com credencial válida recebe token escopado `scope=billing` (2h), só para checkout da própria empresa (renovação PayPal/MP/Stripe); rotas de painel/produto rejeitam esse token, inclusive após renovar (exige novo login)
 
 ## Pagamentos
 

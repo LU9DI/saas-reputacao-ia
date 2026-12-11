@@ -527,3 +527,20 @@ export function verifyMpWebhookSignature(opts: {
     return expected === v1;
   }
 }
+
+/**
+ * Cobrança de um ciclo da assinatura (webhook
+ * `subscription_authorized_payment`): o data.id é o authorized payment;
+ * a cobrança de fato vem em `payment.id`/`payment.status` e o vínculo
+ * com a assinatura em `preapproval_id`. ID numérico validado antes de
+ * interpolar na URL (nunca vira outro caminho da API).
+ */
+export async function getAuthorizedPayment(id: string): Promise<any> {
+  const safeId = String(id ?? '').trim();
+  if (!/^[0-9]{1,32}$/.test(safeId)) {
+    const err = new Error('authorized_payment_id inválido.') as Error & { status: number };
+    err.status = 400;
+    throw err;
+  }
+  return mpFetch(`/authorized_payments/${encodeURIComponent(safeId)}`, { method: 'GET' });
+}

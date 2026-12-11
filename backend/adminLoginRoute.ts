@@ -6,7 +6,7 @@ import type { Express, Request, Response } from 'express';
 import type { Database } from 'sqlite';
 import rateLimit from 'express-rate-limit';
 import { ensureMfaColumns, issueMfaChallenge } from './mfa.js';
-import { signAccessToken, verifyAccessToken } from './lib/auth.js';
+import { signAccessToken, verifyAccessToken, isBillingOnlyPayload } from './lib/auth.js';
 import { verifyPasswordTimingSafe } from './lib/passwordVerify.js';
 import { isAdminRecord } from './lib/adminIdentity.js';
 
@@ -108,7 +108,7 @@ export function mountAdminLoginRoute(
       }
 
       const decoded = verifyAccessToken(raw);
-      if (decoded.role !== 'admin' && decoded.empresa_id !== 'admin') {
+      if (isBillingOnlyPayload(decoded) || (decoded.role !== 'admin' && decoded.empresa_id !== 'admin')) {
         return res.status(403).json({ error: 'Não é admin.' });
       }
 

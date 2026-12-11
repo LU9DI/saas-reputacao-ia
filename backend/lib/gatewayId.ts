@@ -53,7 +53,8 @@ export function assertMpApiPath(path: string): string {
     path === '/v1/payments' ||
     path === '/preapproval' ||
     /^\/v1\/payments\/[0-9]{1,32}$/.test(path) ||
-    /^\/preapproval\/[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/.test(path);
+    /^\/preapproval\/[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/.test(path) ||
+    /^\/authorized_payments\/[0-9]{1,32}$/.test(path);
   if (!allowed) {
     throw new GatewayIdError('Caminho da API Mercado Pago inválido.');
   }

@@ -5,7 +5,10 @@ import type { Request, Response, NextFunction } from 'express';
 import {
   requireJwtSecret as _require,
   signAccessToken,
+  signBillingToken,
   verifyAccessToken,
+  isBillingOnlyPayload,
+  BILLING_SCOPE,
   type JwtPayload,
 } from './jwtKeys.js';
 import { getDb } from './db.js';
@@ -14,7 +17,7 @@ import { empresaTemAcesso } from '../services/billingService.js';
 export const COOKIE_NAME = 'saas_auth_token';
 const isProd = process.env.NODE_ENV === 'production';
 
-export { signAccessToken, verifyAccessToken };
+export { signAccessToken, signBillingToken, verifyAccessToken, isBillingOnlyPayload, BILLING_SCOPE };
 export type { JwtPayload };
 
 function cookieBaseOptions() {
@@ -35,10 +38,10 @@ export function requireJwtSecret(): string {
   return _require();
 }
 
-export function setAuthCookie(res: Response, token: string) {
+export function setAuthCookie(res: Response, token: string, maxAgeMs = 24 * 60 * 60 * 1000) {
   const opts = {
     ...cookieBaseOptions(),
-    maxAge: 24 * 60 * 60 * 1000,
+    maxAge: maxAgeMs,
   };
   res.cookie(COOKIE_NAME, token, opts);
   res.cookie('auth_token', token, opts);
@@ -59,7 +62,7 @@ export function extrairToken(req: Request): string | null {
 }
 
 export interface AuthRequest extends Request {
-  user?: { id: string; nome_funcionario: string; empresa_id: string; role?: string };
+  user?: { id: string; nome_funcionario: string; empresa_id: string; role?: string; scope?: string };
 }
 
 export async function autenticarToken(req: AuthRequest, res: Response, next: NextFunction) {
@@ -72,6 +75,15 @@ export async function autenticarToken(req: AuthRequest, res: Response, next: Nex
   }
   try {
     const payload = verifyAccessToken(token);
+
+    // Token escopado de renovação (scope='billing') nunca acessa
+    // painel/produto — nem depois de a empresa renovar; exige novo login.
+    if (isBillingOnlyPayload(payload)) {
+      return res.status(403).json({
+        error: 'Sessão restrita à renovação. Conclua o pagamento e faça login novamente.',
+        code: 'BILLING_ONLY',
+      });
+    }
 
     // O JWT é necessário, mas não é suficiente: o estado atual da empresa
     // continua sendo a fonte de verdade. Cancelamento no fim do período

@@ -151,8 +151,22 @@ async function registrarAceite(payload: Record<string, unknown>) {
   }
 }
 
-export function PlanCards({ empresaId, requireEmpresa = false, email }: Props) {
+export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, email }: Props) {
   const { t } = useLanguage();
+  // Renovação de empresa expirada: login restrito (billing) redireciona
+  // para /planos?empresa_id=...&renovacao=1 com token escopado salvo;
+  // o checkout precisa mandar esse empresa_id (backend exige o token
+  // da própria empresa).
+  const [empresaIdQuery, setEmpresaIdQuery] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('empresa_id');
+      if (q) setEmpresaIdQuery(q);
+    } catch {
+      /* checkout público sem empresa segue aberto */
+    }
+  }, []);
+  const empresaId = empresaIdProp || empresaIdQuery;
   const [plans, setPlans] = useState<PlanCard[]>(DEFAULT_PLANS);
   const [loading, setLoading] = useState<string | null>(null);
   const [erro, setErro] = useState('');

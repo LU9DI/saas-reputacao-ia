@@ -22,8 +22,17 @@ export type JwtPayload = {
   nome_funcionario: string;
   empresa_id: string;
   role?: string;
+  /** 'billing' = token escopado de renovação: só checkout da própria
+   * empresa, nunca painel/produto. Ausente = sessão normal. */
+  scope?: string;
   kid?: string;
 };
+
+export const BILLING_SCOPE = 'billing';
+
+export function isBillingOnlyPayload(payload?: { scope?: string } | null): boolean {
+  return payload?.scope === BILLING_SCOPE;
+}
 
 function currentKid(): string {
   return (process.env.JWT_KID || 'v1').trim();
@@ -67,6 +76,19 @@ export function signAccessToken(payload: Omit<JwtPayload, 'kid'>): string {
   return jwt.sign({ ...payload, kid }, secret, {
     algorithm: 'HS256',
     expiresIn: expiresIn() as jwt.SignOptions['expiresIn'],
+    header: { alg: 'HS256', typ: 'JWT', kid },
+  });
+}
+
+/** Token curto só para checkout/billing de empresa expirada (renovação).
+ * Não concede acesso ao produto: autenticarToken e as rotas normais
+ * rejeitam scope='billing'; só o checkout da própria empresa aceita. */
+export function signBillingToken(payload: Omit<JwtPayload, 'kid' | 'scope'>): string {
+  const secret = requireJwtSecret();
+  const kid = currentKid();
+  return jwt.sign({ ...payload, scope: BILLING_SCOPE, kid }, secret, {
+    algorithm: 'HS256',
+    expiresIn: '2h',
     header: { alg: 'HS256', typ: 'JWT', kid },
   });
 }
