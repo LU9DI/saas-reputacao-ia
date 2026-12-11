@@ -159,6 +159,7 @@ const canonicalPaths = [
   '/blog/avaliacoes-google-restaurantes',
   '/termos',
   '/privacidade',
+  '/exclusao-de-dados',
   '/planos',
   '/comparativo-software-gestao-reputacao',
 ];
