@@ -2,6 +2,46 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchWithTimeout, HTTP_TIMEOUTS } from '../lib/httpTimeout.js';
 
+/** fetch falso que só rejeita quando o signal aborta (provedor travado). */
+function hangingFetch(_input: any, init?: RequestInit): Promise<Response> {
+  return new Promise((_resolve, reject) => {
+    const signal: any = init?.signal;
+    assert.ok(signal, 'fetchWithTimeout deve sempre passar um signal');
+    if (signal.aborted) return reject(signal.reason);
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+}
+
+test('httpTimeout: aborta provedor travado no teto', async () => {
+  const started = Date.now();
+  let err: any = null;
+  try {
+    await fetchWithTimeout('https://provider.invalid/x', {}, 30, hangingFetch);
+  } catch (e) {
+    err = e;
+  }
+  assert.ok(err, 'provedor travado deve rejeitar no teto');
+  assert.ok(Date.now() - started < 2_000, 'não pode pendurar');
+});
+
+test('httpTimeout: signal do chamador continua valendo', async () => {
+  const ctrl = new AbortController();
+  const pending = fetchWithTimeout(
+    'https://provider.invalid/x',
+    { signal: ctrl.signal },
+    200,
+    hangingFetch
+  );
+  ctrl.abort(new Error('cancelado pelo chamador'));
+  let err: any = null;
+  try {
+    await pending;
+  } catch (e) {
+    err = e;
+  }
+  assert.match(String(err?.message || err), /cancelado pelo chamador/);
+});
+
 test('httpTimeout: sucesso intacto repassa input/init e devolve a resposta', async () => {
   let seen: any = null;
   const res = await fetchWithTimeout(
