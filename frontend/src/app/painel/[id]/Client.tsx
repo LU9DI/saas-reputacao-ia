@@ -7,6 +7,7 @@ import { useRouteId } from '../../utils/useRouteId';
 import QRCode from 'qrcode';
 import { getEnv } from '../../utils/env';
 import { apiFetch } from '../../utils/apiFailover';
+import { clearServiceWorkerCaches } from '../../utils/clearSwCaches';
 import { DashboardCharts } from '../../components/DashboardCharts';
 import { PushEnable } from '../../components/PushEnable';
 import { UsageBars } from '../../components/UsageBars';
@@ -218,6 +219,7 @@ export default function PainelEmpresa() {
     } catch {
       /* */
     }
+    await clearServiceWorkerCaches();
     window.location.href = new URL('/login', window.location.origin).toString();
   };
 
