@@ -478,6 +478,14 @@ export async function getPreapproval(id: string): Promise<any> {
   return mpFetch(`/preapproval/${id}`, { method: 'GET' });
 }
 
+/** Cancela a assinatura recorrente (preapproval) no Mercado Pago. */
+export async function cancelMpPreapproval(id: string): Promise<any> {
+  return mpFetch(`/preapproval/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ status: 'cancelled' }),
+  });
+}
+
 export function verifyMpWebhookSignature(opts: {
   xSignature?: string | null;
   xRequestId?: string | null;

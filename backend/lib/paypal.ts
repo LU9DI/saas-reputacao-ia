@@ -8,6 +8,9 @@
  *   PAYPAL_WEBHOOK_ID=   (ID do webhook no Developer Dashboard)
  */
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
+import { summarizePayPalCapture, type PayPalCaptureSummary } from './paymentHighGuards.js';
+
+export { summarizePayPalCapture, type PayPalCaptureSummary };
 
 /** Remove aspas acidentais e espaços das env vars do Render. */
 function envTrim(key: string): string {
@@ -199,15 +202,7 @@ export async function createPayPalOrder(opts: {
   };
 }
 
-export async function capturePayPalOrder(orderId: string): Promise<{
-  status: string;
-  captureId?: string;
-  amount?: string;
-  currency?: string | null;
-  customId?: string | null;
-  invoiceId?: string | null;
-  orderId: string;
-}> {
+export async function capturePayPalOrder(orderId: string): Promise<PayPalCaptureSummary> {
   if (!paypalConfigured()) throw new Error('PayPal não configurado');
   const token = await accessToken();
   const res = await fetch(`${baseUrl()}/v2/checkout/orders/${orderId}/capture`, {
@@ -228,37 +223,18 @@ export async function capturePayPalOrder(orderId: string): Promise<{
     throw new Error(`PayPal capture falhou: ${detail}`);
   }
 
-  const unit = data?.purchase_units?.[0];
-  const cap = unit?.payments?.captures?.[0];
-  return {
-    status: data.status || cap?.status || 'UNKNOWN',
-    captureId: cap?.id,
-    amount: cap?.amount?.value,
-    currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
-    customId: unit?.custom_id || null,
-    invoiceId: unit?.invoice_id || null,
-    orderId: data.id || orderId,
-  };
+  // Status do capture manda: ordem COMPLETED + capture PENDING não ativa.
+  return summarizePayPalCapture(data, orderId);
 }
 
-export async function getPayPalOrderSummary(orderId: string) {
+export async function getPayPalOrderSummary(orderId: string): Promise<PayPalCaptureSummary> {
   const token = await accessToken();
   const res = await fetch(`${baseUrl()}/v2/checkout/orders/${orderId}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
   });
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) throw new Error(`PayPal GET order: ${data?.message || res.status}`);
-  const unit = data?.purchase_units?.[0];
-  const cap = unit?.payments?.captures?.[0];
-  return {
-    status: data.status || cap?.status || 'UNKNOWN',
-    captureId: cap?.id,
-    amount: cap?.amount?.value,
-    currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
-    customId: unit?.custom_id || null,
-    invoiceId: unit?.invoice_id || null,
-    orderId: data.id || orderId,
-  };
+  return summarizePayPalCapture(data, orderId);
 }
 
 /** Verifica autenticidade do webhook via API PayPal. */

@@ -12,7 +12,7 @@ function checkoutAuthHeaders(): Record<string, string> {
     const t = localStorage.getItem('filtra_token');
     if (t) h.Authorization = `Bearer ${t}`;
   } catch {
-    /* sem sessão: checkout público sem empresa_id segue aberto */
+    /* sem sessão: backend recusa checkout sem empresa (fail-closed) */
   }
   return h;
 }
@@ -236,8 +236,10 @@ export function PlanCards({ empresaId, requireEmpresa = false, email }: Props) {
     reviewLimit: number
   ) => {
     setErro('');
-    if (requireEmpresa && !empresaId) {
-      setErro(t.trial_title || 'Ative o trial antes de assinar.');
+    if (!empresaId) {
+      // Checkout sem empresa capturava sem ativar ninguém: o backend
+      // recusa (EMPRESA_ID_REQUIRED). Conta/trial primeiro, depois assinar.
+      setErro('Faça login ou ative o trial antes de assinar: o plano é vinculado à sua empresa.');
       return;
     }
     setAceite(false);

@@ -40,3 +40,6 @@ export function constructStripeEvent(rawBody:Buffer|string,signature:string|unde
 export function extractFromStripeObject(obj:any){const meta=obj?.metadata||{};const empresaId=meta.empresa_id||obj?.client_reference_id||obj?.subscription_details?.metadata?.empresa_id||null;const planDb=meta.plan_db||meta.plano||null;return{empresaId:empresaId?String(empresaId):null,planDb:planDb?String(planDb):null,customerId:obj?.customer?String(obj.customer):null,subscriptionId:obj?.subscription?String(obj.subscription):obj?.id&&String(obj.object)==='subscription'?String(obj.id):null};}
 export function listPlanosPublicos(){return Object.keys(PLANOS).map(k=>{const p=PLANOS[k];return{key:p.key,planDb:p.planDb,label:p.label,valueMonthly:p.displayMonthly,interval:p.interval,reviewLimit:p.reviewLimit,priceLabel:p.interval==='month'?`R$ ${p.displayMonthly.toFixed(2).replace('.',',')}`:`R$ ${p.displayMonthly.toFixed(2).replace('.',',')}/mês (anual)`};});}
 export {applyDbPricesToPlanos} from './lib/planPricing.js';
+
+/** Cancela a subscription Stripe ao fim do período já pago (sem nova cobrança). */
+export async function cancelarStripeSubscription(subscriptionId:string):Promise<any>{if(!stripeConfigured())throw new Error('Stripe está desativado');return stripeForm(`/subscriptions/${encodeURIComponent(subscriptionId)}`,{cancel_at_period_end:'true'});}
