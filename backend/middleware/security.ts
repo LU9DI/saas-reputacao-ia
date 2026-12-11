@@ -4,9 +4,15 @@
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 
+/** Só charset conservador: o id é refletido no header e vai para logs. */
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
+
+export function sanitizeRequestId(value: string | undefined): string {
+  return value && REQUEST_ID_PATTERN.test(value) ? value : crypto.randomUUID();
+}
+
 export function requestIdMiddleware(req: Request, res: Response, next: NextFunction) {
-  const incoming = String(req.headers['x-request-id'] || '').trim();
-  const id = incoming || crypto.randomUUID();
+  const id = sanitizeRequestId(String(req.headers['x-request-id'] || '').trim() || undefined);
   (req as any).requestId = id;
   res.setHeader('X-Request-Id', id);
   next();

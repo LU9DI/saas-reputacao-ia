@@ -257,7 +257,10 @@ export function mountMfaRoutes(
 
       let payload: any;
       try {
-        payload = jwt.verify(mfaToken, opts.JWT_SECRET) as any;
+        payload = jwt.verify(mfaToken, opts.JWT_SECRET, { algorithms: ['HS256'] }) as any;
+        if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+          throw new Error('Token MFA sem expiração');
+        }
       } catch {
         return res.status(401).json({ error: 'Sessão MFA expirada. Faça login novamente.' });
       }
@@ -307,7 +310,7 @@ export function mountMfaRoutes(
           mfa: true,
         },
         opts.JWT_SECRET,
-        { expiresIn: '1d' }
+        { algorithm: 'HS256', expiresIn: '1d' }
       );
       opts.setAuthCookie(res, session);
 
@@ -335,7 +338,7 @@ export function issueMfaChallenge(
   const mfa_token = jwt.sign(
     { id: usuario.id, purpose: 'mfa_challenge' },
     JWT_SECRET,
-    { expiresIn: '5m' }
+    { algorithm: 'HS256', expiresIn: '5m' }
   );
   return { mfa_required: true, mfa_token };
 }

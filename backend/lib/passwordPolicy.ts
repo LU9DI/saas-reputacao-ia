@@ -5,6 +5,11 @@ const ESPECIAL = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/;
 
 export function validarSenhaEmpresa(senha: string): { ok: true } | { ok: false; error: string } {
   const s = String(senha || '');
+  // bcrypt trunca em 72 bytes: aceitar mais tornaria senhas distintas
+  // equivalentes.
+  if (Buffer.byteLength(s, 'utf8') > 72) {
+    return { ok: false, error: 'A senha deve ter no máximo 72 bytes.' };
+  }
   if (s.length < 8) {
     return { ok: false, error: 'A senha deve ter pelo menos 8 caracteres.' };
   }

@@ -4,10 +4,10 @@
  */
 import type { Express, Request, Response } from 'express';
 import type { Database } from 'sqlite';
-import bcrypt from 'bcrypt';
 import rateLimit from 'express-rate-limit';
 import { ensureMfaColumns, issueMfaChallenge } from './mfa.js';
 import { signAccessToken, verifyAccessToken } from './lib/auth.js';
+import { verifyPasswordTimingSafe } from './lib/passwordVerify.js';
 
 const adminLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -46,7 +46,10 @@ export function mountAdminLoginRoute(
       await ensureMfaColumns(db);
       const usuario = await db.get('SELECT * FROM usuarios WHERE email = ?', [email]);
 
-      if (!usuario || !usuario.senha_hash) {
+      // Bcrypt roda mesmo sem conta (hash dummy) e o 403 de não-admin só
+      // sai após senha correta: nem timing nem status revelam cadastro/papel.
+      const ok = await verifyPasswordTimingSafe(senha, usuario?.senha_hash);
+      if (!usuario || !ok) {
         return res.status(401).json({ error: 'Credenciais inválidas.' });
       }
 
@@ -55,11 +58,6 @@ export function mountAdminLoginRoute(
           error:
             'Acesso restrito ao painel administrativo. Use /login com e-mail e senha para o painel da empresa.',
         });
-      }
-
-      const ok = await bcrypt.compare(senha, usuario.senha_hash);
-      if (!ok) {
-        return res.status(401).json({ error: 'Credenciais inválidas.' });
       }
 
       if (usuario.mfa_enabled) {
