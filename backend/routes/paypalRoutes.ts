@@ -22,6 +22,7 @@ import { enqueueRetry } from '../lib/retryQueue.js';
 import { recordCheckoutOrder, getCheckoutOrder, paymentWasActivated } from '../lib/paymentGuard.js';
 import { activatePayPalCapture } from '../lib/paymentActivation.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
+import { assertPayPalId } from '../lib/gatewayId.js';
 
 async function ensurePaypalTables(db: Database) {
   await db.exec(`
@@ -181,6 +182,13 @@ export function mountPayPalRoutes(app: Express) {
       // e o registro criado pelo servidor em create-order.
       const orderId = String(req.body?.order_id || req.body?.orderID || '').trim();
       if (!orderId) return res.status(400).json({ error: 'order_id obrigatório.' });
+      // Traversal: order_id fora do formato PayPal é rejeitado aqui, antes
+      // de DB, retry ou qualquer chamada ao gateway (capture != refund).
+      try {
+        assertPayPalId(orderId);
+      } catch {
+        return res.status(400).json({ error: 'order_id inválido.' });
+      }
 
       const db = getDb();
       await ensurePaypalTables(db);
