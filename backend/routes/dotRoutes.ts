@@ -9,7 +9,7 @@ import { resolveDotComplaint } from '../services/dotResolve.js';
 import { createDecisionsForEvents, listDotDecisions, updateDotDecision } from '../services/dotDecision.js';
 import { prepareDotActionFromDecision, approveDotAction, executeDotAction, listDotActions } from '../services/dotActionQueue.js';
 import { listDotFollowUps, completeDotFollowUp } from '../services/dotFollowUp.js';
-import { extrairToken, verifyAccessToken, isAdminUser } from '../lib/auth.js';
+import { extrairToken, verifyAccessToken, isAdminUser, isBillingOnlyPayload } from '../lib/auth.js';
 import { findEmpresa } from '../lib/db.js';
 import { planLabel, normalizePlan, resolveDotPlan, type PlanoOficial } from '../lib/plans.js';
 import { empresaTemAcesso } from '../services/billingService.js';
@@ -230,6 +230,9 @@ async function resolveDotAccess(req: Request): Promise<DotAccess> {
 
   try {
     const payload = verifyAccessToken(token);
+    if (isBillingOnlyPayload(payload)) {
+      return { allowed: false, demo: false, plan: null, planLabel: null, userId: null, planIdentified: false, reason: 'Sessão restrita à renovação.' };
+    }
     if (isAdminUser({ empresa_id: payload.empresa_id, role: payload.role })) {
       return { allowed: false, demo: false, plan: null, planLabel: null, userId: null, planIdentified: false, reason: 'Conta admin não possui acesso ao Dot de empresa.' };
     }

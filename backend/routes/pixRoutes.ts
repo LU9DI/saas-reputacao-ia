@@ -23,7 +23,8 @@ import {
 import { resolvePlano } from '../stripeBilling.js';
 import { blockEmpresa } from '../services/billingService.js';
 import { mpWebhookSignatureRequired, paymentWasActivated } from '../lib/paymentGuard.js';
-import { activateMpPayment } from '../lib/paymentActivation.js';
+import { activateMpPayment, activateMpPreapproval, recordedMpPreapproval } from '../lib/paymentActivation.js';
+import { enqueueRetry } from '../lib/retryQueue.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
 import { logWebhookEvent } from '../lib/opsLog.js';
 
@@ -523,6 +524,88 @@ export function mountPixRoutes(app: Express) {
       const qid = String(req.query.id || dataId || '').trim();
 
       try {
+        // Recorrente MP: subscription_preapproval (assinado acima).
+        // Ativa só com registro do servidor conferido em
+        // activateMpPreapproval; metadata não confiável não ativa.
+        if (
+          topic.includes('preapproval') ||
+          topic.includes('subscription') ||
+          type.includes('preapproval') ||
+          type.includes('subscription')
+        ) {
+          const preapprovalId = qid || dataId;
+          if (!preapprovalId) return res.json({ ok: true, action: 'no_id' });
+
+          const remote = await getPreapproval(preapprovalId);
+          const status = String(remote.status || '');
+          const parsed = parseExternalRef(remote.external_reference);
+          const claimedEmpresaId = remote.metadata?.empresa_id || parsed.empresaId || null;
+          const claimedPlanoKey = remote.metadata?.plano || parsed.planoKey || null;
+
+          await db.run(`UPDATE pix_payments SET status = ?, updated_at = ? WHERE id = ? OR preapproval_id = ?`, [
+            status,
+            new Date().toISOString(),
+            preapprovalId,
+            preapprovalId,
+          ]);
+
+          if (status === 'authorized' || status === 'active') {
+            const result = await activateMpPreapproval(db, {
+              empresaId: claimedEmpresaId ? String(claimedEmpresaId) : null,
+              planoKey: claimedPlanoKey,
+              preapprovalId,
+              amount: remote.auto_recurring?.transaction_amount,
+              currency: remote.auto_recurring?.currency_id || 'BRL',
+            });
+            await logWebhookEvent(db, {
+              source: 'mercadopago',
+              event_type: type || topic,
+              status: 'ok',
+              detail: result.duplicate
+                ? `duplicate preapproval=${preapprovalId}`
+                : `activate preapproval ${result.plan}`,
+            });
+            return res.json({
+              ok: true,
+              action: result.duplicate ? 'duplicate' : 'activate',
+              ...result,
+            });
+          }
+
+          if (status === 'cancelled' || status === 'paused') {
+            // Só bloqueia se este preapproval era o que mantinha o acesso:
+            // registro confere e houve ativação por ele.
+            const recorded = await recordedMpPreapproval(db, preapprovalId);
+            const empresaId = recorded?.empresaId || null;
+            const matchesClaim = !claimedEmpresaId || String(claimedEmpresaId) === empresaId;
+            if (
+              empresaId &&
+              matchesClaim &&
+              (await paymentWasActivated(db, 'mercadopago', `preapproval:${preapprovalId}`, [
+                `mp_preapproval:${preapprovalId}`,
+              ]))
+            ) {
+              await blockEmpresa(db, empresaId, { notify: true, tipo: 'cancelamento' });
+              await logWebhookEvent(db, {
+                source: 'mercadopago',
+                event_type: type || topic,
+                status: 'ok',
+                detail: `block ${status} preapproval ${empresaId}`,
+              });
+              return res.json({ ok: true, action: 'block' });
+            }
+            return res.json({ ok: true, action: 'status', status });
+          }
+
+          await logWebhookEvent(db, {
+            source: 'mercadopago',
+            event_type: type || topic,
+            status: 'ok',
+            detail: `preapproval status=${status}`,
+          });
+          return res.json({ ok: true, action: 'status', status });
+        }
+
         if (
           topic.includes('payment') ||
           type.includes('payment') ||
@@ -615,6 +698,25 @@ export function mountPixRoutes(app: Express) {
           status: 'error',
           detail: String(e?.message || e).slice(0, 400),
         });
+        // Falha transitória (ex.: consulta ao MP): enfileira o handler
+        // mp_webhook já existente, com dedupe por tipo+id. A ativação em
+        // si continua idempotente pelo claim de payment_activations.
+        try {
+          const retryId = qid || dataId;
+          if (retryId) {
+            await enqueueRetry(
+              {
+                jobType: 'mp_webhook',
+                dedupeKey: `mp:${type || topic}:${retryId}`,
+                payload: { body, query: { topic, id: retryId } },
+                delayMs: 30_000,
+              },
+              db
+            );
+          }
+        } catch (qe: any) {
+          console.error('[mp webhook] enqueue falhou:', qe?.message || qe);
+        }
         return res.status(500).json({ error: 'webhook_error' });
       }
     })

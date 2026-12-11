@@ -16,7 +16,7 @@ import {
   mpConfigured,
 } from './mercadopago.js';
 import { blockEmpresa } from '../services/billingService.js';
-import { activatePayPalCapture, activateMpPayment, activateMpPreapproval } from './paymentActivation.js';
+import { activatePayPalCapture, activateMpPayment, activateMpPreapproval, recordedMpPreapproval } from './paymentActivation.js';
 import { paymentWasActivated, getCheckoutOrder } from './paymentGuard.js';
 import { enviarEmail } from './mailer.js';
 import { logWebhookEvent } from './opsLog.js';
@@ -140,26 +140,54 @@ export function registerAllRetryHandlers() {
       const remote = await getPreapproval(preId);
       const status = String(remote.status || '');
       const parsed = parseExternalRef(remote.external_reference);
-      const empresaId = remote.metadata?.empresa_id || parsed.empresaId;
-      const planoKey = remote.metadata?.plano || parsed.planoKey;
-      if ((status === 'authorized' || status === 'active') && empresaId) {
-        await activateMpPreapproval(getDb(), {
-          empresaId: String(empresaId),
-          planoKey,
-          preapprovalId: preId,
-          amount: remote.auto_recurring?.transaction_amount,
-          currency: remote.auto_recurring?.currency_id || 'BRL',
-        });
-        await logWebhookEvent(getDb(), {
-          source: 'mercadopago',
-          event_type: type || 'preapproval_retry',
-          status: 'ok',
-          detail: `retry activate ${empresaId}`,
-        });
+      // Metadata/external_reference são só alegação: quem manda é o
+      // registro do servidor (activateMpPreapproval confere e rejeita
+      // divergência/sem registro, sem ativar por metadata).
+      const claimedEmpresaId = remote.metadata?.empresa_id || parsed.empresaId || null;
+      const claimedPlanoKey = remote.metadata?.plano || parsed.planoKey || null;
+      if (status === 'authorized' || status === 'active') {
+        try {
+          const result = await activateMpPreapproval(getDb(), {
+            empresaId: claimedEmpresaId ? String(claimedEmpresaId) : null,
+            planoKey: claimedPlanoKey,
+            preapprovalId: preId,
+            amount: remote.auto_recurring?.transaction_amount,
+            currency: remote.auto_recurring?.currency_id || 'BRL',
+          });
+          await logWebhookEvent(getDb(), {
+            source: 'mercadopago',
+            event_type: type || 'preapproval_retry',
+            status: 'ok',
+            detail: result.duplicate ? `retry duplicate preapproval=${preId}` : 'retry activate preapproval',
+          });
+        } catch (e: any) {
+          // Validação (sem registro/divergência/valor): retry não resolve.
+          if (e?.status === 400) {
+            await logWebhookEvent(getDb(), {
+              source: 'mercadopago',
+              event_type: type || 'preapproval_retry',
+              status: 'error',
+              detail: `rejected: ${String(e?.message || e).slice(0, 300)}`,
+            });
+            return;
+          }
+          throw e;
+        }
         return;
       }
-      if ((status === 'cancelled' || status === 'paused') && empresaId) {
-        await blockEmpresa(getDb(), String(empresaId), { notify: true, tipo: 'cancelamento' });
+      if (status === 'cancelled' || status === 'paused') {
+        const recorded = await recordedMpPreapproval(getDb(), preId);
+        const empresaId = recorded?.empresaId || null;
+        const matchesClaim = !claimedEmpresaId || String(claimedEmpresaId) === empresaId;
+        if (
+          empresaId &&
+          matchesClaim &&
+          (await paymentWasActivated(getDb(), 'mercadopago', `preapproval:${preId}`, [
+            `mp_preapproval:${preId}`,
+          ]))
+        ) {
+          await blockEmpresa(getDb(), empresaId, { notify: true, tipo: 'cancelamento' });
+        }
         return;
       }
       throw new Error(`mp_webhook preapproval status=${status}`);

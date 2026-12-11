@@ -2,7 +2,7 @@
 import type { Database } from 'sqlite';
 import type { Response, Request } from 'express';
 import { getDb } from '../lib/db.js';
-import { setAuthCookie, signAccessToken } from '../lib/auth.js';
+import { setAuthCookie, signAccessToken, signBillingToken } from '../lib/auth.js';
 import { writeAudit, clientIp } from '../lib/auditLog.js';
 import { verifyPasswordTimingSafe } from '../lib/passwordVerify.js';
 import { empresaTemAcesso } from './billingService.js';
@@ -17,6 +17,10 @@ export type LoginResult = {
   success: true;
   token: string;
   tokenPayload: { id: string; nome_funcionario: string; empresa_id: string };
+  /** true quando a empresa está expirada: token escopado só p/ checkout. */
+  billing_only?: boolean;
+  scope?: string;
+  message?: string;
 };
 
 export class AuthUnauthorizedError extends Error {
@@ -83,11 +87,12 @@ export async function loginEmpresa(
     throw new AuthUnauthorizedError();
   }
 
+  let billingOnly = false;
   if (String(usuario.empresa_id) !== 'admin') {
     const empresa = await db.get('SELECT status, expira_em FROM empresas WHERE id = ?', [
       usuario.empresa_id,
     ]);
-    if (!empresa || !empresaTemAcesso(empresa)) {
+    if (!empresa) {
       await writeAudit(db, {
         action: 'auth.login_denied_access',
         actor_user_id: usuario.id,
@@ -95,9 +100,15 @@ export async function loginEmpresa(
         result: 'denied',
         ip,
         user_agent: ua,
-        detail: 'empresa sem acesso vigente',
+        detail: 'empresa inexistente',
       });
       throw new AuthAccessDeniedError();
+    }
+    if (!empresaTemAcesso(empresa)) {
+      // Credencial válida, assinatura expirada: emite token escopado
+      // (scope='billing', 2h) só para checkout/renovação da própria
+      // empresa. Sem acesso a painel/produto (autenticarToken rejeita).
+      billingOnly = true;
     }
   }
 
@@ -109,10 +120,10 @@ export async function loginEmpresa(
       usuario.role ||
       (String(usuario.empresa_id) === 'admin' ? 'admin' : 'empresa'),
   };
-  const token = signAccessToken(tokenPayload);
-  setAuthCookie(res, token);
+  const token = billingOnly ? signBillingToken(tokenPayload) : signAccessToken(tokenPayload);
+  setAuthCookie(res, token, billingOnly ? 2 * 60 * 60 * 1000 : undefined);
   await writeAudit(db, {
-    action: 'auth.login',
+    action: billingOnly ? 'auth.login_billing_only' : 'auth.login',
     actor_user_id: usuario.id,
     actor_role: usuario.empresa_id === 'admin' ? 'admin' : 'empresa',
     empresa_id: usuario.empresa_id,
@@ -123,6 +134,14 @@ export async function loginEmpresa(
   return {
     success: true,
     token,
+    ...(billingOnly
+      ? {
+          billing_only: true,
+          scope: 'billing',
+          message:
+            'Assinatura expirada. Escolha um plano para renovar; após o pagamento, faça login novamente.',
+        }
+      : {}),
     tokenPayload: {
       id: tokenPayload.id,
       nome_funcionario: tokenPayload.nome_funcionario,

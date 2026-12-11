@@ -8,9 +8,11 @@ import {
   autenticarToken,
   setAuthCookie,
   signAccessToken,
+  signBillingToken,
   type AuthRequest,
 } from '../lib/auth.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { empresaTemAcesso } from '../services/billingService.js';
 import {
   ensureWebAuthnSchema,
   registrationOptions,
@@ -145,13 +147,22 @@ export function mountWebAuthnRoutes(app: Express) {
           nome_funcionario: user.nome_funcionario,
           empresa_id: user.empresa_id,
         };
-        const token = signAccessToken(tokenPayload);
-        setAuthCookie(res, token);
+        // Empresa expirada: mesmo token escopado do login por senha.
+        let billingOnly = false;
+        if (String(user.empresa_id) !== 'admin') {
+          const empresa = await db.get('SELECT status, expira_em FROM empresas WHERE id = ?', [
+            user.empresa_id,
+          ]);
+          billingOnly = !empresa || !empresaTemAcesso(empresa);
+        }
+        const token = billingOnly ? signBillingToken(tokenPayload) : signAccessToken(tokenPayload);
+        setAuthCookie(res, token, billingOnly ? 2 * 60 * 60 * 1000 : undefined);
         res.json({
           success: true,
           token,
           tokenPayload,
           auth: 'webauthn',
+          ...(billingOnly ? { billing_only: true, scope: 'billing' } : {}),
         });
       } catch (e: any) {
         res.status(401).json({ error: e.message || 'Biometria rejeitada.' });

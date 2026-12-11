@@ -182,24 +182,66 @@ export async function activateMpPayment(
   });
 }
 
-/** Assinatura recorrente MP autorizada (retry de preapproval): uma vez só. */
+/** Registro do servidor da assinatura recorrente (criação em /pix/recorrente). */
+export async function recordedMpPreapproval(
+  db: Database,
+  preapprovalId: string
+): Promise<{ empresaId: string | null; planoKey: string | null; amountCents: number | null } | null> {
+  try {
+    const row = await db.get(
+      `SELECT empresa_id, plano_key, amount FROM pix_payments WHERE id = ? OR preapproval_id = ?`,
+      [preapprovalId, preapprovalId]
+    );
+    if (!row) return null;
+    const amount = Number(row.amount);
+    return {
+      empresaId: row.empresa_id || null,
+      planoKey: row.plano_key || null,
+      amountCents: Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Assinatura recorrente MP autorizada (webhook assinado ou retry): uma vez só.
+ * Só ativa com o registro criado pelo servidor conferido: empresa, plano e
+ * valor esperado vêm de `pix_payments`; metadata/external_reference do
+ * gateway são apenas alegação e, se divergirem do registro, rejeita.
+ * Sem registro (ou registro sem empresa) não ativa.
+ */
 export async function activateMpPreapproval(
   db: Database,
   opts: {
-    empresaId: string;
-    planoKey: string | null;
+    empresaId?: string | null;
+    planoKey?: string | null;
     preapprovalId: string;
     amount?: string | number | null;
     currency?: string | null;
   }
 ): Promise<GuardedActivation> {
+  const recorded = await recordedMpPreapproval(db, opts.preapprovalId);
+  if (!recorded) {
+    throw validationError('Preapproval sem registro de criação no servidor.');
+  }
+  if (!recorded.empresaId) {
+    throw validationError('Preapproval registrado sem empresa; nada a ativar.');
+  }
+  if (opts.empresaId && opts.empresaId !== recorded.empresaId) {
+    throw validationError('Empresa do preapproval difere da registrada na criação.');
+  }
+  if (opts.planoKey && recorded.planoKey && opts.planoKey !== recorded.planoKey) {
+    throw validationError('Plano do preapproval difere do registrado na criação.');
+  }
   return activateGuarded(db, {
     gateway: 'mercadopago',
     paymentKey: `preapproval:${opts.preapprovalId}`,
-    empresaId: opts.empresaId,
-    planoKey: opts.planoKey,
+    empresaId: recorded.empresaId,
+    planoKey: recorded.planoKey,
     amount: opts.amount,
     currency: opts.currency || 'BRL',
+    expectedCents: recorded.amountCents,
     expectedCurrency: 'BRL',
     legacyRefs: [`mp_preapproval:${opts.preapprovalId}`],
     subscriptionRef: `mp_preapproval:${opts.preapprovalId}`,

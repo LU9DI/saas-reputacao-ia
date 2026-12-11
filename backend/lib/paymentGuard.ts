@@ -228,12 +228,23 @@ export type CheckoutAuthError = { status: 401 | 403; error: string } | null;
  */
 export function checkoutEmpresaAuthError(
   empresaId: string | null | undefined,
-  payload: { empresa_id?: string; role?: string } | null,
+  payload: { empresa_id?: string; role?: string; scope?: string } | null,
   tokenPresent: boolean
 ): CheckoutAuthError {
   if (!empresaId) return null;
   if (!tokenPresent || !payload) {
     return { status: 401, error: 'Faça login para assinar ou renovar o plano desta empresa.' };
+  }
+  // Token escopado de renovação (scope='billing'): só checkout da
+  // própria empresa. Nunca vale como admin nem para outra empresa.
+  if (payload.scope === 'billing') {
+    if (payload.empresa_id !== empresaId) {
+      return { status: 403, error: 'Sem permissão para assinar em nome desta empresa.' };
+    }
+    return null;
+  }
+  if (payload.scope) {
+    return { status: 403, error: 'Token sem escopo de checkout.' };
   }
   const isAdmin = payload.empresa_id === 'admin' || payload.role === 'admin';
   if (!isAdmin && payload.empresa_id !== empresaId) {
