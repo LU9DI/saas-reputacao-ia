@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import type { Database } from 'sqlite';
 import { getDb } from '../lib/db.js';
 import { notifyN8n } from '../lib/n8n.js';
-import { ativarTrial, TrialConflictError } from './trialService.js';
+import { ativarTrial, type TrialResult } from './trialService.js';
 
 export type LeadInput = {
   nome_empresa: string;
@@ -29,6 +29,7 @@ export type LeadResult = {
   verification_required: true;
   message: string;
 };
+import { TrialConflictError } from './trialService.js';
 
 const GENERIC_MESSAGE =
   'Se o e-mail puder ser cadastrado, enviaremos um link de confirmação para ativar o teste. Verifique sua caixa de entrada.';
