@@ -6,11 +6,6 @@ import { setAuthCookie, signAccessToken, signBillingToken } from '../lib/auth.js
 import { writeAudit, clientIp } from '../lib/auditLog.js';
 import { verifyPasswordTimingSafe } from '../lib/passwordVerify.js';
 import { empresaTemAcesso } from './billingService.js';
-import {
-  hasAdminPrivilege,
-  isAdminRecord,
-  mfaEnabled,
-} from '../lib/adminIdentity.js';
 
 export type LoginInput = {
   email?: string;
@@ -38,14 +33,9 @@ export class AuthUnauthorizedError extends Error {
 
 export class AuthAccessDeniedError extends Error {
   status = 403;
-  code?: string;
-  constructor(
-    message = 'Acesso encerrado. Renove a assinatura para continuar.',
-    code?: string
-  ) {
+  constructor(message = 'Acesso encerrado. Renove a assinatura para continuar.') {
     super(message);
     this.name = 'AuthAccessDeniedError';
-    this.code = code;
   }
 }
 
@@ -68,6 +58,7 @@ export async function loginEmpresa(
 
   if (!identifier || !senha) throw new AuthUnauthorizedError();
 
+  let billingOnly = false;
   const usuario = await findUsuario(db, identifier);
   // Roda o bcrypt mesmo sem conta (hash dummy): timing não revela cadastro.
   const senhaOk = await verifyPasswordTimingSafe(senha, usuario?.senha_hash);
@@ -95,29 +86,6 @@ export async function loginEmpresa(
       detail: 'senha inválida',
     });
     throw new AuthUnauthorizedError();
-  }
-
-  let billingOnly = false;
-  // Conta admin nunca recebe sessão pelo login de empresa sem passar pelo
-  // fluxo admin: com MFA ativo, o TOTP é obrigatório (sem bypass); sem
-  // registro admin válido (ADMIN_EMAIL ausente/divergente), fail-closed.
-  if (hasAdminPrivilege(usuario) && (!isAdminRecord(usuario) || mfaEnabled(usuario))) {
-    await writeAudit(db, {
-      action: 'auth.login_denied_admin_flow',
-      actor_user_id: usuario.id,
-      empresa_id: usuario.empresa_id,
-      actor_role: 'admin',
-      result: 'denied',
-      ip,
-      user_agent: ua,
-      detail: mfaEnabled(usuario)
-        ? 'admin com MFA tentou login de empresa'
-        : 'registro admin sem ADMIN_EMAIL correspondente',
-    });
-    throw new AuthAccessDeniedError(
-      'Conta administrativa: faça login pelo painel admin (/admin/login), com MFA se ativo.',
-      'ADMIN_LOGIN_REQUIRED'
-    );
   }
 
   if (String(usuario.empresa_id) !== 'admin') {
@@ -148,13 +116,9 @@ export async function loginEmpresa(
     id: usuario.id,
     nome_funcionario: usuario.nome_funcionario,
     empresa_id: usuario.empresa_id,
-    // role 'admin' só para o registro admin válido; role gravada no banco
-    // nunca eleva conta comum a admin.
-    role: isAdminRecord(usuario)
-      ? 'admin'
-      : usuario.role && String(usuario.role) !== 'admin'
-        ? String(usuario.role)
-        : 'empresa',
+    role:
+      usuario.role ||
+      (String(usuario.empresa_id) === 'admin' ? 'admin' : 'empresa'),
   };
   const token = billingOnly ? signBillingToken(tokenPayload) : signAccessToken(tokenPayload);
   setAuthCookie(res, token, billingOnly ? 2 * 60 * 60 * 1000 : undefined);

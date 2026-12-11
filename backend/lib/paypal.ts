@@ -8,7 +8,6 @@
  *   PAYPAL_WEBHOOK_ID=   (ID do webhook no Developer Dashboard)
  */
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
-import { assertPayPalId } from './gatewayId.js';
 
 /** Remove aspas acidentais e espaços das env vars do Render. */
 function envTrim(key: string): string {
@@ -209,26 +208,20 @@ export async function capturePayPalOrder(orderId: string): Promise<{
   invoiceId?: string | null;
   orderId: string;
 }> {
-  // Valida ANTES de qualquer chamada: order_id malicioso (../, ?, #) nunca
-  // pode virar outro endpoint (ex.: refund) na API PayPal.
-  const safeOrderId = assertPayPalId(orderId);
   if (!paypalConfigured()) throw new Error('PayPal não configurado');
   const token = await accessToken();
-  const res = await fetch(
-    `${baseUrl()}/v2/checkout/orders/${encodeURIComponent(safeOrderId)}/capture`,
-    {
-      method: 'POST',
-      headers: {
+  const res = await fetch(`${baseUrl()}/v2/checkout/orders/${orderId}/capture`, {
+    method: 'POST',
+    headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-    }
-  );
+      Accept: 'application/json',
+    },
+  });
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) {
     if (res.status === 422 || String(data?.name || '').includes('ORDER_ALREADY_CAPTURED')) {
-      return getPayPalOrderSummary(safeOrderId);
+      return getPayPalOrderSummary(orderId);
     }
     const detail =
       data?.details?.[0]?.description || data?.message || `Capture ${res.status}`;
@@ -244,19 +237,15 @@ export async function capturePayPalOrder(orderId: string): Promise<{
     currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
     customId: unit?.custom_id || null,
     invoiceId: unit?.invoice_id || null,
-    orderId: data.id || safeOrderId,
+    orderId: data.id || orderId,
   };
 }
 
 export async function getPayPalOrderSummary(orderId: string) {
-  const safeOrderId = assertPayPalId(orderId);
   const token = await accessToken();
-  const res = await fetch(
-    `${baseUrl()}/v2/checkout/orders/${encodeURIComponent(safeOrderId)}`,
-    {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-    }
-  );
+  const res = await fetch(`${baseUrl()}/v2/checkout/orders/${orderId}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+  });
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) throw new Error(`PayPal GET order: ${data?.message || res.status}`);
   const unit = data?.purchase_units?.[0];
@@ -268,7 +257,7 @@ export async function getPayPalOrderSummary(orderId: string) {
     currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
     customId: unit?.custom_id || null,
     invoiceId: unit?.invoice_id || null,
-    orderId: data.id || safeOrderId,
+    orderId: data.id || orderId,
   };
 }
 
@@ -326,37 +315,4 @@ export async function verifyPayPalWebhook(opts: {
     return false;
   }
   return String(data.verification_status || '').toUpperCase() === 'SUCCESS';
-}
-
-/**
- * Capture original de um refund/reversal PayPal a partir dos links do
- * resource: `resource.id` é o id do refund; o link rel `up` aponta para
- * `/v2/payments/captures/{capture_id}`.
- */
-export function captureIdFromPayPalRefundResource(resource: any): string | null {
-  const links = Array.isArray(resource?.links) ? resource.links : [];
-  for (const link of links) {
-    const href = String(link?.href || '');
-    const match = href.match(/\/payments\/captures\/([^/?#]+)/);
-    if (match && (link?.rel === 'up' || link?.rel === 'capture')) {
-      return decodeURIComponent(match[1]);
-    }
-  }
-  for (const link of links) {
-    const match = String(link?.href || '').match(/\/payments\/captures\/([^/?#]+)/);
-    if (match) return decodeURIComponent(match[1]);
-  }
-  return null;
-}
-
-/** Consulta o refund na API PayPal e extrai o capture original (rel `up`). */
-export async function getPayPalRefundCaptureId(refundId: string): Promise<string | null> {
-  if (!paypalConfigured()) return null;
-  const token = await accessToken();
-  const res = await fetch(`${baseUrl()}/v2/payments/refunds/${encodeURIComponent(refundId)}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-  });
-  const data = await res.json().catch(() => ({} as any));
-  if (!res.ok) throw new Error(`PayPal GET refund: ${data?.message || res.status}`);
-  return captureIdFromPayPalRefundResource(data);
 }

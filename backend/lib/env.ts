@@ -60,15 +60,6 @@ export function validateEnv(): EnvReport {
     warnings.push('PAYPAL_CLIENT_ID ausente — PayPal desligado.');
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL || '').trim();
-  if (!adminEmail) {
-    warnings.push(
-      'ADMIN_EMAIL ausente — login admin desativado (fail-closed, sem fallback público). Defina ADMIN_EMAIL/ADMIN_PASSWORD e semeie o registro admin.'
-    );
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
-    warnings.push('ADMIN_EMAIL inválido — login admin ficará desativado (fail-closed).');
-  }
-
   const recovery = process.env.ADMIN_RECOVERY_SECRET || '';
   if (!recovery || recovery.length < 12) {
     warnings.push(

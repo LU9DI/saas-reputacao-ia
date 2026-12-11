@@ -17,18 +17,16 @@ import {
   mpConfigured,
 } from './mercadopago.js';
 import { blockEmpresa } from '../services/billingService.js';
+import { activatePayPalCapture, activateMpPayment, activateMpPreapproval, handlePayPalRefund } from './paymentActivation.js';
+import { paymentWasActivated, getCheckoutOrder } from './paymentGuard.js';
+import { enviarEmail } from './mailer.js';
+import { logWebhookEvent } from './opsLog.js';
 import {
-  activatePayPalCapture,
-  activateMpPayment,
   activateMpPreapprovalCycle,
-  handlePayPalRefund,
   mpPreapprovalWasActivated,
   recordedMpPreapproval,
   registerMpPreapprovalAuthorized,
 } from './paymentActivation.js';
-import { paymentWasActivated, getCheckoutOrder } from './paymentGuard.js';
-import { enviarEmail } from './mailer.js';
-import { logWebhookEvent } from './opsLog.js';
 
 export function registerAllRetryHandlers() {
   registerRetryHandler('paypal_webhook', async (payload) => {
@@ -92,9 +90,22 @@ export function registerAllRetryHandlers() {
       eventType === 'PAYMENT.CAPTURE.REFUNDED' ||
       eventType === 'PAYMENT.CAPTURE.REVERSED'
     ) {
-      // resource.id é o refund; resolve o capture original e só bloqueia
-      // quem ele ativou. Sem empresa/ativação é terminal (não retry eterno).
-      await handlePayPalRefund(getDb(), resource);
+      const parsed = parseCustomId(resource.custom_id);
+      let empresaId = parsed.empresaId;
+      if (!empresaId && resource.id) {
+        const row = await getDb().get(
+          `SELECT id FROM empresas WHERE stripe_subscription_id = ?`,
+          [`paypal:${resource.id}`]
+        );
+        empresaId = row?.id || null;
+      }
+      if (!empresaId) throw new Error('refund sem empresa');
+      const activated = resource.id
+        ? await paymentWasActivated(getDb(), 'paypal', String(resource.id), [`paypal:${resource.id}`])
+        : false;
+      if (activated) {
+        await blockEmpresa(getDb(), empresaId, { notify: true, tipo: 'assinatura' });
+      }
       return;
     }
   });

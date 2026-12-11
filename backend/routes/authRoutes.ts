@@ -43,7 +43,7 @@ export function mountAuthRoutes(app: Express) {
         res.json(result);
       } catch (e: any) {
         if (e instanceof AuthUnauthorizedError) return res.status(401).json({ error: e.message });
-        if (e instanceof AuthAccessDeniedError) return res.status(403).json({ error: e.message, ...(e.code ? { code: e.code } : {}) });
+        if (e instanceof AuthAccessDeniedError) return res.status(403).json({ error: e.message });
         if (e?.status) return res.status(e.status).json({ error: e.message });
         throw e;
       }

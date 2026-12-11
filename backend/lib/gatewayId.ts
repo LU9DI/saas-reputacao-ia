@@ -39,11 +39,6 @@ export function assertMpPaymentId(value: unknown): string {
   return assertGatewayId(value, /^[0-9]{1,32}$/, 'payment_id');
 }
 
-/** Authorized payment IDs (cobrança de ciclo) do MP são numéricos. */
-export function assertMpAuthorizedPaymentId(value: unknown): string {
-  return assertGatewayId(value, /^[0-9]{1,32}$/, 'authorized_payment_id');
-}
-
 /** Preapproval IDs do Mercado Pago: alfanuméricos (com - e _). */
 export function assertMpPreapprovalId(value: unknown): string {
   return assertGatewayId(value, /^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/, 'preapproval_id');
@@ -58,8 +53,7 @@ export function assertMpApiPath(path: string): string {
     path === '/v1/payments' ||
     path === '/preapproval' ||
     /^\/v1\/payments\/[0-9]{1,32}$/.test(path) ||
-    /^\/preapproval\/[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/.test(path) ||
-    /^\/authorized_payments\/[0-9]{1,32}$/.test(path);
+    /^\/preapproval\/[A-Za-z0-9][A-Za-z0-9_-]{7,63}$/.test(path);
   if (!allowed) {
     throw new GatewayIdError('Caminho da API Mercado Pago inválido.');
   }

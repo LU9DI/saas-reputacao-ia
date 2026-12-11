@@ -14,12 +14,6 @@ import {
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { empresaTemAcesso } from '../services/billingService.js';
 import {
-  hasAdminPrivilege,
-  isAdminRecord,
-  mfaEnabled,
-} from '../lib/adminIdentity.js';
-import { ensureMfaColumns } from '../mfa.js';
-import {
   ensureWebAuthnSchema,
   registrationOptions,
   finishRegistration,
@@ -147,23 +141,6 @@ export function mountWebAuthnRoutes(app: Express) {
           authenticatorData: String(authenticatorData),
           signature: String(signature),
         });
-
-        // Passkey não contorna MFA nem o fail-closed do admin: conta admin
-        // com MFA ativo (ou sem registro admin válido) só entra pelo
-        // /admin/login. Sem isso, empresa_id='admin' no JWT já é admin.
-        await ensureMfaColumns(db);
-        const fresh = await db.get('SELECT * FROM usuarios WHERE id = ?', [user.id]);
-        const account = fresh || user;
-        if (
-          hasAdminPrivilege(account) &&
-          (!isAdminRecord(account) || mfaEnabled(account))
-        ) {
-          return res.status(403).json({
-            error:
-              'Conta administrativa: faça login pelo painel admin (/admin/login), com MFA se ativo.',
-            code: 'ADMIN_LOGIN_REQUIRED',
-          });
-        }
 
         const tokenPayload = {
           id: user.id,

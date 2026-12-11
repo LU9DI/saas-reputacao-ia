@@ -8,7 +8,6 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
-import { isAdminRecord } from './lib/adminIdentity.js';
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -113,7 +112,8 @@ export async function ensureMfaColumns(db: Database): Promise<void> {
 }
 
 function isAdminUser(u: any): boolean {
-  return isAdminRecord(u);
+  const adminMail = (process.env.ADMIN_EMAIL || 'admin@seusaas.com').trim().toLowerCase();
+  return u?.empresa_id === 'admin' || String(u?.email || '').toLowerCase() === adminMail;
 }
 
 const mfaLimiter = rateLimit({
@@ -146,7 +146,7 @@ export function mountMfaRoutes(
       await db.run('UPDATE usuarios SET mfa_pending_secret = ? WHERE id = ?', [secret, usuario.id]);
       const otpauth_url = buildOtpauthUrl({
         secret,
-        email: usuario.email || 'admin',
+        email: usuario.email || 'admin@seusaas.com',
         issuer: 'Filtra.IA Admin',
       });
       return res.json({

@@ -3,8 +3,6 @@ import type { Database } from 'sqlite';
 import { getDb } from '../lib/db.js';
 import { notifyN8n } from '../lib/n8n.js';
 import { ativarTrial, type TrialResult } from './trialService.js';
-import { TrialConflictError } from './trialService.js';
-import { isReservedAdminEmail } from '../lib/adminIdentity.js';
 
 export type LeadInput = {
   nome_empresa: string;
@@ -52,10 +50,6 @@ export async function createLead(
 ): Promise<LeadResult> {
   const email = input.email.trim().toLowerCase();
   if (!input.consent) throw new Error('Consentimento explícito é necessário.');
-  // E-mail admin reservado: lead público nunca registra essa conta.
-  if (isReservedAdminEmail(email)) {
-    throw new TrialConflictError('Este e-mail já utilizou o período de testes.');
-  }
 
   await ensureLeadSchema(db);
 

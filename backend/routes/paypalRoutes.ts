@@ -17,11 +17,11 @@ import {
   accessToken,
 } from '../lib/paypal.js';
 import { resolvePlano } from '../stripeBilling.js';
+import { blockEmpresa } from '../services/billingService.js';
 import { enqueueRetry } from '../lib/retryQueue.js';
-import { recordCheckoutOrder, getCheckoutOrder } from '../lib/paymentGuard.js';
-import { activatePayPalCapture, handlePayPalRefund } from '../lib/paymentActivation.js';
+import { recordCheckoutOrder, getCheckoutOrder, paymentWasActivated } from '../lib/paymentGuard.js';
+import { activatePayPalCapture } from '../lib/paymentActivation.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
-import { assertPayPalId } from '../lib/gatewayId.js';
 
 async function ensurePaypalTables(db: Database) {
   await db.exec(`
@@ -34,14 +34,16 @@ async function ensurePaypalTables(db: Database) {
     );
   `);
   try {
-    const cols = (await db.all(`PRAGMA table_info(empresas)`)).map((c: any) => c.name);
-    for (const col of ['payment_gateway', 'billing_cycle']) {
-      if (cols.length && !cols.includes(col)) {
-        await db.exec(`ALTER TABLE empresas ADD COLUMN ${col} TEXT`);
-      }
-    }
+    await db.exec(`ALTER TABLE empresas ADD COLUMN IF NOT EXISTS payment_gateway TEXT`);
   } catch {
-    /* ok */
+    try {
+      const cols = (await db.all(`PRAGMA table_info(empresas)`)).map((c: any) => c.name);
+      if (!cols.includes('payment_gateway')) {
+        await db.exec(`ALTER TABLE empresas ADD COLUMN payment_gateway TEXT`);
+      }
+    } catch {
+      /* ok */
+    }
   }
 }
 
@@ -179,13 +181,6 @@ export function mountPayPalRoutes(app: Express) {
       // e o registro criado pelo servidor em create-order.
       const orderId = String(req.body?.order_id || req.body?.orderID || '').trim();
       if (!orderId) return res.status(400).json({ error: 'order_id obrigatório.' });
-      // Traversal: order_id fora do formato PayPal é rejeitado aqui, antes
-      // de DB, retry ou qualquer chamada ao gateway (capture != refund).
-      try {
-        assertPayPalId(orderId);
-      } catch {
-        return res.status(400).json({ error: 'order_id inválido.' });
-      }
 
       const db = getDb();
       await ensurePaypalTables(db);
@@ -413,18 +408,35 @@ export function mountPayPalRoutes(app: Express) {
           eventType === 'PAYMENT.CAPTURE.REFUNDED' ||
           eventType === 'PAYMENT.CAPTURE.REVERSED'
         ) {
-          // resource.id é o id do refund; handlePayPalRefund resolve o
-          // capture original (links rel `up` / API) e só bloqueia a
-          // empresa que aquele capture ativou.
-          const refund = await handlePayPalRefund(db, resource);
-          await markProcessed(
-            db,
-            eventId,
-            eventType,
-            refund.action,
-            refund.empresaId || refund.captureId || ''
-          );
-          return res.json({ ok: true, action: refund.action });
+          const customId = resource.custom_id || null;
+          const parsed = parseCustomId(customId);
+          let empresaId = parsed.empresaId;
+
+          if (!empresaId && resource.id) {
+            const row = await db.get(
+              `SELECT id FROM empresas WHERE stripe_subscription_id = ?`,
+              [`paypal:${resource.id}`]
+            );
+            if (row) empresaId = row.id;
+          }
+
+          const activated =
+            empresaId && resource.id
+              ? await paymentWasActivated(db, 'paypal', String(resource.id), [
+                  `paypal:${resource.id}`,
+                ])
+              : false;
+          if (empresaId && activated) {
+            await blockEmpresa(db, empresaId, { notify: true, tipo: 'assinatura' });
+            await markProcessed(db, eventId, eventType, 'block_refund', empresaId);
+            return res.json({ ok: true, action: 'block_refund' });
+          }
+          if (empresaId) {
+            await markProcessed(db, eventId, eventType, 'refund_not_activated', empresaId);
+            return res.json({ ok: true, action: 'refund_not_activated' });
+          }
+          await markProcessed(db, eventId, eventType, 'refund_no_empresa');
+          return res.json({ ok: true, action: 'refund_no_empresa' });
         }
 
         await markProcessed(db, eventId || `na-${Date.now()}`, eventType, 'ignore');
