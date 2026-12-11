@@ -226,6 +226,9 @@ export async function apiFetch(path: string, init: ApiFetchOptions = {}): Promis
         throw new DOMException('The operation was aborted.', 'AbortError');
       }
       const res = await fetch(`${base}${pathNorm}`, {
+        // Cookie httpOnly de sessão acompanha a chamada (passo para aposentar
+        // o JWT em localStorage; Bearer segue como fallback transitório).
+        credentials: 'include',
         ...fetchInit,
         signal: controller.signal,
       });

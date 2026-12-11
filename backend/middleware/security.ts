@@ -27,6 +27,11 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=(), interest-cohort=()'
   );
+  // CSP report-only: observa violações sem quebrar clientes da API.
+  res.setHeader(
+    'Content-Security-Policy-Report-Only',
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+  );
   // API JSON — CSP restritiva no próprio browser do client é do Next; aqui só API
   if (process.env.NODE_ENV === 'production') {
     res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');

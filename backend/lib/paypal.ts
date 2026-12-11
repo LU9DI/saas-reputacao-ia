@@ -8,6 +8,9 @@
  *   PAYPAL_WEBHOOK_ID=   (ID do webhook no Developer Dashboard)
  */
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
+import { summarizePayPalCapture, type PayPalCaptureSummary } from './paymentHighGuards.js';
+
+export { summarizePayPalCapture, type PayPalCaptureSummary };
 import { assertPayPalId } from './gatewayId.js';
 
 /** Remove aspas acidentais e espaços das env vars do Render. */
@@ -200,17 +203,7 @@ export async function createPayPalOrder(opts: {
   };
 }
 
-export async function capturePayPalOrder(orderId: string): Promise<{
-  status: string;
-  captureId?: string;
-  amount?: string;
-  currency?: string | null;
-  customId?: string | null;
-  invoiceId?: string | null;
-  orderId: string;
-}> {
-  // Valida ANTES de qualquer chamada: order_id malicioso (../, ?, #) nunca
-  // pode virar outro endpoint (ex.: refund) na API PayPal.
+export async function capturePayPalOrder(orderId: string): Promise<PayPalCaptureSummary> {
   const safeOrderId = assertPayPalId(orderId);
   if (!paypalConfigured()) throw new Error('PayPal não configurado');
   const token = await accessToken();
@@ -235,20 +228,11 @@ export async function capturePayPalOrder(orderId: string): Promise<{
     throw new Error(`PayPal capture falhou: ${detail}`);
   }
 
-  const unit = data?.purchase_units?.[0];
-  const cap = unit?.payments?.captures?.[0];
-  return {
-    status: data.status || cap?.status || 'UNKNOWN',
-    captureId: cap?.id,
-    amount: cap?.amount?.value,
-    currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
-    customId: unit?.custom_id || null,
-    invoiceId: unit?.invoice_id || null,
-    orderId: data.id || safeOrderId,
-  };
+  // Status do capture manda: ordem COMPLETED + capture PENDING não ativa.
+  return summarizePayPalCapture(data, safeOrderId);
 }
 
-export async function getPayPalOrderSummary(orderId: string) {
+export async function getPayPalOrderSummary(orderId: string): Promise<PayPalCaptureSummary> {
   const safeOrderId = assertPayPalId(orderId);
   const token = await accessToken();
   const res = await fetch(
@@ -259,17 +243,7 @@ export async function getPayPalOrderSummary(orderId: string) {
   );
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) throw new Error(`PayPal GET order: ${data?.message || res.status}`);
-  const unit = data?.purchase_units?.[0];
-  const cap = unit?.payments?.captures?.[0];
-  return {
-    status: data.status || cap?.status || 'UNKNOWN',
-    captureId: cap?.id,
-    amount: cap?.amount?.value,
-    currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
-    customId: unit?.custom_id || null,
-    invoiceId: unit?.invoice_id || null,
-    orderId: data.id || safeOrderId,
-  };
+  return summarizePayPalCapture(data, safeOrderId);
 }
 
 /** Verifica autenticidade do webhook via API PayPal. */

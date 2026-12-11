@@ -7,6 +7,7 @@ import { wechatConfigured, wechatStatus, createWechatOrder } from '../lib/wechat
 import { resolvePlano } from '../stripeBilling.js';
 import { getDb } from '../lib/db.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
+import { checkoutLimiter } from '../lib/rateLimits.js';
 
 export function mountWechatRoutes(app: Express) {
   app.get('/api/wechat/status', (_req, res) => {
@@ -15,6 +16,7 @@ export function mountWechatRoutes(app: Express) {
 
   app.post(
     '/api/wechat/create-order',
+    checkoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!wechatConfigured()) {
         return res.status(503).json({

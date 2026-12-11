@@ -15,6 +15,7 @@
 import webpush from 'web-push';
 import type { Database } from 'sqlite';
 import crypto from 'crypto';
+import { isAllowedPushEndpoint } from './pushEndpoint.js';
 
 let configured = false;
 
@@ -77,13 +78,28 @@ export type PushSubInput = {
   userAgent?: string | null;
 };
 
+export class PushOwnershipError extends Error {
+  code = 'PUSH_ENDPOINT_OWNED_BY_OTHER';
+}
+
 export async function saveSubscription(db: Database, input: PushSubInput) {
+  if (!isAllowedPushEndpoint(input.endpoint)) {
+    throw new PushOwnershipError('endpoint de push não permitido');
+  }
   const now = new Date().toISOString();
   const existing = await db.get(
-    `SELECT id FROM push_subscriptions WHERE endpoint = ?`,
+    `SELECT id, empresa_id FROM push_subscriptions WHERE endpoint = ?`,
     [input.endpoint]
   );
   if (existing) {
+    // IDOR: endpoint já pertence a outra empresa — nunca reassociar tenant.
+    if (
+      existing.empresa_id &&
+      input.empresaId &&
+      String(existing.empresa_id) !== String(input.empresaId)
+    ) {
+      throw new PushOwnershipError('endpoint já registrado para outra empresa');
+    }
     await db.run(
       `UPDATE push_subscriptions
        SET p256dh = ?, auth = ?, user_id = COALESCE(?, user_id),
@@ -121,7 +137,18 @@ export async function saveSubscription(db: Database, input: PushSubInput) {
   return id;
 }
 
-export async function removeSubscription(db: Database, endpoint: string) {
+export async function removeSubscription(
+  db: Database,
+  endpoint: string,
+  empresaId?: string | null
+) {
+  if (empresaId) {
+    await db.run(
+      `DELETE FROM push_subscriptions WHERE endpoint = ? AND empresa_id = ?`,
+      [endpoint, empresaId]
+    );
+    return;
+  }
   await db.run(`DELETE FROM push_subscriptions WHERE endpoint = ?`, [endpoint]);
 }
 
@@ -145,6 +172,8 @@ async function sendOne(
   payload: PushPayload
 ): Promise<'ok' | 'gone' | 'error'> {
   if (!initWebPush()) return 'error';
+  // Defesa em profundidade: subscription legada fora da allowlist não é chamada.
+  if (!isAllowedPushEndpoint(row.endpoint)) return 'error';
   try {
     await webpush.sendNotification(
       {
@@ -163,7 +192,7 @@ async function sendOne(
   } catch (e: any) {
     const status = e?.statusCode || e?.status;
     if (status === 404 || status === 410) {
-      await removeSubscription(db, row.endpoint);
+      await removeSubscription(db, row.endpoint, row.empresa_id || null);
       return 'gone';
     }
     console.warn('push fail:', status || e?.message);
