@@ -25,21 +25,22 @@ test('httpTimeout: aborta provedor travado no teto', async () => {
 });
 
 test('httpTimeout: signal do chamador continua valendo', async () => {
-  const ctrl = new AbortController();
-  const pending = fetchWithTimeout(
-    'https://provider.invalid/x',
-    { signal: ctrl.signal },
-    200,
-    hangingFetch
-  );
-  ctrl.abort(new Error('cancelado pelo chamador'));
+  // Signal do chamador aborta em 10ms; o teto do helper é 5s.
+  // Se o helper descartasse o signal do chamador, rejeitaria só em 5s.
+  const started = Date.now();
   let err: any = null;
   try {
-    await pending;
+    await fetchWithTimeout(
+      'https://provider.invalid/x',
+      { signal: AbortSignal.timeout(10) },
+      5_000,
+      hangingFetch
+    );
   } catch (e) {
     err = e;
   }
-  assert.match(String(err?.message || err), /cancelado pelo chamador/);
+  assert.ok(err, 'signal do chamador deve abortar a chamada');
+  assert.ok(Date.now() - started < 2_000, 'quem aborta é o chamador, não o teto');
 });
 
 test('httpTimeout: sucesso intacto repassa input/init e devolve a resposta', async () => {
