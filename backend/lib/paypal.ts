@@ -327,3 +327,36 @@ export async function verifyPayPalWebhook(opts: {
   }
   return String(data.verification_status || '').toUpperCase() === 'SUCCESS';
 }
+
+/**
+ * Capture original de um refund/reversal PayPal a partir dos links do
+ * resource: `resource.id` é o id do refund; o link rel `up` aponta para
+ * `/v2/payments/captures/{capture_id}`.
+ */
+export function captureIdFromPayPalRefundResource(resource: any): string | null {
+  const links = Array.isArray(resource?.links) ? resource.links : [];
+  for (const link of links) {
+    const href = String(link?.href || '');
+    const match = href.match(/\/payments\/captures\/([^/?#]+)/);
+    if (match && (link?.rel === 'up' || link?.rel === 'capture')) {
+      return decodeURIComponent(match[1]);
+    }
+  }
+  for (const link of links) {
+    const match = String(link?.href || '').match(/\/payments\/captures\/([^/?#]+)/);
+    if (match) return decodeURIComponent(match[1]);
+  }
+  return null;
+}
+
+/** Consulta o refund na API PayPal e extrai o capture original (rel `up`). */
+export async function getPayPalRefundCaptureId(refundId: string): Promise<string | null> {
+  if (!paypalConfigured()) return null;
+  const token = await accessToken();
+  const res = await fetch(`${baseUrl()}/v2/payments/refunds/${encodeURIComponent(refundId)}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+  });
+  const data = await res.json().catch(() => ({} as any));
+  if (!res.ok) throw new Error(`PayPal GET refund: ${data?.message || res.status}`);
+  return captureIdFromPayPalRefundResource(data);
+}
