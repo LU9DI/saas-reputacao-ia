@@ -31,7 +31,6 @@ export type LeadResult = {
   verification_required: true;
   message: string;
 };
-import { TrialConflictError } from './trialService.js';
 
 const GENERIC_MESSAGE =
   'Se o e-mail puder ser cadastrado, enviaremos um link de confirmação para ativar o teste. Verifique sua caixa de entrada.';
