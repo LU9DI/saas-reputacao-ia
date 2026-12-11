@@ -173,7 +173,15 @@ export async function initDB(): Promise<Database> {
   const adminMail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const adminPass = process.env.ADMIN_PASSWORD || '';
   if (adminMail && adminPass.length >= 12) {
-    const adminExiste = await _db.get('SELECT id FROM usuarios WHERE email = ?', [adminMail]);
+    const adminExiste = await _db.get(
+      'SELECT id, empresa_id FROM usuarios WHERE email = ?',
+      [adminMail]
+    );
+    if (adminExiste && String(adminExiste.empresa_id) !== 'admin') {
+      console.warn(
+        'Admin seed: ADMIN_EMAIL já registrado por conta não-admin; login admin segue desativado até regularizar o registro.'
+      );
+    }
     if (!adminExiste) {
       const hash = await bcrypt.hash(adminPass, 12);
       try {
