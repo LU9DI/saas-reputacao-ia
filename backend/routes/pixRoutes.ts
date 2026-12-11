@@ -22,6 +22,7 @@ import {
   planoAmountReais,
 } from '../lib/mercadopago.js';
 import { resolvePlano } from '../stripeBilling.js';
+import { mpWebhookProcessableId, mpTransparentePodeAtivar } from '../lib/paymentHighGuards.js';
 import { blockEmpresa } from '../services/billingService.js';
 import { mpWebhookSignatureRequired, paymentWasActivated } from '../lib/paymentGuard.js';
 import {
@@ -34,7 +35,6 @@ import {
 import { enqueueRetry } from '../lib/retryQueue.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
 import { logWebhookEvent } from '../lib/opsLog.js';
-import { mpWebhookProcessableId, mpTransparentePodeAtivar } from '../lib/paymentHighGuards.js';
 
 async function ensurePixTables(db: Database) {
   await db.exec(`
