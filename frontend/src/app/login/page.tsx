@@ -47,6 +47,17 @@ export default function LoginPage() {
         /* ignore */
       }
     }
+    if (data.billing_only) {
+      // Assinatura expirada: token escopado só para checkout. Vai para
+      // os planos já com a empresa, para renovar (PayPal/MP).
+      const empresaId = data.tokenPayload?.empresa_id;
+      window.location.assign(
+        empresaId
+          ? `/planos?empresa_id=${encodeURIComponent(empresaId)}&renovacao=1`
+          : '/planos?renovacao=1'
+      );
+      return;
+    }
     const dest = nextPath();
     if (dest) {
       window.location.assign(dest);

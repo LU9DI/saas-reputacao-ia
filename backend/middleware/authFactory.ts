@@ -25,6 +25,9 @@ export function makeAutenticarToken(JWT_SECRET: string, _cookieName = 'auth_toke
       if (typeof decoded.exp !== 'number' || !Number.isFinite(decoded.exp)) {
         return res.status(401).json({ error: 'Token inválido ou expirado.' });
       }
+      if (decoded.scope === 'billing') {
+        return res.status(403).json({ error: 'Sessão restrita à renovação.', code: 'BILLING_ONLY' });
+      }
       req.user = decoded;
       next();
     } catch {

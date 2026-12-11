@@ -58,5 +58,5 @@ Abra `init_point` / `authorize_url` no browser.
 ## Notas
 
 - **Pix Automático (BACEN)** puro exige homologação bancária; aqui o recorrente usa **assinatura Mercado Pago** (cobrança automática no ciclo mensal/anual do plano).
-- Ativação do plano: webhook `payment` approved ou consulta `GET /api/pix/payment/:id`.
+- Ativação do plano: webhook assinado `payment` approved ou `subscription_preapproval` authorized/active (recorrente), sempre conferindo empresa/plano/valor contra o registro criado pelo servidor (`pix_payments`) e com claim idempotente. `GET /api/pix/payment/:id` nunca ativa. Falha transitória no webhook enfileira retry `mp_webhook` (dedupe por tipo+id).
 - Health: `GET /api/health` → campo `pix`.

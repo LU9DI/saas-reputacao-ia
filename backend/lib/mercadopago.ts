@@ -10,6 +10,11 @@
 
 import crypto from 'crypto';
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
+import {
+  assertMpApiPath,
+  assertMpPaymentId,
+  assertMpPreapprovalId,
+} from './gatewayId.js';
 
 const MP_API = 'https://api.mercadopago.com';
 
@@ -93,6 +98,7 @@ function normalizePayerEmail(email?: string | null): string {
 }
 
 async function mpFetch(path: string, init: RequestInit = {}): Promise<any> {
+  assertMpApiPath(path);
   const res = await fetch(`${MP_API}${path}`, {
     ...init,
     headers: {
@@ -471,17 +477,22 @@ export async function createTransparentPayment(opts: {
 }
 
 export async function getPayment(paymentId: string): Promise<any> {
-  return mpFetch(`/v1/payments/${paymentId}`, { method: 'GET' });
+  const safeId = assertMpPaymentId(paymentId);
+  return mpFetch(`/v1/payments/${encodeURIComponent(safeId)}`, { method: 'GET' });
 }
 
 export async function getPreapproval(id: string): Promise<any> {
-  return mpFetch(`/preapproval/${id}`, { method: 'GET' });
+  const safeId = assertMpPreapprovalId(id);
+  return mpFetch(`/preapproval/${encodeURIComponent(safeId)}`, { method: 'GET' });
 }
+
+export const MP_WEBHOOK_TS_TOLERANCE_MS = 5 * 60 * 1000;
 
 export function verifyMpWebhookSignature(opts: {
   xSignature?: string | null;
   xRequestId?: string | null;
   dataId?: string | null;
+  nowMs?: number;
 }): boolean {
   const secret = process.env.MP_WEBHOOK_SECRET?.trim();
   if (!secret) {
@@ -501,6 +512,13 @@ export function verifyMpWebhookSignature(opts: {
   const v1 = parts.v1;
   if (!ts || !v1 || !opts.dataId || !opts.xRequestId) return false;
 
+  // Janela de frescor ±5 min: replay de webhook antigo (mesmo assinado)
+  // é rejeitado. O MP envia ts em ms; valores em segundos são aceitos.
+  const tsNum = Number(ts);
+  if (!Number.isFinite(tsNum) || tsNum <= 0) return false;
+  const tsMs = tsNum < 1e12 ? tsNum * 1000 : tsNum;
+  if (Math.abs((opts.nowMs ?? Date.now()) - tsMs) > MP_WEBHOOK_TS_TOLERANCE_MS) return false;
+
   const manifest = `id:${opts.dataId};request-id:${opts.xRequestId};ts:${ts};`;
   const expected = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
   try {
@@ -508,4 +526,21 @@ export function verifyMpWebhookSignature(opts: {
   } catch {
     return expected === v1;
   }
+}
+
+/**
+ * Cobrança de um ciclo da assinatura (webhook
+ * `subscription_authorized_payment`): o data.id é o authorized payment;
+ * a cobrança de fato vem em `payment.id`/`payment.status` e o vínculo
+ * com a assinatura em `preapproval_id`. ID numérico validado antes de
+ * interpolar na URL (nunca vira outro caminho da API).
+ */
+export async function getAuthorizedPayment(id: string): Promise<any> {
+  const safeId = String(id ?? '').trim();
+  if (!/^[0-9]{1,32}$/.test(safeId)) {
+    const err = new Error('authorized_payment_id inválido.') as Error & { status: number };
+    err.status = 400;
+    throw err;
+  }
+  return mpFetch(`/authorized_payments/${encodeURIComponent(safeId)}`, { method: 'GET' });
 }
