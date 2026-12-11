@@ -13,6 +13,7 @@ import {
   ensureAuthColumns,
   invalidatePasswordResetTokens,
 } from './passwordResetRoutes.js';
+import { isAdminRecord } from './lib/adminIdentity.js';
 
 const APP_URL = (process.env.APP_URL || process.env.FRONTEND_URL || 'http://localhost:3000').replace(
   /\/$/,
@@ -50,10 +51,8 @@ const adminResetLimiter = rateLimit({
 });
 
 export function isAdminUsuario(usuario: any): boolean {
-  if (!usuario) return false;
-  const email = String(usuario.email || '').toLowerCase();
-  const adm = adminEmail();
-  return usuario.empresa_id === 'admin' || (adm !== '' && email === adm);
+  // Só o registro admin semeado (empresa_id='admin' + ADMIN_EMAIL).
+  return isAdminRecord(usuario);
 }
 
 export function mountAdminPasswordResetRoutes(app: Express, getDb: () => Database) {
