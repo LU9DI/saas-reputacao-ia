@@ -50,10 +50,8 @@ export async function ensureAuditSchema(db: Database) {
 
 export function clientIp(req?: Request | null): string | null {
   if (!req) return null;
-  const xf = String(req.headers['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  return xf || req.socket?.remoteAddress || null;
+  // req.ip (trust proxy: 1), nunca a 1ª entrada do X-Forwarded-For (A3).
+  return req.ip || req.socket?.remoteAddress || null;
 }
 
 export async function writeAudit(

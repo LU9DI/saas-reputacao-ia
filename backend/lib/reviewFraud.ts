@@ -39,10 +39,8 @@ export function clientIp(req: {
   ip?: string;
   socket?: { remoteAddress?: string };
 }): string {
-  const xf = String(req.headers?.['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  if (xf) return xf;
+  // req.ip já resolve o proxy confiável (trust proxy: 1). A 1ª entrada do
+  // X-Forwarded-For é controlada pelo cliente e não pode ser usada (A3).
   return req.ip || req.socket?.remoteAddress || '0.0.0.0';
 }
 

@@ -17,11 +17,8 @@ const schemaLead: Schema = {
 };
 
 function clientIp(req: Request): string {
-  const xf = req.headers['x-forwarded-for'];
-  if (typeof xf === 'string' && xf.trim()) return xf.split(',')[0].trim();
-  if (Array.isArray(xf) && xf[0]) return String(xf[0]).split(',')[0].trim();
-  const real = req.headers['x-real-ip'];
-  if (typeof real === 'string' && real.trim()) return real.trim();
+  // req.ip resolve o proxy confiável (trust proxy: 1); X-Forwarded-For
+  // bruto é forjável pelo cliente (A3).
   return String(req.ip || req.socket?.remoteAddress || '').trim();
 }
 

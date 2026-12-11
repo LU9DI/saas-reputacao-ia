@@ -15,95 +15,14 @@ import {
   parseExternalRef,
   mpConfigured,
 } from './mercadopago.js';
-import { resolvePlano } from '../stripeBilling.js';
-import { activatePlan, blockEmpresa } from '../services/billingService.js';
+import { blockEmpresa } from '../services/billingService.js';
 import { enviarEmail } from './mailer.js';
 import { logWebhookEvent } from './opsLog.js';
-
-async function activatePayPal(
-  empresaId: string,
-  planoKey: string | null,
-  captureId?: string | null,
-  orderId?: string | null
-) {
-  const db = getDb();
-  const plano = resolvePlano(planoKey || 'pro');
-  const days = plano?.interval === 'year' ? 365 : 30;
-  const exp = new Date();
-  exp.setDate(exp.getDate() + days);
-  await activatePlan(
-    db,
-    empresaId,
-    plano?.planDb || 'pro',
-    null,
-    `paypal:${captureId || orderId || 'retry'}`,
-    exp.toISOString()
-  );
-  try {
-    const cols = (await db.all(`PRAGMA table_info(empresas)`)).map((c: any) => c.name);
-    if (!cols.includes('payment_gateway')) {
-      await db.exec(`ALTER TABLE empresas ADD COLUMN payment_gateway TEXT`);
-    }
-    if (!cols.includes('billing_cycle')) {
-      await db.exec(`ALTER TABLE empresas ADD COLUMN billing_cycle TEXT`);
-    }
-    await db.run(`UPDATE empresas SET payment_gateway = 'paypal', billing_cycle = ? WHERE id = ?`, [
-      plano?.interval === 'year' ? 'year' : 'month',
-      empresaId,
-    ]);
-  } catch {
-    /* */
-  }
-}
-
-async function activateFromMp(
-  empresaId: string,
-  planoKey: string | null,
-  paymentId?: string | null,
-  preapprovalId?: string | null
-) {
-  const db = getDb();
-  const plano = resolvePlano(planoKey || 'pro');
-  const days = plano?.interval === 'year' ? 365 : 30;
-  const exp = new Date();
-  exp.setDate(exp.getDate() + days);
-  await activatePlan(
-    db,
-    empresaId,
-    plano?.planDb || 'pro',
-    null,
-    preapprovalId
-      ? `mp_preapproval:${preapprovalId}`
-      : paymentId
-        ? `mp_pix:${paymentId}`
-        : `mp_pix:retry`,
-    exp.toISOString()
-  );
-  try {
-    const cols = (await db.all(`PRAGMA table_info(empresas)`)).map((c: any) => c.name);
-    if (!cols.includes('payment_gateway')) {
-      await db.exec(`ALTER TABLE empresas ADD COLUMN payment_gateway TEXT`);
-    }
-    if (!cols.includes('billing_cycle')) {
-      await db.exec(`ALTER TABLE empresas ADD COLUMN billing_cycle TEXT`);
-    }
-    if (!cols.includes('mp_preapproval_id')) {
-      await db.exec(`ALTER TABLE empresas ADD COLUMN mp_preapproval_id TEXT`);
-    }
-    await db.run(
-      `UPDATE empresas SET payment_gateway = 'mercadopago_pix', billing_cycle = ? WHERE id = ?`,
-      [plano?.interval === 'year' ? 'year' : 'month', empresaId]
-    );
-    if (preapprovalId) {
-      await db.run(`UPDATE empresas SET mp_preapproval_id = ? WHERE id = ?`, [
-        preapprovalId,
-        empresaId,
-      ]);
-    }
-  } catch {
-    /* */
-  }
-}
+import {
+  activateMpPaymentOnce,
+  activatePayPalCaptureOnce,
+  recordedPayPalOrder,
+} from './paymentActivation.js';
 
 export function registerAllRetryHandlers() {
   registerRetryHandler('paypal_webhook', async (payload) => {
@@ -122,10 +41,24 @@ export function registerAllRetryHandlers() {
         invoiceId = invoiceId || order.invoiceId;
       }
 
+      const recorded = await recordedPayPalOrder(getDb(), orderId ? String(orderId) : null);
       const parsed = parseCustomId(customId);
-      const planoKey = parsed.planoKey || parsePlanoFromInvoiceId(invoiceId);
-      if (!parsed.empresaId) throw new Error('paypal_webhook: empresa_id ausente no retry');
-      await activatePayPal(parsed.empresaId, planoKey, captureId, orderId);
+      const planoKey =
+        recorded?.plano_key || parsed.planoKey || parsePlanoFromInvoiceId(invoiceId);
+      const empresaId = recorded?.empresa_id || parsed.empresaId;
+      if (!empresaId) throw new Error('paypal_webhook: empresa_id ausente no retry');
+      const result = await activatePayPalCaptureOnce(getDb(), {
+        empresaId: String(empresaId),
+        planoKey,
+        captureId,
+        orderId: orderId ? String(orderId) : null,
+        amount: resource.amount?.value,
+        currency: resource.amount?.currency_code || null,
+        expectedCents: recorded?.amount_cents ?? null,
+      });
+      if (result === 'amount_mismatch') {
+        throw new Error('paypal_webhook: valor/moeda divergente do plano');
+      }
       return;
     }
 
@@ -136,14 +69,23 @@ export function registerAllRetryHandlers() {
       const orderId = resource.id;
       if (!orderId) throw new Error('order id ausente');
       const cap = await capturePayPalOrder(String(orderId));
+      const recorded = await recordedPayPalOrder(getDb(), String(orderId));
       const parsed = parseCustomId(cap.customId);
-      if (!parsed.empresaId) throw new Error('empresa ausente após capture');
-      await activatePayPal(
-        parsed.empresaId,
-        parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId),
-        cap.captureId,
-        String(orderId)
-      );
+      const empresaId = recorded?.empresa_id || parsed.empresaId;
+      if (!empresaId) throw new Error('empresa ausente após capture');
+      const result = await activatePayPalCaptureOnce(getDb(), {
+        empresaId: String(empresaId),
+        planoKey:
+          recorded?.plano_key || parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId),
+        captureId: cap.captureId,
+        orderId: String(orderId),
+        amount: cap.amount,
+        currency: cap.currency,
+        expectedCents: recorded?.amount_cents ?? null,
+      });
+      if (result === 'amount_mismatch') {
+        throw new Error('paypal retry: valor/moeda divergente do plano');
+      }
       return;
     }
 
@@ -170,15 +112,23 @@ export function registerAllRetryHandlers() {
     const orderId = String(payload.order_id || '');
     if (!orderId) throw new Error('order_id obrigatório');
     const cap = await capturePayPalOrder(orderId);
-    const parsed = parseCustomId(cap.customId || payload.custom_id);
-    const empresaId = parsed.empresaId || payload.empresa_id;
+    const recorded = await recordedPayPalOrder(getDb(), orderId);
+    const parsed = parseCustomId(cap.customId);
+    const empresaId = recorded?.empresa_id || parsed.empresaId;
     if (!empresaId) throw new Error('empresa_id ausente');
-    await activatePayPal(
-      String(empresaId),
-      parsed.planoKey || payload.plano || parsePlanoFromInvoiceId(cap.invoiceId),
-      cap.captureId,
-      orderId
-    );
+    const result = await activatePayPalCaptureOnce(getDb(), {
+      empresaId: String(empresaId),
+      planoKey:
+        recorded?.plano_key || parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId),
+      captureId: cap.captureId,
+      orderId,
+      amount: cap.amount,
+      currency: cap.currency,
+      expectedCents: recorded?.amount_cents ?? null,
+    });
+    if (result === 'amount_mismatch') {
+      throw new Error('capture_paypal: valor/moeda divergente do plano');
+    }
   });
 
   /** Reprocessa webhook Mercado Pago (payment / preapproval). */
@@ -200,7 +150,16 @@ export function registerAllRetryHandlers() {
       const empresaId = remote.metadata?.empresa_id || parsed.empresaId;
       const planoKey = remote.metadata?.plano || parsed.planoKey;
       if ((status === 'authorized' || status === 'active') && empresaId) {
-        await activateFromMp(String(empresaId), planoKey, null, preId);
+        const result = await activateMpPaymentOnce(getDb(), {
+          empresaId: String(empresaId),
+          planoKey,
+          preapprovalId: preId,
+          amount: remote.auto_recurring?.transaction_amount,
+          currency: remote.auto_recurring?.currency_id || null,
+        });
+        if (result === 'amount_mismatch') {
+          throw new Error('mp_webhook preapproval: valor/moeda divergente do plano');
+        }
         await logWebhookEvent(getDb(), {
           source: 'mercadopago',
           event_type: type || 'preapproval_retry',
@@ -225,7 +184,27 @@ export function registerAllRetryHandlers() {
     const planoKey = remote.metadata?.plano || parsed.planoKey;
 
     if (status === 'approved' && empresaId) {
-      await activateFromMp(String(empresaId), planoKey, paymentId, null);
+      let recorded: any = null;
+      try {
+        recorded = await getDb().get(
+          `SELECT empresa_id, plano_key, amount FROM pix_payments WHERE id = ?`,
+          [paymentId]
+        );
+      } catch {
+        /* sem registro: vale metadata/external_reference + preço do plano */
+      }
+      const result = await activateMpPaymentOnce(getDb(), {
+        empresaId: String(recorded?.empresa_id || empresaId),
+        planoKey: recorded?.plano_key || planoKey,
+        paymentId,
+        amount: remote.transaction_amount,
+        currency: remote.currency_id || null,
+        expectedCents:
+          recorded?.amount != null ? Math.round(Number(recorded.amount) * 100) : null,
+      });
+      if (result === 'amount_mismatch') {
+        throw new Error('mp_webhook: valor/moeda divergente do plano');
+      }
       await logWebhookEvent(getDb(), {
         source: 'mercadopago',
         event_type: type || 'payment_retry',

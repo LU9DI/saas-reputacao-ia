@@ -21,7 +21,12 @@ import {
   planoAmountReais,
 } from '../lib/mercadopago.js';
 import { resolvePlano } from '../stripeBilling.js';
-import { activatePlan, blockEmpresa } from '../services/billingService.js';
+import { blockEmpresa } from '../services/billingService.js';
+import { authorizeEmpresaCheckout } from '../lib/paymentSecurity.js';
+import {
+  activateMpPaymentOnce,
+  ensurePaymentIdempotencyTables,
+} from '../lib/paymentActivation.js';
 import { logWebhookEvent } from '../lib/opsLog.js';
 
 async function ensurePixTables(db: Database) {
@@ -44,6 +49,7 @@ async function ensurePixTables(db: Database) {
       updated_at TIMESTAMPTZ NOT NULL
     )
   `);
+  await ensurePaymentIdempotencyTables(db);
   try {
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_pix_empresa ON pix_payments(empresa_id)`);
     await db.exec(`CREATE INDEX IF NOT EXISTS idx_pix_status ON pix_payments(status)`);
@@ -121,45 +127,20 @@ async function upsertPixPayment(
   }
 }
 
-async function activateFromPix(
-  db: Database,
-  opts: {
-    empresaId: string;
-    planoKey: string | null;
-    paymentId?: string | null;
-    preapprovalId?: string | null;
+/**
+ * Pagamento registrado por nós na criação (empresa/plano/valor da época).
+ * Webhook confia neste registro; metadata/external_reference são fallback
+ * apenas para pagamentos sem registro (ex.: ciclo de recorrente).
+ */
+async function recordedPixPayment(db: Database, paymentId: string) {
+  try {
+    return await db.get(
+      `SELECT id, empresa_id, plano_key, amount FROM pix_payments WHERE id = ?`,
+      [paymentId]
+    );
+  } catch {
+    return null;
   }
-) {
-  const plano = resolvePlano(opts.planoKey || 'pro');
-  const days = plano?.interval === 'year' ? 365 : 30;
-  const exp = new Date();
-  exp.setDate(exp.getDate() + days);
-
-  await activatePlan(
-    db,
-    opts.empresaId,
-    plano?.planDb || 'pro',
-    null,
-    opts.preapprovalId
-      ? `mp_preapproval:${opts.preapprovalId}`
-      : opts.paymentId
-        ? `mp_pix:${opts.paymentId}`
-        : `mp_pix:unknown`,
-    exp.toISOString()
-  );
-
-  await db.run(
-    `UPDATE empresas SET payment_gateway = 'mercadopago', billing_cycle = ? WHERE id = ?`,
-    [plano?.interval === 'year' ? 'year' : 'month', opts.empresaId]
-  );
-  if (opts.preapprovalId) {
-    await db.run(`UPDATE empresas SET mp_preapproval_id = ? WHERE id = ?`, [
-      opts.preapprovalId,
-      opts.empresaId,
-    ]);
-  }
-
-  return { plan: plano?.planDb, expira_em: exp.toISOString() };
 }
 
 export function mountPixRoutes(app: Express) {
@@ -220,6 +201,8 @@ export function mountPixRoutes(app: Express) {
       }
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      const auth = authorizeEmpresaCheckout(req, empresaId);
+      if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
       if (empresaId) {
         const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
         if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
@@ -248,10 +231,13 @@ export function mountPixRoutes(app: Express) {
         });
 
         if ((created.status === 'approved' || created.status === 'authorized') && empresaId) {
-          await activateFromPix(db, {
+          // Claim por paymentId: o webhook do mesmo pagamento não ativa de novo.
+          await activateMpPaymentOnce(db, {
             empresaId,
             planoKey: plano,
             paymentId: created.paymentId,
+            amount: created.amount,
+            currency: 'BRL',
           });
         }
 
@@ -290,6 +276,8 @@ export function mountPixRoutes(app: Express) {
       if (!resolvePlano(plano)) return res.status(400).json({ error: 'Plano inválido.' });
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      const auth = authorizeEmpresaCheckout(req, empresaId);
+      if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
       if (empresaId) {
         const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
         if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
@@ -358,6 +346,8 @@ export function mountPixRoutes(app: Express) {
       }
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      const auth = authorizeEmpresaCheckout(req, empresaId);
+      if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
       try {
         const created = await createPixAgendado({
           planoKey: plano,
@@ -420,6 +410,8 @@ export function mountPixRoutes(app: Express) {
       }
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      const auth = authorizeEmpresaCheckout(req, empresaId);
+      if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
       try {
         const created = await createPixRecorrente({
           planoKey: plano,
@@ -499,16 +491,8 @@ export function mountPixRoutes(app: Express) {
         id,
       ]);
 
-      if ((status === 'approved' || status === 'authorized') && empresaId) {
-        const emp = await db.get(`SELECT id, status, plan FROM empresas WHERE id = ?`, [empresaId]);
-        if (emp && emp.status !== 'ativo') {
-          await activateFromPix(db, {
-            empresaId: String(empresaId),
-            planoKey,
-            paymentId: id,
-          });
-        }
-      }
+      // C2: GET de status nunca ativa/reativa — ativação só via webhook
+      // assinado ou resposta síncrona do process-payment, com claim.
 
       const poi = remote.point_of_interaction?.transaction_data || {};
       res.json({
@@ -538,21 +522,23 @@ export function mountPixRoutes(app: Express) {
       const xSig = (req.headers['x-signature'] as string) || '';
       const xReq = (req.headers['x-request-id'] as string) || '';
 
-      if (process.env.MP_WEBHOOK_SECRET?.trim() && xSig) {
-        const okSig = verifyMpWebhookSignature({
-          xSignature: xSig,
-          xRequestId: xReq,
-          dataId: dataId || null,
+      // C2: assinatura sempre verificada. Sem header ou sem
+      // MP_WEBHOOK_SECRET em produção = 401 (verify falha fechado).
+      const sigDataId =
+        String((req.query as any)['data.id'] || '').trim() || dataId || null;
+      const okSig = verifyMpWebhookSignature({
+        xSignature: xSig,
+        xRequestId: xReq,
+        dataId: sigDataId,
+      });
+      if (!okSig) {
+        await logWebhookEvent(db, {
+          source: 'mercadopago',
+          event_type: type || 'unknown',
+          status: 'error',
+          detail: 'assinatura inválida ou ausente',
         });
-        if (!okSig) {
-          await logWebhookEvent(db, {
-            source: 'mercadopago',
-            event_type: type || 'unknown',
-            status: 'error',
-            detail: 'assinatura inválida',
-          });
-          return res.status(401).json({ error: 'Assinatura inválida' });
-        }
+        return res.status(401).json({ error: 'Assinatura inválida' });
       }
 
       const topic = String(req.query.topic || body.topic || type || '');
@@ -570,9 +556,12 @@ export function mountPixRoutes(app: Express) {
 
           const remote = await getPayment(paymentId);
           const status = String(remote.status || '');
+          const recorded = await recordedPixPayment(db, paymentId);
           const parsed = parseExternalRef(remote.external_reference);
-          const empresaId = remote.metadata?.empresa_id || parsed.empresaId || null;
-          const planoKey = remote.metadata?.plano || parsed.planoKey || null;
+          const empresaId =
+            recorded?.empresa_id || remote.metadata?.empresa_id || parsed.empresaId || null;
+          const planoKey =
+            recorded?.plano_key || remote.metadata?.plano || parsed.planoKey || null;
 
           await db.run(`UPDATE pix_payments SET status = ?, updated_at = ? WHERE id = ?`, [
             status,
@@ -581,11 +570,26 @@ export function mountPixRoutes(app: Express) {
           ]);
 
           if (status === 'approved' && empresaId) {
-            const result = await activateFromPix(db, {
+            const result = await activateMpPaymentOnce(db, {
               empresaId: String(empresaId),
               planoKey,
               paymentId,
+              amount: remote.transaction_amount,
+              currency: remote.currency_id || null,
+              expectedCents:
+                recorded?.amount != null
+                  ? Math.round(Number(recorded.amount) * 100)
+                  : null,
             });
+            if (result === 'duplicate' || result === 'amount_mismatch') {
+              await logWebhookEvent(db, {
+                source: 'mercadopago',
+                event_type: type || topic,
+                status: result === 'duplicate' ? 'ok' : 'error',
+                detail: `${result} ${empresaId} payment=${paymentId}`,
+              });
+              return res.json({ ok: true, action: result });
+            }
             await logWebhookEvent(db, {
               source: 'mercadopago',
               event_type: type || topic,

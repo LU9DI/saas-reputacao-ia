@@ -17,8 +17,14 @@ import {
   accessToken,
 } from '../lib/paypal.js';
 import { resolvePlano } from '../stripeBilling.js';
-import { activatePlan, blockEmpresa } from '../services/billingService.js';
+import { blockEmpresa } from '../services/billingService.js';
 import { enqueueRetry } from '../lib/retryQueue.js';
+import { authorizeEmpresaCheckout } from '../lib/paymentSecurity.js';
+import {
+  activatePayPalCaptureOnce,
+  ensurePaymentIdempotencyTables,
+  recordedPayPalOrder,
+} from '../lib/paymentActivation.js';
 
 async function ensurePaypalTables(db: Database) {
   await db.exec(`
@@ -30,6 +36,7 @@ async function ensurePaypalTables(db: Database) {
       payload_summary TEXT
     );
   `);
+  await ensurePaymentIdempotencyTables(db);
   try {
     await db.exec(`ALTER TABLE empresas ADD COLUMN IF NOT EXISTS payment_gateway TEXT`);
   } catch {
@@ -65,41 +72,6 @@ async function markProcessed(
   );
 }
 
-async function activateFromPayment(
-  db: Database,
-  opts: {
-    empresaId: string;
-    planoKey: string | null;
-    captureId?: string | null;
-    orderId?: string | null;
-  }
-) {
-  const plano = resolvePlano(opts.planoKey || 'pro');
-  const days = plano?.interval === 'year' ? 365 : 30;
-  const exp = new Date();
-  exp.setDate(exp.getDate() + days);
-
-  await activatePlan(
-    db,
-    opts.empresaId,
-    plano?.planDb || 'pro',
-    null,
-    `paypal:${opts.captureId || opts.orderId || 'unknown'}`,
-    exp.toISOString()
-  );
-
-  try {
-    await db.run(`UPDATE empresas SET payment_gateway = 'paypal', billing_cycle = ? WHERE id = ?`, [
-      plano?.interval === 'year' ? 'year' : 'month',
-      opts.empresaId,
-    ]);
-  } catch {
-    await db.run(`UPDATE empresas SET payment_gateway = 'paypal' WHERE id = ?`, [opts.empresaId]);
-  }
-
-  return { plan: plano?.planDb, expira_em: exp.toISOString() };
-}
-
 export function mountPayPalRoutes(app: Express) {
   app.get('/api/paypal/status', (_req, res) => {
     const cid = String(process.env.PAYPAL_CLIENT_ID || '').trim().replace(/^['"]|['"]$/g, '');
@@ -116,6 +88,9 @@ export function mountPayPalRoutes(app: Express) {
   app.get(
     '/api/paypal/debug-oauth',
     asyncHandler(async (_req: Request, res: Response) => {
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(404).json({ ok: false, error: 'Não encontrado.' });
+      }
       if (!paypalConfigured()) {
         return res.status(503).json({ ok: false, error: 'PAYPAL_CLIENT_ID/SECRET ausentes' });
       }
@@ -152,13 +127,11 @@ export function mountPayPalRoutes(app: Express) {
         return res.status(400).json({ error: 'Plano inválido.' });
       }
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      const auth = authorizeEmpresaCheckout(req, empresaId);
+      if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
       if (empresaId) {
-        try {
-          const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
-          if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
-        } catch (dbErr: any) {
-          console.warn('[paypal create-order] db check:', dbErr?.message);
-        }
+        const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
+        if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
       }
 
       try {
@@ -167,6 +140,26 @@ export function mountPayPalRoutes(app: Express) {
           empresaId,
           email: req.body?.email ? String(req.body.email) : null,
         });
+
+        // Registra empresa/plano/valor da ordem: o capture confia neste
+        // registro (e no custom_id), nunca no body do cliente (C1).
+        try {
+          const db = getDb();
+          await ensurePaypalTables(db);
+          await db.run(
+            `INSERT INTO paypal_orders (order_id, empresa_id, plano_key, amount_cents, currency, created_at)
+             VALUES (?, ?, ?, ?, 'BRL', ?) ON CONFLICT DO NOTHING`,
+            [
+              order.orderId,
+              empresaId,
+              resolvePlano(plano)?.key || plano,
+              resolvePlano(plano)?.unitAmount ?? null,
+              new Date().toISOString(),
+            ]
+          );
+        } catch (recErr: any) {
+          console.warn('[paypal create-order] registrar ordem:', recErr?.message);
+        }
 
         res.json({
           success: true,
@@ -195,8 +188,8 @@ export function mountPayPalRoutes(app: Express) {
         return res.status(503).json({ error: 'PayPal não configurado.' });
       }
       const orderId = String(req.body?.order_id || req.body?.orderID || '').trim();
-      let planoKey = String(req.body?.plano || '').trim();
-      let empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
+      // C1: plano/empresa_id do body são ignorados — valem o registro da
+      // ordem criada por nós e o custom_id devolvido pelo PayPal.
       if (!orderId) return res.status(400).json({ error: 'order_id obrigatório.' });
 
       const db = getDb();
@@ -209,7 +202,7 @@ export function mountPayPalRoutes(app: Express) {
           await enqueueRetry({
             jobType: 'capture_paypal',
             dedupeKey: `capture:${orderId}`,
-            payload: { order_id: orderId, empresa_id: empresaId, plano: planoKey },
+            payload: { order_id: orderId },
             delayMs: 15_000,
           });
           return res.status(402).json({
@@ -219,24 +212,47 @@ export function mountPayPalRoutes(app: Express) {
           });
         }
 
+        const recorded = await recordedPayPalOrder(db, orderId);
         const parsed = parseCustomId(cap.customId);
-        if (!empresaId) empresaId = parsed.empresaId;
-        if (!planoKey) planoKey = parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId) || '';
+        const empresaId = recorded?.empresa_id || parsed.empresaId;
+        const planoKey =
+          recorded?.plano_key || parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId);
 
-        if (!empresaId) {
+        if (!empresaId || !planoKey) {
           return res.json({
             success: true,
             payment: cap,
-            aviso: 'Pagamento capturado; empresa_id ausente — ative no admin ou aguarde webhook.',
+            aviso: 'Pagamento capturado; empresa/plano ausentes na ordem — ative no admin ou aguarde webhook.',
           });
         }
 
-        const result = await activateFromPayment(db, {
-          empresaId,
-          planoKey: planoKey || 'pro',
+        const result = await activatePayPalCaptureOnce(db, {
+          empresaId: String(empresaId),
+          planoKey: String(planoKey),
           captureId: cap.captureId,
           orderId,
+          amount: cap.amount,
+          currency: cap.currency,
+          expectedCents: recorded?.amount_cents ?? null,
         });
+        if (result === 'amount_mismatch') {
+          console.error(
+            `[paypal capture] valor/moeda divergente order=${orderId} plano=${planoKey}`
+          );
+          return res.status(409).json({
+            error: 'Valor do pagamento não confere com o plano da ordem. Ativação recusada.',
+            gateway: 'paypal',
+          });
+        }
+        if (result === 'duplicate') {
+          return res.json({
+            success: true,
+            gateway: 'paypal',
+            payment: cap,
+            duplicate: true,
+            aviso: 'Capture já processado; assinatura não foi estendida de novo.',
+          });
+        }
 
         res.json({
           success: true,
@@ -248,7 +264,7 @@ export function mountPayPalRoutes(app: Express) {
         await enqueueRetry({
           jobType: 'capture_paypal',
           dedupeKey: `capture:${orderId}`,
-          payload: { order_id: orderId, empresa_id: empresaId, plano: planoKey },
+          payload: { order_id: orderId },
           delayMs: 20_000,
         });
         res.status(502).json({
@@ -320,10 +336,11 @@ export function mountPayPalRoutes(app: Express) {
             }
           }
 
+          const recorded = await recordedPayPalOrder(db, orderId ? String(orderId) : null);
           const parsed = parseCustomId(customId);
           const planoKey =
-            parsed.planoKey || parsePlanoFromInvoiceId(invoiceId) || null;
-          const empresaId = parsed.empresaId;
+            recorded?.plano_key || parsed.planoKey || parsePlanoFromInvoiceId(invoiceId) || null;
+          const empresaId = recorded?.empresa_id || parsed.empresaId;
 
           if (!empresaId) {
             await markProcessed(
@@ -336,12 +353,19 @@ export function mountPayPalRoutes(app: Express) {
             return res.json({ ok: true, action: 'no_empresa' });
           }
 
-          const result = await activateFromPayment(db, {
-            empresaId,
+          const result = await activatePayPalCaptureOnce(db, {
+            empresaId: String(empresaId),
             planoKey,
             captureId,
             orderId: orderId ? String(orderId) : null,
+            amount: resource.amount?.value,
+            currency: resource.amount?.currency_code || null,
+            expectedCents: recorded?.amount_cents ?? null,
           });
+          if (result === 'amount_mismatch' || result === 'duplicate') {
+            await markProcessed(db, eventId, eventType, result, `${empresaId} ${planoKey}`);
+            return res.json({ ok: true, action: result });
+          }
 
           await markProcessed(db, eventId, eventType, 'activate', `${empresaId} ${result.plan}`);
           console.log(`[paypal webhook] ativado empresa=${empresaId} plan=${result.plan}`);
@@ -356,24 +380,34 @@ export function mountPayPalRoutes(app: Express) {
           if (orderId) {
             try {
               const cap = await capturePayPalOrder(String(orderId));
+              const recorded = await recordedPayPalOrder(db, String(orderId));
               const parsed = parseCustomId(cap.customId);
               const planoKey =
-                parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId) || null;
-              if (parsed.empresaId) {
-                const result = await activateFromPayment(db, {
-                  empresaId: parsed.empresaId,
+                recorded?.plano_key ||
+                parsed.planoKey ||
+                parsePlanoFromInvoiceId(cap.invoiceId) ||
+                null;
+              const empresaId = recorded?.empresa_id || parsed.empresaId;
+              if (empresaId) {
+                const result = await activatePayPalCaptureOnce(db, {
+                  empresaId: String(empresaId),
                   planoKey,
                   captureId: cap.captureId,
                   orderId: String(orderId),
+                  amount: cap.amount,
+                  currency: cap.currency,
+                  expectedCents: recorded?.amount_cents ?? null,
                 });
-                await markProcessed(
-                  db,
-                  eventId,
-                  eventType,
-                  'capture_and_activate',
-                  `${parsed.empresaId}`
-                );
-                return res.json({ ok: true, action: 'capture_and_activate', ...result });
+                const action =
+                  result === 'duplicate' || result === 'amount_mismatch'
+                    ? result
+                    : 'capture_and_activate';
+                await markProcessed(db, eventId, eventType, action, `${empresaId}`);
+                return res.json({
+                  ok: true,
+                  action,
+                  ...(typeof result === 'object' ? result : {}),
+                });
               }
             } catch (e: any) {
               console.warn('[paypal webhook] auto-capture:', e?.message || e);

@@ -27,7 +27,8 @@ export async function criarReview(input:ReviewInput,db:Database=getDb()):Promise
   const comment=input.comment?String(input.comment).slice(0,500):'';
   const rating=Number(input.rating);
   if(!Number.isInteger(rating)||rating<1||rating>5)throw new ReviewValidationError('Nota inválida. Use uma nota de 1 a 5.');
-  const empresaRef=String(input.empresa_id||input.empresa_ref||'').slice(0,100);
+  const empresaRef=String(input.empresa_id||input.empresa_ref||'').trim().slice(0,100);
+  if(!empresaRef)throw new ReviewValidationError('Empresa obrigatória para registrar a avaliação.');
   const isTest=Boolean(input.is_test);
   const ip=input.ip||'0.0.0.0';
   const ipHash=hashIp(ip);

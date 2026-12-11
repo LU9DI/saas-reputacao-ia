@@ -1,6 +1,7 @@
 /**
  * Painel admin — métricas, faturamento, gestão de planos, status n8n, Stripe, CSV.
  */
+import { csvEscapeCell } from '../lib/paymentSecurity.js';
 import type { Express, Response } from 'express';
 import { getDb } from '../lib/db.js';
 import { autenticarToken, isAdminUser, type AuthRequest } from '../lib/auth.js';
@@ -44,11 +45,7 @@ function requireAdmin(req: AuthRequest, res: Response): boolean {
   return true;
 }
 
-function csvEscape(v: unknown): string {
-  const s = v == null ? '' : String(v);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-}
+const csvEscape = csvEscapeCell;
 
 function parseCicloDias(body: any): { dias: number; ciclo: 'month' | 'year' } {
   const rawCiclo = String(body?.ciclo || body?.period || '').toLowerCase().trim();
