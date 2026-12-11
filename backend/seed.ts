@@ -13,7 +13,7 @@ import 'dotenv/config';
 const EXAMPLE_IDENTIFICADOR = 'em00000000000000'; // identificador interno da empresa (coluna legada "cnpj")
 const EXAMPLE_NOME_EMPRESA = 'Empresa Exemplo Ltda';
 const EXAMPLE_NOME_FUNCIONARIO = 'Ana Silva';
-const EXAMPLE_SENHA = 'SenhaSegura123!';
+const EXAMPLE_SENHA = process.env.SEED_DEMO_PASSWORD || '';
 const EXAMPLE_EMAIL = 'demo@exemplo.com'; // e-mail de acesso do usuário demo
 
 async function getDbPath() {
@@ -25,6 +25,15 @@ async function getDbPath() {
 }
 
 async function main() {
+  // Higiene: seed demo nunca roda em produção nem com senha hardcoded.
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Seed demo recusado em produção.');
+    process.exit(1);
+  }
+  if (!EXAMPLE_SENHA || EXAMPLE_SENHA.length < 10) {
+    console.error('Defina SEED_DEMO_PASSWORD (>=10 caracteres) para rodar o seed demo.');
+    process.exit(1);
+  }
   const dbPath = await getDbPath();
   const db = await open({ filename: dbPath, driver: sqlite3.Database });
 

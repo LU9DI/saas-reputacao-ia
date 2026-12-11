@@ -246,8 +246,10 @@ export async function freshModule<T = Record<string, unknown>>(repoPath: string)
   const extension = targetUrl.pathname.match(/\.[^/.]+$/)?.[0] ?? '.ts';
   const tempUrl = new URL(targetUrl.href);
 
+  // Nome único por processo: arquivos de teste rodam em paralelo e o
+  // contador local colidia (um processo apagava a cópia do outro — D2).
   tempUrl.pathname =
-    `${targetUrl.pathname.slice(0, -extension.length)}.dsv4-${modCounter}${extension}`;
+    `${targetUrl.pathname.slice(0, -extension.length)}.dsv4-${process.pid}-${modCounter}${extension}`;
 
   const { copyFile, unlink } = await import('node:fs/promises');
   await copyFile(targetUrl, tempUrl);

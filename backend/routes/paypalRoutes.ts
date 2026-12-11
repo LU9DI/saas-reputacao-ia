@@ -1,6 +1,7 @@
 /**
  * Checkout + Webhook PayPal (ativação automática + retry).
  */
+import { checkoutLimiter } from '../lib/rateLimits.js';
 import type { Express, Request, Response } from 'express';
 import type { Database } from 'sqlite';
 import { getDb } from '../lib/db.js';
@@ -82,6 +83,14 @@ export function mountPayPalRoutes(app: Express) {
   app.get(
     '/api/paypal/debug-oauth',
     asyncHandler(async (_req: Request, res: Response) => {
+      // M4: diagnóstico sem auth não existe em produção.
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(404).json({ error: 'Not found' });
+      }
+      // M4: diagnóstico sem auth não existe em produção.
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(404).json({ error: 'Not found' });
+      }
       if (!paypalConfigured()) {
         return res.status(503).json({ ok: false, error: 'PAYPAL_CLIENT_ID/SECRET ausentes' });
       }
@@ -107,6 +116,7 @@ export function mountPayPalRoutes(app: Express) {
 
   app.post(
     '/api/paypal/create-order',
+    checkoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!paypalConfigured()) {
         return res.status(503).json({
@@ -171,6 +181,7 @@ export function mountPayPalRoutes(app: Express) {
 
   app.post(
     '/api/paypal/capture-order',
+    checkoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!paypalConfigured()) {
         return res.status(503).json({ error: 'PayPal não configurado.' });

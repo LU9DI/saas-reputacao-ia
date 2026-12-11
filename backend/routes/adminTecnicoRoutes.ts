@@ -19,6 +19,8 @@ import { paypalConfigured, paypalWebhookConfigured } from '../lib/paypal.js';
 import { mpConfigured } from '../lib/mercadopago.js';
 import { smtpConfigured } from '../lib/mailer.js';
 import { retryQueueStats } from '../lib/retryQueue.js';
+import { timingSafeEqualStr } from '../lib/jobsAuth.js';
+import { n8nLimiter } from '../lib/rateLimits.js';
 
 function requireAdmin(req: AuthRequest, res: Response): boolean {
   if (!isAdminUser(req.user)) {
@@ -43,14 +45,19 @@ function ageLabel(iso: string | null): string | null {
 export function mountAdminTecnicoRoutes(app: Express) {
   app.post(
     '/api/webhook/n8n',
+    n8nLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       const db = getDb();
       const secret = process.env.N8N_WEBHOOK_SECRET?.trim();
+      // Fail-closed em produção: sem secret configurado, ninguém entra.
+      if (!secret && process.env.NODE_ENV === 'production') {
+        return res.status(503).json({ error: 'Webhook não configurado.' });
+      }
       if (secret) {
         const hdr =
           String(req.headers['x-n8n-secret'] || '') ||
           String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '');
-        if (hdr !== secret) {
+        if (!hdr || !timingSafeEqualStr(hdr, secret)) {
           await logWebhookEvent(db, {
             source: 'n8n',
             event_type: 'auth_failed',

@@ -1,6 +1,6 @@
 /**
  * Jobs internos (cron).
- * Authorization: Bearer JOBS_SECRET ou ?secret=
+ * Authorization: Bearer JOBS_SECRET ou x-jobs-secret (só header; query vaza em log)
  */
 import type { Express, Request, Response } from 'express';
 import { getDb } from '../lib/db.js';
@@ -19,8 +19,9 @@ import { isJobsSecretAuthorized } from '../lib/jobsAuth.js';
 function authorized(req: Request): boolean {
   const header = String(req.headers.authorization || '');
   const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  const q = String(req.query.secret || '');
-  return isJobsSecretAuthorized(process.env, [bearer, q]);
+  const xJobs = String(req.headers['x-jobs-secret'] || '').trim();
+  // M4: segredo na query não é mais aceito (vaza para logs/histórico).
+  return isJobsSecretAuthorized(process.env, [bearer, xJobs]);
 }
 
 async function ensureJobColumns(db: any) {

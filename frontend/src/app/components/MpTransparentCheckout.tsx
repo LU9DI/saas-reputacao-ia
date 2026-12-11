@@ -213,7 +213,9 @@ export function MpTransparentCheckout({
                     if (data.payment_id) {
                       const poll = setInterval(async () => {
                         try {
-                          const pr = await apiFetch(`/api/pix/payment/${data.payment_id}`);
+                          const pr = await apiFetch(`/api/pix/payment/${data.payment_id}`, {
+                            headers: data.poll_token ? { 'x-poll-token': data.poll_token } : undefined,
+                          });
                           const pd = await pr.json().catch(() => ({}));
                           if (pd.approved || pd.status === 'approved') {
                             clearInterval(poll);
