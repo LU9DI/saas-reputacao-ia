@@ -20,14 +20,6 @@ const MP_API = 'https://api.mercadopago.com';
 
 export type PixKind = 'avulso' | 'agendado' | 'recorrente' | 'transparente';
 
-/** Cancela a assinatura recorrente (preapproval) no Mercado Pago. */
-export async function cancelMpPreapproval(id: string): Promise<any> {
-  return mpFetch(`/preapproval/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    body: JSON.stringify({ status: 'cancelled' }),
-  });
-}
-
 export function mpConfigured(): boolean {
   return Boolean(process.env.MP_ACCESS_TOKEN?.trim());
 }
@@ -492,6 +484,15 @@ export async function getPayment(paymentId: string): Promise<any> {
 export async function getPreapproval(id: string): Promise<any> {
   const safeId = assertMpPreapprovalId(id);
   return mpFetch(`/preapproval/${encodeURIComponent(safeId)}`, { method: 'GET' });
+}
+
+/** Cancela a assinatura recorrente (preapproval) no Mercado Pago. */
+export async function cancelMpPreapproval(id: string): Promise<any> {
+  const safeId = assertMpPreapprovalId(id);
+  return mpFetch(`/preapproval/${encodeURIComponent(safeId)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ status: 'cancelled' }),
+  });
 }
 
 export const MP_WEBHOOK_TS_TOLERANCE_MS = 5 * 60 * 1000;
