@@ -3,6 +3,7 @@
  * Respostas e tags respeitam locale (pt|en|es|zh).
  */
 
+import { fetchWithTimeout, HTTP_TIMEOUTS } from './lib/httpTimeout.js';
 import {
   analyzeSentimentHeuristic,
   parseSentimentFromAiJson,
@@ -293,14 +294,14 @@ async function callGroq(
     temperature,
   };
 
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetchWithTimeout(GROQ_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${key}`,
     },
     body: JSON.stringify(body),
-  });
+  }, HTTP_TIMEOUTS.ai);
 
   const errorText = response.ok ? '' : await response.text();
   if (!response.ok) {
@@ -343,11 +344,11 @@ async function callGemini(
     },
   };
 
-  const response = await fetch(url, {
+  const response = await fetchWithTimeout(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  });
+  }, HTTP_TIMEOUTS.ai);
 
   const errorText = response.ok ? '' : await response.text();
   if (!response.ok) {

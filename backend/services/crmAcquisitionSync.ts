@@ -1,3 +1,4 @@
+import { fetchWithTimeout, HTTP_TIMEOUTS } from '../lib/httpTimeout.js';
 import crypto from 'crypto';
 
 type Lead = {
@@ -24,7 +25,7 @@ function brevoKey() {
 }
 
 async function jsonFetch(url: string, init: RequestInit) {
-  const response = await fetch(url, init);
+  const response = await fetchWithTimeout(url, init, HTTP_TIMEOUTS.crm);
   const text = await response.text();
   let body: any = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = { raw: text.slice(0, 1000) }; }

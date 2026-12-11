@@ -12,6 +12,7 @@
  *   SMTP_PASS=xxxxxxxxxxxxxxxx   // senha de APP (16 chars, sem aspas)
  *   SMTP_FROM=Filtra.IA <seu@gmail.com>
  */
+import { fetchWithTimeout, HTTP_TIMEOUTS } from './httpTimeout.js';
 
 function cleanEnv(v?: string | null): string {
   return String(v || '')
@@ -94,7 +95,7 @@ async function sendViaResend(opts: {
   from: string;
 }): Promise<SendEmailResult> {
   const key = cleanEnv(process.env.RESEND_API_KEY);
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await fetchWithTimeout('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${key}`,
@@ -107,7 +108,7 @@ async function sendViaResend(opts: {
       text: opts.text,
       html: opts.html || opts.text.replace(/\n/g, '<br/>'),
     }),
-  });
+  }, HTTP_TIMEOUTS.email);
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
