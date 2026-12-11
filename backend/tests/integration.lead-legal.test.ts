@@ -20,6 +20,18 @@ process.env.APP_URL = 'http://localhost:3000';
 process.env.ADMIN_EMAIL = 'admin-test@example.com';
 process.env.ADMIN_PASSWORD = 'AdminTest@123';
 delete process.env.N8N_WEBHOOK_URL;
+// Provedor de e-mail fake: verificação do trial "enviada" sem rede real.
+process.env.RESEND_API_KEY = 'resend-test-key';
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (url: any, init?: any) => {
+  if (String(url).includes('api.resend.com')) {
+    return new Response(JSON.stringify({ id: 'email-test-id' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  return realFetch(url, init);
+}) as typeof fetch;
 
 let app: any;
 let server: any;
@@ -133,7 +145,7 @@ describe('POST /api/lead', () => {
     assert.ok(data.error);
   });
 
-  it('captura lead com consentimento e ativa o trial', async () => {
+  it('captura lead sem ativar trial utilizável: resposta genérica + verificação pendente', async () => {
     const email = `lead-${Date.now()}@teste.com`;
     const { status, data } = await post('/api/lead', {
       nome_empresa: 'Empresa Lead Teste',
@@ -144,16 +156,46 @@ describe('POST /api/lead', () => {
     });
     assert.equal(status, 201);
     assert.equal(data.lead_captured, true);
-    assert.ok(data.lead_id);
     assert.equal(data.success, true);
-    assert.ok(data.empresa_id);
-    assert.ok(data.slug);
-    assert.ok(String(data.link_acesso).includes('/avaliacao/'));
+    assert.equal(data.verification_required, true);
+    // Anti-pré-hijacking/enumeração: nada utilizável nem identificador vaza.
+    assert.equal(data.token, undefined);
+    assert.equal(data.empresa_id, undefined);
+    assert.equal(data.slug, undefined);
+    assert.equal(data.link_acesso, undefined);
+    assert.equal(data.lead_id, undefined);
 
     const { getDb } = await import('../lib/db.js');
     const lead: any = await getDb().get('SELECT * FROM leads WHERE lower(email) = lower(?)', [email]);
     assert.ok(lead);
     assert.equal(Number(lead.consent), 1);
     assert.ok(lead.consent_at);
+    assert.equal(lead.status, 'trial_pending');
+    const empresa: any = await getDb().get(
+      `SELECT e.status FROM empresas e JOIN usuarios u ON u.empresa_id = e.id WHERE lower(u.email) = lower(?)`,
+      [email]
+    );
+    assert.equal(empresa.status, 'trial_pending');
+
+    // Segunda submissão (e-mail de terceiro, outra senha/nome): mesma
+    // resposta genérica, sem sobrescrever lead nem criar outra conta.
+    const again = await post('/api/lead', {
+      nome_empresa: 'Empresa Invasora',
+      email,
+      senha: 'Outra@123x',
+      consent: true,
+      source: 'ataque',
+    });
+    assert.equal(again.status, 201);
+    assert.deepEqual(again.data, data);
+    const lead2: any = await getDb().get('SELECT * FROM leads WHERE lower(email) = lower(?)', [email]);
+    assert.equal(lead2.nome_empresa, 'Empresa Lead Teste');
+    assert.equal(lead2.id, lead.id);
+    const usuarios: any = await getDb().get(
+      'SELECT COUNT(*) AS n FROM usuarios WHERE lower(email) = lower(?)',
+      [email]
+    );
+    assert.equal(Number(usuarios.n), 1);
   });
+
 });

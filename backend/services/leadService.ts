@@ -18,10 +18,31 @@ export type LeadInput = {
   source?: string;
 };
 
-export type LeadResult = TrialResult & {
-  lead_id: string;
+/**
+ * Resposta única e genérica (anti-enumeração e anti-pré-hijacking):
+ * nunca expõe token, empresa_id, slug ou link, e é idêntica para e-mail
+ * novo, e-mail já cadastrado e IP que já usou o trial. O trial só fica
+ * utilizável depois da prova de posse do e-mail (verificação existente
+ * em trialService.verificarTrialEmail).
+ */
+export type LeadResult = {
+  success: true;
   lead_captured: true;
+  verification_required: true;
+  message: string;
 };
+
+const GENERIC_MESSAGE =
+  'Se o e-mail puder ser cadastrado, enviaremos um link de confirmação para ativar o teste. Verifique sua caixa de entrada.';
+
+function genericResult(): LeadResult {
+  return {
+    success: true,
+    lead_captured: true,
+    verification_required: true,
+    message: GENERIC_MESSAGE,
+  };
+}
 
 export async function ensureLeadSchema(db: Database = getDb()): Promise<void> {
   await db.exec(`
@@ -48,7 +69,6 @@ export async function ensureLeadSchema(db: Database = getDb()): Promise<void> {
 export async function createLead(
   input: LeadInput,
   db: Database = getDb(),
-  res?: import('express').Response,
 ): Promise<LeadResult> {
   const email = input.email.trim().toLowerCase();
   if (!input.consent) throw new Error('Consentimento explícito é necessário.');
@@ -59,42 +79,13 @@ export async function createLead(
 
   await ensureLeadSchema(db);
 
-  const existing = await db.get('SELECT * FROM leads WHERE lower(email) = lower(?) LIMIT 1', [email]);
-  const leadId = String(existing?.id || crypto.randomUUID());
-
-  await db.run(
-    `INSERT INTO leads
-      (id,nome_empresa,email,google_review_url,whatsapp,source,consent,consent_at,status,updated_at)
-     VALUES (?,?,?,?,?,?,1,CURRENT_TIMESTAMP,'captured',CURRENT_TIMESTAMP)
-     ON CONFLICT(email) DO UPDATE SET
-       nome_empresa=excluded.nome_empresa,
-       google_review_url=excluded.google_review_url,
-       whatsapp=excluded.whatsapp,
-       source=excluded.source,
-       consent=1,
-       consent_at=CURRENT_TIMESTAMP,
-       status='captured',
-       updated_at=CURRENT_TIMESTAMP`,
-    [
-      leadId,
-      input.nome_empresa.trim(),
-      email,
-      input.google_review_url || null,
-      input.whatsapp || null,
-      (input.source || 'website').slice(0, 120),
-    ],
-  );
-
-  notifyN8n('lead.capturado', {
-    lead_id: leadId,
-    nome_empresa: input.nome_empresa.trim(),
-    email,
-    source: input.source || 'website',
-    consent: true,
-  });
-
+  // Trial primeiro, sempre com verificação de e-mail: conta nasce
+  // trial_pending, sem token/cookie, e só ativa pelo link enviado ao
+  // dono da caixa. Conflito (e-mail ou IP já usados) vira a mesma
+  // resposta genérica — sem criar nem sobrescrever nada.
+  let trial;
   try {
-    const trial = await ativarTrial(
+    trial = await ativarTrial(
       {
         nome_empresa: input.nome_empresa,
         email,
@@ -103,30 +94,48 @@ export async function createLead(
         whatsapp: input.whatsapp,
         locale: input.locale,
         signup_ip: input.signup_ip,
-        skip_email_verification: true,
       },
       db,
-      res,
     );
-
-    await db.run(
-      `UPDATE leads
-          SET status=?, trial_empresa_id=?, trial_slug=?, updated_at=CURRENT_TIMESTAMP
-        WHERE id=?`,
-      [
-        trial.verification_required ? 'trial_pending' : 'trial_activated',
-        trial.empresa_id || null,
-        trial.slug || null,
-        leadId,
-      ],
-    );
-
-    return { ...trial, lead_id: leadId, lead_captured: true };
   } catch (error) {
-    await db.run(
-      `UPDATE leads SET status='trial_failed', updated_at=CURRENT_TIMESTAMP WHERE id=?`,
-      [leadId],
-    ).catch(() => undefined);
+    if (error instanceof TrialConflictError || (error as any)?.name === 'TrialConflictError') {
+      return genericResult();
+    }
     throw error;
   }
+
+  // Lead gravado sem sobrescrever registro existente do mesmo e-mail.
+  const leadId = crypto.randomUUID();
+  await db.run(
+    `INSERT INTO leads
+      (id,nome_empresa,email,google_review_url,whatsapp,source,consent,consent_at,status,trial_empresa_id,trial_slug,updated_at)
+     VALUES (?,?,?,?,?,?,1,CURRENT_TIMESTAMP,'trial_pending',?,?,CURRENT_TIMESTAMP)
+     ON CONFLICT(email) DO NOTHING`,
+    [
+      leadId,
+      input.nome_empresa.trim(),
+      email,
+      input.google_review_url || null,
+      input.whatsapp || null,
+      (input.source || 'website').slice(0, 120),
+      trial.empresa_id || null,
+      trial.slug || null,
+    ],
+  );
+  // Lead legado sem trial vinculado: vincula sem tocar nos demais campos.
+  await db.run(
+    `UPDATE leads
+        SET status='trial_pending', trial_empresa_id=?, trial_slug=?, updated_at=CURRENT_TIMESTAMP
+      WHERE lower(email)=lower(?) AND trial_empresa_id IS NULL`,
+    [trial.empresa_id || null, trial.slug || null, email],
+  ).catch(() => undefined);
+
+  notifyN8n('lead.capturado', {
+    nome_empresa: input.nome_empresa.trim(),
+    email,
+    source: input.source || 'website',
+    consent: true,
+  });
+
+  return genericResult();
 }

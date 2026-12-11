@@ -501,7 +501,7 @@ export async function notificarTrialVerificacao(opts: {
     locale === 'en'
       ? `Confirm your email for ${opts.nomeEmpresa}:\n${opts.verificationUrl}`
       : `Confirme o e-mail de ${opts.nomeEmpresa}:\n${opts.verificationUrl}`;
-  await enviarEmail({
+  const sent = await enviarEmail({
     to: opts.email,
     subject,
     text,
@@ -511,4 +511,5 @@ export async function notificarTrialVerificacao(opts: {
        <p><a href="${opts.verificationUrl}" style="display:inline-block;background:#4f46e5;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Confirmar e-mail</a></p>`
     ),
   });
+  if (!sent.ok) throw new Error('Não foi possível enviar o e-mail de confirmação.');
 }

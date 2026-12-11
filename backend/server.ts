@@ -14,6 +14,7 @@ import { jwtRotationStatus } from './lib/jwtKeys.js';
 import { buildCorsOptions } from './lib/cors.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { requestIdMiddleware, securityHeaders } from './middleware/security.js';
+import { csrfProtection } from './middleware/csrf.js';
 import { latencyMiddleware, getHttpMetrics } from './lib/metrics.js';
 import { isJobsSecretAuthorized } from './lib/jobsAuth.js';
 import { mountTrialRoutes } from './routes/trialRoutes.js';
@@ -84,6 +85,7 @@ app.use(securityHeaders);
 app.use(cookieParser());
 app.use(latencyMiddleware as any);
 app.use((req, res, next) => req.originalUrl?.startsWith('/api/webhook/stripe') ? next() : express.json({ limit: '20kb' })(req, res, next));
+app.use(csrfProtection());
 app.use(cors(buildCorsOptions()));
 app.get('/api/live', (_req, res) => res.status(200).json({ ok: true, live: true, build: BUILD, time: new Date().toISOString() }));
 app.get('/api/ready', async (_req, res) => {

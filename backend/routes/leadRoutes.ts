@@ -50,12 +50,18 @@ export function mountLeadRoutes(app: Express) {
             signup_ip: clientIp(req),
           },
           undefined,
-          res,
         );
         return res.status(201).json(result);
       } catch (e: any) {
         if (e instanceof TrialConflictError || e?.name === 'TrialConflictError') {
-          return res.status(409).json({ error: e.message || 'Este e-mail ou IP já utilizou o período de testes.' });
+          // Anti-enumeração: conflito responde igual ao sucesso genérico.
+          return res.status(201).json({
+            success: true,
+            lead_captured: true,
+            verification_required: true,
+            message:
+              'Se o e-mail puder ser cadastrado, enviaremos um link de confirmação para ativar o teste. Verifique sua caixa de entrada.',
+          });
         }
         if (e instanceof TrialValidationError || e?.name === 'TrialValidationError') {
           return res.status(400).json({ error: e.message });

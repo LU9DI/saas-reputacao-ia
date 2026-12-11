@@ -56,6 +56,7 @@ export default function AdminMfaPage() {
       const res = await fetch(`${api()}/api/admin/mfa/setup`, {
         method: 'POST',
         credentials: 'include',
+        headers: { 'x-filtra-request': '1' },
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Falha no setup');
