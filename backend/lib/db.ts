@@ -113,7 +113,10 @@ export async function initDB(): Promise<Database> {
       google_review_url TEXT,
       voice_style TEXT,
       empresa_pai_id TEXT,
-      whatsapp_suporte TEXT
+      whatsapp_suporte TEXT,
+      payment_gateway TEXT,
+      billing_cycle TEXT DEFAULT 'month',
+      mp_preapproval_id TEXT
     )
   `);
   await _db.exec(`
@@ -170,7 +173,15 @@ export async function initDB(): Promise<Database> {
   const adminMail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const adminPass = process.env.ADMIN_PASSWORD || '';
   if (adminMail && adminPass.length >= 12) {
-    const adminExiste = await _db.get('SELECT id FROM usuarios WHERE email = ?', [adminMail]);
+    const adminExiste = await _db.get(
+      'SELECT id, empresa_id FROM usuarios WHERE email = ?',
+      [adminMail]
+    );
+    if (adminExiste && String(adminExiste.empresa_id) !== 'admin') {
+      console.warn(
+        'Admin seed: ADMIN_EMAIL já registrado por conta não-admin; login admin segue desativado até regularizar o registro.'
+      );
+    }
     if (!adminExiste) {
       const hash = await bcrypt.hash(adminPass, 12);
       try {

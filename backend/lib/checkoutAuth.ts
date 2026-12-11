@@ -7,7 +7,7 @@ import { checkoutEmpresaAuthError } from './paymentGuard.js';
 export function assertCheckoutEmpresa(req: Request, res: Response, empresaId: string | null): boolean {
   if (!empresaId) return true;
   const token = extrairToken(req);
-  let payload: { empresa_id?: string; role?: string } | null = null;
+  let payload: { empresa_id?: string; role?: string; scope?: string } | null = null;
   if (token) {
     try {
       payload = verifyAccessToken(token);

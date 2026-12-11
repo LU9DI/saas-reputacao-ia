@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from 'express';
-import { extrairToken, verifyAccessToken, isAdminUser } from '../lib/auth.js';
+import { extrairToken, verifyAccessToken, isAdminUser, isBillingOnlyPayload } from '../lib/auth.js';
 import { findEmpresa } from '../lib/db.js';
 import { empresaTemAcesso } from '../services/billingService.js';
 import { listDotPermissions, setDotPermission, type DotAccessAction, type DotAccessResource } from '../services/dotAccessControl.js';
@@ -21,6 +21,7 @@ async function access(req: Request) {
   }
   try {
     const payload = verifyAccessToken(token);
+    if (isBillingOnlyPayload(payload)) return { ok: false, reason: 'Sessão restrita à renovação.' };
     if (isAdminUser({ empresa_id: payload.empresa_id, role: payload.role })) {
       return { ok: false, reason: 'Conta admin não possui permissões do agente de empresa.' };
     }
