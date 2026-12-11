@@ -22,6 +22,7 @@ import {
   planoAmountReais,
 } from '../lib/mercadopago.js';
 import { resolvePlano } from '../stripeBilling.js';
+import { mpWebhookProcessableId, mpTransparentePodeAtivar } from '../lib/paymentHighGuards.js';
 import { blockEmpresa } from '../services/billingService.js';
 import { mpWebhookSignatureRequired, paymentWasActivated } from '../lib/paymentGuard.js';
 import {
@@ -235,14 +236,38 @@ export function mountPixRoutes(app: Express) {
           external_reference: created.externalReference,
         });
 
-        if ((created.status === 'approved' || created.status === 'authorized') && empresaId) {
-          await activateMpPayment(db, {
-            empresaId,
-            planoKey: plano,
-            paymentId: created.paymentId,
-            amount: created.amount,
-            currency: 'BRL',
-          });
+        if (created.status === 'approved' && empresaId) {
+          // Não conferir o valor contra nós mesmos (created.amount é o
+          // que pedimos e gravamos): busca o pagamento remoto e só
+          // ativa se ele estiver approved pelo valor/moeda do plano.
+          // 'authorized' é retenção, não pagamento: webhook ativa depois.
+          try {
+            const remote = await getPayment(created.paymentId);
+            const parsedRemote = parseExternalRef(remote.external_reference);
+            const remoteEmpresa = remote.metadata?.empresa_id || parsedRemote.empresaId || null;
+            const check = mpTransparentePodeAtivar({
+              remoteStatus: remote.status,
+              remoteAmount: remote.transaction_amount,
+              remoteCurrency: remote.currency_id,
+              expectedAmountReais: planoAmountReais(resolvePlano(plano)!),
+            });
+            if (check.ok && (!remoteEmpresa || String(remoteEmpresa) === empresaId)) {
+              await activateMpPayment(db, {
+                empresaId,
+                planoKey: plano,
+                paymentId: created.paymentId,
+                amount: remote.transaction_amount,
+                currency: remote.currency_id || 'BRL',
+              });
+            } else {
+              console.warn('[pix] transparente não ativado no síncrono', {
+                payment_id: created.paymentId,
+                reason: check.ok ? 'empresa remota divergente' : check.reason,
+              });
+            }
+          } catch (e: any) {
+            console.warn('[pix] transparente: conferência remota falhou, webhook decide', e?.message || e);
+          }
         }
 
         res.json({
@@ -354,6 +379,10 @@ export function mountPixRoutes(app: Express) {
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
       if (!assertCheckoutEmpresa(req, res, empresaId)) return;
+      if (empresaId) {
+        const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
+        if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
+      }
       try {
         const created = await createPixAgendado({
           planoKey: plano,
@@ -419,6 +448,10 @@ export function mountPixRoutes(app: Express) {
 
       const empresaId = req.body?.empresa_id ? String(req.body.empresa_id) : null;
       if (!assertCheckoutEmpresa(req, res, empresaId)) return;
+      if (empresaId) {
+        const emp = await getDb().get(`SELECT id FROM empresas WHERE id = ?`, [empresaId]);
+        if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
+      }
       try {
         const created = await createPixRecorrente({
           planoKey: plano,
@@ -568,7 +601,22 @@ export function mountPixRoutes(app: Express) {
       }
 
       const topic = String(req.query.topic || body.topic || type || '');
-      const qid = String(req.query.id || dataId || '').trim();
+      // O id processado tem de ser o data.id coberto pela assinatura;
+      // query.id divergente é replay com id trocado.
+      const processableId = mpWebhookProcessableId({
+        signedDataId: dataId || null,
+        queryId: req.query.id ? String(req.query.id) : null,
+      });
+      if (!processableId) {
+        await logWebhookEvent(db, {
+          source: 'mercadopago',
+          event_type: type || topic || 'unknown',
+          status: 'error',
+          detail: 'query.id diverge do data.id assinado',
+        });
+        return res.status(401).json({ error: 'ID do webhook diverge do assinado' });
+      }
+      const qid = processableId;
 
       try {
         // Cobrança de ciclo MP: subscription_authorized_payment

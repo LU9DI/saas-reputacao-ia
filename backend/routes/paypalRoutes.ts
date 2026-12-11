@@ -205,14 +205,21 @@ export function mountPayPalRoutes(app: Express) {
         const cap = await capturePayPalOrder(orderId);
         const st = String(cap.status).toUpperCase();
         if (st !== 'COMPLETED') {
+          // Capture PENDING (mesmo com ordem COMPLETED): não ativa e
+          // não grava claim; retry reavalia quando liquidar.
           await enqueueRetry({
             jobType: 'capture_paypal',
             dedupeKey: `capture:${orderId}`,
             payload: { order_id: orderId },
             delayMs: 15_000,
           });
-          return res.status(402).json({
-            error: `Pagamento não concluído (${cap.status}). Reagendado para retry.`,
+          return res.status(202).json({
+            success: false,
+            pending: true,
+            status: cap.status,
+            order_status: cap.orderStatus,
+            capture_status: cap.captureStatus,
+            error: `Pagamento pendente de liquidação (${cap.status}). Ativação após confirmação.`,
             capture: cap,
             retry: true,
           });
@@ -225,10 +232,15 @@ export function mountPayPalRoutes(app: Express) {
           recorded?.plano_key || parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId) || null;
 
         if (!empresaId) {
-          return res.json({
-            success: true,
+          // Legado pré-fail-closed: capturado sem vínculo com empresa.
+          // Não finge sucesso nem ativa ninguém; reconciliação manual.
+          console.error('[paypal capture] órfão sem empresa', { orderId, captureId: cap.captureId });
+          return res.status(409).json({
+            success: false,
+            code: 'ORPHAN_PAYMENT_NO_EMPRESA',
+            error:
+              'Pagamento capturado sem empresa vinculada. Fale com o suporte para vincular ou estornar; nenhum plano foi ativado.',
             payment: cap,
-            aviso: 'Pagamento capturado; empresa_id ausente — ative no admin ou aguarde webhook.',
           });
         }
 
@@ -302,6 +314,10 @@ export function mountPayPalRoutes(app: Express) {
 
       try {
         if (eventType === 'PAYMENT.CAPTURE.COMPLETED') {
+          if (resource.status && String(resource.status).toUpperCase() !== 'COMPLETED') {
+            await markProcessed(db, eventId, eventType, 'capture_not_completed', String(resource.status));
+            return res.json({ ok: true, action: 'pending', status: resource.status });
+          }
           let customId =
             resource.custom_id ||
             resource.custom ||
@@ -386,6 +402,16 @@ export function mountPayPalRoutes(app: Express) {
               const parsed = parseCustomId(cap.customId);
               const planoKey =
                 parsed.planoKey || parsePlanoFromInvoiceId(cap.invoiceId) || null;
+              if (String(cap.status).toUpperCase() !== 'COMPLETED') {
+                await enqueueRetry({
+                  jobType: 'capture_paypal',
+                  dedupeKey: `capture:${orderId}`,
+                  payload: { order_id: String(orderId) },
+                  delayMs: 15_000,
+                });
+                await markProcessed(db, eventId, eventType, 'capture_pending', String(cap.status));
+                return res.json({ ok: true, action: 'pending', status: cap.status, retry: true });
+              }
               if (parsed.empresaId && String(cap.status).toUpperCase() === 'COMPLETED') {
                 const result = await activatePayPalCapture(db, {
                   empresaId: parsed.empresaId,
