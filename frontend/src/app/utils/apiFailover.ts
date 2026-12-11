@@ -182,6 +182,15 @@ export async function apiFetch(path: string, init: ApiFetchOptions = {}): Promis
     noFailover,
     ...fetchInit
   } = init;
+  // CSRF: mutações autenticadas por cookie exigem header customizado ou
+  // JSON no backend. O header vai em toda mutação via apiFetch (form
+  // cross-site não consegue enviá-lo).
+  const method = String(fetchInit.method || 'GET').toUpperCase();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const headers = new Headers(fetchInit.headers);
+    if (!headers.has('x-filtra-request')) headers.set('x-filtra-request', '1');
+    fetchInit.headers = headers;
+  }
   const scale = deadlineMs / DEFAULT_DEADLINE_MS;
   const reserveMs = responseReserveMs ?? Math.max(1, Math.round(DEFAULT_RESPONSE_RESERVE_MS * scale));
   const candidateBases = noFailover ? [getApiBase()] : orderedBases();

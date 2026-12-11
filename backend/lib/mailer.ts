@@ -171,12 +171,17 @@ export async function enviarEmail(opts: {
   }
 
   if (!smtpConfigured()) {
-    console.warn('[mail] Sem RESEND_API_KEY e SMTP incompleto');
-    console.log('────────────────────────────────────────────');
-    console.log('📧 E-mail NÃO enviado. Para:', to, 'Assunto:', opts.subject);
-    console.log(opts.text);
-    console.log('────────────────────────────────────────────');
-    return { ok: false, mode: 'console', error: 'Nenhum provedor de e-mail configurado' };
+    // Fail-closed sem vazar: o corpo pode conter link/token de reset ou de
+    // verificação — nunca vai para o log, em nenhum ambiente. Em dev, só
+    // metadado mascarado para diagnosticar a falta de provedor.
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[mail] provedor de e-mail não configurado; e-mail não enviado');
+    } else {
+      console.warn(
+        `[mail] sem provedor; e-mail não enviado to=${to.replace(/(.{2}).+(@.+)/, '$1***$2')}`
+      );
+    }
+    return { ok: false, mode: 'error', error: 'Nenhum provedor de e-mail configurado' };
   }
 
   try {
