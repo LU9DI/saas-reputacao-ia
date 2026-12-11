@@ -27,7 +27,8 @@ type FetchImpl = (
 
 /**
  * fetch com AbortSignal.timeout. Preserva um signal do chamador combinando
- * os dois (quem abortar primeiro vence). timeout inválido cai no default —
+ * os dois sem AbortSignal.any (quem abortar primeiro vence, com a
+ * reason original). timeout inválido cai no default —
  * nunca vira "sem timeout".
  */
 export function fetchWithTimeout(
@@ -42,10 +43,14 @@ export function fetchWithTimeout(
       : HTTP_TIMEOUTS.default;
   const timeoutSignal = AbortSignal.timeout(ms);
   const callerSignal = init.signal ?? undefined;
-  const signal = callerSignal
-    ? typeof AbortSignal.any === 'function'
-      ? AbortSignal.any([callerSignal, timeoutSignal])
-      : timeoutSignal
-    : timeoutSignal;
-  return fetchImpl(input, { ...init, signal });
+  if (!callerSignal) return fetchImpl(input, { ...init, signal: timeoutSignal });
+  if (callerSignal.aborted) return fetchImpl(input, { ...init, signal: callerSignal });
+  // Liga os dois sinais manualmente, sem depender de AbortSignal.any
+  // (tipagem/runtime variam entre @types/node 20 e Node 20 do CI; o
+  // frontend já evita any pelo mesmo motivo — ver apiFailover.ts).
+  const ctrl = new AbortController();
+  const onAbort = (src: AbortSignal) => () => ctrl.abort(src.reason);
+  callerSignal.addEventListener('abort', onAbort(callerSignal), { once: true });
+  timeoutSignal.addEventListener('abort', onAbort(timeoutSignal), { once: true });
+  return fetchImpl(input, { ...init, signal: ctrl.signal });
 }
