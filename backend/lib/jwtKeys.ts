@@ -65,6 +65,7 @@ export function signAccessToken(payload: Omit<JwtPayload, 'kid'>): string {
   const secret = requireJwtSecret();
   const kid = currentKid();
   return jwt.sign({ ...payload, kid }, secret, {
+    algorithm: 'HS256',
     expiresIn: expiresIn() as jwt.SignOptions['expiresIn'],
     header: { alg: 'HS256', typ: 'JWT', kid },
   });
@@ -75,7 +76,15 @@ export function verifyAccessToken(token: string): JwtPayload {
   let lastErr: unknown;
   for (const secret of secrets) {
     try {
-      return jwt.verify(token, secret) as JwtPayload;
+      // Pin HS256 (anti algorithm-confusion) e exige exp: token sem
+      // expiração nunca venceria, então falha fechado.
+      const payload = jwt.verify(token, secret, { algorithms: ['HS256'] }) as JwtPayload & {
+        exp?: unknown;
+      };
+      if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
+        throw new Error('Token sem expiração');
+      }
+      return payload;
     } catch (e) {
       lastErr = e;
     }

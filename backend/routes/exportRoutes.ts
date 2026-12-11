@@ -6,17 +6,14 @@ import { getDb, findEmpresa } from '../lib/db.js';
 import { autenticarToken, isAdminUser, type AuthRequest } from '../lib/auth.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { planTemIA, getFeedbackLimit } from '../lib/quota.js';
+import { csvEscapeCell } from '../lib/csvEscape.js';
 
 function podeGerir(req: AuthRequest, empresaId: string): boolean {
   if (isAdminUser(req.user)) return true;
   return Boolean(req.user?.empresa_id && req.user.empresa_id === empresaId);
 }
 
-function csvEscape(v: unknown): string {
-  const s = v == null ? '' : String(v);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-}
+const csvEscape = csvEscapeCell;
 
 export function mountExportRoutes(app: Express) {
   app.get(

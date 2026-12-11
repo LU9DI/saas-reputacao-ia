@@ -1,10 +1,10 @@
 /** Regras de autenticação de clientes (empresa). */
-import bcrypt from 'bcrypt';
 import type { Database } from 'sqlite';
 import type { Response, Request } from 'express';
 import { getDb } from '../lib/db.js';
 import { setAuthCookie, signAccessToken } from '../lib/auth.js';
 import { writeAudit, clientIp } from '../lib/auditLog.js';
+import { verifyPasswordTimingSafe } from '../lib/passwordVerify.js';
 import { empresaTemAcesso } from './billingService.js';
 
 export type LoginInput = {
@@ -55,6 +55,8 @@ export async function loginEmpresa(
   if (!identifier || !senha) throw new AuthUnauthorizedError();
 
   const usuario = await findUsuario(db, identifier);
+  // Roda o bcrypt mesmo sem conta (hash dummy): timing não revela cadastro.
+  const senhaOk = await verifyPasswordTimingSafe(senha, usuario?.senha_hash);
   if (!usuario?.senha_hash) {
     await writeAudit(db, {
       action: 'auth.login_failed',
@@ -67,8 +69,7 @@ export async function loginEmpresa(
     throw new AuthUnauthorizedError();
   }
 
-  const ok = await bcrypt.compare(senha, usuario.senha_hash);
-  if (!ok) {
+  if (!senhaOk) {
     await writeAudit(db, {
       action: 'auth.login_failed',
       actor_user_id: usuario.id,

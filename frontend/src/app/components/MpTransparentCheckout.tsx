@@ -5,6 +5,18 @@ import { apiFetch } from '../utils/apiFailover';
 import { trackEvent } from '../lib/analytics';
 import { Loader2, X, Check } from 'lucide-react';
 
+function checkoutAuthHeaders(): Record<string, string> {
+  const h: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const t = localStorage.getItem('filtra_token');
+    if (t) h.Authorization = `Bearer ${t}`;
+  } catch {
+    /* sem sessão: checkout público sem empresa_id segue aberto */
+  }
+  return h;
+}
+
+
 type Props = {
   open: boolean;
   onClose: () => void;
@@ -176,7 +188,7 @@ export function MpTransparentCheckout({
                 try {
                   const res = await apiFetch('/api/mp/process-payment', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: checkoutAuthHeaders(),
                     body: JSON.stringify({
                       plano: planoKey,
                       empresa_id: empresaId || undefined,

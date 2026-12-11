@@ -15,6 +15,7 @@ import { buildCorsOptions } from './lib/cors.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { requestIdMiddleware, securityHeaders } from './middleware/security.js';
 import { latencyMiddleware, getHttpMetrics } from './lib/metrics.js';
+import { isJobsSecretAuthorized } from './lib/jobsAuth.js';
 import { mountTrialRoutes } from './routes/trialRoutes.js';
 import { mountAuthRoutes } from './routes/authRoutes.js';
 import { mountEmpresaRoutes } from './routes/empresaRoutes.js';
@@ -96,7 +97,7 @@ app.get('/api/health', async (_req, res) => {
   const body = { ok: dbPing.ok, db: dbPing.engine || (typeof dbEngine === 'function' ? dbEngine() : 'sqlite'), db_ok: dbPing.ok, build: BUILD, stripe: stripeConfigured(), paypal: paypalConfigured(), pix: mpConfigured(), wechat: wechatConfigured(), ai: aiConfigured(), ai_providers: listAiProviders(), plan_switch: allowPlanSwitch(), jwt: jwtRotationStatus(), webauthn: webauthnConfig(), push: pushConfigured(), smtp: smtpConfigured(), ai_latency: { groq: ai.stats.groq.latency, gemini: ai.stats.gemini.latency }, http_latency: getHttpMetrics().global, env: process.env.NODE_ENV || 'development', time: new Date().toISOString() };
   res.status(dbPing.ok ? 200 : 503).json(body);
 });
-app.get('/api/metrics', (req, res) => { const secret = process.env.JOBS_SECRET?.trim(); if (process.env.NODE_ENV === 'production' && secret && String(req.headers['x-jobs-secret'] || '') !== secret) return res.status(401).json({ error: 'Não autorizado.' }); res.json({ time: new Date().toISOString(), build: BUILD, http: getHttpMetrics(), ai: getAiLoadStats() }); });
+app.get('/api/metrics', (req, res) => { if (!isJobsSecretAuthorized(process.env, [String(req.headers['x-jobs-secret'] || '')])) return res.status(401).json({ error: 'Não autorizado.' }); res.json({ time: new Date().toISOString(), build: BUILD, http: getHttpMetrics(), ai: getAiLoadStats() }); });
 const PORT = Number(process.env.PORT || 5000);
 let server: Server | null = null;
 let shuttingDown = false;

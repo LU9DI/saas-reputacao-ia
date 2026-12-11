@@ -6,6 +6,18 @@ import { MpTransparentCheckout } from './MpTransparentCheckout';
 import { useLanguage } from '../Contexts/LanguageContext';
 import { Check, X, ShieldCheck, Loader2, Sparkles, MessageCircle, FileText, BarChart3, Headset, Rocket, Layers } from 'lucide-react';
 
+function checkoutAuthHeaders(): Record<string, string> {
+  const h: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const t = localStorage.getItem('filtra_token');
+    if (t) h.Authorization = `Bearer ${t}`;
+  } catch {
+    /* sem sessão: checkout público sem empresa_id segue aberto */
+  }
+  return h;
+}
+
+
 export type PlanCard = {
   keyMensal: string;
   keyAnual: string;
@@ -238,7 +250,7 @@ export function PlanCards({ empresaId, requireEmpresa = false, email }: Props) {
     try {
       const res = await apiFetch('/api/paypal/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: checkoutAuthHeaders(),
         body: JSON.stringify({
           plano: planoKey,
           empresa_id: empresaId || undefined,

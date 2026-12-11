@@ -21,7 +21,10 @@ export function makeAutenticarToken(JWT_SECRET: string, _cookieName = 'auth_toke
       (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null);
     if (!token) return res.status(401).json({ error: 'Token não fornecido.' });
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as any;
+      const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }) as any;
+      if (typeof decoded.exp !== 'number' || !Number.isFinite(decoded.exp)) {
+        return res.status(401).json({ error: 'Token inválido ou expirado.' });
+      }
       req.user = decoded;
       next();
     } catch {

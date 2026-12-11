@@ -203,6 +203,7 @@ export async function capturePayPalOrder(orderId: string): Promise<{
   status: string;
   captureId?: string;
   amount?: string;
+  currency?: string | null;
   customId?: string | null;
   invoiceId?: string | null;
   orderId: string;
@@ -233,6 +234,7 @@ export async function capturePayPalOrder(orderId: string): Promise<{
     status: data.status || cap?.status || 'UNKNOWN',
     captureId: cap?.id,
     amount: cap?.amount?.value,
+    currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
     customId: unit?.custom_id || null,
     invoiceId: unit?.invoice_id || null,
     orderId: data.id || orderId,
@@ -252,6 +254,7 @@ export async function getPayPalOrderSummary(orderId: string) {
     status: data.status || cap?.status || 'UNKNOWN',
     captureId: cap?.id,
     amount: cap?.amount?.value,
+    currency: cap?.amount?.currency_code || unit?.amount?.currency_code || null,
     customId: unit?.custom_id || null,
     invoiceId: unit?.invoice_id || null,
     orderId: data.id || orderId,

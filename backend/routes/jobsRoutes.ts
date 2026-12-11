@@ -14,16 +14,13 @@ import { enforcarExpiracoes } from '../services/billingService.js';
 import { processRetryQueue, retryQueueStats } from '../lib/retryQueue.js';
 import { createSqliteBackup } from '../lib/backup.js';
 import { enviarEmail } from '../lib/mailer.js';
+import { isJobsSecretAuthorized } from '../lib/jobsAuth.js';
 
 function authorized(req: Request): boolean {
-  const secret = process.env.JOBS_SECRET?.trim();
-  if (!secret) {
-    return process.env.NODE_ENV !== 'production';
-  }
   const header = String(req.headers.authorization || '');
   const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const q = String(req.query.secret || '');
-  return bearer === secret || q === secret;
+  return isJobsSecretAuthorized(process.env, [bearer, q]);
 }
 
 async function ensureJobColumns(db: any) {
