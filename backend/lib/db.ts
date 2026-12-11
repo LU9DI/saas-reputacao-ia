@@ -113,7 +113,10 @@ export async function initDB(): Promise<Database> {
       google_review_url TEXT,
       voice_style TEXT,
       empresa_pai_id TEXT,
-      whatsapp_suporte TEXT
+      whatsapp_suporte TEXT,
+      payment_gateway TEXT,
+      billing_cycle TEXT DEFAULT 'month',
+      mp_preapproval_id TEXT
     )
   `);
   await _db.exec(`
