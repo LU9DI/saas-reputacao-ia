@@ -9,6 +9,7 @@
  * Eventos enviados (JSON POST):
  *   trial.ativado | payment.confirmado | review.critica | lead.whatsapp
  */
+import { fetchWithTimeout, HTTP_TIMEOUTS } from './httpTimeout.js';
 
 export type N8nEvent =
   | 'trial.ativado'
@@ -62,12 +63,11 @@ export function notifyN8n(
   }
 
   // não await — captação não pode atrasar trial/pagamento
-  fetch(url, {
+  fetchWithTimeout(url, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(8_000),
-  })
+  }, HTTP_TIMEOUTS.webhook)
     .then(async (r) => {
       if (!r.ok) {
         const t = await r.text().catch(() => '');
@@ -97,12 +97,11 @@ export async function notifyN8nAsync(
   const apiKey = process.env.N8N_API_KEY?.trim();
   if (apiKey) headers['X-N8N-API-KEY'] = apiKey;
   try {
-    const response = await fetch(n8nWebhookUrl(), {
+    const response = await fetchWithTimeout(n8nWebhookUrl(), {
       method: 'POST',
       headers,
       body: JSON.stringify({ event, source: 'filtra-ia', ts: new Date().toISOString(), ...payload }),
-      signal: AbortSignal.timeout(8_000),
-    });
+    }, HTTP_TIMEOUTS.webhook);
     if (!response.ok) {
       const body = await response.text().catch(() => '');
       console.warn('[n8n] ' + event + ' HTTP ' + response.status, body.slice(0, 200));

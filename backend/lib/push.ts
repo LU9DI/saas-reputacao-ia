@@ -13,6 +13,7 @@
  * - iPhone: precisa **Adicionar à Tela de Início** (PWA); Safari sozinho não recebe push.
  */
 import webpush from 'web-push';
+import { HTTP_TIMEOUTS } from './httpTimeout.js';
 import type { Database } from 'sqlite';
 import crypto from 'crypto';
 import { isAllowedPushEndpoint } from './pushEndpoint.js';
@@ -186,7 +187,7 @@ async function sendOne(
         url: absoluteUrl(payload.url),
         tag: payload.tag || 'filtra',
       }),
-      { TTL: 60 * 60 }
+      { TTL: 60 * 60, timeout: HTTP_TIMEOUTS.push }
     );
     return 'ok';
   } catch (e: any) {

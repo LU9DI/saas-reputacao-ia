@@ -8,6 +8,7 @@
  *   API_PUBLIC_URL=https://filtra-ia-api.onrender.com
  */
 
+import { fetchWithTimeout, HTTP_TIMEOUTS } from './httpTimeout.js';
 import crypto from 'crypto';
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
 import {
@@ -99,7 +100,7 @@ function normalizePayerEmail(email?: string | null): string {
 
 async function mpFetch(path: string, init: RequestInit = {}): Promise<any> {
   assertMpApiPath(path);
-  const res = await fetch(`${MP_API}${path}`, {
+  const res = await fetchWithTimeout(`${MP_API}${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${token()}`,
@@ -109,7 +110,7 @@ async function mpFetch(path: string, init: RequestInit = {}): Promise<any> {
         `filtra-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       ...(init.headers || {}),
     },
-  });
+  }, HTTP_TIMEOUTS.payments);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const cause = Array.isArray(data?.cause)

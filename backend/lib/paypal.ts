@@ -7,6 +7,7 @@
  *   PAYPAL_MODE=sandbox|live
  *   PAYPAL_WEBHOOK_ID=   (ID do webhook no Developer Dashboard)
  */
+import { fetchWithTimeout, HTTP_TIMEOUTS } from './httpTimeout.js';
 import { resolvePlano, type PlanoDef } from '../stripeBilling.js';
 import { summarizePayPalCapture, type PayPalCaptureSummary } from './paymentHighGuards.js';
 
@@ -58,7 +59,7 @@ export async function accessToken(): Promise<string> {
 
   let res: Response;
   try {
-    res = await fetch(url, {
+    res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
         Authorization: `Basic ${auth}`,
@@ -66,7 +67,7 @@ export async function accessToken(): Promise<string> {
         Accept: 'application/json',
       },
       body: 'grant_type=client_credentials',
-    });
+    }, HTTP_TIMEOUTS.payments);
   } catch (net: any) {
     throw new Error(`PayPal OAuth rede (${mode}): ${net?.message || net}`);
   }
@@ -170,7 +171,7 @@ export async function createPayPalOrder(opts: {
     (body as any).payer = { email_address: String(opts.email).slice(0, 254) };
   }
 
-  const res = await fetch(`${baseUrl()}/v2/checkout/orders`, {
+  const res = await fetchWithTimeout(`${baseUrl()}/v2/checkout/orders`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -179,7 +180,7 @@ export async function createPayPalOrder(opts: {
       Prefer: 'return=representation',
     },
     body: JSON.stringify(body),
-  });
+  }, HTTP_TIMEOUTS.payments);
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) {
     const detail =
@@ -207,7 +208,7 @@ export async function capturePayPalOrder(orderId: string): Promise<PayPalCapture
   const safeOrderId = assertPayPalId(orderId);
   if (!paypalConfigured()) throw new Error('PayPal não configurado');
   const token = await accessToken();
-  const res = await fetch(
+  const res = await fetchWithTimeout(
     `${baseUrl()}/v2/checkout/orders/${encodeURIComponent(safeOrderId)}/capture`,
     {
       method: 'POST',
@@ -216,8 +217,7 @@ export async function capturePayPalOrder(orderId: string): Promise<PayPalCapture
       'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-    }
-  );
+    }, HTTP_TIMEOUTS.payments);
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) {
     if (res.status === 422 || String(data?.name || '').includes('ORDER_ALREADY_CAPTURED')) {
@@ -235,12 +235,11 @@ export async function capturePayPalOrder(orderId: string): Promise<PayPalCapture
 export async function getPayPalOrderSummary(orderId: string): Promise<PayPalCaptureSummary> {
   const safeOrderId = assertPayPalId(orderId);
   const token = await accessToken();
-  const res = await fetch(
+  const res = await fetchWithTimeout(
     `${baseUrl()}/v2/checkout/orders/${encodeURIComponent(safeOrderId)}`,
     {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-    }
-  );
+    }, HTTP_TIMEOUTS.payments);
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) throw new Error(`PayPal GET order: ${data?.message || res.status}`);
   return summarizePayPalCapture(data, safeOrderId);
@@ -277,7 +276,7 @@ export async function verifyPayPalWebhook(opts: {
   }
 
   const token = await accessToken();
-  const res = await fetch(`${baseUrl()}/v1/notifications/verify-webhook-signature`, {
+  const res = await fetchWithTimeout(`${baseUrl()}/v1/notifications/verify-webhook-signature`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -293,7 +292,7 @@ export async function verifyPayPalWebhook(opts: {
       webhook_id: webhookId,
       webhook_event: opts.webhookEvent,
     }),
-  });
+  }, HTTP_TIMEOUTS.payments);
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) {
     console.error('[paypal verify]', data);
@@ -327,9 +326,9 @@ export function captureIdFromPayPalRefundResource(resource: any): string | null 
 export async function getPayPalRefundCaptureId(refundId: string): Promise<string | null> {
   if (!paypalConfigured()) return null;
   const token = await accessToken();
-  const res = await fetch(`${baseUrl()}/v2/payments/refunds/${encodeURIComponent(refundId)}`, {
+  const res = await fetchWithTimeout(`${baseUrl()}/v2/payments/refunds/${encodeURIComponent(refundId)}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-  });
+  }, HTTP_TIMEOUTS.payments);
   const data = await res.json().catch(() => ({} as any));
   if (!res.ok) throw new Error(`PayPal GET refund: ${data?.message || res.status}`);
   return captureIdFromPayPalRefundResource(data);
