@@ -35,6 +35,9 @@ import {
 import { enqueueRetry } from '../lib/retryQueue.js';
 import { assertCheckoutEmpresa } from '../lib/checkoutAuth.js';
 import { logWebhookEvent } from '../lib/opsLog.js';
+import { checkoutLimiter, transparentCheckoutLimiter } from '../lib/rateLimits.js';
+import { createPixPollToken, verifyPixPollToken } from '../lib/pixPollToken.js';
+import { extrairToken, verifyAccessToken } from '../lib/auth.js';
 
 async function ensurePixTables(db: Database) {
   await db.exec(`
@@ -133,6 +136,19 @@ async function upsertPixPayment(
   }
 }
 
+/** JWT da própria empresa (ou admin) também autoriza o status completo. */
+function pixStatusAuthorized(req: Request, empresaId: string | null): boolean {
+  const token = extrairToken(req);
+  if (!token) return false;
+  try {
+    const payload: any = verifyAccessToken(token);
+    if (payload?.empresa_id === 'admin' || payload?.role === 'admin') return true;
+    return Boolean(empresaId && payload?.empresa_id === empresaId);
+  } catch {
+    return false;
+  }
+}
+
 export function mountPixRoutes(app: Express) {
   app.get('/api/mp/config', (req, res) => {
     const planoKey = String(req.query.plano || '').trim();
@@ -176,6 +192,7 @@ export function mountPixRoutes(app: Express) {
 
   app.post(
     '/api/mp/process-payment',
+    transparentCheckoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!mpConfigured()) {
         return res.status(503).json({
@@ -268,6 +285,7 @@ export function mountPixRoutes(app: Express) {
           ticket_url: created.ticketUrl,
           approved: created.status === 'approved',
           poll_url: `/api/pix/payment/${created.paymentId}`,
+          poll_token: createPixPollToken(created.paymentId),
         });
       } catch (e: any) {
         console.error('[pix] process-payment', e?.message || e, e?.body);
@@ -278,6 +296,7 @@ export function mountPixRoutes(app: Express) {
 
   app.post(
     '/api/pix/avulso',
+    checkoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!mpConfigured()) {
         return res.status(503).json({
@@ -332,6 +351,7 @@ export function mountPixRoutes(app: Express) {
           ticket_url: created.ticketUrl,
           expires_at: created.expiresAt,
           poll_url: `/api/pix/payment/${created.paymentId}`,
+          poll_token: createPixPollToken(created.paymentId),
         });
       } catch (e: any) {
         console.error('[pix] avulso falhou:', e?.message || e);
@@ -343,6 +363,7 @@ export function mountPixRoutes(app: Express) {
 
   app.post(
     '/api/pix/agendado',
+    checkoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!mpConfigured()) {
         return res.status(503).json({ error: 'Pix não configurado (MP_ACCESS_TOKEN).' });
@@ -400,6 +421,7 @@ export function mountPixRoutes(app: Express) {
           ticket_url: created.ticketUrl,
           expires_at: created.expiresAt,
           poll_url: `/api/pix/payment/${created.paymentId}`,
+          poll_token: createPixPollToken(created.paymentId),
         });
       } catch (e: any) {
         console.error('[pix] agendado falhou:', e?.message || e);
@@ -410,6 +432,7 @@ export function mountPixRoutes(app: Express) {
 
   app.post(
     '/api/pix/recorrente',
+    checkoutLimiter,
     asyncHandler(async (req: Request, res: Response) => {
       if (!mpConfigured()) {
         return res.status(503).json({ error: 'Pix não configurado (MP_ACCESS_TOKEN).' });
@@ -461,6 +484,7 @@ export function mountPixRoutes(app: Express) {
           frequency: created.frequency,
           frequency_type: created.frequencyType,
           authorize_url: created.initPoint,
+          poll_token: createPixPollToken(created.preapprovalId),
         });
       } catch (e: any) {
         console.error('[pix] recorrente falhou:', e?.message || e);
@@ -485,6 +509,13 @@ export function mountPixRoutes(app: Express) {
       } catch {
         try {
           remote = await getPreapproval(id);
+          const pollOkPre = verifyPixPollToken(
+            id,
+            String(req.headers['x-poll-token'] || req.query.poll_token || '')
+          );
+          if (!pollOkPre && !pixStatusAuthorized(req, null)) {
+            return res.json({ id, kind: 'recorrente', status: remote.status, preapproval: true });
+          }
           return res.json({
             id,
             kind: 'recorrente',
@@ -512,6 +543,15 @@ export function mountPixRoutes(app: Express) {
       // assinado ou process-payment, com idempotência por paymentId.
 
       const poi = remote.point_of_interaction?.transaction_data || {};
+      const pollOk = verifyPixPollToken(
+        id,
+        String(req.headers['x-poll-token'] || req.query.poll_token || '')
+      );
+      // Sem poll token e sem JWT da própria empresa: só status mínimo,
+      // sem empresa/plano/valor/QR (IDs do MP são enumeráveis).
+      if (!pollOk && !pixStatusAuthorized(req, empresaId)) {
+        return res.json({ id, status, approved: status === 'approved' });
+      }
       res.json({
         id,
         status,

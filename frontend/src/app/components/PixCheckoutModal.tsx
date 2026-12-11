@@ -34,6 +34,7 @@ type PixPayload = {
   amount?: number;
   expires_at?: string | null;
   status?: string;
+  poll_token?: string | null;
 };
 
 export function PixCheckoutModal({
@@ -83,6 +84,7 @@ export function PixCheckoutModal({
         amount: data.amount,
         expires_at: data.expires_at,
         status: data.status,
+        poll_token: data.poll_token || null,
       });
     } catch (e: any) {
       setErro(e.message || 'Falha ao gerar Pix');
@@ -100,7 +102,9 @@ export function PixCheckoutModal({
     if (!open || !pix?.payment_id || pago) return;
     const t = setInterval(async () => {
       try {
-        const res = await apiFetch(`/api/pix/payment/${pix.payment_id}`);
+        const res = await apiFetch(`/api/pix/payment/${pix.payment_id}`, {
+          headers: pix.poll_token ? { 'x-poll-token': pix.poll_token } : undefined,
+        });
         const data = await res.json().catch(() => ({}));
         if (data.approved || data.status === 'approved') {
           setPago(true);
@@ -121,7 +125,7 @@ export function PixCheckoutModal({
       }
     }, 4000);
     return () => clearInterval(t);
-  }, [open, pix?.payment_id, pago, pix?.amount, planoKey]);
+  }, [open, pix?.payment_id, pago, pix?.amount, pix?.poll_token, planoKey]);
 
   if (!open) return null;
 

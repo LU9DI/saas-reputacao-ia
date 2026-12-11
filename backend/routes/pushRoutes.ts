@@ -11,7 +11,9 @@ import {
   saveSubscription,
   removeSubscription,
   sendPushToEmpresa,
+  PushOwnershipError,
 } from '../lib/push.js';
+import { isAllowedPushEndpoint } from '../lib/pushEndpoint.js';
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -47,13 +49,24 @@ export function mountPushRoutes(app: Express) {
       if (!endpoint || !keys?.p256dh || !keys?.auth) {
         return res.status(400).json({ error: 'subscription inválida.' });
       }
-      const id = await saveSubscription(db, {
+      if (!isAllowedPushEndpoint(String(endpoint))) {
+        return res.status(400).json({ error: 'endpoint de push não permitido.' });
+      }
+      let id: string;
+      try {
+        id = await saveSubscription(db, {
         endpoint: String(endpoint),
         keys: { p256dh: String(keys.p256dh), auth: String(keys.auth) },
         userId: req.user?.id,
         empresaId: req.user?.empresa_id,
-        userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
-      });
+          userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+        });
+      } catch (e) {
+        if (e instanceof PushOwnershipError) {
+          return res.status(409).json({ error: 'endpoint já registrado.' });
+        }
+        throw e;
+      }
       res.json({ success: true, id });
     })
   );
@@ -67,7 +80,7 @@ export function mountPushRoutes(app: Express) {
       if (!endpoint) return res.status(400).json({ error: 'endpoint obrigatório.' });
       const db = getDb();
       await ensurePushSchema(db);
-      await removeSubscription(db, endpoint);
+      await removeSubscription(db, endpoint, req.user?.empresa_id || null);
       res.json({ success: true });
     })
   );
