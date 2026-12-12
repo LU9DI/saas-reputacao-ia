@@ -80,6 +80,7 @@ export function mountAdminLoginRoute(
       return res.json({
         success: true,
         mfa_required: false,
+        cookie_session: true,
         token,
         tokenPayload: {
           id: usuario.id,

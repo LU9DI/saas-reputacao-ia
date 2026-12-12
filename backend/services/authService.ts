@@ -20,6 +20,8 @@ export type LoginInput = {
 
 export type LoginResult = {
   success: true;
+  /** Fase 1 JWT: cookie httpOnly setado; front não grava token. */
+  cookie_session: true;
   token: string;
   tokenPayload: { id: string; nome_funcionario: string; empresa_id: string };
   /** true quando a empresa está expirada: token escopado só p/ checkout. */
@@ -169,6 +171,8 @@ export async function loginEmpresa(
   });
   return {
     success: true,
+    // Fase 1 JWT: cookie httpOnly já setado; front não grava token.
+    cookie_session: true,
     token,
     ...(billingOnly
       ? {

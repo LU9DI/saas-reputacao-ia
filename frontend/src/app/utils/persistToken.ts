@@ -1,8 +1,11 @@
-/** Salva token JWT no localStorage (filtra_token). */
-export function persistFiltraToken(token?: string | null) {
-  if (!token) return;
+/**
+ * Fase 1 JWT: sessão vive no cookie httpOnly (credentials: include).
+ * Não gravar token em localStorage; apenas limpar legado.
+ * Leitura mantida como fallback transitório para sessões antigas.
+ */
+export function persistFiltraToken(_token?: string | null) {
   try {
-    localStorage.setItem('filtra_token', token);
+    localStorage.removeItem('filtra_token');
   } catch {
     /* private mode */
   }

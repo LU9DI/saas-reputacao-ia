@@ -40,12 +40,12 @@ export default function LoginPage() {
     setOk(t.login_success || 'Login realizado com sucesso.');
     // Sem e-mail, senha ou token: apenas o método de autenticação.
     trackEvent('login', { method: 'password' });
-    if (data.token) {
-      try {
-        localStorage.setItem('filtra_token', data.token);
-      } catch {
-        /* ignore */
-      }
+    // Fase 1 JWT: sessão no cookie httpOnly; não gravar token e
+    // limpar legado de sessões anteriores.
+    try {
+      localStorage.removeItem('filtra_token');
+    } catch {
+      /* ignore */
     }
     if (data.billing_only) {
       // Assinatura expirada: token escopado só para checkout. Vai para
