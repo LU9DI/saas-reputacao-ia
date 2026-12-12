@@ -22,18 +22,18 @@ export default function QrCodesPage() {
 
   // Verifica token e carrega empresas
   useEffect(() => {
-    const token = localStorage.getItem('token_saas_reputacao');
-    if (!token) {
-      router.push('/admin/login');
-      return;
-    }
+    // Fase 1 JWT: sessão no cookie httpOnly, sem token local.
 
     const buscarEmpresas = async () => {
       try {
         const apiUrl = getEnv('NEXT_PUBLIC_API_URL');
         const response = await fetch(`${apiUrl}/api/admin/empresas`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         });
+        if (response.status === 401 || response.status === 403) {
+          router.push('/admin/login');
+          return;
+        }
         if (!response.ok) throw new Error();
         const dados = await response.json();
         setEmpresas(dados);

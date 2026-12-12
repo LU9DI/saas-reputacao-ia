@@ -35,12 +35,12 @@ function AdminLoginForm() {
   // `token` e `step` já nascem de tokenFromUrl (useState acima) — sem efeito de sincronização.
 
   const entrarNoPainel = (jwt?: string) => {
-    if (jwt) {
-      try {
-        localStorage.setItem(TOKEN_KEY, jwt);
-      } catch {
-        /* private mode */
-      }
+    void jwt;
+    // Fase 1 JWT: sessão no cookie httpOnly; limpar legado.
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* private mode */
     }
     localStorage.removeItem('token_saas_reputacao');
     router.replace('/admin');
