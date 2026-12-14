@@ -36,6 +36,8 @@ const card = 'bg-zinc-900 rounded-2xl px-5 py-5 border border-zinc-800';
 const title = 'text-[11px] font-medium uppercase tracking-wide text-zinc-500 mb-3';
 
 function BarDist({ values }: { values: number[] }) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const max = Math.max(...values, 1);
   const labels = ['1★', '2★', '3★', '4★', '5★'];
   const [hover, setHover] = useState<number | null>(null);
