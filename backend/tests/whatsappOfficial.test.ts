@@ -1,8 +1,6 @@
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'crypto';
-// @ts-ignore node:sqlite experimental no Node 22+
-import { DatabaseSync } from 'node:sqlite';
 import {
   ensureWhatsappSchema, saveConnection, publicConnection, getConnection,
   setPermission, setPausedAll, processInbound, sendWhatsapp,
@@ -12,13 +10,59 @@ import {
 
 const ENV = { WHATSAPP_TOKEN_ENCRYPTION_KEY: 'chave-de-teste-com-mais-de-32-caracteres!!' } as NodeJS.ProcessEnv;
 
+// Fake em memória compatível com Node 20 (CI): interpreta só o SQL usado
+// pelo serviço (CREATE/INSERT/UPDATE/SELECT com WHERE col=? AND ...).
 function fakeDb(): WaDb {
-  const raw = new DatabaseSync(':memory:');
+  const tables = new Map<string, any[]>();
+  const rows = (t: string) => { if (!tables.has(t)) tables.set(t, []); return tables.get(t)!; };
+  const where = (sql: string, params: any[]) => {
+    const m = sql.match(/WHERE (.+)$/i); if (!m) return (_: any) => true;
+    const conds = m[1].split(/\s+AND\s+/i).map((c) => {
+      const [col, val] = c.split('=').map((x) => x.trim());
+      return { col, val: val === '?' ? undefined : val.replace(/^'|'$/g, '') };
+    });
+    const nParams = conds.filter((c) => c.val === undefined).length;
+    return (r: any) => {
+      let pi = params.length - nParams;
+      return conds.every((c) => String(r[c.col]) === String(c.val === undefined ? params[pi++] : c.val));
+    };
+  };
   return {
-    async exec(sql) { raw.exec(sql); },
-    async run(sql, params = []) { const r: any = raw.prepare(sql).run(...params); return { changes: Number(r.changes) }; },
-    async get(sql, params = []) { return raw.prepare(sql).get(...params) as any; },
-    async all(sql, params = []) { return raw.prepare(sql).all(...params) as any[]; },
+    async exec(sql) { const m = sql.match(/CREATE TABLE IF NOT EXISTS (\w+)/i); if (m) rows(m[1]); },
+    async run(sql, params = []) {
+      const ins = sql.match(/INSERT INTO (\w+) \(([^)]+)\)\s*VALUES \(([^)]+)\)/is);
+      if (ins) {
+        const cols = ins[2].split(',').map((c) => c.trim());
+        const vals = ins[3].split(',').map((c) => c.trim());
+        let pi = 0;
+        const row: any = {};
+        cols.forEach((c, i) => { row[c] = vals[i] === '?' ? params[pi++] : vals[i].replace(/^'|'$/g, ''); });
+        rows(ins[1]).push(row); return { changes: 1 };
+      }
+      const upd = sql.match(/UPDATE (\w+) SET (.+?) WHERE/is);
+      if (upd) {
+        const sets = upd[2].split(',').map((c) => c.trim());
+        let changes = 0;
+        for (const r of rows(upd[1])) if (where(sql, params)(r)) {
+          let pi = 0;
+          for (const set of sets) {
+            const [col, val] = set.split('=').map((x) => x.trim());
+            r[col] = val === '?' ? params[pi++] : val.replace(/^'|'$/g, '');
+          }
+          changes++;
+        }
+        return { changes };
+      }
+      throw new Error(`fakeDb: SQL não suportado: ${sql}`);
+    },
+    async get(sql, params = []) {
+      const t = sql.match(/FROM (\w+)/i)![1];
+      return rows(t).find(where(sql, params));
+    },
+    async all(sql, params = []) {
+      const t = sql.match(/FROM (\w+)/i)![1];
+      return rows(t).filter(where(sql, params));
+    },
   };
 }
 
