@@ -110,13 +110,8 @@ function featuresForPlan(plan: string, limit: number, t: any) {
   const early = textOrFallback(t.feat_early, 'Acesso antecipado a novas funções');
   const strategicRadar = textOrFallback(t.feat_strategic_radar, 'Radar estratégico de riscos e tendências');
   const growth = textOrFallback(t.feat_growth, 'Oportunidades de crescimento priorizadas');
-  // Filtra Dot é apresentado uma única vez, acima dos planos. Nos cartões
-  // ficam só preço, mensagens e limites comerciais de cada plano.
-  const dotPainel =
-    t.lang_name === 'English' ? 'Filtra Dot in the dashboard'
-    : t.lang_name === 'Español' ? 'Filtra Dot en el panel'
-    : t.lang_name === '中文' ? '面板中的 Filtra Dot'
-    : 'Filtra Dot no painel';
+  // Filtra Dot painel entra nos cartões Ultra, Corporativo e Enterprise
+  // (feat_ai) e como ausente no Inicial e Pro.
   const pend = (msgs: string, proativas: string) => [
     t.lang_name === 'English'
       ? `${msgs.replace('.', ',')} WhatsApp messages/month (${proativas} proactive)`
@@ -130,15 +125,15 @@ function featuresForPlan(plan: string, limit: number, t: any) {
   const map: Record<string, { features: string[]; missing?: string[] }> = {
     inicial: { features: [fb, ...pend('500', '25'), dashboard], missing: [report, aiMissing] },
     pro: { features: [fb, ...pend('950', '50'), dashboard, report], missing: [aiMissing] },
-    ultra: { features: [fb, ...pend('2.250', '100'), dotPainel, ai, report, analytics] },
+    ultra: { features: [fb, ...pend('2.250', '100'), ai, report, analytics] },
     corporativo: {
       features: [
-        fb, ...pend('5.000', '200'), dotPainel, ai, report, analytics, unitManagement, unitPerformance, support, early,
+        fb, ...pend('5.000', '200'), ai, report, analytics, unitManagement, unitPerformance, support, early,
       ],
     },
     rei: {
       features: [
-        fb, ...pend('11.000', '450'), dotPainel, ai, report, analytics, unitManagement, unitPerformance,
+        fb, ...pend('11.000', '450'), ai, report, analytics, unitManagement, unitPerformance,
         strategicRadar, growth, support, early,
       ],
     },
