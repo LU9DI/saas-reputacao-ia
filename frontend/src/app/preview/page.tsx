@@ -63,10 +63,10 @@ type Copy = {
 
 const copy: Record<Language, Copy> = {
   pt: {
-    badge: 'Inteligência de reputação para empresas',
-    heroTitle: 'Gestão de reputação online',
-    heroAccent: 'com IA.',
-    heroText: 'Centralize avaliações do Google e feedbacks, entenda o que seus clientes estão dizendo e use IA para transformar reputação em ações que melhoram a experiência.',
+    badge: 'WhatsApp oficial + Google Reviews',
+    heroTitle: 'Pendência resolvida.',
+    heroAccent: 'Nota subindo.',
+    heroText: 'O Dot atende os clientes da sua empresa no WhatsApp oficial, resolve pendências dentro das regras que você define e convida para avaliar no Google, igual para todos. Você só entra quando importa.',
     start: 'Começar 7 dias grátis',
     howCta: 'Ver como funciona',
     noCard: 'Sem cartão',
@@ -78,7 +78,7 @@ const copy: Record<Language, Copy> = {
     alerts: 'Alertas',
     patterns: 'IA encontrou 3 padrões',
     weekly: 'Resumo semanal pronto para o gestor',
-    strip: [['Feedbacks centralizados', 'Pare de procurar informação em vários canais.'], ['IA que encontra padrões', 'Veja temas e sinais que passariam despercebidos.'], ['Ação mais rápida', 'Transforme feedback em decisões e respostas.']],
+    strip: [['Níveis 0–4', 'Autonomia escolhida pela empresa, por categoria.'], ['Sem gating', 'Convite de avaliação no Google igual para todos.'], ['Auditoria e kill switch', 'Cada decisão registrada, pausa a um clique.']],
     howEyebrow: 'Como funciona',
     howTitle: 'Do feedback à ação em poucos passos.',
     howText: 'O Filtra.AI organiza o ciclo completo da reputação para sua equipe gastar menos tempo procurando problemas e mais tempo resolvendo-os.',
@@ -86,28 +86,28 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: 'Recursos',
     featuresTitle: 'Mais do que avaliações.',
     featuresText: 'Uma camada de inteligência para entender a experiência do cliente e proteger a reputação da empresa.',
-    features: [['IA para feedback', 'Transforme centenas de avaliações em sinais claros sobre atendimento, produto e experiência.'], ['Respostas mais rápidas', 'Identifique o que merece atenção e acelere a rotina de resposta com apoio da IA.'], ['Visão da reputação', 'Acompanhe notas, tendências, temas e evolução em um único painel.'], ['Alertas inteligentes', 'Saiba quando uma experiência ruim precisa de atenção antes que vire um problema maior.']],
+    features: [['Pendências no WhatsApp · níveis 0–4', 'Observar, sugerir, responder, resolver ou agir com autonomia, por categoria e com tetos definidos pela empresa.'], ['Dot completo no Ultra+', 'Chat, monitoramento, briefing, casos, decisões, follow-ups e missões com ferramentas e permissões.'], ['Google Reviews sem gating', 'Nota e contagem reais no painel, link direto de avaliação e QR por canal, convite igual para todos.'], ['Controle e custo previsível', 'PIN, auditoria, kill switch, cotas de mensagens e proativas, limitador de tokens e cache sem travar a resolução.']],
     dotEyebrow: 'Conheça o Filtra Dot',
-    dotTitle: 'Sua inteligência de reputação, pronta para entrar em ação.',
-    dotText: 'O Filtra Dot é o agente de IA da plataforma: ajuda a interpretar sinais, organizar prioridades e conduzir tarefas autorizadas para sua equipe sair da análise e chegar à ação.',
-    dotPoints: [['Entende o cenário', 'Cruza feedbacks e sinais para destacar padrões, riscos e oportunidades.'], ['Organiza o próximo passo', 'Transforma descobertas em recomendações claras e tarefas priorizadas.'], ['Age com limites definidos', 'Pode executar ações permitidas pelas regras e integrações da empresa.']],
+    dotTitle: 'Você decide até onde o Dot vai.',
+    dotText: 'Autonomia por categoria de pendência, com tetos, PIN para mudar e auditoria de cada decisão. Comece observando, suba quando confiar. No Ultra em diante, o Dot completo também conversa, monitora, prepara briefing e executa missões.',
+    dotPoints: [['Observar e sugerir · nível 0–1', 'Lê, classifica e prepara a resposta. Humano aprova antes do envio.'], ['Responder e resolver · nível 2–3', 'Conversa dentro da sua política e executa ações até o teto que você fixou.'], ['Autônomo · nível 4', 'Resolve ponta a ponta, com escalação automática fora da política.']],
     dotGuardrail: 'Você mantém o controle: permissões definem o que o Dot pode fazer; ações críticas podem exigir aprovação e as atividades devem ser auditáveis.',
     dotRole: 'Agente de IA · Operações de reputação',
     dotStatus: 'Acesso controlado',
     dotCta: 'Conhecer os planos',
     plansEyebrow: 'Planos',
-    plansTitle: 'Comece pequeno. Cresça quando precisar.',
-    plansText: 'Os planos atuais continuam aqui; esta versão apenas muda a forma como o visitante chega até eles.',
+    plansTitle: 'Preço fechado, sem conta surpresa.',
+    plansText: 'Pendências no WhatsApp em todos os planos, com mensagens e proativas incluídas na cota. Estourou a cota, o Dot escala para humano e nunca deixa o cliente no escuro.',
     finalTitle: 'Comece a entender sua reputação hoje.',
     finalText: 'Teste o Filtra.AI por 7 dias e veja como feedbacks podem virar informação útil para sua empresa.',
     footer: 'Filtra.AI',
     panelEyebrow: 'Painel do cliente', panelTitle: 'Um painel que ajuda o gestor a decidir, não apenas a olhar números.', panelText: 'O painel atual já reúne métricas, avaliações, IA, relatório, alertas, QR Code, WhatsApp e gestão do plano. A evolução visual pode deixar essas ações mais claras e rápidas.', panelRating: 'Nota média', panelReviews: 'Avaliações', panelPositive: 'Positivas', panelAttention: 'Atenção', panelAi: 'IA encontrou 3 temas', panelReport: 'Relatório inteligente atualizado', privacy: 'Política de Privacidade', terms: 'Termos de Uso',
   },
   en: {
-    badge: 'Reputation intelligence for businesses',
-    heroTitle: 'Your reputation can work',
-    heroAccent: 'for you.',
-    heroText: 'Centralize feedback, understand what customers are saying, and use AI to turn reviews into actions that improve the experience.',
+    badge: 'Official WhatsApp + Google Reviews',
+    heroTitle: 'Issue resolved.',
+    heroAccent: 'Rating rising.',
+    heroText: 'Dot serves your customers on official WhatsApp, resolves issues within the rules you set, and invites everyone to review on Google. You step in only when it matters.',
     start: 'Start 7-day free trial',
     howCta: 'See how it works',
     noCard: 'No credit card',
@@ -119,7 +119,7 @@ const copy: Record<Language, Copy> = {
     alerts: 'Alerts',
     patterns: 'AI found 3 patterns',
     weekly: 'Weekly summary ready for the manager',
-    strip: [['Centralized feedback', 'Stop searching for information across multiple channels.'], ['AI that finds patterns', 'See themes and signals that could go unnoticed.'], ['Faster action', 'Turn feedback into decisions and responses.']],
+    strip: [['Levels 0–4', 'Autonomy chosen by your company, per category.'], ['No gating', 'The same Google review invite for everyone.'], ['Audit and kill switch', 'Every decision logged, pause in one click.']],
     howEyebrow: 'How it works',
     howTitle: 'From feedback to action in a few steps.',
     howText: 'Filtra.AI organizes the full reputation cycle so your team spends less time looking for problems and more time solving them.',
@@ -127,9 +127,9 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: 'Features',
     featuresTitle: 'More than reviews.',
     featuresText: 'An intelligence layer to understand customer experience and protect your company reputation.',
-    features: [['AI for feedback', 'Turn hundreds of reviews into clear signals about service, product, and experience.'], ['Faster responses', 'Identify what needs attention and speed up your response workflow with AI support.'], ['Reputation view', 'Track ratings, trends, topics, and progress in one dashboard.'], ['Smart alerts', 'Know when a poor experience needs attention before it becomes a bigger issue.']],
+    features: [['WhatsApp issues · levels 0–4', 'Observe, suggest, reply, resolve or act autonomously, per category with caps you set.'], ['Full Dot on Ultra+', 'Chat, monitoring, briefing, cases, decisions, follow-ups and missions with tools and permissions.'], ['Google Reviews, no gating', 'Real rating and count in the dashboard, direct review link and QR per channel, same invite for everyone.'], ['Control and predictable cost', 'PIN, audit, kill switch, message and proactive quotas, token limiter and cache.']],
     dotEyebrow: 'Meet Filtra Dot',
-    dotTitle: 'Reputation intelligence that helps turn insight into action.',
+    dotTitle: 'You decide how far Dot goes.',
     dotText: 'Filtra Dot is the platform’s AI agent. It helps interpret signals, organize priorities, and carry out authorized tasks so your team can move from analysis to action.',
     dotPoints: [['Understands the situation', 'Connects feedback and signals to surface patterns, risks, and opportunities.'], ['Plans the next step', 'Turns findings into clear recommendations and prioritized tasks.'], ['Acts within defined limits', 'Can perform actions allowed by company rules and connected systems.']],
     dotGuardrail: 'You stay in control: permissions define what Dot can do; critical actions may require approval, and activity should be auditable.',
@@ -137,18 +137,18 @@ const copy: Record<Language, Copy> = {
     dotStatus: 'Permission-aware',
     dotCta: 'Explore plans',
     plansEyebrow: 'Plans',
-    plansTitle: 'Start small. Grow when you need to.',
-    plansText: 'The current plans remain here; this version only changes how visitors reach them.',
+    plansTitle: 'Fixed price, no surprise bill.',
+    plansText: 'WhatsApp issue resolution on every plan, with messages and proactive messages included in the quota. Over quota, Dot escalates to a human.',
     finalTitle: 'Start understanding your reputation today.',
     finalText: 'Try Filtra.AI for 7 days and see how feedback can become useful information for your business.',
     footer: 'Filtra.AI · Redesign preview · Does not change the current landing',
     panelEyebrow: 'Customer dashboard', panelTitle: 'A dashboard that helps managers decide, not just look at numbers.', panelText: 'The current dashboard already brings together metrics, reviews, AI, reports, alerts, QR Code, WhatsApp, and plan management. The visual evolution can make those actions clearer and faster.', panelRating: 'Average rating', panelReviews: 'Reviews', panelPositive: 'Positive', panelAttention: 'Attention', panelAi: 'AI found 3 themes', panelReport: 'Intelligent report updated', privacy: 'Privacy Policy', terms: 'Terms of Use',
   },
   es: {
-    badge: 'Inteligencia de reputación para empresas',
-    heroTitle: 'Tu reputación puede trabajar',
-    heroAccent: 'por ti.',
-    heroText: 'Centraliza los comentarios, entiende lo que dicen tus clientes y usa IA para convertir las reseñas en acciones que mejoren la experiencia.',
+    badge: 'WhatsApp oficial + Google Reviews',
+    heroTitle: 'Pendiente resuelto.',
+    heroAccent: 'Nota subiendo.',
+    heroText: 'Dot atiende a tus clientes en el WhatsApp oficial, resuelve pendientes dentro de tus reglas e invita a todos a evaluar en Google. Tú entras solo cuando importa.',
     start: 'Comenzar prueba gratis de 7 días',
     howCta: 'Ver cómo funciona',
     noCard: 'Sin tarjeta',
@@ -160,7 +160,7 @@ const copy: Record<Language, Copy> = {
     alerts: 'Alertas',
     patterns: 'La IA encontró 3 patrones',
     weekly: 'Resumen semanal listo para el gestor',
-    strip: [['Comentarios centralizados', 'Deja de buscar información en varios canales.'], ['IA que encuentra patrones', 'Detecta temas y señales que podrían pasar desapercibidos.'], ['Acción más rápida', 'Convierte los comentarios en decisiones y respuestas.']],
+    strip: [['Niveles 0–4', 'Autonomía elegida por tu empresa, por categoría.'], ['Sin gating', 'La misma invitación de reseña en Google para todos.'], ['Auditoría y kill switch', 'Cada decisión registrada, pausa en un clic.']],
     howEyebrow: 'Cómo funciona',
     howTitle: 'Del comentario a la acción en pocos pasos.',
     howText: 'Filtra.AI organiza todo el ciclo de reputación para que tu equipo dedique menos tiempo a buscar problemas y más a resolverlos.',
@@ -168,9 +168,9 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: 'Recursos',
     featuresTitle: 'Mucho más que reseñas.',
     featuresText: 'Una capa de inteligencia para entender la experiencia del cliente y proteger la reputación de la empresa.',
-    features: [['IA para comentarios', 'Convierte cientos de reseñas en señales claras sobre atención, producto y experiencia.'], ['Respuestas más rápidas', 'Identifica lo que merece atención y acelera las respuestas con apoyo de la IA.'], ['Visión de reputación', 'Acompaña notas, tendencias, temas y evolución en un solo panel.'], ['Alertas inteligentes', 'Sabe cuándo una mala experiencia necesita atención antes de convertirse en un problema mayor.']],
+    features: [['Pendientes en WhatsApp · niveles 0–4', 'Observar, sugerir, responder, resolver o actuar con autonomía, por categoría y con topes tuyos.'], ['Dot completo en Ultra+', 'Chat, monitoreo, briefing, casos, decisiones, follow-ups y misiones con herramientas y permisos.'], ['Google Reviews sin gating', 'Nota y conteo reales en el panel, enlace directo y QR por canal, misma invitación para todos.'], ['Control y costo previsible', 'PIN, auditoría, kill switch, cuotas de mensajes y proactivos, limitador de tokens y caché.']],
     dotEyebrow: 'Conoce Filtra Dot',
-    dotTitle: 'Inteligencia de reputación que ayuda a pasar del análisis a la acción.',
+    dotTitle: 'Tú decides hasta dónde va Dot.',
     dotText: 'Filtra Dot es el agente de IA de la plataforma. Ayuda a interpretar señales, organizar prioridades y realizar tareas autorizadas para que el equipo pase del análisis a la acción.',
     dotPoints: [['Entiende el contexto', 'Relaciona comentarios y señales para destacar patrones, riesgos y oportunidades.'], ['Organiza el siguiente paso', 'Convierte los hallazgos en recomendaciones claras y tareas prioritarias.'], ['Actúa con límites definidos', 'Puede ejecutar acciones permitidas por las reglas y las integraciones de la empresa.']],
     dotGuardrail: 'El control sigue siendo tuyo: los permisos definen lo que Dot puede hacer; las acciones críticas pueden requerir aprobación y la actividad debe poder auditarse.',
@@ -178,18 +178,18 @@ const copy: Record<Language, Copy> = {
     dotStatus: 'Acceso controlado',
     dotCta: 'Ver planes',
     plansEyebrow: 'Planes',
-    plansTitle: 'Empieza pequeño. Crece cuando lo necesites.',
-    plansText: 'Los planes actuales siguen aquí; esta versión solo cambia la forma en que el visitante llega a ellos.',
+    plansTitle: 'Precio cerrado, sin sorpresa.',
+    plansText: 'Resolución de pendientes en WhatsApp en todos los planes, con mensajes y proactivos incluidos en la cuota.',
     finalTitle: 'Empieza a entender tu reputación hoy.',
     finalText: 'Prueba Filtra.AI durante 7 días y descubre cómo los comentarios pueden convertirse en información útil para tu empresa.',
     footer: 'Filtra.AI · Vista previa del rediseño · No cambia la landing actual',
     panelEyebrow: 'Panel del cliente', panelTitle: 'Un panel que ayuda al gestor a decidir, no solo a mirar números.', panelText: 'El panel actual ya reúne métricas, reseñas, IA, informes, alertas, QR Code, WhatsApp y gestión del plan. La evolución visual puede hacer estas acciones más claras y rápidas.', panelRating: 'Calificación media', panelReviews: 'Reseñas', panelPositive: 'Positivas', panelAttention: 'Atención', panelAi: 'La IA encontró 3 temas', panelReport: 'Informe inteligente actualizado', privacy: 'Política de Privacidad', terms: 'Términos de Uso',
   },
   zh: {
-    badge: '企业声誉智能',
-    heroTitle: '让您的声誉真正',
-    heroAccent: '为您工作。',
-    heroText: '集中管理客户反馈，了解客户真正的声音，并利用 AI 将评价转化为改善体验的行动。',
+    badge: '官方 WhatsApp + Google 评价',
+    heroTitle: '问题已解决。',
+    heroAccent: '评分在提升。',
+    heroText: 'Dot 通过官方 WhatsApp 服务您的客户，在您设定的规则内解决问题，并邀请所有人在 Google 上评价。',
     start: '免费试用 7 天',
     howCta: '了解工作方式',
     noCard: '无需信用卡',
@@ -201,7 +201,7 @@ const copy: Record<Language, Copy> = {
     alerts: '提醒',
     patterns: 'AI 发现 3 个模式',
     weekly: '每周摘要已准备好',
-    strip: [['集中管理反馈', '无需再从多个渠道寻找信息。'], ['AI 发现模式', '发现容易被忽略的主题和信号。'], ['更快采取行动', '将反馈转化为决策和回复。']],
+    strip: [['0–4 级', '由企业按类别选择自主程度。'], ['无筛选', '所有人收到相同的 Google 评价邀请。'], ['审计与紧急停止', '每个决定都有记录，一键暂停。']],
     howEyebrow: '工作方式',
     howTitle: '从反馈到行动，只需几步。',
     howText: 'Filtra.AI 管理完整的声誉流程，让团队减少寻找问题的时间，把更多时间用于解决问题。',
@@ -209,9 +209,9 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: '功能',
     featuresTitle: '不只是评价。',
     featuresText: '用智能分析了解客户体验，并保护企业声誉。',
-    features: [['AI 分析反馈', '将数百条评价转化为关于服务、产品和体验的清晰信号。'], ['更快回复', '快速发现需要关注的内容，并借助 AI 加速回复流程。'], ['声誉视图', '在一个面板中跟踪评分、趋势、主题和变化。'], ['智能提醒', '在糟糕体验扩大之前及时发现需要处理的问题。']],
+    features: [['WhatsApp 问题处理 · 0–4 级', '按类别观察、建议、回复、解决或自主处理，上限由企业设定。'], ['Ultra+ 完整 Dot', '聊天、监测、简报、案例、决策、跟进与带工具和权限的任务。'], ['Google 评价，无筛选', '面板显示真实评分与数量，直接评价链接与各渠道二维码。'], ['可控且成本可预测', 'PIN、审计、紧急停止、消息与主动消息配额、令牌限制与缓存。']],
     dotEyebrow: '认识 Filtra Dot',
-    dotTitle: '让声誉洞察更进一步，转化为实际行动。',
+    dotTitle: '由您决定 Dot 的自主程度。',
     dotText: 'Filtra Dot 是平台的 AI 智能代理，可帮助解读信号、安排优先事项，并执行获得授权的任务，让团队从分析走向行动。',
     dotPoints: [['理解业务情况', '结合客户反馈与相关信号，发现模式、风险和机会。'], ['规划下一步', '将分析结果整理为清晰建议和优先任务。'], ['在明确边界内执行', '可执行企业规则与已连接系统允许的操作。']],
     dotGuardrail: '控制权始终在您手中：权限决定 Dot 可以执行什么；关键操作可能需要审批，所有活动应可供审计。',
@@ -219,8 +219,8 @@ const copy: Record<Language, Copy> = {
     dotStatus: '权限控制',
     dotCta: '查看方案',
     plansEyebrow: '方案',
-    plansTitle: '从小开始，按需成长。',
-    plansText: '现有方案保持不变；这个版本只是改变访客到达方案页面的方式。',
+    plansTitle: '固定价格，无意外账单。',
+    plansText: '所有方案都包含 WhatsApp 问题处理，消息与主动消息计入配额。',
     finalTitle: '今天就开始了解您的声誉。',
     finalText: '免费试用 Filtra.AI 7 天，看看客户反馈如何成为企业有价值的信息。',
     footer: 'Filtra.AI · 重设计预览 · 不改变当前首页',
@@ -230,40 +230,29 @@ const copy: Record<Language, Copy> = {
 
 function DashboardMockup({ c }: { c: Copy }) {
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-zinc-950/90 shadow-2xl shadow-indigo-950/40">
-      <div className="flex items-center gap-2 border-b border-white/10 px-5 py-4">
-        <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-        <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-        <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-        <span className="ml-auto text-[10px] uppercase tracking-[0.2em] text-zinc-600">Filtra.AI</span>
+    <div className="relative">
+      <div className="rounded-[20px] border border-[#23233a] bg-[#0e0e16] p-5 shadow-2xl shadow-black/50">
+        <div className="flex items-center gap-3 border-b border-white/8 pb-4">
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-950 text-sm font-bold text-indigo-300">M</div>
+          <div><div className="text-sm font-semibold text-white">Mariana · WhatsApp oficial</div><div className="text-xs text-indigo-400">Dot · nível 3 · reagendamento</div></div>
+          <span className="ml-auto text-[10px] uppercase tracking-[0.2em] text-zinc-600">Filtra.AI</span>
+        </div>
+        <div className="space-y-3 py-4 text-sm leading-6">
+          <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-zinc-200">Oi, preciso remarcar minha consulta de amanhã, surgiu um imprevisto.</div>
+          <div className="ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-white">Claro, Mariana. Tenho quinta 9h ou sexta 14h30. Qual prefere?</div>
+          <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-zinc-200">Quinta 9h, perfeito.</div>
+          <div className="ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-white">Remarcado para quinta, 9h. Te mando um lembrete na véspera e o convite para avaliar no Google.</div>
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-white/8 pt-4 text-[11px] text-zinc-400">
+          <span className="rounded-full border border-indigo-400/30 px-2.5 py-1 text-indigo-300">{c.strip[0][0]}</span>
+          <span className="rounded-full border border-white/10 px-2.5 py-1">{c.strip[1][0]}</span>
+          <span className="rounded-full border border-white/10 px-2.5 py-1">{c.strip[2][0]}</span>
+        </div>
       </div>
-      <div className="grid gap-4 p-5 sm:grid-cols-[1.1fr_.9fr]">
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-white/3 p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-500">{c.reputation}</span>
-              <span className="text-xs text-emerald-400">+18,4%</span>
-            </div>
-            <div className="mt-2 flex items-end gap-3"><strong className="text-4xl text-white">4,8</strong><span className="pb-1 text-sm text-zinc-500">/ 5,0</span></div>
-            <div className="mt-4 h-20 rounded-xl bg-linear-to-b from-indigo-500/20 to-transparent p-2">
-              <svg viewBox="0 0 500 90" className="h-full w-full"><path d="M0 70 C80 58 95 65 145 48 S220 55 270 36 S350 42 400 22 S450 30 500 8" fill="none" stroke="currentColor" strokeWidth="4" className="text-indigo-400" /></svg>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            {[[ '1.284', c.feedbacks ], [ '91%', c.positives ], [ '37', c.alerts ]].map(([value, label]) => (
-              <div key={label} className="rounded-2xl border border-white/10 bg-white/3 p-3"><div className="text-lg font-semibold text-white">{value}</div><div className="mt-1 text-[10px] text-zinc-500">{label}</div></div>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-indigo-400/15 bg-indigo-500/6 p-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-white"><Bot size={16} className="text-indigo-300" /> {c.patterns}</div>
-          <div className="mt-4 space-y-3">
-            {['Atendimento elogiado', 'Tempo de espera', 'Equipe bem avaliada'].map((item, i) => (
-              <div key={item} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex items-center justify-between text-xs text-zinc-300"><span>{item}</span><span className="text-indigo-300">{[82, 64, 91][i]}%</span></div><div className="mt-2 h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-indigo-400" style={{ width: [82, 64, 91][i] + '%' }} /></div></div>
-            ))}
-          </div>
-          <div className="mt-5 rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-3 text-xs text-emerald-200">✓ {c.weekly}</div>
-        </div>
+      <div className="mt-4 rounded-2xl bg-white p-4 text-zinc-900 shadow-2xl shadow-black/50 sm:absolute sm:-bottom-8 sm:-left-10 sm:mt-0 sm:w-64">
+        <div className="text-sm font-bold"><span className="text-[#4285f4]">G</span> Google Reviews</div>
+        <div className="mt-1 tracking-[2px] text-amber-500">★★★★★</div>
+        <p className="mt-1 text-[13px] leading-5 text-zinc-600">Nota e contagem reais no painel, link direto e QR por canal.</p>
       </div>
     </div>
   );
@@ -288,13 +277,13 @@ function ClientPanelMockup({ c }: { c: Copy }) {
             <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs text-emerald-300">TRIAL · ATIVO</div>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-4">
-            {[['4,8', c.panelRating], ['1.284', c.panelReviews], ['91%', c.panelPositive], ['37', c.panelAttention]].map(([v,l]) => (
+            {[['0–4', 'Níveis do Dot'], ['Google', c.panelRating], ['QR', 'Link por canal'], ['PIN', 'Auditoria e kill switch']].map(([v,l]) => (
               <div key={l} className="rounded-2xl border border-white/10 bg-white/2.5 p-3"><div className="text-xl font-semibold text-white">{v}</div><div className="mt-1 text-[10px] text-zinc-500">{l}</div></div>
             ))}
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_.8fr]">
             <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4">
-              <div className="flex items-center justify-between"><span className="text-xs text-zinc-500">Evolução · 14 dias</span><span className="text-xs text-emerald-400">+18,4%</span></div>
+              <div className="flex items-center justify-between"><span className="text-xs text-zinc-500">Evolução · 14 dias</span><span className="text-xs text-indigo-300">WhatsApp + Google</span></div>
               <div className="mt-5 h-32 rounded-xl bg-linear-to-b from-indigo-500/15 to-transparent p-2">
                 <svg viewBox="0 0 500 120" className="h-full w-full"><path d="M0 95 C60 85 90 90 135 70 S220 82 265 55 S350 60 405 32 S455 40 500 12" fill="none" stroke="currentColor" strokeWidth="4" className="text-indigo-400" /></svg>
               </div>
@@ -307,7 +296,7 @@ function ClientPanelMockup({ c }: { c: Copy }) {
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">QR Code · WhatsApp · Google</div><div className="mt-2 text-sm text-zinc-200">Canais e link de avaliação centralizados</div></div>
-            <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">Feedbacks recentes</div><div className="mt-2 text-sm text-zinc-200">3 avaliações precisam de atenção</div></div>
+            <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">Feedbacks recentes</div><div className="mt-2 text-sm text-zinc-200">Fila, conversa e auditoria no mesmo painel</div></div>
           </div>
         </div>
       </div>

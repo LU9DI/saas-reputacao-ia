@@ -43,7 +43,7 @@ const DEFAULT_PLANS: PlanCard[] = [
   { keyMensal: 'pro', keyAnual: 'pro-anual', label: 'Pro', priceMensal: 'R$\u00a0109,90', priceAnual: 'R$\u00a099,90', features: [], reviewLimit: 300 },
   { keyMensal: 'ultra', keyAnual: 'ultra-anual', label: 'Ultra', priceMensal: 'R$\u00a0199,90', priceAnual: 'R$\u00a0149,90', features: [], highlight: true, reviewLimit: 800 },
   { keyMensal: 'corporativo', keyAnual: 'corporativo-anual', label: 'Corporativo', priceMensal: 'R$\u00a0499,90', priceAnual: 'R$\u00a0429,90', features: [], reviewLimit: 2500 },
-  { keyMensal: 'rei', keyAnual: 'rei-anual', label: 'REI', priceMensal: 'R$\u00a0999,90', priceAnual: 'R$\u00a0899,90', features: [], reviewLimit: 8000 },
+  { keyMensal: 'rei', keyAnual: 'rei-anual', label: 'Enterprise', priceMensal: 'R$\u00a0999,90', priceAnual: 'R$\u00a0899,90', features: [], reviewLimit: 8000 },
 ];
 
 type Props = {
@@ -119,19 +119,25 @@ function featuresForPlan(plan: string, limit: number, t: any) {
           ? 'Filtra Dot：AI 声誉代理'
           : 'Filtra Dot: agente de reputação com IA';
   const dot = textOrFallback(t.feat_dot, dotFallback);
+  const pend = (msgs: string, proativas: string) => [
+    `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
+    'Pendências com Dot níveis 0–4, nível escolhido pela empresa',
+    'Nota do Google no painel, link direto e QR sem gating',
+  ];
+  const dotCompleto = (tokens: string) => `Dot completo: chat, monitor, briefing e missões · ${tokens} tokens/mês`;
 
   const map: Record<string, { features: string[]; missing?: string[] }> = {
-    inicial: { features: [fb, wpp, dashboard], missing: [report, aiMissing] },
-    pro: { features: [fb, wpp, dashboard, report], missing: [aiMissing] },
-    ultra: { features: [fb, wpp, ai, report, analytics] },
+    inicial: { features: [fb, ...pend('500', '25'), dashboard], missing: [report, aiMissing] },
+    pro: { features: [fb, ...pend('950', '50'), dashboard, report], missing: [aiMissing] },
+    ultra: { features: [fb, ...pend('2.250', '100'), dotCompleto('100 mil'), ai, report, analytics] },
     corporativo: {
       features: [
-        fb, wpp, ai, report, analytics, unitManagement, unitPerformance, dot, support, early,
+        fb, ...pend('5.000', '200'), dotCompleto('200 mil'), ai, report, analytics, unitManagement, unitPerformance, dot, support, early,
       ],
     },
     rei: {
       features: [
-        fb, wpp, ai, report, analytics, unitManagement, unitPerformance,
+        fb, ...pend('11.000', '450'), dotCompleto('600 mil'), ai, report, analytics, unitManagement, unitPerformance,
         strategicRadar, growth, dot, support, early,
       ],
     },
@@ -214,7 +220,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 return {
                   keyMensal: p.keyMensal || plan,
                   keyAnual: p.keyAnual || `${plan}-anual`,
-                  label: p.label || plan,
+                  label: plan === 'rei' || plan === 'enterprise' ? 'Enterprise' : (p.label || plan),
                   priceMensal: p.priceMensal,
                   priceAnual: p.priceAnual,
                   features: [],
@@ -462,7 +468,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
           {erro}
         </p>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 items-stretch">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-stretch">
         {plans.map((p) => {
           const key = ciclo === 'mensal' ? p.keyMensal : p.keyAnual;
           const price = formatPriceDisplay(ciclo === 'mensal' ? p.priceMensal : p.priceAnual);

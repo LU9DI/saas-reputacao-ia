@@ -124,6 +124,80 @@ function LocalPreviewPanel() {
 }
 
 
+
+function PendenciasSection() {
+  const [metrics, setMetrics] = useState<any>(null);
+  const [items, setItems] = useState<any[]>([]);
+  const [selected, setSelected] = useState<any>(null);
+  const [erro, setErro] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [m, l] = await Promise.all([
+          apiFetch('/api/dot/whatsapp/pendencias/metrics', { credentials: 'include', headers: authHeaders(false) }),
+          apiFetch('/api/dot/whatsapp/pendencias?limit=20', { credentials: 'include', headers: authHeaders(false) }),
+        ]);
+        if (!m.ok || !l.ok) throw new Error('indisponivel');
+        const mj = await m.json(); const lj = await l.json();
+        if (!cancelled) { setMetrics(mj.metrics || mj); setItems(lj.items || lj.pendencias || []); }
+      } catch { if (!cancelled) setErro('Pendências do WhatsApp ainda não conectadas nesta empresa.'); }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  const abrir = async (id: string) => {
+    try {
+      const r = await apiFetch(`/api/dot/whatsapp/pendencias/${id}`, { credentials: 'include', headers: authHeaders(false) });
+      if (r.ok) setSelected(await r.json());
+    } catch { /* mantém lista */ }
+  };
+  const usage = metrics?.usage || {};
+  return (
+    <section id="pendencias" className="scroll-mt-28 rounded-[20px] border border-[#23233a] bg-[#0e0e16] p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/8 pb-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-indigo-400">WhatsApp oficial · Dot níveis 0–4</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Pendências</h2>
+          <p className="mt-1 text-sm text-zinc-500">Fila, conversa e auditoria. Nível escolhido pela empresa, por categoria.</p>
+        </div>
+        <div className="flex gap-6 text-sm">
+          <div><b className="block text-xl text-white">{metrics?.abertas ?? '—'}</b><span className="text-xs text-zinc-500">abertas</span></div>
+          <div><b className="block text-xl text-white">{metrics?.resolvidas ?? '—'}</b><span className="text-xs text-zinc-500">resolvidas</span></div>
+          <div><b className="block text-xl text-white">{metrics?.escaladas ?? '—'}</b><span className="text-xs text-zinc-500">escaladas</span></div>
+          <div><b className="block text-xl text-white">{usage.messages_sent ?? '—'}/{usage.messages_limit ?? '—'}</b><span className="text-xs text-zinc-500">mensagens do mês</span></div>
+          <div><b className="block text-xl text-white">{usage.proactive_sent ?? '—'}/{usage.proactive_limit ?? '—'}</b><span className="text-xs text-zinc-500">proativas</span></div>
+        </div>
+      </div>
+      {erro ? <p className="py-6 text-sm text-zinc-500">{erro}</p> : (
+        <div className="grid gap-0 lg:grid-cols-[320px_1fr_280px]">
+          <div className="border-white/8 py-3 lg:border-r lg:pr-4">
+            {items.length === 0 && <p className="py-4 text-sm text-zinc-500">Nenhuma pendência ainda.</p>}
+            {items.map((it: any) => (
+              <button key={it.id} type="button" onClick={() => abrir(it.id)} className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/4">
+                <span className="text-sm font-medium text-zinc-100">{it.cliente_nome || it.telefone || it.id}</span>
+                <span className="ml-2 rounded-full border border-indigo-400/30 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">{it.categoria || 'outro'} · {it.status}</span>
+                <span className="mt-1 block truncate text-xs text-zinc-500">{it.resumo || it.ultima_mensagem || ''}</span>
+              </button>
+            ))}
+          </div>
+          <div className="space-y-3 px-0 py-4 lg:px-6">
+            {(selected?.messages || selected?.mensagens || []).map((m: any, i: number) => (
+              <div key={i} className={m.direction === 'outbound' || m.direcao === 'outbound' ? 'ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-sm text-white' : 'max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-sm text-zinc-200'}>{m.body || m.texto || m.text}</div>
+            ))}
+            {!selected && <p className="text-sm text-zinc-500">Selecione uma pendência para ver a conversa.</p>}
+          </div>
+          <div className="border-white/8 py-4 lg:border-l lg:pl-5">
+            <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-zinc-500">Auditoria</h3>
+            <ul className="mt-3 space-y-2 text-[13px] leading-5 text-zinc-400">
+              {(selected?.audit || selected?.auditoria || []).map((a: any, i: number) => <li key={i} className="border-t border-white/6 pt-2">{a.event || a.evento || a.action || JSON.stringify(a)}</li>)}
+            </ul>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function PainelEmpresa() {
   const { t } = useLanguage();
   const empresaId = useRouteId();
@@ -316,7 +390,7 @@ export default function PainelEmpresa() {
             <a href="#overview" className="flex items-center gap-3 rounded-xl bg-indigo-500/10 px-3 py-2.5 text-sm font-medium text-indigo-200">
               <LayoutDashboard size={17} /> {t.panel_overview || 'Visão geral'}
             </a>
-            {['corporativo', 'corp', 'corporate', 'rei'].includes(String(empresa.plan || '').toLowerCase()) && (
+            {['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) && (
               <>
                 <button type="button" onClick={() => setUnidadesMenuOpen((open) => !open)} aria-expanded={unidadesMenuOpen} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-zinc-300 hover:bg-white/5 hover:text-white">
                   <Layers size={17} />
@@ -381,8 +455,9 @@ export default function PainelEmpresa() {
             </div>
             <div className="flex gap-1 overflow-x-auto border-t border-white/5 px-4 py-2 lg:hidden">
               {[
+                ['#pendencias', 'Pendências'],
                 ['#overview', t.panel_overview || 'Visão geral'],
-                ...(['corporativo', 'corp', 'corporate', 'rei'].includes(String(empresa.plan || '').toLowerCase()) ? [['/dot', 'Filtra Dot']] : []),
+                ...(['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) ? [['/dot', 'Filtra Dot']] : []),
                 ['#reviews', t.panel_reviews || 'Avaliações'],
                 ['#ai-report', t.panel_ai_report || 'Relatório Inteligente'],
                 ['#alerts', t.panel_alerts || 'Alertas'],
@@ -396,6 +471,7 @@ export default function PainelEmpresa() {
           </header>
 
           <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <PendenciasSection />
             <section id="overview" className="scroll-mt-28">
               <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
@@ -463,7 +539,7 @@ export default function PainelEmpresa() {
               <div id="unit-analysis" className="scroll-mt-28">
               {nivel === 'executivo' && Array.isArray(metricas.unidades_ranking) && metricas.unidades_ranking.length > 0 && (
                 <section className="mt-5 rounded-3xl border border-white/10 bg-white/2.5 p-5 sm:p-6">
-                  {['corporativo', 'corp', 'corporate', 'rei'].includes(String(empresa.plan || '').toLowerCase()) && metricas.unidades_resumo && (
+                  {['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) && metricas.unidades_resumo && (
                     <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
                         ['Melhor unidade', metricas.unidades_resumo.melhor_unidade?.nome || '—', metricas.unidades_resumo.melhor_unidade?.nota ? String(metricas.unidades_resumo.melhor_unidade.nota) + '★' : ''],
@@ -486,7 +562,7 @@ export default function PainelEmpresa() {
                     </div>
                     <p className="text-xs text-zinc-500">Baseado nos feedbacks reais disponíveis no painel</p>
                   </div>
-                  {['corporativo', 'corp', 'corporate', 'rei'].includes(String(empresa.plan || '').toLowerCase()) && Array.isArray(metricas.unidades_insights) && metricas.unidades_insights.length > 0 && (
+                  {['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) && Array.isArray(metricas.unidades_insights) && metricas.unidades_insights.length > 0 && (
                     <div className="mb-5 grid gap-3 lg:grid-cols-2">
                       {metricas.unidades_insights.filter((u: any) => u.pontos_fortes?.length || u.pontos_atencao?.length).map((u: any) => (
                         <div key={u.id} className="rounded-2xl border border-white/10 bg-black/20 p-4">
@@ -505,7 +581,7 @@ export default function PainelEmpresa() {
                       ))}
                     </div>
                   )}
-                  {['corporativo', 'corp', 'corporate', 'rei'].includes(String(empresa.plan || '').toLowerCase()) && Array.isArray(metricas.prioridades_operacionais) && metricas.prioridades_operacionais.length > 0 && (
+                  {['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) && Array.isArray(metricas.prioridades_operacionais) && metricas.prioridades_operacionais.length > 0 && (
                     <div className="mb-5 rounded-2xl border border-indigo-400/15 bg-indigo-500/4 p-4 sm:p-5">
                       <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                         <div>
@@ -834,7 +910,7 @@ export default function PainelEmpresa() {
                 empresaRef={empresaId}
                 enabled={
                   Boolean(dashboard?.trial_completo) ||
-                  ['corporativo', 'corp', 'corporate', 'rei'].includes(String(empresa.plan || '').toLowerCase())
+                  ['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase())
                 }
               />
               </div>
