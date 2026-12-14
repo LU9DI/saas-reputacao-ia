@@ -142,6 +142,8 @@ export default function PainelEmpresa() {
   const appOrigin =
     typeof window !== 'undefined' ? window.location.origin : getEnv('NEXT_PUBLIC_APP_URL');
   const linkAvaliacao = data?.links?.avaliacao || `${appOrigin}/avaliacao/${empresaId}`;
+  const linksCanais = data?.links?.avaliacao_canais || {};
+  const google = data?.empresa?.google || null;
 
   const carregar = async () => {
     if (!empresaId) {
@@ -195,7 +197,7 @@ export default function PainelEmpresa() {
       setQrUrl(null);
       return;
     }
-    QRCode.toDataURL(linkAvaliacao, {
+    QRCode.toDataURL(linksCanais.qr || linkAvaliacao, {
       width: 220,
       margin: 2,
       color: { dark: '#e4e4e7', light: '#18181b' },
@@ -869,6 +871,17 @@ export default function PainelEmpresa() {
                       {t.panel_google_save || 'Salvar Google'}
                     </button>
                   </div>
+                  {google?.rating != null ? (
+                    <p className="text-sm text-zinc-300">
+                      ★ {Number(google.rating).toFixed(1)} no Google
+                      {google.rating_count != null ? ` · ${google.rating_count} avaliações` : ''}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-zinc-500">Nota do Google aparece aqui quando o place_id estiver configurado.</p>
+                  )}
+                  {google?.write_review_url && (
+                    <p className="break-all font-mono text-xs text-zinc-500">{google.write_review_url}</p>
+                  )}
                   {msgGoogle && <p className="text-xs text-zinc-500">{msgGoogle}</p>}
                 </section>
               </div>
@@ -879,6 +892,9 @@ export default function PainelEmpresa() {
                     <BrandMark size="sm" href="/" subtitle="Online Reputation" />
                     <p className={`${label} mt-4`}>{t.panel_review_link || 'Link de avaliação'}</p>
                     <p className="mt-2 break-all font-mono text-sm text-zinc-400">{linkAvaliacao}</p>
+                    {Object.entries(linksCanais).map(([canal, link]: any) => (
+                      <p key={canal} className="mt-1 break-all font-mono text-xs text-zinc-500">{canal}: {link}</p>
+                    ))}
                   </div>
                   {qrUrl && (
                     <div className="flex shrink-0 flex-col items-center gap-2">

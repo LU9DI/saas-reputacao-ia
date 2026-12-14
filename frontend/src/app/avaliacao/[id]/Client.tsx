@@ -48,10 +48,12 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: 'Seu nome (opcional)',
     name_placeholder: 'Como podemos te chamar?',
     rating_label: 'Sua nota',
-    rating_hint: 'Toque nas estrelas. Notas 4 e 5 vão ao Google Reviews.',
-    comment_label: 'O que aconteceu? *',
+    rating_hint: 'Toque nas estrelas e escolha: avaliar no Google ou falar com a empresa.',
+    btn_google: 'Avaliar no Google',
+    private_label: 'Prefere falar direto com a empresa? Conte aqui (opcional):',
+    comment_label: 'Seu comentário (opcional)',
     comment_placeholder: 'Conte com detalhes para podermos resolver…',
-    wpp_label: 'Seu WhatsApp *',
+    wpp_label: 'Seu WhatsApp (opcional)',
     wpp_placeholder: 'DDD + número (ex: 11999998888)',
     wpp_hint: 'Usamos só para a empresa entrar em contato sobre esta reclamação.',
     wpp_invalid: 'Informe um WhatsApp válido com DDD (ex: 11 99999-8888).',
@@ -78,10 +80,12 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: 'Your name (optional)',
     name_placeholder: 'What should we call you?',
     rating_label: 'Your rating',
-    rating_hint: 'Tap the stars. Ratings 4 and 5 go to Google Reviews.',
-    comment_label: 'What happened? *',
+    rating_hint: 'Tap the stars and choose: review on Google or talk to the business.',
+    btn_google: 'Review on Google',
+    private_label: 'Prefer to talk directly to the business? Tell us here (optional):',
+    comment_label: 'Your comment (optional)',
     comment_placeholder: 'Share details so we can help…',
-    wpp_label: 'Your WhatsApp *',
+    wpp_label: 'Your WhatsApp (optional)',
     wpp_placeholder: 'Country code + number',
     wpp_hint: 'Used only so the business can contact you about this feedback.',
     wpp_invalid: 'Enter a valid WhatsApp number with area code.',
@@ -108,10 +112,12 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: 'Tu nombre (opcional)',
     name_placeholder: '¿Cómo podemos llamarte?',
     rating_label: 'Tu nota',
-    rating_hint: 'Toca las estrellas. Las notas 4 y 5 van a Google Reviews.',
-    comment_label: '¿Qué ocurrió? *',
+    rating_hint: 'Toca las estrellas y elige: evaluar en Google o hablar con la empresa.',
+    btn_google: 'Evaluar en Google',
+    private_label: '¿Prefieres hablar directo con la empresa? Cuéntanos aquí (opcional):',
+    comment_label: 'Tu comentario (opcional)',
     comment_placeholder: 'Cuéntanos con detalle para poder ayudar…',
-    wpp_label: 'Tu WhatsApp *',
+    wpp_label: 'Tu WhatsApp (opcional)',
     wpp_placeholder: 'Código de país + número',
     wpp_hint: 'Solo para que la empresa contacte sobre este comentario.',
     wpp_invalid: 'Indica un WhatsApp válido con código de área.',
@@ -138,10 +144,12 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: '您的姓名（可选）',
     name_placeholder: '我们如何称呼您？',
     rating_label: '您的评分',
-    rating_hint: '点击星星。4–5 星将前往 Google 评价。',
-    comment_label: '发生了什么？*',
+    rating_hint: '点击星星并选择：在 Google 评价或直接联系商家。',
+    btn_google: '在 Google 评价',
+    private_label: '想直接联系商家？在这里留言（可选）：',
+    comment_label: '您的留言（可选）',
     comment_placeholder: '请详细说明，以便我们处理…',
-    wpp_label: '您的 WhatsApp *',
+    wpp_label: '您的 WhatsApp（可选）',
     wpp_placeholder: '国家代码 + 号码',
     wpp_hint: '仅用于商家就本次反馈联系您。',
     wpp_invalid: '请输入有效的 WhatsApp 号码。',
@@ -227,10 +235,11 @@ export default function PaginaAvaliacao() {
   const payloadBase = (selectedRating: number) => ({
     name: name || undefined,
     rating: selectedRating,
-    comment: selectedRating <= 3 ? comment : '',
+    comment,
     empresa_id: empresaId,
     website: '',
-    client_whatsapp: selectedRating <= 3 ? clientWhatsapp.trim() : undefined,
+    client_whatsapp: clientWhatsapp.trim() || undefined,
+    canal: searchParams.get('canal') || undefined,
     locale: language,
     ...(unidadeId ? { unidade_id: unidadeId } : {}),
   });
@@ -242,49 +251,26 @@ export default function PaginaAvaliacao() {
     const cliente = name.trim();
     const texto =
       language === 'en'
-        ? `Hi, ${empresa}!\n\nI just submitted feedback through the evaluation link and wasn't satisfied with the service.${comment.trim() ? `\n\nWhat happened: ${comment.trim().slice(0, 280)}` : ''}\n\nI'd like to talk and try to resolve this.${cliente ? `\n\n— ${cliente}` : ''}`
+        ? `Hi, ${empresa}!\n\nI'd like to talk about my experience.${comment.trim() ? `\n\nWhat happened: ${comment.trim().slice(0, 280)}` : ''}\n\nThanks!${cliente ? `\n\n— ${cliente}` : ''}`
         : language === 'es'
-          ? `¡Hola, ${empresa}!\n\nAcabo de registrar un feedback por el enlace de evaluación y no quedé satisfecho con la atención.${comment.trim() ? `\n\nLo que ocurrió: ${comment.trim().slice(0, 280)}` : ''}\n\nMe gustaría conversar para intentar resolverlo.${cliente ? `\n\n— ${cliente}` : ''}`
-          : `Olá, ${empresa}!\n\nAcabei de registrar um feedback pelo link de avaliação e não fiquei satisfeito com o atendimento.${comment.trim() ? `\n\nO que aconteceu: ${comment.trim().slice(0, 280)}` : ''}\n\nGostaria de conversar para resolver isso.${cliente ? `\n\n— ${cliente}` : ''}`;
+          ? `¡Hola, ${empresa}!\n\nQuisiera hablar sobre mi experiencia.${comment.trim() ? `\n\nLo que ocurrió: ${comment.trim().slice(0, 280)}` : ''}\n\n¡Gracias!${cliente ? `\n\n— ${cliente}` : ''}`
+          : `Olá, ${empresa}!\n\nGostaria de falar sobre minha experiência.${comment.trim() ? `\n\nO que aconteceu: ${comment.trim().slice(0, 280)}` : ''}\n\nObrigado!${cliente ? `\n\n— ${cliente}` : ''}`;
     return texto;
   };
 
-  const handleStarClick = async (selectedRating: number) => {
+  // Sem review gating: a nota não roteia destino. Todo cliente vê o mesmo
+  // convite neutro (Google) e a opção de falar com a empresa, lado a lado.
+  const handleStarClick = (selectedRating: number) => {
     if (loading) return;
     setRating(selectedRating);
     setErro('');
-    if (selectedRating >= 4) {
-      setLoading(true);
-      try {
-        const response = await apiFetch('/api/reviews', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payloadBase(selectedRating)),
-          keepalive: true,
-        });
-        if (!response.ok) {
-          setErro(await readApiError(response, tx('send_error')));
-          return;
-        }
-        // eslint-disable-next-line react-hooks/immutability -- destino externo (Google Maps)
-        window.location.href = googleReviewUrl || 'https://www.google.com/maps';
-      } catch {
-        setErro(tx('send_error'));
-      } finally {
-        setLoading(false);
-      }
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rating || rating > 3) return;
-    if (!whatsappValido(clientWhatsapp)) {
+    if (!rating) return;
+    if (clientWhatsapp.trim() && !whatsappValido(clientWhatsapp)) {
       setErro(tx('wpp_invalid'));
-      return;
-    }
-    if (!comment.trim()) {
-      setErro(tx('comment_label').replace('*', '').trim() + ' ' + tx('required'));
       return;
     }
     setLoading(true);
@@ -297,12 +283,6 @@ export default function PaginaAvaliacao() {
       });
       if (!response.ok) {
         setErro(await readApiError(response, tx('send_error')));
-        return;
-      }
-      if (whatsappUrl) {
-        const sep = whatsappUrl.includes('?') ? '&' : '?';
-        // eslint-disable-next-line react-hooks/immutability, @next/next/no-location-assign-relative-destination -- URL externa vinda da API (WhatsApp)
-        window.location.href = `${whatsappUrl}${sep}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`;
         return;
       }
       setSubmitted(true);
@@ -357,6 +337,11 @@ export default function PaginaAvaliacao() {
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">{tx('thanks_title')}</h1>
           <p className="text-zinc-400">{tx('thanks_body')}</p>
+          {googleReviewUrl && (
+            <a href={googleReviewUrl} className="mt-6 inline-block rounded-xl bg-white text-zinc-900 px-6 py-3 font-semibold">
+              {tx('btn_google')}
+            </a>
+          )}
         </div>
       </div>
     );
@@ -398,8 +383,26 @@ export default function PaginaAvaliacao() {
               </div>
               <p className="text-xs text-zinc-500 text-center mt-2">{tx('rating_hint')}</p>
             </div>
-            {rating && rating <= 3 && (
+            {rating && (googleReviewUrl || whatsappUrl) && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {googleReviewUrl && (
+                  <a href={googleReviewUrl} className="block rounded-xl bg-white text-zinc-900 px-4 py-3 font-semibold text-center">
+                    {tx('btn_google')}
+                  </a>
+                )}
+                {whatsappUrl && (
+                  <a
+                    href={`${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`}
+                    className="block rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-center"
+                  >
+                    {tx('btn_talk_wpp')}
+                  </a>
+                )}
+              </div>
+            )}
+            {rating && (
               <>
+                <p className="text-sm text-zinc-400 text-center">{tx('private_label')}</p>
                 <div>
                   <label className="block text-sm font-medium text-zinc-300 mb-2">{tx('comment_label')}</label>
                   <textarea
@@ -407,7 +410,6 @@ export default function PaginaAvaliacao() {
                     onChange={(e) => setComment(e.target.value)}
                     placeholder={tx('comment_placeholder')}
                     rows={5}
-                    required
                     className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-3 text-white outline-hidden focus:border-indigo-500"
                   />
                 </div>
@@ -419,7 +421,6 @@ export default function PaginaAvaliacao() {
                     value={clientWhatsapp}
                     onChange={(e) => setClientWhatsapp(e.target.value)}
                     placeholder={tx('wpp_placeholder')}
-                    required
                     className="w-full rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-3 text-white outline-hidden focus:border-indigo-500"
                   />
                   <p className="text-xs text-zinc-500 mt-2">{tx('wpp_hint')}</p>
@@ -429,7 +430,7 @@ export default function PaginaAvaliacao() {
                   disabled={loading}
                   className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-3 font-semibold"
                 >
-                  {loading ? tx('sending') : whatsappUrl ? tx('btn_send_wpp') : tx('btn_send_private')}
+                  {loading ? tx('sending') : tx('btn_send_private')}
                 </button>
                 {!whatsappUrl && (
                   <p className="text-xs text-amber-400 text-center">{tx('wpp_not_configured')}</p>
