@@ -50,19 +50,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: 'Seu nome (opcional)',
     name_placeholder: 'Como podemos te chamar?',
     rating_label: 'Sua nota',
-    rating_hint: 'Toque nas estrelas e escolha: avaliar no Google ou falar com a empresa.',
+    rating_hint: 'Toque nas estrelas para avaliar.',
+    low_title: 'Queremos resolver com você',
+    low_body: 'Conte o que aconteceu e deixe seu WhatsApp. A empresa vai falar com você para resolver.',
+    high_body: 'Que bom! Publique sua avaliação no Google.',
     btn_google: 'Avaliar no Google',
     private_label: 'Prefere falar direto com a empresa? Conte aqui (opcional):',
     comment_label: 'Seu comentário (opcional)',
     comment_placeholder: 'Conte com detalhes para podermos resolver…',
-    wpp_label: 'Seu WhatsApp (opcional)',
+    wpp_label: 'Seu WhatsApp',
     wpp_placeholder: 'DDD + número (ex: 11999998888)',
     wpp_hint: 'Usamos só para a empresa entrar em contato sobre esta reclamação.',
     wpp_invalid: 'Informe um WhatsApp válido com DDD (ex: 11 99999-8888).',
     wpp_not_configured: 'A empresa ainda não configurou WhatsApp de suporte.',
     required: 'é obrigatório.',
     btn_send_wpp: 'Enviar e falar no WhatsApp',
-    btn_send_private: 'Enviar feedback privado',
+    btn_send_private: 'Enviar e resolver no WhatsApp',
     btn_open_wpp: 'Abrir WhatsApp da empresa',
     btn_talk_wpp: 'Falar no WhatsApp',
     sending: 'Enviando…',
@@ -72,7 +75,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: 'Este link de avaliação não está disponível.',
     see_plans: 'Ver planos',
     thanks_title: 'Obrigado pelo feedback',
-    thanks_body: 'Sua mensagem foi registrada em privado. A equipe vai analisar com prioridade.',
+    thanks_body: 'Recebido. A empresa vai falar com você no WhatsApp para resolver.',
     loading: 'Carregando…',
   },
   en: {
@@ -82,19 +85,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: 'Your name (optional)',
     name_placeholder: 'What should we call you?',
     rating_label: 'Your rating',
-    rating_hint: 'Tap the stars and choose: review on Google or talk to the business.',
+    rating_hint: 'Tap the stars to rate.',
+    low_title: 'We want to make it right',
+    low_body: 'Tell us what happened and leave your WhatsApp. The business will contact you to resolve it.',
+    high_body: 'Great! Publish your review on Google.',
     btn_google: 'Review on Google',
     private_label: 'Prefer to talk directly to the business? Tell us here (optional):',
     comment_label: 'Your comment (optional)',
     comment_placeholder: 'Share details so we can help…',
-    wpp_label: 'Your WhatsApp (optional)',
+    wpp_label: 'Your WhatsApp',
     wpp_placeholder: 'Country code + number',
     wpp_hint: 'Used only so the business can contact you about this feedback.',
     wpp_invalid: 'Enter a valid WhatsApp number with area code.',
     wpp_not_configured: 'This business has not set up support WhatsApp yet.',
     required: 'is required.',
     btn_send_wpp: 'Send and open WhatsApp',
-    btn_send_private: 'Send private feedback',
+    btn_send_private: 'Send and resolve on WhatsApp',
     btn_open_wpp: 'Open business WhatsApp',
     btn_talk_wpp: 'Chat on WhatsApp',
     sending: 'Sending…',
@@ -104,7 +110,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: 'This review link is not available.',
     see_plans: 'See plans',
     thanks_title: 'Thank you for your feedback',
-    thanks_body: 'Your message was saved privately. The team will review it soon.',
+    thanks_body: 'Received. The business will contact you on WhatsApp to resolve it.',
     loading: 'Loading…',
   },
   es: {
@@ -114,19 +120,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: 'Tu nombre (opcional)',
     name_placeholder: '¿Cómo podemos llamarte?',
     rating_label: 'Tu nota',
-    rating_hint: 'Toca las estrellas y elige: evaluar en Google o hablar con la empresa.',
+    rating_hint: 'Toca las estrellas para evaluar.',
+    low_title: 'Queremos resolverlo contigo',
+    low_body: 'Cuéntanos qué pasó y deja tu WhatsApp. La empresa te contactará para resolverlo.',
+    high_body: '¡Qué bueno! Publica tu evaluación en Google.',
     btn_google: 'Evaluar en Google',
     private_label: '¿Prefieres hablar directo con la empresa? Cuéntanos aquí (opcional):',
     comment_label: 'Tu comentario (opcional)',
     comment_placeholder: 'Cuéntanos con detalle para poder ayudar…',
-    wpp_label: 'Tu WhatsApp (opcional)',
+    wpp_label: 'Tu WhatsApp',
     wpp_placeholder: 'Código de país + número',
     wpp_hint: 'Solo para que la empresa contacte sobre este comentario.',
     wpp_invalid: 'Indica un WhatsApp válido con código de área.',
     wpp_not_configured: 'La empresa aún no configuró WhatsApp de soporte.',
     required: 'es obligatorio.',
     btn_send_wpp: 'Enviar y abrir WhatsApp',
-    btn_send_private: 'Enviar feedback privado',
+    btn_send_private: 'Enviar y resolver por WhatsApp',
     btn_open_wpp: 'Abrir WhatsApp de la empresa',
     btn_talk_wpp: 'Hablar por WhatsApp',
     sending: 'Enviando…',
@@ -136,7 +145,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: 'Este enlace de evaluación no está disponible.',
     see_plans: 'Ver planes',
     thanks_title: 'Gracias por tu feedback',
-    thanks_body: 'Tu mensaje quedó registrado en privado. El equipo lo revisará pronto.',
+    thanks_body: 'Recibido. La empresa te contactará por WhatsApp para resolverlo.',
     loading: 'Cargando…',
   },
   zh: {
@@ -146,19 +155,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_label: '您的姓名（可选）',
     name_placeholder: '我们如何称呼您？',
     rating_label: '您的评分',
-    rating_hint: '点击星星并选择：在 Google 评价或直接联系商家。',
+    rating_hint: '点击星星评分。',
+    low_title: '我们想为您解决问题',
+    low_body: '请说明发生了什么并留下您的 WhatsApp，商家会联系您处理。',
+    high_body: '太好了！请在 Google 发布您的评价。',
     btn_google: '在 Google 评价',
     private_label: '想直接联系商家？在这里留言（可选）：',
     comment_label: '您的留言（可选）',
     comment_placeholder: '请详细说明，以便我们处理…',
-    wpp_label: '您的 WhatsApp（可选）',
+    wpp_label: '您的 WhatsApp',
     wpp_placeholder: '国家代码 + 号码',
     wpp_hint: '仅用于商家就本次反馈联系您。',
     wpp_invalid: '请输入有效的 WhatsApp 号码。',
     wpp_not_configured: '商家尚未配置客服 WhatsApp。',
     required: '为必填项。',
     btn_send_wpp: '发送并打开 WhatsApp',
-    btn_send_private: '发送私下反馈',
+    btn_send_private: '发送并通过 WhatsApp 处理',
     btn_open_wpp: '打开商家 WhatsApp',
     btn_talk_wpp: '通过 WhatsApp 联系',
     sending: '发送中…',
@@ -168,7 +180,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: '此评价链接不可用。',
     see_plans: '查看套餐',
     thanks_title: '感谢您的反馈',
-    thanks_body: '您的消息已私下记录，团队将尽快处理。',
+    thanks_body: '已收到。商家会通过 WhatsApp 联系您处理。',
     loading: '加载中…',
   },
 };
@@ -260,8 +272,8 @@ export default function PaginaAvaliacao() {
     return texto;
   };
 
-  // Sem review gating: a nota não roteia destino. Todo cliente vê o mesmo
-  // convite neutro (Google) e a opção de falar com a empresa, lado a lado.
+  // Filtro do Filtra: nota 0-3 não vê convite Google, resolve no WhatsApp
+  // da empresa; nota 4-5 vai direto para o Google Reviews.
   const handleStarClick = (selectedRating: number) => {
     if (loading) return;
     setRating(selectedRating);
@@ -271,7 +283,7 @@ export default function PaginaAvaliacao() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rating) return;
-    if (clientWhatsapp.trim() && !whatsappValido(clientWhatsapp)) {
+    if (rating <= 3 && !whatsappValido(clientWhatsapp)) {
       setErro(tx('wpp_invalid'));
       return;
     }
@@ -339,11 +351,6 @@ export default function PaginaAvaliacao() {
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">{tx('thanks_title')}</h1>
           <p className="text-zinc-400">{tx('thanks_body')}</p>
-          {googleReviewUrl && (
-            <a href={googleReviewUrl} className="mt-6 inline-block rounded-xl bg-white text-zinc-900 px-6 py-3 font-semibold">
-              {tx('btn_google')}
-            </a>
-          )}
         </div>
       </div>
     );
@@ -385,26 +392,24 @@ export default function PaginaAvaliacao() {
               </div>
               <p className="text-xs text-zinc-500 text-center mt-2">{tx('rating_hint')}</p>
             </div>
-            {rating && (googleReviewUrl || whatsappUrl) && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {googleReviewUrl && (
+            {rating !== null && rating >= 4 && (
+              <div className="space-y-3 text-center">
+                <p className="text-sm text-zinc-300">{tx('high_body')}</p>
+                {googleReviewUrl ? (
                   <a href={googleReviewUrl} className="block rounded-xl bg-white text-zinc-900 px-4 py-3 font-semibold text-center">
                     {tx('btn_google')}
                   </a>
-                )}
-                {whatsappUrl && (
-                  <a
-                    href={`${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`}
-                    className="block rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-center"
-                  >
-                    {tx('btn_talk_wpp')}
-                  </a>
+                ) : (
+                  <p className="text-xs text-amber-400">{tx('wpp_not_configured')}</p>
                 )}
               </div>
             )}
-            {rating && (
+            {rating !== null && rating <= 3 && (
               <>
-                <p className="text-sm text-zinc-400 text-center">{tx('private_label')}</p>
+                <div className="text-center space-y-1">
+                  <p className="font-semibold text-white">{tx('low_title')}</p>
+                  <p className="text-sm text-zinc-400">{tx('low_body')}</p>
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-zinc-300 mb-2">{tx('comment_label')}</label>
                   <textarea
@@ -434,8 +439,13 @@ export default function PaginaAvaliacao() {
                 >
                   {loading ? tx('sending') : tx('btn_send_private')}
                 </button>
-                {!whatsappUrl && (
-                  <p className="text-xs text-amber-400 text-center">{tx('wpp_not_configured')}</p>
+                {whatsappUrl && (
+                  <a
+                    href={`${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`}
+                    className="block rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-center"
+                  >
+                    {tx('btn_talk_wpp')}
+                  </a>
                 )}
                 {erro && <p className="text-sm text-red-400 text-center">{erro}</p>}
               </>
