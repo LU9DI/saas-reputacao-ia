@@ -21,9 +21,11 @@ function LangBar() {
 
 /** Marca no topo, centralizada. */
 function BrandTop({ className = '' }: { className?: string }) {
+  const { language } = useLanguage();
+  const subtitle = language === 'en' ? 'Online reputation' : language === 'es' ? 'Reputación online' : language === 'zh' ? '在线声誉' : 'Reputação online';
   return (
     <div className={`flex justify-center mb-6 ${className}`}>
-      <BrandMark href="/" size="sm" centered subtitle="Online Reputation" />
+      <BrandMark href="/" size="sm" centered subtitle={subtitle} />
     </div>
   );
 }

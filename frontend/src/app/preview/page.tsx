@@ -48,6 +48,7 @@ type Copy = {
   finalTitle: string;
   finalText: string;
   footer: string;
+  mock: Record<string, any>;
   panelEyebrow: string;
   panelTitle: string;
   panelText: string;
@@ -86,7 +87,7 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: 'Recursos',
     featuresTitle: 'Mais do que avaliações.',
     featuresText: 'Uma camada de inteligência para entender a experiência do cliente e proteger a reputação da empresa.',
-    features: [['Pendências no WhatsApp · níveis 0–4', 'Observar, sugerir, responder, resolver ou agir com autonomia, por categoria e com tetos definidos pela empresa.'], ['Dot completo no Ultra+', 'Conversa, monitoramento, resumo do dia, casos, decisões, acompanhamentos e missões com ferramentas e permissões.'], ['Google Reviews sem filtrar avaliações', 'Nota e contagem reais no painel, endereço direto de avaliação e código QR por canal, com convite igual para todos.'], ['Controle e custo previsível', 'Senha de confirmação, registro de cada decisão, desligamento de emergência e mensagens incluídas no plano, sem conta surpresa.']],
+    features: [['Pendências no WhatsApp · níveis 0–4', 'Observar, sugerir, responder, resolver ou agir com autonomia, por categoria e com tetos definidos pela empresa.'], ['Filtra Dot painel no Ultra, Corporativo e Enterprise', 'Conversa, monitoramento, resumo do dia, casos, decisões, acompanhamentos e missões com ferramentas e permissões.'], ['Google Reviews sem filtrar avaliações', 'Nota e contagem reais no painel, endereço direto de avaliação e código QR por canal, com convite igual para todos.'], ['Controle e custo previsível', 'Senha de confirmação, registro de cada decisão, desligamento de emergência e mensagens incluídas no plano, sem conta surpresa.']],
     dotEyebrow: 'Conheça o Filtra Dot',
     dotTitle: 'Você decide até onde o Dot vai.',
     dotText: 'Autonomia por categoria de pendência, com tetos, senha de confirmação para mudar e auditoria de cada decisão. Comece observando, suba quando confiar. No Ultra em diante, o Dot completo também conversa, monitora, prepara o resumo do dia e executa missões.',
@@ -101,6 +102,7 @@ const copy: Record<Language, Copy> = {
     finalTitle: 'Comece a entender sua reputação hoje.',
     finalText: 'Teste o Filtra.AI por 7 dias e veja como avaliações podem virar informação útil para sua empresa.',
     footer: 'Filtra.AI',
+    mock:{official:'WhatsApp oficial',level:'Dot · nível 3 · reagendamento',m1:'Oi, preciso remarcar minha consulta de amanhã, surgiu um imprevisto.',d1:'Claro, Mariana. Tenho quinta 9h ou sexta 14h30. Qual prefere?',m2:'Quinta 9h, perfeito.',d2:'Remarcado para quinta, 9h. Te mando um lembrete na véspera e o convite para avaliar no Google.',google:'Nota e contagem reais no painel, endereço direto e código QR por canal.',nav:['Visão geral','Avaliações','Relatório inteligente','Alertas','Configurações'],trial:'TESTE GRATUITO · ATIVO',levels:'Níveis do Dot',channel:'Endereço por canal',password:'Senha',record:'Registro e desligamento de emergência',evolution:'Evolução · 14 dias',themes:['Atendimento','Tempo de espera','Equipe'],channels:'Canais e endereço de avaliação centralizados',recent:'Avaliações recentes',queue:'Fila, conversa e auditoria no mesmo painel',index:'Índice de empresas',reports:'✓ Relatórios'},
     panelEyebrow: 'Painel do cliente', panelTitle: 'Um painel que ajuda o gestor a decidir, não apenas a olhar números.', panelText: 'O painel atual já reúne métricas, avaliações, IA, relatório, alertas, código QR, WhatsApp e gestão do plano. A evolução visual pode deixar essas ações mais claras e rápidas.', panelRating: 'Nota média', panelReviews: 'Avaliações', panelPositive: 'Positivas', panelAttention: 'Atenção', panelAi: 'IA encontrou 3 temas', panelReport: 'Relatório inteligente atualizado', privacy: 'Política de Privacidade', terms: 'Termos de Uso',
   },
   en: {
@@ -127,7 +129,7 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: 'Features',
     featuresTitle: 'More than reviews.',
     featuresText: 'An intelligence layer to understand customer experience and protect your company reputation.',
-    features: [['WhatsApp issues · levels 0–4', 'Observe, suggest, reply, resolve or act autonomously, per category with caps you set.'], ['Full Dot on Ultra+', 'Chat, monitoring, briefing, cases, decisions, follow-ups and missions with tools and permissions.'], ['Google Reviews, no filtering', 'Real rating and count in the dashboard, direct review link and QR per channel, same invite for everyone.'], ['Control and predictable cost', 'PIN, audit, emergency stop, message quotas included in the plan.']],
+    features: [['WhatsApp issues · levels 0–4', 'Observe, suggest, reply, resolve or act autonomously, per category with caps you set.'], ['Filtra Dot dashboard on Ultra, Corporativo and Enterprise', 'Chat, monitoring, daily summary, cases, decisions, follow-ups and missions with tools and permissions.'], ['Google Reviews, no filtering', 'Real rating and count in the dashboard, direct review link and QR per channel, same invite for everyone.'], ['Control and predictable cost', 'Confirmation password, audit, emergency stop and messages included in the plan.']],
     dotEyebrow: 'Meet Filtra Dot',
     dotTitle: 'You decide how far Dot goes.',
     dotText: 'Filtra Dot is the platform’s AI agent. It helps interpret signals, organize priorities, and carry out authorized tasks so your team can move from analysis to action.',
@@ -142,6 +144,7 @@ const copy: Record<Language, Copy> = {
     finalTitle: 'Start understanding your reputation today.',
     finalText: 'Try Filtra.AI for 7 days and see how feedback can become useful information for your business.',
     footer: 'Filtra.AI · Redesign preview · Does not change the current landing',
+    mock:{official:'Official WhatsApp',level:'Dot · level 3 · rescheduling',m1:'Hi, I need to reschedule tomorrow’s appointment, something came up.',d1:'Of course, Mariana. I have Thursday 9am or Friday 2:30pm. Which do you prefer?',m2:'Thursday 9am, perfect.',d2:'Rescheduled for Thursday, 9am. I will send a reminder the day before and the invitation to review on Google.',google:'Real rating and count in the dashboard, direct address and QR code per channel.',nav:['Overview','Reviews','Smart report','Alerts','Settings'],trial:'FREE TRIAL · ACTIVE',levels:'Dot levels',channel:'Address per channel',password:'Password',record:'Record and emergency stop',evolution:'Trend · 14 days',themes:['Service','Wait time','Team'],channels:'Channels and review address in one place',recent:'Recent reviews',queue:'Queue, conversation and audit in the same dashboard',index:'Business index',reports:'✓ Reports'},
     panelEyebrow: 'Customer dashboard', panelTitle: 'A dashboard that helps managers decide, not just look at numbers.', panelText: 'The current dashboard already brings together metrics, reviews, AI, reports, alerts, QR Code, WhatsApp, and plan management. The visual evolution can make those actions clearer and faster.', panelRating: 'Average rating', panelReviews: 'Reviews', panelPositive: 'Positive', panelAttention: 'Attention', panelAi: 'AI found 3 themes', panelReport: 'Intelligent report updated', privacy: 'Privacy Policy', terms: 'Terms of Use',
   },
   es: {
@@ -168,7 +171,7 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: 'Recursos',
     featuresTitle: 'Mucho más que reseñas.',
     featuresText: 'Una capa de inteligencia para entender la experiencia del cliente y proteger la reputación de la empresa.',
-    features: [['Pendientes en WhatsApp · niveles 0–4', 'Observar, sugerir, responder, resolver o actuar con autonomía, por categoría y con topes tuyos.'], ['Dot completo en Ultra+', 'Chat, monitoreo, briefing, casos, decisiones, follow-ups y misiones con herramientas y permisos.'], ['Google Reviews sin filtrar reseñas', 'Nota y conteo reales en el panel, enlace directo y QR por canal, misma invitación para todos.'], ['Control y costo previsible', 'PIN, auditoría, parada de emergencia, mensajes incluidas en el plan.']],
+    features: [['Pendientes en WhatsApp · niveles 0–4', 'Observar, sugerir, responder, resolver o actuar con autonomía, por categoría y con topes tuyos.'], ['Filtra Dot en el panel en Ultra, Corporativo y Enterprise', 'Conversación, monitoreo, resumen del día, casos, decisiones, seguimientos y misiones con herramientas y permisos.'], ['Google Reviews sin filtrar reseñas', 'Nota y conteo reales en el panel, enlace directo y QR por canal, misma invitación para todos.'], ['Control y costo previsible', 'Contraseña de confirmación, auditoría, parada de emergencia y mensajes incluidos en el plan.']],
     dotEyebrow: 'Conoce Filtra Dot',
     dotTitle: 'Tú decides hasta dónde va Dot.',
     dotText: 'Filtra Dot es el agente de IA de la plataforma. Ayuda a interpretar señales, organizar prioridades y realizar tareas autorizadas para que el equipo pase del análisis a la acción.',
@@ -183,6 +186,7 @@ const copy: Record<Language, Copy> = {
     finalTitle: 'Empieza a entender tu reputación hoy.',
     finalText: 'Prueba Filtra.AI durante 7 días y descubre cómo los comentarios pueden convertirse en información útil para tu empresa.',
     footer: 'Filtra.AI · Vista previa del rediseño · No cambia la landing actual',
+    mock:{official:'WhatsApp oficial',level:'Dot · nivel 3 · reprogramación',m1:'Hola, necesito cambiar mi cita de mañana, surgió un imprevisto.',d1:'Claro, Mariana. Tengo jueves 9h o viernes 14:30. ¿Cuál prefieres?',m2:'Jueves 9h, perfecto.',d2:'Cambiado para el jueves, 9h. Te envío un recordatorio el día anterior y la invitación a evaluar en Google.',google:'Nota y conteo reales en el panel, dirección directa y código QR por canal.',nav:['Visión general','Evaluaciones','Informe inteligente','Alertas','Configuración'],trial:'PRUEBA GRATUITA · ACTIVA',levels:'Niveles del Dot',channel:'Dirección por canal',password:'Contraseña',record:'Registro y parada de emergencia',evolution:'Evolución · 14 días',themes:['Atención','Tiempo de espera','Equipo'],channels:'Canales y dirección de evaluación centralizados',recent:'Evaluaciones recientes',queue:'Fila, conversación y auditoría en el mismo panel',index:'Índice de empresas',reports:'✓ Informes'},
     panelEyebrow: 'Panel del cliente', panelTitle: 'Un panel que ayuda al gestor a decidir, no solo a mirar números.', panelText: 'El panel actual ya reúne métricas, reseñas, IA, informes, alertas, código QR, WhatsApp y gestión del plan. La evolución visual puede hacer estas acciones más claras y rápidas.', panelRating: 'Calificación media', panelReviews: 'Reseñas', panelPositive: 'Positivas', panelAttention: 'Atención', panelAi: 'La IA encontró 3 temas', panelReport: 'Informe inteligente actualizado', privacy: 'Política de Privacidad', terms: 'Términos de Uso',
   },
   zh: {
@@ -209,7 +213,7 @@ const copy: Record<Language, Copy> = {
     featuresEyebrow: '功能',
     featuresTitle: '不只是评价。',
     featuresText: '用智能分析了解客户体验，并保护企业声誉。',
-    features: [['WhatsApp 问题处理 · 0–4 级', '按类别观察、建议、回复、解决或自主处理，上限由企业设定。'], ['Ultra+ 完整 Dot', '聊天、监测、简报、案例、决策、跟进与带工具和权限的任务。'], ['Google 评价，无筛选', '面板显示真实评分与数量，直接评价链接与各渠道二维码。'], ['可控且成本可预测', 'PIN、审计、紧急停止、消息与主动消息配额、令牌限制与缓存。']],
+    features: [['WhatsApp 问题处理 · 0–4 级', '按类别观察、建议、回复、解决或自主处理，上限由企业设定。'], ['Ultra、Corporativo 与 Enterprise 含面板中的 Filtra Dot', '聊天、监测、简报、案例、决策、跟进与带工具和权限的任务。'], ['Google 评价，无筛选', '面板显示真实评分与数量，直接评价链接与各渠道二维码。'], ['可控且成本可预测', '确认密码、审计、紧急停止，以及套餐内包含的消息。']],
     dotEyebrow: '认识 Filtra Dot',
     dotTitle: '由您决定 Dot 的自主程度。',
     dotText: 'Filtra Dot 是平台的 AI 智能代理，可帮助解读信号、安排优先事项，并执行获得授权的任务，让团队从分析走向行动。',
@@ -224,6 +228,7 @@ const copy: Record<Language, Copy> = {
     finalTitle: '今天就开始了解您的声誉。',
     finalText: '免费试用 Filtra.AI 7 天，看看客户反馈如何成为企业有价值的信息。',
     footer: 'Filtra.AI · 重设计预览 · 不改变当前首页',
+    mock:{official:'官方 WhatsApp',level:'Dot · 3 级 · 改期',m1:'您好，我需要改明天的预约，临时有事。',d1:'好的，Mariana。周四上午9点或周五下午2:30，您选哪个？',m2:'周四上午9点，很好。',d2:'已改到周四上午9点。前一天我会提醒您，并邀请您在 Google 评价。',google:'面板显示真实评分与数量、直接地址和各渠道二维码。',nav:['总览','评价','智能报告','提醒','设置'],trial:'免费试用 · 已激活',levels:'Dot 级别',channel:'各渠道地址',password:'密码',record:'记录与紧急停止',evolution:'趋势 · 14 天',themes:['服务','等待时间','团队'],channels:'渠道与评价地址集中管理',recent:'最近评价',queue:'队列、对话与审计在同一面板',index:'企业索引',reports:'✓ 报告'},
     panelEyebrow: '客户面板', panelTitle: '帮助管理者做决定，而不只是查看数字。', panelText: '当前面板已经整合指标、评价、AI、报告、提醒、二维码、WhatsApp 和方案管理。视觉升级可以让这些操作更清晰、更快速。', panelRating: '平均评分', panelReviews: '评价', panelPositive: '正面', panelAttention: '需关注', panelAi: 'AI 发现 3 个主题', panelReport: '智能报告已更新', privacy: '隐私政策', terms: '使用条款',
   },
 };
@@ -234,14 +239,14 @@ function DashboardMockup({ c }: { c: Copy }) {
       <div className="rounded-[20px] border border-[#23233a] bg-[#0e0e16] p-5 shadow-2xl shadow-black/50">
         <div className="flex items-center gap-3 border-b border-white/8 pb-4">
           <div className="grid h-9 w-9 place-items-center rounded-full bg-indigo-950 text-sm font-bold text-indigo-300">M</div>
-          <div><div className="text-sm font-semibold text-white">Mariana · WhatsApp oficial</div><div className="text-xs text-indigo-400">Dot · nível 3 · reagendamento</div></div>
+          <div><div className="text-sm font-semibold text-white">Mariana · {c.mock.official}</div><div className="text-xs text-indigo-400">{c.mock.level}</div></div>
           <span className="ml-auto text-[10px] uppercase tracking-[0.2em] text-zinc-600">Filtra.AI</span>
         </div>
         <div className="space-y-3 py-4 text-sm leading-6">
-          <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-zinc-200">Oi, preciso remarcar minha consulta de amanhã, surgiu um imprevisto.</div>
-          <div className="ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-white">Claro, Mariana. Tenho quinta 9h ou sexta 14h30. Qual prefere?</div>
-          <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-zinc-200">Quinta 9h, perfeito.</div>
-          <div className="ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-white">Remarcado para quinta, 9h. Te mando um lembrete na véspera e o convite para avaliar no Google.</div>
+          <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-zinc-200">{c.mock.m1}</div>
+          <div className="ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-white">{c.mock.d1}</div>
+          <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-zinc-200">{c.mock.m2}</div>
+          <div className="ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-white">{c.mock.d2}</div>
         </div>
         <div className="flex flex-wrap gap-2 border-t border-white/8 pt-4 text-[11px] text-zinc-400">
           <span className="rounded-full border border-indigo-400/30 px-2.5 py-1 text-indigo-300">{c.strip[0][0]}</span>
@@ -252,7 +257,7 @@ function DashboardMockup({ c }: { c: Copy }) {
       <div className="mt-4 rounded-2xl bg-white p-4 text-zinc-900 shadow-2xl shadow-black/50 sm:absolute sm:-bottom-8 sm:-left-10 sm:mt-0 sm:w-64">
         <div className="text-sm font-bold"><span className="text-[#4285f4]">G</span> Google Reviews</div>
         <div className="mt-1 tracking-[2px] text-amber-500">★★★★★</div>
-        <p className="mt-1 text-[13px] leading-5 text-zinc-600">Nota e contagem reais no painel, endereço direto e código QR por canal.</p>
+        <p className="mt-1 text-[13px] leading-5 text-zinc-600">{c.mock.google}</p>
       </div>
     </div>
   );
@@ -266,7 +271,7 @@ function ClientPanelMockup({ c }: { c: Copy }) {
         <aside className="hidden border-r border-white/10 bg-black/30 p-4 md:block">
           <div className="mb-8 text-xs font-semibold text-white">Filtra.AI</div>
           <div className="space-y-2 text-xs">
-            {['Visão geral', 'Avaliações', 'Relatório Inteligente', 'Alertas', 'Configurações'].map((item, i) => (
+            {(c.mock.nav as string[]).map((item, i) => (
               <div key={item} className={`rounded-lg px-3 py-2 ${i === 0 ? 'bg-indigo-500/15 text-indigo-200' : 'text-zinc-500'}`}>{item}</div>
             ))}
           </div>
@@ -274,29 +279,29 @@ function ClientPanelMockup({ c }: { c: Copy }) {
         <div className="p-4 sm:p-6">
           <div className="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-indigo-400">{c.panelEyebrow}</div><div className="mt-1 text-xl font-semibold text-white">Hotel Aurora</div></div>
-            <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs text-emerald-300">TESTE GRATUITO · ATIVO</div>
+            <div className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-xs text-emerald-300">{c.mock.trial}</div>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-4">
-            {[['0–4', 'Níveis do Dot'], ['Google', c.panelRating], ['QR', 'Endereço por canal'], ['Senha', 'Registro e desligamento de emergência']].map(([v,l]) => (
+            {[['0–4', c.mock.levels], ['Google', c.panelRating], ['QR', c.mock.channel], [c.mock.password, c.mock.record]].map(([v,l]) => (
               <div key={l} className="rounded-2xl border border-white/10 bg-white/2.5 p-3"><div className="text-xl font-semibold text-white">{v}</div><div className="mt-1 text-[10px] text-zinc-500">{l}</div></div>
             ))}
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_.8fr]">
             <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4">
-              <div className="flex items-center justify-between"><span className="text-xs text-zinc-500">Evolução · 14 dias</span><span className="text-xs text-indigo-300">WhatsApp + Google</span></div>
+              <div className="flex items-center justify-between"><span className="text-xs text-zinc-500">{c.mock.evolution}</span><span className="text-xs text-indigo-300">WhatsApp + Google</span></div>
               <div className="mt-5 h-32 rounded-xl bg-linear-to-b from-indigo-500/15 to-transparent p-2">
                 <svg viewBox="0 0 500 120" className="h-full w-full"><path d="M0 95 C60 85 90 90 135 70 S220 82 265 55 S350 60 405 32 S455 40 500 12" fill="none" stroke="currentColor" strokeWidth="4" className="text-indigo-400" /></svg>
               </div>
             </div>
             <div className="rounded-2xl border border-indigo-400/15 bg-indigo-500/6 p-4">
               <div className="flex items-center gap-2 text-sm font-medium text-white"><Bot size={16} className="text-indigo-300" /> {c.panelAi}</div>
-              <div className="mt-4 space-y-3">{['Atendimento', 'Tempo de espera', 'Equipe'].map((x,i)=><div key={x}><div className="flex justify-between text-[11px] text-zinc-400"><span>{x}</span><span>{[82,64,91][i]}%</span></div><div className="mt-1 h-1 rounded-full bg-white/10"><div className="h-1 rounded-full bg-indigo-400" style={{width: [82,64,91][i] + '%'}} /></div></div>)}</div>
+              <div className="mt-4 space-y-3">{(c.mock.themes as string[]).map((x,i)=><div key={x}><div className="flex justify-between text-[11px] text-zinc-400"><span>{x}</span><span>{[82,64,91][i]}%</span></div><div className="mt-1 h-1 rounded-full bg-white/10"><div className="h-1 rounded-full bg-indigo-400" style={{width: [82,64,91][i] + '%'}} /></div></div>)}</div>
               <div className="mt-4 rounded-lg bg-emerald-400/5 p-2 text-[11px] text-emerald-300">✓ {c.panelReport}</div>
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">QR Code · WhatsApp · Google</div><div className="mt-2 text-sm text-zinc-200">Canais e link de avaliação centralizados</div></div>
-            <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">Avaliações recentes</div><div className="mt-2 text-sm text-zinc-200">Fila, conversa e auditoria no mesmo painel</div></div>
+            <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">QR Code · WhatsApp · Google</div><div className="mt-2 text-sm text-zinc-200">{c.mock.channels}</div></div>
+            <div className="rounded-2xl border border-white/10 bg-white/2.5 p-4"><div className="text-xs text-zinc-500">{c.mock.recent}</div><div className="mt-2 text-sm text-zinc-200">{c.mock.queue}</div></div>
           </div>
         </div>
       </div>
@@ -352,13 +357,13 @@ export default function LandingPreview() {
       <section className="relative">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(79,70,229,.24),transparent_30%),radial-gradient(circle_at_15%_20%,rgba(14,165,233,.12),transparent_25%)]" />
         <nav className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-6 lg:px-8">
-          <BrandMark size="md" subtitle="Reputação" href="/" />
+          <BrandMark size="md" subtitle={c.reputation} href="/" />
           <div className="flex items-center gap-3"><div className="hidden items-center gap-7 text-sm text-zinc-400 md:flex">
             <a href="#como-funciona" className="hover:text-white">{c.howEyebrow}</a>
             <a href="#recursos" className="hover:text-white">{c.featuresEyebrow}</a>
             <a href="#filtra-dot" className="hover:text-white">Filtra Dot</a>
             <Link href="/blog" className="hover:text-white">Blog</Link>
-            <Link href="/indice" prefetch={false} className="hover:text-white">Índice de empresas</Link>
+            <Link href="/indice" prefetch={false} className="hover:text-white">{c.mock.index}</Link>
             <a href="#planos" className="hover:text-white">{c.plansEyebrow}</a>
           </div>
           <div className="flex items-center gap-3">
@@ -437,7 +442,7 @@ export default function LandingPreview() {
               <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{c.panelTitle}</h2>
               <p className="mt-5 text-lg leading-8 text-zinc-400">{c.panelText}</p>
               <div className="mt-7 flex flex-wrap gap-2 text-xs text-zinc-500">
-                <span className="rounded-full border border-white/10 px-3 py-1.5">✓ IA</span><span className="rounded-full border border-white/10 px-3 py-1.5">✓ Relatórios</span><span className="rounded-full border border-white/10 px-3 py-1.5">✓ Alertas</span><span className="rounded-full border border-white/10 px-3 py-1.5">✓ QR Code</span>
+                <span className="rounded-full border border-white/10 px-3 py-1.5">✓ IA</span><span className="rounded-full border border-white/10 px-3 py-1.5">{c.mock.reports}</span><span className="rounded-full border border-white/10 px-3 py-1.5">✓ {c.alerts}</span><span className="rounded-full border border-white/10 px-3 py-1.5">✓ QR Code</span>
               </div>
             </div>
             <ClientPanelMockup c={c} />
@@ -491,7 +496,7 @@ export default function LandingPreview() {
       </section>
 
       <footer className="border-t border-white/6 px-6 py-10 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row"><BrandMark size="sm" subtitle="Reputação" href="/" /><div className="flex flex-wrap items-center justify-center gap-4 text-xs"><Link href="/privacidade" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-300 hover:text-white">{c.privacy}</Link><Link href="/termos" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-300 hover:text-white">{c.terms}</Link><IndiceLinks className="flex flex-wrap items-center justify-center gap-4 text-zinc-400" /><span className="text-zinc-700">{c.footer}</span></div></div>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row"><BrandMark size="sm" subtitle={c.reputation} href="/" /><div className="flex flex-wrap items-center justify-center gap-4 text-xs"><Link href="/privacidade" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-300 hover:text-white">{c.privacy}</Link><Link href="/termos" className="rounded-lg border border-white/10 px-3 py-2 text-zinc-300 hover:text-white">{c.terms}</Link><IndiceLinks className="flex flex-wrap items-center justify-center gap-4 text-zinc-400" /><span className="text-zinc-700">{c.footer}</span></div></div>
       </footer>
     </main>
     </>

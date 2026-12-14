@@ -110,10 +110,16 @@ function featuresForPlan(plan: string, limit: number, t: any) {
   const early = textOrFallback(t.feat_early, 'Acesso antecipado a novas funções');
   const strategicRadar = textOrFallback(t.feat_strategic_radar, 'Radar estratégico de riscos e tendências');
   const growth = textOrFallback(t.feat_growth, 'Oportunidades de crescimento priorizadas');
-  // Filtra Dot é apresentado uma única vez, acima dos planos. Nos cartões
-  // ficam só preço, mensagens e limites comerciais de cada plano.
+  // Filtra Dot painel entra nos cartões Ultra, Corporativo e Enterprise
+  // (feat_ai) e como ausente no Inicial e Pro.
   const pend = (msgs: string, proativas: string) => [
-    `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
+    t.lang_name === 'English'
+      ? `${msgs.replace('.', ',')} WhatsApp messages/month (${proativas} proactive)`
+      : t.lang_name === 'Español'
+        ? `${msgs} mensajes/mes en WhatsApp (${proativas} proactivos)`
+        : t.lang_name === '中文'
+          ? `每月 ${msgs.replace('.', ',')} 条 WhatsApp 消息（主动消息 ${proativas} 条）`
+          : `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
   ];
 
   const map: Record<string, { features: string[]; missing?: string[] }> = {
@@ -149,6 +155,7 @@ async function registrarAceite(payload: Record<string, unknown>) {
 
 export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, email }: Props) {
   const { t } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => t.lang_name === 'English' ? en : t.lang_name === 'Español' ? es : t.lang_name === '中文' ? zh : pt;
   // Renovação de empresa expirada: login restrito (billing) redireciona
   // para /planos?empresa_id=...&renovacao=1 com token escopado salvo;
   // o checkout precisa mandar esse empresa_id (backend exige o token
@@ -249,7 +256,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
     if (!empresaId) {
       // Checkout sem empresa capturava sem ativar ninguém: o backend
       // recusa (EMPRESA_ID_REQUIRED). Conta/trial primeiro, depois assinar.
-      setErro('Faça login ou ative o teste gratuito antes de assinar: o plano é vinculado à sua empresa.');
+      setErro(L('Faça login ou ative o teste gratuito antes de assinar: o plano é vinculado à sua empresa.','Log in or start the free trial before subscribing: the plan is linked to your company.','Inicia sesión o activa la prueba gratuita antes de suscribirte: el plan está vinculado a tu empresa.','订阅前请先登录或开始免费试用：方案与您的企业绑定。'));
       return;
     }
     setAceite(false);
@@ -431,7 +438,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
         <div
           className="inline-flex rounded-full border border-slate-600/80 bg-slate-800/80 p-1 text-sm shadow-inner mt-2 gap-0.5"
           role="group"
-          aria-label="Ciclo de cobrança"
+          aria-label={t.lang_name === 'English' ? 'Billing cycle' : t.lang_name === 'Español' ? 'Ciclo de cobro' : t.lang_name === '中文' ? '计费周期' : 'Ciclo de cobrança'}
         >
           <button
             type="button"
@@ -463,6 +470,15 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
               : t.lang_name === '中文'
                 ? 'Dot 按企业选择的自主级别在 WhatsApp 上解决客户问题，邀请所有人在 Google 评价；Ultra 起还可聊天、监测、简报并执行任务。所有套餐均含 Dot，区别在于价格与消息量。'
                 : 'O Dot resolve as pendências dos seus clientes no WhatsApp no nível de autonomia que a sua empresa escolher, convida todos a avaliar no Google e, a partir do Ultra, também conversa, monitora, resume o dia e executa missões. Todos os planos incluem o Dot; o que muda é o preço e a quantidade de mensagens.'}
+        </p>
+        <p className="text-sm text-slate-400 leading-relaxed">
+          {t.lang_name === 'English'
+            ? 'Proactive messages are the ones your company starts, such as a follow-up after the conversation window, a reminder, or an invitation to review on Google. Replies within an ongoing conversation are not proactive.'
+            : t.lang_name === 'Español'
+              ? 'Los mensajes proactivos son los que inicia tu empresa, como un seguimiento después del plazo de la conversación, un recordatorio o una invitación a evaluar en Google. Las respuestas dentro de una conversación en curso no son proactivas.'
+              : t.lang_name === '中文'
+                ? '主动消息是由您的企业发起的消息，例如对话期限后的跟进、提醒，或邀请客户在 Google 上评价。正在进行的对话中的回复不属于主动消息。'
+                : 'Mensagens proativas são as que a sua empresa inicia, como um retorno após o prazo da conversa, um lembrete ou um convite para avaliar no Google. Respostas dentro de uma conversa em andamento não são proativas.'}
         </p>
       </div>
       {erro && (
@@ -568,30 +584,28 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
             className="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 my-6"
           >
             <h3 id="aceite-titulo" className="text-lg font-bold text-zinc-50">
-              Confirmar contratação
+              {L('Confirmar contratação','Confirm subscription','Confirmar contratación','确认订阅')}
             </h3>
 
             <div className="text-sm text-zinc-300 space-y-2 leading-relaxed bg-zinc-950/70 border border-zinc-800 rounded-xl p-3">
               <p>
-                Ao continuar, você contratará o plano{' '}
-                <strong className="text-white">{pending.label}</strong> por{' '}
+                {L('Ao continuar, você contratará o plano','By continuing, you will subscribe to the','Al continuar, contratarás el plan','继续即表示您将订阅')}{' '}
+                <strong className="text-white">{pending.label}</strong> {L('por','plan for','por','方案，价格为')}{' '}
                 <strong className="text-white">{pending.price}</strong>, {periodLabel}.{' '}
-                <strong className="text-white">Não há renovação automática</strong>: ao fim do período, é necessária
-                nova contratação e novo pagamento.
+                <strong className="text-white">{L('Não há renovação automática','There is no automatic renewal','No hay renovación automática','不会自动续订')}</strong>{L(': ao fim do período, é necessária nova contratação e novo pagamento.',': at the end of the period, a new subscription and payment are required.',': al final del período se requiere una nueva contratación y un nuevo pago.','：期满后需要重新订阅并付款。')}
               </p>
               <p>
-                O plano inclui até{' '}
-                <strong className="text-white">{pending.reviewLimit.toLocaleString('pt-BR')}</strong> feedbacks
-                por ciclo e as funcionalidades do plano selecionado. Não há garantia de resultado comercial.
+                {L('O plano inclui até','The plan includes up to','El plan incluye hasta','该方案每周期最多包含')}{' '}
+                <strong className="text-white">{pending.reviewLimit.toLocaleString()}</strong> {L('avaliações por ciclo e as funcionalidades do plano selecionado. Não há garantia de resultado comercial.','reviews per cycle and the selected plan features. There is no guarantee of commercial results.','evaluaciones por ciclo y las funciones del plan seleccionado. No hay garantía de resultados comerciales.','条评价及所选方案功能。不保证商业结果。')}
               </p>
               <p>
-                Você poderá cancelar pelo painel. O acesso permanece até o fim do período já pago. Aplicam-se os{' '}
+                {L('Você poderá cancelar pelo painel. O acesso permanece até o fim do período já pago. Aplicam-se os','You can cancel in the dashboard. Access remains until the end of the paid period. The','Podrás cancelar desde el panel. El acceso permanece hasta el final del período pagado. Se aplican los','您可以在面板中取消。访问权限保留至已付周期结束。适用')}{' '}
                 <a href="/termos" className="underline text-zinc-200" target="_blank" rel="noreferrer">
-                  Termos de Uso
+                  {L('Termos de Uso','Terms of Use','Términos de Uso','使用条款')}
                 </a>{' '}
-                e a{' '}
+                {L('e a','and the','y la','和')}{' '}
                 <a href="/privacidade" className="underline text-zinc-200" target="_blank" rel="noreferrer">
-                  Política de Privacidade
+                  {L('Política de Privacidade','Privacy Policy','Política de Privacidad','隐私政策')}
                 </a>
                 .
               </p>
@@ -604,7 +618,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 onChange={(e) => setAceite(e.target.checked)}
                 className="mt-1 rounded-sm border-zinc-600"
               />
-              <span>Li e aceito os Termos de Uso e a Política de Privacidade para esta contratação.</span>
+              <span>{L('Li e aceito os Termos de Uso e a Política de Privacidade para esta contratação.','I have read and accept the Terms of Use and Privacy Policy for this subscription.','He leído y acepto los Términos de Uso y la Política de Privacidad para esta contratación.','我已阅读并接受本次订阅的使用条款和隐私政策。')}</span>
             </label>
 
             <div className="flex gap-2 pt-1">
@@ -613,7 +627,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 onClick={fecharAceite}
                 className="flex-1 py-2.5 rounded-xl border border-zinc-600 text-zinc-200 text-sm font-semibold hover:bg-zinc-800"
               >
-                Voltar
+                {L('Voltar','Back','Volver','返回')}
               </button>
               <button
                 type="button"
@@ -621,7 +635,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 onClick={() => void confirmarCompra()}
                 className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-sm font-bold"
               >
-                Continuar
+                {L('Continuar','Continue','Continuar','继续')}
               </button>
             </div>
           </div>

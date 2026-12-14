@@ -89,7 +89,7 @@ export function UsageBars({
       {!temIa && (
         <p className="text-xs text-zinc-500">
           {t.usage_no_ia ||
-            'Plano sem IA (Inicial/Pro). Upgrade para Ultra+ libera respostas automáticas.'}
+            'Plano sem IA (Inicial/Pro). Mudar para o Ultra libera respostas automáticas.'}
         </p>
       )}
     </section>

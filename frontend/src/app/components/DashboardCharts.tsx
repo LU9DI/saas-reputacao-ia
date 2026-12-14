@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useLanguage } from '../Contexts/LanguageContext';
 
 const STAR_COLORS = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e'];
 
@@ -35,6 +36,8 @@ const card = 'bg-zinc-900 rounded-2xl px-5 py-5 border border-zinc-800';
 const title = 'text-[11px] font-medium uppercase tracking-wide text-zinc-500 mb-3';
 
 function BarDist({ values }: { values: number[] }) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const max = Math.max(...values, 1);
   const labels = ['1★', '2★', '3★', '4★', '5★'];
   const [hover, setHover] = useState<number | null>(null);
@@ -76,7 +79,7 @@ function BarDist({ values }: { values: number[] }) {
       </div>
       {hover != null && (
         <p className="mt-2 text-center text-xs text-zinc-500">
-          {labels[hover]}: <strong className="text-zinc-200">{values[hover]}</strong> avaliações
+          {labels[hover]}: <strong className="text-zinc-200">{values[hover]}</strong> {L('avaliações','reviews','evaluaciones','条评价')}
         </p>
       )}
     </div>
@@ -84,6 +87,8 @@ function BarDist({ values }: { values: number[] }) {
 }
 
 function DonutMix({ positive, negative }: { positive: number; negative: number }) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const total = Math.max(positive + negative, 1);
   const pct = Math.round((positive / total) * 100);
   const r = 38;
@@ -132,17 +137,17 @@ function DonutMix({ positive, negative }: { positive: number; negative: number }
       <div className="text-sm space-y-2 text-zinc-300">
         <p className={`flex items-center gap-2 ${tip === 'pos' ? 'font-semibold text-zinc-50' : ''}`}>
           <span className="w-3 h-3 rounded-full bg-emerald-500" />
-          Positivas (4–5): <strong>{positive}</strong>
+          {L('Positivas','Positive','Positivas','正面')} (4–5): <strong>{positive}</strong>
         </p>
         <p className={`flex items-center gap-2 ${tip === 'neg' ? 'font-semibold text-zinc-50' : ''}`}>
           <span className="w-3 h-3 rounded-full bg-red-800" />
-          Críticas (1–3): <strong>{negative}</strong>
+          {L('Críticas','Critical','Críticas','负面')} (1–3): <strong>{negative}</strong>
         </p>
         {tip && (
           <p className="text-xs text-zinc-500">
             {tip === 'pos'
-              ? `${pct}% do volume é nota alta`
-              : `${100 - pct}% do volume é crítica retida`}
+              ? `${pct}% ${L('do volume é nota alta','of volume is high rating','del volumen es nota alta','为高评分')}`
+              : `${100 - pct}% ${L('do volume é crítica','of volume is critical','del volumen es crítica','为负面评价')}`}
           </p>
         )}
       </div>
@@ -151,6 +156,8 @@ function DonutMix({ positive, negative }: { positive: number; negative: number }
 }
 
 function TrendLine({ serie }: { serie: SerieDia[] }) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const [hover, setHover] = useState<number | null>(null);
 
   const safe = useMemo(() => {
@@ -212,9 +219,9 @@ function TrendLine({ serie }: { serie: SerieDia[] }) {
   if (!hasData) {
     return (
       <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-950/40 px-4 py-8 text-center">
-        <p className="text-sm text-zinc-400">Sem avaliações nos últimos 14 dias</p>
+        <p className="text-sm text-zinc-400">{L('Sem avaliações nos últimos 14 dias','No reviews in the last 14 days','Sin evaluaciones en los últimos 14 días','最近14天没有评价')}</p>
         <p className="text-xs text-zinc-600 mt-1">
-          O gráfico de tendência aparece automaticamente conforme novas avaliações chegam.
+          {L('O gráfico de tendência aparece automaticamente conforme novas avaliações chegam.','The trend chart appears automatically as new reviews arrive.','El gráfico de tendencia aparece automáticamente a medida que llegan nuevas evaluaciones.','新评价到达时趋势图会自动显示。')}
         </p>
       </div>
     );
@@ -227,7 +234,7 @@ function TrendLine({ serie }: { serie: SerieDia[] }) {
           Total: <strong className="text-zinc-200">{totalPeriod}</strong>
         </span>
         <span className="rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1 text-zinc-400">
-          Pico: <strong className="text-zinc-200">{peak}</strong>/dia
+          {L('Pico','Peak','Pico','峰值')}: <strong className="text-zinc-200">{peak}</strong>/{L('dia','day','día','天')}
         </span>
         {avgMedia > 0 && (
           <span className="rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1 text-zinc-400">
@@ -241,7 +248,7 @@ function TrendLine({ serie }: { serie: SerieDia[] }) {
           viewBox={`0 0 ${w} ${h + labelH}`}
           className="w-full max-w-full h-auto min-h-[160px]"
           role="img"
-          aria-label="Tendência de volume diário nos últimos 14 dias"
+          aria-label={L('Tendência de volume diário nos últimos 14 dias','Daily volume trend over the last 14 days','Tendencia de volumen diario en los últimos 14 días','最近14天每日数量趋势')}
         >
           <defs>
             <linearGradient id="trendFillDark" x1="0" y1="0" x2="0" y2="1">
@@ -309,8 +316,8 @@ function TrendLine({ serie }: { serie: SerieDia[] }) {
         <p className="text-xs text-zinc-400 text-center mt-2">
           <strong className="text-zinc-200">{formatDia(points[hover].dia)}</strong>
           {' · '}
-          <strong className="text-zinc-200">{points[hover].total}</strong> avaliações
-          {' · média '}
+          <strong className="text-zinc-200">{points[hover].total}</strong> {L('avaliações','reviews','evaluaciones','条评价')}
+          {' · ' + L('média','average','media','平均') + ' '}
           <strong className="text-zinc-200">{points[hover].media || '—'}</strong>
           {' · '}
           <span className="text-emerald-400">+{points[hover].positivas}</span>
@@ -320,7 +327,7 @@ function TrendLine({ serie }: { serie: SerieDia[] }) {
       )}
 
       <p className="text-[10px] text-zinc-600 text-center mt-1">
-        Escala máx. no período: {maxY} · passe o mouse nos pontos para detalhes
+        {L('Escala máxima no período','Maximum scale in the period','Escala máxima en el período','期间最大刻度')}: {maxY} · {L('passe o mouse nos pontos para detalhes','hover the points for details','pasa el mouse sobre los puntos para ver detalles','将鼠标悬停在点上查看详情')}
       </p>
     </div>
   );
@@ -362,6 +369,8 @@ export function DashboardCharts({
   mostrarTendencia,
   mostrarTags,
 }: Props) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const nivelNormalizado = String(nivel || 'basico').toLowerCase();
   const analitico = nivelNormalizado === 'ultra' || nivelNormalizado === 'executivo';
   const showTrend = mostrarTendencia ?? true;
@@ -372,16 +381,16 @@ export function DashboardCharts({
     <div className="space-y-5">
       <div className={`grid grid-cols-1 ${showDonut ? 'md:grid-cols-2' : ''} gap-5`}>
         <div className={card}>
-          <p className={title}>Distribuição de notas</p>
+          <p className={title}>{L('Distribuição de notas','Rating distribution','Distribución de notas','评分分布')}</p>
           <BarDist values={distribuicao} />
         </div>
         {showDonut && (
           <div className={card}>
-            <p className={title}>Positivas vs críticas</p>
+            <p className={title}>{L('Positivas e críticas','Positive and critical','Positivas y críticas','正面与负面')}</p>
             <DonutMix positive={positivas} negative={negativas} />
             {alertaCrise && (
               <p className="mt-4 text-xs text-red-300 bg-red-950/50 border border-red-900 rounded-lg px-3 py-2">
-                Alerta: {crises24h} notas ≤2★ nas últimas 24h
+                {L('Alerta','Alert','Alerta','提醒')}: {crises24h} {L('notas ≤2★ nas últimas 24h','ratings ≤2★ in the last 24h','notas ≤2★ en las últimas 24h','条≤2★评分（最近24小时）')}
               </p>
             )}
           </div>
@@ -391,23 +400,23 @@ export function DashboardCharts({
       {showTrend && (
         <div className={card}>
           <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 mb-1">
-            Tendência · últimos 14 dias
+            {L('Tendência · últimos 14 dias','Trend · last 14 days','Tendencia · últimos 14 días','趋势 · 最近14天')}
           </p>
-          <p className="text-xs text-zinc-600 mb-3">Volume diário de avaliações</p>
+          <p className="text-xs text-zinc-600 mb-3">{L('Volume diário de avaliações','Daily review volume','Volumen diario de evaluaciones','每日评价数量')}</p>
           <TrendLine serie={serie} />
         </div>
       )}
 
       {showTags && (
         <div className={card}>
-          <p className={title}>Temas mais citados (IA) · Ultra+</p>
+          <p className={title}>{L('Temas mais citados (IA) · Ultra','Most cited themes (AI) · Ultra','Temas más citados (IA) · Ultra','最常提及的主题 (AI) · Ultra')}</p>
           <TagBars tags={topTags} />
         </div>
       )}
 
       {!analitico && (
         <p className="text-xs text-zinc-600 text-center">
-          Dashboard básico do plano. O Ultra e superiores liberam as análises avançadas.
+          {L('Painel básico do plano. O Ultra, o Corporativo e o Enterprise liberam as análises avançadas.','Basic plan dashboard. Ultra, Corporate and Enterprise unlock advanced analysis.','Panel básico del plan. Ultra, Corporativo y Enterprise liberan los análisis avanzados.','方案基础面板。Ultra、Corporativo 和 Enterprise 可使用高级分析。')}
         </p>
       )}
     </div>

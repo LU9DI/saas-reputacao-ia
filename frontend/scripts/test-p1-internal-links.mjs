@@ -15,7 +15,7 @@ const franchises = read('src/app/blog/reputacao-franquias-multilocal/page.tsx');
 const oneStar = read('src/app/blog/review-1-estrela-primeiras-24-horas/page.tsx');
 
 test('homepage navigation exposes the Filtra.AI Index', () => {
-  assert.match(home, /<Link href="\/indice"[^>]*>Índice de empresas<\/Link>/);
+  assert.match(home, /<Link href="\/indice"[^>]*>(\{c\.mock\.index\}|Índice de empresas)<\/Link>/);
 });
 
 test('homepage contextual links include the national restaurant ranking', () => {
