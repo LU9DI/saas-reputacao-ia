@@ -112,9 +112,19 @@ function featuresForPlan(plan: string, limit: number, t: any) {
   const growth = textOrFallback(t.feat_growth, 'Oportunidades de crescimento priorizadas');
   // Filtra Dot é apresentado uma única vez, acima dos planos. Nos cartões
   // ficam só preço, mensagens e limites comerciais de cada plano.
-  const dotPainel = 'Filtra Dot no painel';
+  const dotPainel =
+    t.lang_name === 'English' ? 'Filtra Dot in the dashboard'
+    : t.lang_name === 'Español' ? 'Filtra Dot en el panel'
+    : t.lang_name === '中文' ? '面板中的 Filtra Dot'
+    : 'Filtra Dot no painel';
   const pend = (msgs: string, proativas: string) => [
-    `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
+    t.lang_name === 'English'
+      ? `${msgs.replace('.', ',')} WhatsApp messages/month (${proativas} proactive)`
+      : t.lang_name === 'Español'
+        ? `${msgs} mensajes/mes en WhatsApp (${proativas} proactivos)`
+        : t.lang_name === '中文'
+          ? `每月 ${msgs.replace('.', ',')} 条 WhatsApp 消息（主动消息 ${proativas} 条）`
+          : `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
   ];
 
   const map: Record<string, { features: string[]; missing?: string[] }> = {
@@ -432,7 +442,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
         <div
           className="inline-flex rounded-full border border-slate-600/80 bg-slate-800/80 p-1 text-sm shadow-inner mt-2 gap-0.5"
           role="group"
-          aria-label="Ciclo de cobrança"
+          aria-label={t.lang_name === 'English' ? 'Billing cycle' : t.lang_name === 'Español' ? 'Ciclo de cobro' : t.lang_name === '中文' ? '计费周期' : 'Ciclo de cobrança'}
         >
           <button
             type="button"
@@ -464,6 +474,15 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
               : t.lang_name === '中文'
                 ? 'Dot 按企业选择的自主级别在 WhatsApp 上解决客户问题，邀请所有人在 Google 评价；Ultra 起还可聊天、监测、简报并执行任务。所有套餐均含 Dot，区别在于价格与消息量。'
                 : 'O Dot resolve as pendências dos seus clientes no WhatsApp no nível de autonomia que a sua empresa escolher, convida todos a avaliar no Google e, a partir do Ultra, também conversa, monitora, resume o dia e executa missões. Todos os planos incluem o Dot; o que muda é o preço e a quantidade de mensagens.'}
+        </p>
+        <p className="text-sm text-slate-400 leading-relaxed">
+          {t.lang_name === 'English'
+            ? 'Proactive messages are the ones your company starts, such as a follow-up after the conversation window, a reminder, or an invitation to review on Google. Replies within an ongoing conversation are not proactive.'
+            : t.lang_name === 'Español'
+              ? 'Los mensajes proactivos son los que inicia tu empresa, como un seguimiento después del plazo de la conversación, un recordatorio o una invitación a evaluar en Google. Las respuestas dentro de una conversación en curso no son proactivas.'
+              : t.lang_name === '中文'
+                ? '主动消息是由您的企业发起的消息，例如对话期限后的跟进、提醒，或邀请客户在 Google 上评价。正在进行的对话中的回复不属于主动消息。'
+                : 'Mensagens proativas são as que a sua empresa inicia, como um retorno após o prazo da conversa, um lembrete ou um convite para avaliar no Google. Respostas dentro de uma conversa em andamento não são proativas.'}
         </p>
       </div>
       {erro && (

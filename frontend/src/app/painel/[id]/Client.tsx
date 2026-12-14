@@ -126,6 +126,7 @@ function LocalPreviewPanel() {
 
 
 function PendenciasSection() {
+  const { t } = useLanguage();
   const [metrics, setMetrics] = useState<any>(null);
   const [items, setItems] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
@@ -141,7 +142,7 @@ function PendenciasSection() {
         if (!m.ok || !l.ok) throw new Error('indisponivel');
         const mj = await m.json(); const lj = await l.json();
         if (!cancelled) { setMetrics(mj.metrics || mj); setItems(lj.items || lj.pendencias || []); }
-      } catch { if (!cancelled) setErro('Pendências do WhatsApp ainda não conectadas nesta empresa.'); }
+      } catch { if (!cancelled) setErro(t.pend_not_connected); }
     })();
     return () => { cancelled = true; };
   }, []);
@@ -156,22 +157,22 @@ function PendenciasSection() {
     <section id="pendencias" className="scroll-mt-28 rounded-[20px] border border-[#23233a] bg-[#0e0e16] p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/8 pb-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.2em] text-indigo-400">WhatsApp oficial · Dot níveis 0–4</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Pendências</h2>
-          <p className="mt-1 text-sm text-zinc-500">Fila, conversa e auditoria. Nível escolhido pela empresa, por categoria.</p>
+          <p className="text-xs font-semibold uppercase tracking-[.2em] text-indigo-400">{t.pend_eyebrow}</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">{t.pend_title}</h2>
+          <p className="mt-1 text-sm text-zinc-500">{t.pend_subtitle}</p>
         </div>
         <div className="flex gap-6 text-sm">
-          <div><b className="block text-xl text-white">{metrics?.abertas ?? '—'}</b><span className="text-xs text-zinc-500">abertas</span></div>
-          <div><b className="block text-xl text-white">{metrics?.resolvidas ?? '—'}</b><span className="text-xs text-zinc-500">resolvidas</span></div>
-          <div><b className="block text-xl text-white">{metrics?.escaladas ?? '—'}</b><span className="text-xs text-zinc-500">escaladas</span></div>
-          <div><b className="block text-xl text-white">{usage.messages_sent ?? '—'}/{usage.messages_limit ?? '—'}</b><span className="text-xs text-zinc-500">mensagens do mês</span></div>
-          <div><b className="block text-xl text-white">{usage.proactive_sent ?? '—'}/{usage.proactive_limit ?? '—'}</b><span className="text-xs text-zinc-500">proativas</span></div>
+          <div><b className="block text-xl text-white">{metrics?.abertas ?? '—'}</b><span className="text-xs text-zinc-500">{t.pend_open}</span></div>
+          <div><b className="block text-xl text-white">{metrics?.resolvidas ?? '—'}</b><span className="text-xs text-zinc-500">{t.pend_resolved}</span></div>
+          <div><b className="block text-xl text-white">{metrics?.escaladas ?? '—'}</b><span className="text-xs text-zinc-500">{t.pend_escalated}</span></div>
+          <div><b className="block text-xl text-white">{usage.messages_sent ?? '—'}/{usage.messages_limit ?? '—'}</b><span className="text-xs text-zinc-500">{t.pend_month_messages}</span></div>
+          <div><b className="block text-xl text-white">{usage.proactive_sent ?? '—'}/{usage.proactive_limit ?? '—'}</b><span className="text-xs text-zinc-500">{t.pend_proactive}</span></div>
         </div>
       </div>
       {erro ? <p className="py-6 text-sm text-zinc-500">{erro}</p> : (
         <div className="grid gap-0 lg:grid-cols-[320px_1fr_280px]">
           <div className="border-white/8 py-3 lg:border-r lg:pr-4">
-            {items.length === 0 && <p className="py-4 text-sm text-zinc-500">Nenhuma pendência ainda.</p>}
+            {items.length === 0 && <p className="py-4 text-sm text-zinc-500">{t.pend_none}</p>}
             {items.map((it: any) => (
               <button key={it.id} type="button" onClick={() => abrir(it.id)} className="block w-full rounded-xl px-3 py-3 text-left hover:bg-white/4">
                 <span className="text-sm font-medium text-zinc-100">{it.cliente_nome || it.telefone || it.id}</span>
@@ -184,10 +185,10 @@ function PendenciasSection() {
             {(selected?.messages || selected?.mensagens || []).map((m: any, i: number) => (
               <div key={i} className={m.direction === 'outbound' || m.direcao === 'outbound' ? 'ml-auto max-w-[82%] rounded-2xl rounded-br-md bg-[#4338ca] px-4 py-3 text-sm text-white' : 'max-w-[82%] rounded-2xl rounded-bl-md bg-[#171724] px-4 py-3 text-sm text-zinc-200'}>{m.body || m.texto || m.text}</div>
             ))}
-            {!selected && <p className="text-sm text-zinc-500">Selecione uma pendência para ver a conversa.</p>}
+            {!selected && <p className="text-sm text-zinc-500">{t.pend_select}</p>}
           </div>
           <div className="border-white/8 py-4 lg:border-l lg:pl-5">
-            <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-zinc-500">Auditoria</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-zinc-500">{t.pend_audit}</h3>
             <ul className="mt-3 space-y-2 text-[13px] leading-5 text-zinc-400">
               {(selected?.audit || selected?.auditoria || []).map((a: any, i: number) => <li key={i} className="border-t border-white/6 pt-2">{a.event || a.evento || a.action || JSON.stringify(a)}</li>)}
             </ul>
@@ -199,7 +200,9 @@ function PendenciasSection() {
 }
 
 export default function PainelEmpresa() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) =>
+    language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const empresaId = useRouteId();
   const isLocalPreview = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && empresaId === 'preview';
   const [data, setData] = useState<any>(null);
@@ -455,7 +458,7 @@ export default function PainelEmpresa() {
             </div>
             <div className="flex gap-1 overflow-x-auto border-t border-white/5 px-4 py-2 lg:hidden">
               {[
-                ['#pendencias', 'Pendências'],
+                ['#pendencias', t.pend_title],
                 ['#overview', t.panel_overview || 'Visão geral'],
                 ...(['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) ? [['/dot', 'Filtra Dot']] : []),
                 ['#reviews', t.panel_reviews || 'Avaliações'],
@@ -542,10 +545,10 @@ export default function PainelEmpresa() {
                   {['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) && metricas.unidades_resumo && (
                     <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                       {[
-                        ['Melhor unidade', metricas.unidades_resumo.melhor_unidade?.nome || '—', metricas.unidades_resumo.melhor_unidade?.nota ? String(metricas.unidades_resumo.melhor_unidade.nota) + '★' : ''],
-                        ['Unidade em atenção', metricas.unidades_resumo.unidade_atencao?.nome || '—', metricas.unidades_resumo.unidade_atencao?.nota ? String(metricas.unidades_resumo.unidade_atencao.nota) + '★' : ''],
-                        ['Maior evolução', metricas.unidades_resumo.maior_evolucao?.nome || '—', metricas.unidades_resumo.maior_evolucao?.delta ? '+' + String(metricas.unidades_resumo.maior_evolucao.delta) : ''],
-                        ['Maior queda', metricas.unidades_resumo.maior_queda?.nome || '—', metricas.unidades_resumo.maior_queda?.delta ? String(metricas.unidades_resumo.maior_queda.delta) : ''],
+                        [t.panel_best_unit, metricas.unidades_resumo.melhor_unidade?.nome || '—', metricas.unidades_resumo.melhor_unidade?.nota ? String(metricas.unidades_resumo.melhor_unidade.nota) + '★' : ''],
+                        [t.panel_attention_unit, metricas.unidades_resumo.unidade_atencao?.nome || '—', metricas.unidades_resumo.unidade_atencao?.nota ? String(metricas.unidades_resumo.unidade_atencao.nota) + '★' : ''],
+                        [t.panel_biggest_rise, metricas.unidades_resumo.maior_evolucao?.nome || '—', metricas.unidades_resumo.maior_evolucao?.delta ? '+' + String(metricas.unidades_resumo.maior_evolucao.delta) : ''],
+                        [t.panel_biggest_drop, metricas.unidades_resumo.maior_queda?.nome || '—', metricas.unidades_resumo.maior_queda?.delta ? String(metricas.unidades_resumo.maior_queda.delta) : ''],
                       ].map(([title, value, detail]) => (
                         <div key={String(title)} className="rounded-2xl border border-white/10 bg-black/20 p-4">
                           <div className="text-[10px] uppercase tracking-wide text-zinc-500">{title}</div>
@@ -557,7 +560,7 @@ export default function PainelEmpresa() {
                   )}
                   <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-indigo-400">Operação multi-unidades</p>
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-indigo-400">{t.panel_multi_unit}</p>
                       <h3 className="mt-1 text-lg font-semibold text-white">Ranking das unidades</h3>
                     </div>
                     <p className="text-xs text-zinc-500">Baseado nos feedbacks reais disponíveis no painel</p>
@@ -597,7 +600,7 @@ export default function PainelEmpresa() {
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className={item.prioridade === 'alta' ? 'rounded-full border border-red-400/20 bg-red-400/5 px-2 py-0.5 text-[10px] font-semibold uppercase text-red-300' : item.prioridade === 'media' ? 'rounded-full border border-amber-400/20 bg-amber-400/5 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-300' : 'rounded-full border border-emerald-400/20 bg-emerald-400/5 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300'}>
-                                    {item.prioridade === 'alta' ? 'Alta' : item.prioridade === 'media' ? 'Média' : 'Oportunidade'}
+                                    {item.prioridade === 'alta' ? L('Alta','High','Alta','高') : item.prioridade === 'media' ? L('Média','Medium','Media','中') : L('Oportunidade','Opportunity','Oportunidad','机会')}
                                   </span>
                                   <span className="text-[11px] text-zinc-500">{item.unidade}</span>
                                 </div>
@@ -644,7 +647,7 @@ export default function PainelEmpresa() {
                             <td className={u.tendencia_14d > 0 ? 'px-3 py-3 font-medium text-emerald-400' : u.tendencia_14d < 0 ? 'px-3 py-3 font-medium text-red-400' : 'px-3 py-3 font-medium text-zinc-500'}>{u.tendencia_14d > 0 ? '+' : ''}{u.tendencia_14d || '0.0'}</td>
                             <td className="px-3 py-3 text-zinc-300">{u.feedbacks}</td>
                             <td className="px-3 py-3 text-zinc-300">{u.taxa_positiva}%</td>
-                            <td className="px-3 py-3 text-xs font-semibold">{u.status === 'excelente' ? 'Excelente' : u.status === 'boa' ? 'Boa' : u.status === 'atencao' ? 'Atenção' : u.status === 'critica' ? 'Crítica' : 'Sem dados'}</td>
+                            <td className="px-3 py-3 text-xs font-semibold">{u.status === 'excelente' ? L('Excelente','Excellent','Excelente','优秀') : u.status === 'boa' ? L('Boa','Good','Buena','良好') : u.status === 'atencao' ? L('Atenção','Attention','Atención','需关注') : u.status === 'critica' ? L('Crítica','Critical','Crítica','严重') : L('Sem dados','No data','Sin datos','无数据')}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -718,7 +721,7 @@ export default function PainelEmpresa() {
                               <div className="mt-2 text-sm font-semibold text-white">{item.titulo}</div>
                             </div>
                             <span className="shrink-0 rounded-full border border-white/10 px-2 py-1 text-[9px] uppercase text-zinc-500">
-                              {item.potencial === 'alto' ? 'Alto' : item.potencial === 'medio' ? 'Médio' : 'Baixo'}
+                              {item.potencial === 'alto' ? L('Alto','High','Alto','高') : item.potencial === 'medio' ? L('Médio','Medium','Medio','中') : L('Baixo','Low','Bajo','低')}
                             </span>
                           </div>
                           <div className="mt-3 grid gap-2 sm:grid-cols-4">
@@ -781,8 +784,8 @@ export default function PainelEmpresa() {
                             <span className="shrink-0 text-xs font-semibold text-emerald-300">{item.ocorrencias}</span>
                           </div>
                           <div className="mt-2 flex items-center justify-between text-[10px] text-zinc-500">
-                            <span>{item.tipo === 'demanda' ? 'Demanda' : item.tipo === 'expansao' ? 'Expansão' : 'Melhoria'}</span>
-                            <span>{item.potencial === 'alto' ? 'Potencial alto' : item.potencial === 'medio' ? 'Potencial médio' : 'Sinal inicial'}</span>
+                            <span>{item.tipo === 'demanda' ? L('Demanda','Demand','Demanda','需求') : item.tipo === 'expansao' ? L('Expansão','Expansion','Expansión','扩张') : L('Melhoria','Improvement','Mejora','改进')}</span>
+                            <span>{item.potencial === 'alto' ? L('Potencial alto','High potential','Potencial alto','高潜力') : item.potencial === 'medio' ? L('Potencial médio','Medium potential','Potencial medio','中等潜力') : L('Sinal inicial','Early signal','Señal inicial','早期信号')}</span>
                           </div>
                         </div>
                       ))}
