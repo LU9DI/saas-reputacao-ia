@@ -112,6 +112,7 @@ function featuresForPlan(plan: string, limit: number, t: any) {
   const growth = textOrFallback(t.feat_growth, 'Oportunidades de crescimento priorizadas');
   // Filtra Dot é apresentado uma única vez, acima dos planos. Nos cartões
   // ficam só preço, mensagens e limites comerciais de cada plano.
+  const dotPainel = 'Filtra Dot no painel';
   const pend = (msgs: string, proativas: string) => [
     `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
   ];
@@ -119,15 +120,15 @@ function featuresForPlan(plan: string, limit: number, t: any) {
   const map: Record<string, { features: string[]; missing?: string[] }> = {
     inicial: { features: [fb, ...pend('500', '25'), dashboard], missing: [report, aiMissing] },
     pro: { features: [fb, ...pend('950', '50'), dashboard, report], missing: [aiMissing] },
-    ultra: { features: [fb, ...pend('2.250', '100'), ai, report, analytics] },
+    ultra: { features: [fb, ...pend('2.250', '100'), dotPainel, ai, report, analytics] },
     corporativo: {
       features: [
-        fb, ...pend('5.000', '200'), ai, report, analytics, unitManagement, unitPerformance, support, early,
+        fb, ...pend('5.000', '200'), dotPainel, ai, report, analytics, unitManagement, unitPerformance, support, early,
       ],
     },
     rei: {
       features: [
-        fb, ...pend('11.000', '450'), ai, report, analytics, unitManagement, unitPerformance,
+        fb, ...pend('11.000', '450'), dotPainel, ai, report, analytics, unitManagement, unitPerformance,
         strategicRadar, growth, support, early,
       ],
     },

@@ -400,7 +400,7 @@ export function DashboardCharts({
 
       {showTags && (
         <div className={card}>
-          <p className={title}>Temas mais citados (IA) · Ultra+</p>
+          <p className={title}>Temas mais citados (IA) · Ultra</p>
           <TagBars tags={topTags} />
         </div>
       )}
