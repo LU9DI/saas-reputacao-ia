@@ -160,6 +160,7 @@ async function registrarAceite(payload: Record<string, unknown>) {
 
 export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, email }: Props) {
   const { t } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => t.lang_name === 'English' ? en : t.lang_name === 'Español' ? es : t.lang_name === '中文' ? zh : pt;
   // Renovação de empresa expirada: login restrito (billing) redireciona
   // para /planos?empresa_id=...&renovacao=1 com token escopado salvo;
   // o checkout precisa mandar esse empresa_id (backend exige o token
@@ -260,7 +261,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
     if (!empresaId) {
       // Checkout sem empresa capturava sem ativar ninguém: o backend
       // recusa (EMPRESA_ID_REQUIRED). Conta/trial primeiro, depois assinar.
-      setErro('Faça login ou ative o teste gratuito antes de assinar: o plano é vinculado à sua empresa.');
+      setErro(L('Faça login ou ative o teste gratuito antes de assinar: o plano é vinculado à sua empresa.','Log in or start the free trial before subscribing: the plan is linked to your company.','Inicia sesión o activa la prueba gratuita antes de suscribirte: el plan está vinculado a tu empresa.','订阅前请先登录或开始免费试用：方案与您的企业绑定。'));
       return;
     }
     setAceite(false);
@@ -588,30 +589,28 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
             className="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 my-6"
           >
             <h3 id="aceite-titulo" className="text-lg font-bold text-zinc-50">
-              Confirmar contratação
+              {L('Confirmar contratação','Confirm subscription','Confirmar contratación','确认订阅')}
             </h3>
 
             <div className="text-sm text-zinc-300 space-y-2 leading-relaxed bg-zinc-950/70 border border-zinc-800 rounded-xl p-3">
               <p>
-                Ao continuar, você contratará o plano{' '}
-                <strong className="text-white">{pending.label}</strong> por{' '}
+                {L('Ao continuar, você contratará o plano','By continuing, you will subscribe to the','Al continuar, contratarás el plan','继续即表示您将订阅')}{' '}
+                <strong className="text-white">{pending.label}</strong> {L('por','plan for','por','方案，价格为')}{' '}
                 <strong className="text-white">{pending.price}</strong>, {periodLabel}.{' '}
-                <strong className="text-white">Não há renovação automática</strong>: ao fim do período, é necessária
-                nova contratação e novo pagamento.
+                <strong className="text-white">{L('Não há renovação automática','There is no automatic renewal','No hay renovación automática','不会自动续订')}</strong>{L(': ao fim do período, é necessária nova contratação e novo pagamento.',': at the end of the period, a new subscription and payment are required.',': al final del período se requiere una nueva contratación y un nuevo pago.','：期满后需要重新订阅并付款。')}
               </p>
               <p>
-                O plano inclui até{' '}
-                <strong className="text-white">{pending.reviewLimit.toLocaleString('pt-BR')}</strong> feedbacks
-                por ciclo e as funcionalidades do plano selecionado. Não há garantia de resultado comercial.
+                {L('O plano inclui até','The plan includes up to','El plan incluye hasta','该方案每周期最多包含')}{' '}
+                <strong className="text-white">{pending.reviewLimit.toLocaleString()}</strong> {L('avaliações por ciclo e as funcionalidades do plano selecionado. Não há garantia de resultado comercial.','reviews per cycle and the selected plan features. There is no guarantee of commercial results.','evaluaciones por ciclo y las funciones del plan seleccionado. No hay garantía de resultados comerciales.','条评价及所选方案功能。不保证商业结果。')}
               </p>
               <p>
-                Você poderá cancelar pelo painel. O acesso permanece até o fim do período já pago. Aplicam-se os{' '}
+                {L('Você poderá cancelar pelo painel. O acesso permanece até o fim do período já pago. Aplicam-se os','You can cancel in the dashboard. Access remains until the end of the paid period. The','Podrás cancelar desde el panel. El acceso permanece hasta el final del período pagado. Se aplican los','您可以在面板中取消。访问权限保留至已付周期结束。适用')}{' '}
                 <a href="/termos" className="underline text-zinc-200" target="_blank" rel="noreferrer">
-                  Termos de Uso
+                  {L('Termos de Uso','Terms of Use','Términos de Uso','使用条款')}
                 </a>{' '}
-                e a{' '}
+                {L('e a','and the','y la','和')}{' '}
                 <a href="/privacidade" className="underline text-zinc-200" target="_blank" rel="noreferrer">
-                  Política de Privacidade
+                  {L('Política de Privacidade','Privacy Policy','Política de Privacidad','隐私政策')}
                 </a>
                 .
               </p>
@@ -624,7 +623,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 onChange={(e) => setAceite(e.target.checked)}
                 className="mt-1 rounded-sm border-zinc-600"
               />
-              <span>Li e aceito os Termos de Uso e a Política de Privacidade para esta contratação.</span>
+              <span>{L('Li e aceito os Termos de Uso e a Política de Privacidade para esta contratação.','I have read and accept the Terms of Use and Privacy Policy for this subscription.','He leído y acepto los Términos de Uso y la Política de Privacidad para esta contratación.','我已阅读并接受本次订阅的使用条款和隐私政策。')}</span>
             </label>
 
             <div className="flex gap-2 pt-1">
@@ -633,7 +632,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 onClick={fecharAceite}
                 className="flex-1 py-2.5 rounded-xl border border-zinc-600 text-zinc-200 text-sm font-semibold hover:bg-zinc-800"
               >
-                Voltar
+                {L('Voltar','Back','Volver','返回')}
               </button>
               <button
                 type="button"
@@ -641,7 +640,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
                 onClick={() => void confirmarCompra()}
                 className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white text-sm font-bold"
               >
-                Continuar
+                {L('Continuar','Continue','Continuar','继续')}
               </button>
             </div>
           </div>

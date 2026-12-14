@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/apiFailover';
 import { trackEvent } from '../lib/analytics';
 import { Loader2, X, Check } from 'lucide-react';
+import { useLanguage } from '../Contexts/LanguageContext';
 
 function checkoutAuthHeaders(): Record<string, string> {
   const h: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -47,7 +48,7 @@ function loadMpSdk(): Promise<void> {
     s.async = true;
     s.dataset.mpSdk = '1';
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Não carregou SDK Mercado Pago'));
+    s.onerror = () => reject(new Error('mp-sdk'));
     document.head.appendChild(s);
   });
 }
@@ -60,6 +61,8 @@ export function MpTransparentCheckout({
   empresaId,
   email,
 }: Props) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const containerRef = useRef<HTMLDivElement>(null);
   const brickRef = useRef<any>(null);
   const purchaseTracked = useRef(false);
@@ -131,7 +134,7 @@ export function MpTransparentCheckout({
         if (!cfgRes.ok || !cfg.configured) {
           throw new Error(
             cfg.error ||
-              'Mercado Pago não configurado. Defina MP_ACCESS_TOKEN e MP_PUBLIC_KEY no Render.'
+              L('Pagamento indisponível no momento.','Payment is unavailable right now.','El pago no está disponible en este momento.','付款暂时不可用。')
           );
         }
         const publicKey =
@@ -145,7 +148,7 @@ export function MpTransparentCheckout({
             'MP_PUBLIC_KEY ausente. No painel do Mercado Pago copie a Public Key e coloque no Render (MP_PUBLIC_KEY) e na Vercel (NEXT_PUBLIC_MP_PUBLIC_KEY).'
           );
         }
-        if (cfg.amount == null) throw new Error('Não foi possível obter o valor do plano.');
+        if (cfg.amount == null) throw new Error(L('Não foi possível obter o valor do plano.','Could not load the plan price.','No se pudo obtener el valor del plan.','无法获取方案价格。'));
         if (cancelled) return;
         setAmount(Number(cfg.amount));
 
@@ -181,7 +184,7 @@ export function MpTransparentCheckout({
             },
             onError: (err: any) => {
               console.error('[mp brick]', err);
-              if (!cancelled) setErro(err?.message || 'Erro no formulário de pagamento');
+              if (!cancelled) setErro(L('Erro no formulário de pagamento. Tente novamente.','Payment form error. Please try again.','Error en el formulario de pago. Inténtalo de nuevo.','付款表单出错，请重试。'));
             },
             onSubmit: ({ formData }: any) => {
               return new Promise<void>(async (resolve, reject) => {
@@ -202,12 +205,12 @@ export function MpTransparentCheckout({
                   if (data.qr_code_base64) setPixQr(data.qr_code_base64);
                   if (data.approved || data.status === 'approved') {
                     setPago(true);
-                    setStatusMsg('Pagamento aprovado! Plano será ativado em instantes.');
+                    setStatusMsg(L('Pagamento aprovado! O plano será ativado em instantes.','Payment approved! Your plan will be activated shortly.','¡Pago aprobado! El plan se activará en instantes.','付款已批准！方案即将激活。'));
                     trackPurchase(String(data.payment_method_id || 'card'));
                   } else if (data.status === 'pending' || data.status === 'in_process') {
                     setStatusMsg(
                       data.payment_method_id === 'pix'
-                        ? 'Pix gerado. Escaneie o QR ou aguarde a confirmação.'
+                        ? L('Pix gerado. Escaneie o código QR ou aguarde a confirmação.','Pix generated. Scan the QR code or wait for confirmation.','Pix generado. Escanea el código QR o espera la confirmación.','Pix 已生成。请扫描二维码或等待确认。')
                         : `Pagamento ${data.status}. Aguardando confirmação…`
                     );
                     if (data.payment_id) {
@@ -266,25 +269,25 @@ export function MpTransparentCheckout({
           type="button"
           onClick={onClose}
           className="absolute top-3 right-3 text-zinc-500 hover:text-zinc-200 z-10"
-          aria-label="Fechar"
+          aria-label={L('Fechar','Close','Cerrar','关闭')}
         >
           <X size={20} />
         </button>
 
         <div className="pr-8">
-          <h3 className="text-lg font-bold text-zinc-50">Checkout Mercado Pago</h3>
+          <h3 className="text-lg font-bold text-zinc-50">{L('Pagamento com Mercado Pago','Pay with Mercado Pago','Pago con Mercado Pago','使用 Mercado Pago 付款')}</h3>
           <p className="text-sm text-zinc-400 mt-1">
             {planoLabel || planoKey}
             {amount != null ? ` · R$ ${Number(amount).toFixed(2).replace('.', ',')}` : ''}
           </p>
           <p className="text-[11px] text-zinc-600 mt-1">
-            Pagamento dentro do Filtra.AI (Checkout Transparente) — cartão, Pix e mais.
+            {L('Pagamento dentro do Filtra.AI, com cartão, Pix e outras formas.','Pay inside Filtra.AI by card, Pix and more.','Pago dentro de Filtra.AI, con tarjeta, Pix y otras formas.','在 Filtra.AI 内使用银行卡、Pix 等方式付款。')}
           </p>
         </div>
 
         {loading && (
           <div className="flex items-center justify-center gap-2 py-12 text-zinc-400 text-sm">
-            <Loader2 className="animate-spin" size={18} /> Carregando formulário…
+            <Loader2 className="animate-spin" size={18} /> {L('Carregando formulário…','Loading form…','Cargando formulario…','正在加载表单…')}
           </div>
         )}
 
@@ -299,14 +302,14 @@ export function MpTransparentCheckout({
             <div className="mx-auto w-12 h-12 rounded-full bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400">
               <Check size={24} />
             </div>
-            <p className="text-emerald-400 font-semibold">Pagamento confirmado!</p>
-            <p className="text-xs text-zinc-500">{statusMsg || 'Seu plano será ativado em instantes.'}</p>
+            <p className="text-emerald-400 font-semibold">{L('Pagamento confirmado!','Payment confirmed!','¡Pago confirmado!','付款已确认！')}</p>
+            <p className="text-xs text-zinc-500">{statusMsg || L('Seu plano será ativado em instantes.','Your plan will be activated shortly.','Tu plan se activará en instantes.','您的方案即将激活。')}</p>
             <button
               type="button"
               onClick={onClose}
               className="mt-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium"
             >
-              Fechar
+              {L('Fechar','Close','Cerrar','关闭')}
             </button>
           </div>
         )}

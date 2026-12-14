@@ -57,20 +57,21 @@ const card = 'bg-zinc-900 border border-zinc-800 rounded-2xl';
 const label = 'text-[11px] uppercase tracking-wide text-zinc-500';
 
 function LocalPreviewPanel() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const cards = [
-    ['4,8', 'Nota média', '↗ 0,3'],
-    ['1.284', 'Avaliações', '↗ 12%'],
-    ['91%', 'Positivas', '↗ 6,2%'],
-    ['37', 'Pontos de atenção', '3 novos'],
+    ['4,8', L('Nota média','Average rating','Nota media','平均评分'), '↗ 0,3'],
+    ['1.284', L('Avaliações','Reviews','Evaluaciones','评价'), '↗ 12%'],
+    ['91%', L('Positivas','Positive','Positivas','正面'), '↗ 6,2%'],
+    ['37', L('Pontos de atenção','Attention points','Puntos de atención','需关注点'), L('3 novos','3 new','3 nuevos','3 个新的')],
   ];
   return (
     <div className="min-h-screen bg-[#050507] text-zinc-100">
       <header className="border-b border-white/10 bg-zinc-950/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 lg:px-8">
-          <BrandMark size="sm" href="/preview" subtitle="Reputação" />
+          <BrandMark size="sm" href="/preview" subtitle={L('Reputação','Reputation','Reputación','声誉')} />
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-zinc-500 sm:block">Modo demonstração · localhost</span>
+            <span className="hidden text-xs text-zinc-500 sm:block">{L('Modo demonstração · localhost','Demo mode · localhost','Modo demostración · localhost','演示模式 · localhost')}</span>
             <LanguageSwitcher compact />
             <Link href="/" className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">{t.panel_start_trial || "Começar 7 dias"}</Link>
           </div>
@@ -79,13 +80,13 @@ function LocalPreviewPanel() {
       <main className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[.22em] text-indigo-400">Painel do cliente</div>
+            <div className="text-xs font-semibold uppercase tracking-[.22em] text-indigo-400">{L('Painel do cliente','Customer dashboard','Panel del cliente','客户面板')}</div>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Hotel Aurora</h1>
-            <p className="mt-2 text-sm text-zinc-500">Visão geral da reputação e dos sinais encontrados pela IA.</p>
+            <p className="mt-2 text-sm text-zinc-500">{L('Visão geral da reputação e dos sinais encontrados pela IA.','Overview of reputation and signals found by AI.','Visión general de la reputación y de las señales encontradas por la IA.','声誉与 AI 发现信号的总览。')}</p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300">TRIAL · ATIVO</span>
-            <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm text-zinc-400">Atualizar</button>
+            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300">{L('TESTE GRATUITO · ATIVO','FREE TRIAL · ACTIVE','PRUEBA GRATUITA · ACTIVA','免费试用 · 已激活')}</span>
+            <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm text-zinc-400">{L('Atualizar','Refresh','Actualizar','刷新')}</button>
           </div>
         </div>
 
@@ -95,23 +96,23 @@ function LocalPreviewPanel() {
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_.65fr]">
           <section className="rounded-3xl border border-white/10 bg-white/2.5 p-5 sm:p-6">
-            <div className="flex items-center justify-between"><div><div className="text-sm font-medium text-white">Evolução da reputação</div><div className="mt-1 text-xs text-zinc-500">Últimos 14 dias</div></div><TrendingUp size={18} className="text-emerald-400"/></div>
+            <div className="flex items-center justify-between"><div><div className="text-sm font-medium text-white">{L('Evolução da reputação','Reputation trend','Evolución de la reputación','声誉趋势')}</div><div className="mt-1 text-xs text-zinc-500">{L('Últimos 14 dias','Last 14 days','Últimos 14 días','最近 14 天')}</div></div><TrendingUp size={18} className="text-emerald-400"/></div>
             <div className="mt-6 h-48 rounded-2xl bg-linear-to-b from-indigo-500/15 to-transparent p-3">
-              <svg viewBox="0 0 700 180" className="h-full w-full" role="img" aria-label="Evolução ilustrativa da reputação"><path d="M0 145 C70 132 90 142 145 116 S230 128 285 91 S380 104 430 69 S520 82 580 42 S640 53 700 20" fill="none" stroke="currentColor" strokeWidth="5" className="text-indigo-400"/></svg>
+              <svg viewBox="0 0 700 180" className="h-full w-full" role="img" aria-label={L('Evolução ilustrativa da reputação','Illustrative reputation trend','Evolución ilustrativa de la reputación','声誉趋势示意')}><path d="M0 145 C70 132 90 142 145 116 S230 128 285 91 S380 104 430 69 S520 82 580 42 S640 53 700 20" fill="none" stroke="currentColor" strokeWidth="5" className="text-indigo-400"/></svg>
             </div>
           </section>
           <section className="rounded-3xl border border-indigo-400/15 bg-indigo-500/6 p-5 sm:p-6">
             <div className="flex items-center gap-2 text-sm font-semibold"><Bot size={17} className="text-indigo-300"/> IA encontrou 3 temas</div>
             <div className="mt-5 space-y-4">
-              {[['Atendimento',82],['Tempo de espera',64],['Equipe',91]].map(([name,value]) => <div key={String(name)}><div className="flex justify-between text-xs text-zinc-400"><span>{name}</span><span>{value}%</span></div><div className="mt-2 h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-indigo-400" style={{width: value + '%'}}/></div></div>)}
+              {[[L('Atendimento','Service','Atención','服务'),82],[L('Tempo de espera','Wait time','Tiempo de espera','等待时间'),64],[L('Equipe','Team','Equipo','团队'),91]].map(([name,value]) => <div key={String(name)}><div className="flex justify-between text-xs text-zinc-400"><span>{name}</span><span>{value}%</span></div><div className="mt-2 h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-indigo-400" style={{width: value + '%'}}/></div></div>)}
             </div>
-            <div className="mt-6 rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-3 text-xs text-emerald-300">✓ Relatório inteligente atualizado</div>
+            <div className="mt-6 rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-3 text-xs text-emerald-300">{L('✓ Relatório inteligente atualizado','✓ Smart report updated','✓ Informe inteligente actualizado','✓ 智能报告已更新')}</div>
           </section>
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <section className="rounded-2xl border border-white/10 bg-white/2.5 p-5"><div className="flex items-center gap-2 text-sm font-medium"><Bell size={16} className="text-amber-300"/> Alertas</div><div className="mt-4 text-3xl font-semibold">3</div><p className="mt-1 text-xs text-zinc-500">precisam de atenção hoje</p></section>
-          <section className="rounded-2xl border border-white/10 bg-white/2.5 p-5"><div className="flex items-center gap-2 text-sm font-medium"><MessageSquare size={16} className="text-indigo-300"/> Feedbacks recentes</div><p className="mt-4 text-sm text-zinc-300">“Atendimento excelente, equipe muito atenciosa.”</p><p className="mt-2 text-xs text-zinc-600">há 2 horas · Google</p></section>
+          <section className="rounded-2xl border border-white/10 bg-white/2.5 p-5"><div className="flex items-center gap-2 text-sm font-medium"><Bell size={16} className="text-amber-300"/> Alertas</div><div className="mt-4 text-3xl font-semibold">3</div><p className="mt-1 text-xs text-zinc-500">{L('precisam de atenção hoje','need attention today','necesitan atención hoy','今天需要关注')}</p></section>
+          <section className="rounded-2xl border border-white/10 bg-white/2.5 p-5"><div className="flex items-center gap-2 text-sm font-medium"><MessageSquare size={16} className="text-indigo-300"/> Feedbacks recentes</div><p className="mt-4 text-sm text-zinc-300">{L('“Atendimento excelente, equipe muito atenciosa.”','“Excellent service, very attentive team.”','“Atención excelente, equipo muy atento.”','“服务非常好，团队很细心。”')}</p><p className="mt-2 text-xs text-zinc-600">{L('há 2 horas · Google','2 hours ago · Google','hace 2 horas · Google','2 小时前 · Google')}</p></section>
           <section className="rounded-2xl border border-white/10 bg-white/2.5 p-5"><div className="flex items-center gap-2 text-sm font-medium"><Star size={16} className="text-amber-300"/> {t.panel_quick_actions}</div><div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-lg border border-white/10 px-3 py-2 text-zinc-400">{t.panel_qr}</span><span className="rounded-lg border border-white/10 px-3 py-2 text-zinc-400">WhatsApp</span><span className="rounded-lg border border-white/10 px-3 py-2 text-zinc-400">Google</span></div></section>
         </div>
 
@@ -387,9 +388,9 @@ export default function PainelEmpresa() {
       <div className="flex min-h-screen">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-white/10 bg-zinc-950/80 lg:flex lg:flex-col">
           <div className="border-b border-white/10 px-5 py-5">
-            <BrandMark size="sm" href="/" subtitle="Online Reputation" />
+            <BrandMark size="sm" href="/" subtitle={L('Reputação online','Online reputation','Reputación online','在线声誉')} />
           </div>
-          <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Navegação do painel">
+          <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label={L('Navegação do painel','Dashboard navigation','Navegación del panel','面板导航')}>
             <a href="#overview" className="flex items-center gap-3 rounded-xl bg-indigo-500/10 px-3 py-2.5 text-sm font-medium text-indigo-200">
               <LayoutDashboard size={17} /> {t.panel_overview || 'Visão geral'}
             </a>
@@ -561,9 +562,9 @@ export default function PainelEmpresa() {
                   <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                       <p className="text-[11px] font-medium uppercase tracking-wide text-indigo-400">{t.panel_multi_unit}</p>
-                      <h3 className="mt-1 text-lg font-semibold text-white">Ranking das unidades</h3>
+                      <h3 className="mt-1 text-lg font-semibold text-white">{L('Ranking das unidades','Unit ranking','Clasificación de unidades','门店排名')}</h3>
                     </div>
-                    <p className="text-xs text-zinc-500">Baseado nos feedbacks reais disponíveis no painel</p>
+                    <p className="text-xs text-zinc-500">{L('Baseado nos feedbacks reais disponíveis no painel','Based on real reviews available in the dashboard','Basado en las evaluaciones reales disponibles en el panel','基于面板中的真实评价')}</p>
                   </div>
                   {['ultra', 'corporativo', 'corp', 'corporate', 'rei', 'enterprise'].includes(String(empresa.plan || '').toLowerCase()) && Array.isArray(metricas.unidades_insights) && metricas.unidades_insights.length > 0 && (
                     <div className="mb-5 grid gap-3 lg:grid-cols-2">
@@ -572,11 +573,11 @@ export default function PainelEmpresa() {
                           <div className="text-sm font-semibold text-white">{u.nome}</div>
                           <div className="mt-3 grid gap-3 sm:grid-cols-2">
                             <div>
-                              <div className="text-[10px] uppercase tracking-wide text-emerald-400">Pontos fortes</div>
+                              <div className="text-[10px] uppercase tracking-wide text-emerald-400">{L('Pontos fortes','Strengths','Puntos fuertes','优势')}</div>
                               <div className="mt-2 flex flex-wrap gap-1.5">{(u.pontos_fortes || []).map((x: any) => <span key={x.tag} className="rounded-lg border border-emerald-400/15 bg-emerald-400/5 px-2 py-1 text-[11px] text-emerald-200">{x.tag} · {x.count}</span>)}</div>
                             </div>
                             <div>
-                              <div className="text-[10px] uppercase tracking-wide text-amber-400">Pontos de atenção</div>
+                              <div className="text-[10px] uppercase tracking-wide text-amber-400">{L('Pontos de atenção','Attention points','Puntos de atención','需关注点')}</div>
                               <div className="mt-2 flex flex-wrap gap-1.5">{(u.pontos_atencao || []).map((x: any) => <span key={x.tag} className="rounded-lg border border-amber-400/15 bg-amber-400/5 px-2 py-1 text-[11px] text-amber-200">{x.tag} · {x.count}</span>)}</div>
                             </div>
                           </div>
@@ -588,8 +589,8 @@ export default function PainelEmpresa() {
                     <div className="mb-5 rounded-2xl border border-indigo-400/15 bg-indigo-500/4 p-4 sm:p-5">
                       <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-indigo-400">Prioridades operacionais</div>
-                          <h4 className="mt-1 text-base font-semibold text-white">O que a operação deve atacar agora</h4>
+                          <div className="text-[10px] font-semibold uppercase tracking-wide text-indigo-400">{L('Prioridades operacionais','Operational priorities','Prioridades operativas','运营优先级')}</div>
+                          <h4 className="mt-1 text-base font-semibold text-white">{L('O que a operação deve atacar agora','What operations should tackle now','Lo que la operación debe atacar ahora','运营现在应处理什么')}</h4>
                         </div>
                         <span className="text-xs text-zinc-500">{metricas.prioridades_operacionais.length} prioridades derivadas dos feedbacks</span>
                       </div>
@@ -610,22 +611,22 @@ export default function PainelEmpresa() {
                             <p className="mt-2 text-xs leading-5 text-zinc-400">{item.problema}</p>
                             <div className="mt-3 grid gap-2 sm:grid-cols-3">
                               <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                                <div className="text-[9px] uppercase tracking-wide text-zinc-600">Nota</div>
+                                <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Nota','Rating','Nota','评分')}</div>
                                 <div className="mt-1 text-xs font-semibold text-zinc-200">{item.evidencia?.nota || '—'}</div>
                               </div>
                               <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                                <div className="text-[9px] uppercase tracking-wide text-zinc-600">Tema</div>
-                                <div className="mt-1 truncate text-xs font-semibold text-zinc-200">{item.evidencia?.tag || 'Desempenho'}</div>
+                                <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Tema','Theme','Tema','主题')}</div>
+                                <div className="mt-1 truncate text-xs font-semibold text-zinc-200">{item.evidencia?.tag || L('Desempenho','Performance','Desempeño','表现')}</div>
                               </div>
                               <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                                <div className="text-[9px] uppercase tracking-wide text-zinc-600">Tendência</div>
+                                <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Tendência','Trend','Tendencia','趋势')}</div>
                                 <div className={Number(item.evidencia?.tendencia_14d || 0) < 0 ? 'mt-1 text-xs font-semibold text-red-300' : 'mt-1 text-xs font-semibold text-emerald-300'}>
                                   {Number(item.evidencia?.tendencia_14d || 0) > 0 ? '+' : ''}{item.evidencia?.tendencia_14d || '0.0'}
                                 </div>
                               </div>
                             </div>
                             <div className="mt-3 rounded-xl border border-indigo-400/10 bg-indigo-400/5 p-3">
-                              <div className="text-[9px] uppercase tracking-wide text-indigo-300">Ação sugerida</div>
+                              <div className="text-[9px] uppercase tracking-wide text-indigo-300">{L('Ação sugerida','Suggested action','Acción sugerida','建议行动')}</div>
                               <div className="mt-1 text-xs leading-5 text-indigo-100">{item.acao_sugerida}</div>
                             </div>
                           </div>
@@ -636,7 +637,7 @@ export default function PainelEmpresa() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[680px] text-sm">
                       <thead><tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wide text-zinc-500">
-                        <th className="px-3 py-2">#</th><th className="px-3 py-2">Unidade</th><th className="px-3 py-2">Nota</th><th className="px-3 py-2">Tendência</th><th className="px-3 py-2">Feedbacks</th><th className="px-3 py-2">Positivas</th><th className="px-3 py-2">Situação</th>
+                        <th className="px-3 py-2">#</th><th className="px-3 py-2">{L('Unidade','Unit','Unidad','门店')}</th><th className="px-3 py-2">{L('Nota','Rating','Nota','评分')}</th><th className="px-3 py-2">{L('Tendência','Trend','Tendencia','趋势')}</th><th className="px-3 py-2">{L('Feedbacks','Reviews','Evaluaciones','评价')}</th><th className="px-3 py-2">{L('Positivas','Positive','Positivas','正面')}</th><th className="px-3 py-2">{L('Situação','Status','Situación','状态')}</th>
                       </tr></thead>
                       <tbody>
                         {metricas.unidades_ranking.map((u: any, i: number) => (
@@ -647,7 +648,7 @@ export default function PainelEmpresa() {
                             <td className={u.tendencia_14d > 0 ? 'px-3 py-3 font-medium text-emerald-400' : u.tendencia_14d < 0 ? 'px-3 py-3 font-medium text-red-400' : 'px-3 py-3 font-medium text-zinc-500'}>{u.tendencia_14d > 0 ? '+' : ''}{u.tendencia_14d || '0.0'}</td>
                             <td className="px-3 py-3 text-zinc-300">{u.feedbacks}</td>
                             <td className="px-3 py-3 text-zinc-300">{u.taxa_positiva}%</td>
-                            <td className="px-3 py-3 text-xs font-semibold">{u.status === 'excelente' ? L('Excelente','Excellent','Excelente','优秀') : u.status === 'boa' ? L('Boa','Good','Buena','良好') : u.status === 'atencao' ? L('Atenção','Attention','Atención','需关注') : u.status === 'critica' ? L('Crítica','Critical','Crítica','严重') : L('Sem dados','No data','Sin datos','无数据')}</td>
+                            <td className="px-3 py-3 text-xs font-semibold">{u.status === 'excelente' ? L('Excelente','Excellent','Excelente','优秀') : u.status === 'boa' ? L('Boa','Good','Buena','良好') : u.status === 'atencao' ? L('Atenção','Attention','Atención','需关注') : u.status === 'critica' ? L('Crítica','Critical','Crítica','严重') : L(L('Sem dados','No data','Sin datos','无数据'),'No data','Sin datos','无数据')}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -662,37 +663,37 @@ export default function PainelEmpresa() {
               <section id="rei-strategic-radar" className="scroll-mt-28 rounded-3xl border border-violet-400/15 bg-violet-500/4 p-5 sm:p-6">
                 <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-violet-300">REI · Inteligência estratégica</p>
-                    <h3 className="mt-1 text-xl font-semibold text-white">Radar de crescimento, risco e demanda</h3>
-                    <p className="mt-1 text-sm text-zinc-500">Sinais derivados dos feedbacks e da operação, sem gerar uma nova camada de análise duplicada.</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-violet-300">{L('REI · Inteligência estratégica','Enterprise · Strategic intelligence','Enterprise · Inteligencia estratégica','Enterprise · 战略情报')}</p>
+                    <h3 className="mt-1 text-xl font-semibold text-white">{L('Radar de crescimento, risco e demanda','Growth, risk and demand radar','Radar de crecimiento, riesgo y demanda','增长、风险与需求雷达')}</h3>
+                    <p className="mt-1 text-sm text-zinc-500">{L('Sinais derivados dos feedbacks e da operação, sem gerar uma nova camada de análise duplicada.','Signals derived from reviews and operations, without a duplicated analysis layer.','Señales derivadas de las evaluaciones y la operación, sin duplicar el análisis.','源自评价与运营的信号，不重复分析。')}</p>
                   </div>
                   <span className="rounded-full border border-violet-400/15 bg-violet-400/5 px-3 py-1.5 text-[11px] text-violet-200">
-                    {metricas.radar_estrategico.crescimento?.feedbacks_analisados || 0} feedbacks analisados
+                    {metricas.radar_estrategico.crescimento?.feedbacks_analisados || 0} {L('avaliações analisadas','reviews analyzed','evaluaciones analizadas','条已分析评价')}
                   </span>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">Clientes em risco</div>
+                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">{L('Clientes em risco','Customers at risk','Clientes en riesgo','有风险客户')}</div>
                     <div className="mt-2 text-2xl font-semibold text-white">{metricas.radar_estrategico.risco?.clientes_em_risco || 0}</div>
-                    <div className="mt-1 text-xs text-zinc-500">sinais negativos fortes</div>
+                    <div className="mt-1 text-xs text-zinc-500">{L('sinais negativos fortes','strong negative signals','señales negativas fuertes','强负面信号')}</div>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">Negativas 14d</div>
+                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">{L('Negativas 14d','Negatives 14d','Negativas 14d','14天负面')}</div>
                     <div className="mt-2 text-2xl font-semibold text-white">{metricas.radar_estrategico.risco?.negativas_14d || 0}</div>
                     <div className={Number(metricas.radar_estrategico.risco?.variacao_negativas_14d || 0) > 0 ? 'mt-1 text-xs text-red-300' : 'mt-1 text-xs text-emerald-300'}>
-                      {Number(metricas.radar_estrategico.risco?.variacao_negativas_14d || 0) > 0 ? '+' : ''}{metricas.radar_estrategico.risco?.variacao_negativas_14d || 0} vs. 14d anteriores
+                      {Number(metricas.radar_estrategico.risco?.variacao_negativas_14d || 0) > 0 ? '+' : ''}{metricas.radar_estrategico.risco?.variacao_negativas_14d || 0} {L('vs. 14d anteriores','vs. previous 14d','vs. 14d anteriores','与前14天相比')}
                     </div>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">Unidade referência</div>
+                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">{L('Unidade referência','Reference unit','Unidad de referencia','标杆门店')}</div>
                     <div className="mt-2 truncate text-sm font-semibold text-white">{metricas.radar_estrategico.crescimento?.unidade_referencia?.nome || '—'}</div>
-                    <div className="mt-1 text-xs text-zinc-500">{metricas.radar_estrategico.crescimento?.unidade_referencia?.nota ? metricas.radar_estrategico.crescimento.unidade_referencia.nota + '★' : 'Sem dados'}</div>
+                    <div className="mt-1 text-xs text-zinc-500">{metricas.radar_estrategico.crescimento?.unidade_referencia?.nota ? metricas.radar_estrategico.crescimento.unidade_referencia.nota + '★' : L('Sem dados','No data','Sin datos','无数据')}</div>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">Unidade crítica</div>
+                    <div className="text-[10px] uppercase tracking-wide text-zinc-500">{L('Unidade crítica','Critical unit','Unidad crítica','关键门店')}</div>
                     <div className="mt-2 truncate text-sm font-semibold text-white">{metricas.radar_estrategico.risco?.unidade_critica?.nome || '—'}</div>
-                    <div className="mt-1 text-xs text-zinc-500">{metricas.radar_estrategico.risco?.unidade_critica?.nota ? metricas.radar_estrategico.risco.unidade_critica.nota + '★' : 'Sem dados'}</div>
+                    <div className="mt-1 text-xs text-zinc-500">{metricas.radar_estrategico.risco?.unidade_critica?.nota ? metricas.radar_estrategico.risco.unidade_critica.nota + '★' : L('Sem dados','No data','Sin datos','无数据')}</div>
                   </div>
                 </div>
 
@@ -700,10 +701,10 @@ export default function PainelEmpresa() {
                   <div id="rei-opportunities" className="mt-4 scroll-mt-28 rounded-2xl border border-violet-400/10 bg-violet-400/3 p-4">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                       <div>
-                        <div className="text-sm font-semibold text-white">Top oportunidades estratégicas</div>
-                        <div className="mt-1 text-xs text-zinc-500">Prioridade calculada por recorrência, abrangência, tendência, demanda e impacto percebido.</div>
+                        <div className="text-sm font-semibold text-white">{L('Top oportunidades estratégicas','Top strategic opportunities','Principales oportunidades estratégicas','主要战略机会')}</div>
+                        <div className="mt-1 text-xs text-zinc-500">{L('Prioridade calculada por recorrência, abrangência, tendência, demanda e impacto percebido.','Priority based on recurrence, reach, trend, demand and perceived impact.','Prioridad calculada por recurrencia, alcance, tendencia, demanda e impacto percibido.','优先级基于重复出现、覆盖范围、趋势、需求和感知影响。')}</div>
                       </div>
-                      <span className="text-[10px] uppercase tracking-wide text-violet-300">REI · 0–100</span>
+                      <span className="text-[10px] uppercase tracking-wide text-violet-300">{L('REI · 0–100','Enterprise · 0–100','Enterprise · 0–100','Enterprise · 0–100')}</span>
                     </div>
                     <div className="mt-3 grid gap-3 lg:grid-cols-2">
                       {metricas.oportunidades_estrategicas.slice(0, 10).map((item: any) => (
@@ -726,30 +727,30 @@ export default function PainelEmpresa() {
                           </div>
                           <div className="mt-3 grid gap-2 sm:grid-cols-4">
                             <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">Ocorrências</div>
+                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Ocorrências','Occurrences','Ocurrencias','出现次数')}</div>
                               <div className="mt-1 text-xs font-semibold text-zinc-200">{item.evidencias?.ocorrencias || 0}</div>
                             </div>
                             <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">Unidades</div>
+                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Unidades','Units','Unidades','门店')}</div>
                               <div className="mt-1 text-xs font-semibold text-zinc-200">{item.evidencias?.unidades_afetadas || 0}</div>
                             </div>
                             <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">Tendência</div>
+                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Tendência','Trend','Tendencia','趋势')}</div>
                               <div className={Number(item.evidencias?.tendencia_14d || 0) > 0 ? 'mt-1 text-xs font-semibold text-red-300' : 'mt-1 text-xs font-semibold text-zinc-300'}>
                                 {Number(item.evidencias?.tendencia_14d || 0) > 0 ? '+' : ''}{item.evidencias?.tendencia_14d || 0}
                               </div>
                             </div>
                             <div className="rounded-xl border border-white/5 bg-white/2 p-2.5">
-                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">Nota média</div>
+                              <div className="text-[9px] uppercase tracking-wide text-zinc-600">{L('Nota média','Average rating','Nota media','平均评分')}</div>
                               <div className="mt-1 text-xs font-semibold text-zinc-200">{item.evidencias?.media_nota || '—'}</div>
                             </div>
                           </div>
                           <div className="mt-3 rounded-xl border border-emerald-400/10 bg-emerald-400/3 p-3">
-                            <div className="text-[9px] uppercase tracking-wide text-emerald-300">Impacto no negócio</div>
+                            <div className="text-[9px] uppercase tracking-wide text-emerald-300">{L('Impacto no negócio','Business impact','Impacto en el negocio','业务影响')}</div>
                             <div className="mt-1 text-xs leading-5 text-zinc-300">{item.impacto_negocio}</div>
                           </div>
                           <div className="mt-2 rounded-xl border border-indigo-400/10 bg-indigo-400/3 p-3">
-                            <div className="text-[9px] uppercase tracking-wide text-indigo-300">Ação recomendada</div>
+                            <div className="text-[9px] uppercase tracking-wide text-indigo-300">{L('Ação recomendada','Recommended action','Acción recomendada','建议行动')}</div>
                             <div className="mt-1 text-xs leading-5 text-indigo-100">{item.acao_recomendada}</div>
                           </div>
                           {Array.isArray(item.unidades_afetadas) && item.unidades_afetadas.length > 0 && (
@@ -771,10 +772,10 @@ export default function PainelEmpresa() {
                   <div className="mt-4 rounded-2xl border border-emerald-400/10 bg-emerald-400/3 p-4">
                     <div className="flex items-end justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-white">Sinais de crescimento</div>
-                        <div className="mt-1 text-xs text-zinc-500">Demandas recorrentes que podem virar produto, expansão ou melhoria comercial.</div>
+                        <div className="text-sm font-semibold text-white">{L('Sinais de crescimento','Growth signals','Señales de crecimiento','增长信号')}</div>
+                        <div className="mt-1 text-xs text-zinc-500">{L('Demandas recorrentes que podem virar produto, expansão ou melhoria comercial.','Recurring demands that can become product, expansion or commercial improvements.','Demandas recurrentes que pueden convertirse en producto, expansión o mejora comercial.','可转化为产品、扩张或商业改进的重复需求。')}</div>
                       </div>
-                      <span className="text-[10px] uppercase tracking-wide text-emerald-300">REI</span>
+                      <span className="text-[10px] uppercase tracking-wide text-emerald-300">{L('REI','Enterprise','Enterprise','Enterprise')}</span>
                     </div>
                     <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
                       {metricas.radar_estrategico.sinais_crescimento.slice(0, 8).map((item: any) => (
@@ -795,9 +796,9 @@ export default function PainelEmpresa() {
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-3">
                   {[
-                    ['Oportunidades percebidas', metricas.radar_estrategico.oportunidades, 'emerald'],
-                    ['Temas críticos', metricas.radar_estrategico.temas_criticos, 'amber'],
-                    ['Pedidos dos clientes', metricas.radar_estrategico.pedidos_clientes, 'violet'],
+                    [L('Oportunidades percebidas','Perceived opportunities','Oportunidades percibidas','感知机会'), metricas.radar_estrategico.oportunidades, 'emerald'],
+                    [L('Temas críticos','Critical themes','Temas críticos','关键主题'), metricas.radar_estrategico.temas_criticos, 'amber'],
+                    [L('Pedidos dos clientes','Customer requests','Pedidos de los clientes','客户请求'), metricas.radar_estrategico.pedidos_clientes, 'violet'],
                   ].map(([title, items, tone]) => (
                     <div key={String(title)} className="rounded-2xl border border-white/10 bg-black/20 p-4">
                       <div className="text-sm font-semibold text-white">{title}</div>
@@ -808,7 +809,7 @@ export default function PainelEmpresa() {
                             <span className={tone === 'emerald' ? 'shrink-0 text-xs font-semibold text-emerald-300' : tone === 'amber' ? 'shrink-0 text-xs font-semibold text-amber-300' : 'shrink-0 text-xs font-semibold text-violet-300'}>{item.ocorrencias}</span>
                           </div>
                         ))}
-                        {(!Array.isArray(items) || items.length === 0) && <div className="py-4 text-xs text-zinc-600">Ainda não há sinal suficiente.</div>}
+                        {(!Array.isArray(items) || items.length === 0) && <div className="py-4 text-xs text-zinc-600">{L('Ainda não há sinal suficiente.','Not enough signal yet.','Aún no hay señal suficiente.','信号尚不足。')}</div>}
                       </div>
                     </div>
                   ))}
@@ -952,11 +953,11 @@ export default function PainelEmpresa() {
                   </div>
                   {google?.rating != null ? (
                     <p className="text-sm text-zinc-300">
-                      ★ {Number(google.rating).toFixed(1)} no Google
-                      {google.rating_count != null ? ` · ${google.rating_count} avaliações` : ''}
+                      ★ {Number(google.rating).toFixed(1)} {L('no Google','on Google','en Google','在 Google')}
+                      {google.rating_count != null ? ` · ${google.rating_count} ${L('avaliações','reviews','evaluaciones','条评价')}` : ''}
                     </p>
                   ) : (
-                    <p className="text-xs text-zinc-500">Nota do Google aparece aqui quando o place_id estiver configurado.</p>
+                    <p className="text-xs text-zinc-500">{L('Nota do Google aparece aqui quando o place_id estiver configurado.','The Google rating appears here once the place is configured.','La nota de Google aparece aquí cuando el lugar esté configurado.','配置地点后，Google 评分会显示在这里。')}</p>
                   )}
                   {google?.write_review_url && (
                     <p className="break-all font-mono text-xs text-zinc-500">{google.write_review_url}</p>
@@ -968,7 +969,7 @@ export default function PainelEmpresa() {
               <section className={`${card} px-6 py-6`}>
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 flex-1">
-                    <BrandMark size="sm" href="/" subtitle="Online Reputation" />
+                    <BrandMark size="sm" href="/" subtitle={L('Reputação online','Online reputation','Reputación online','在线声誉')} />
                     <p className={`${label} mt-4`}>{t.panel_review_link || 'Link de avaliação'}</p>
                     <p className="mt-2 break-all font-mono text-sm text-zinc-400">{linkAvaliacao}</p>
                     {Object.entries(linksCanais).map(([canal, link]: any) => (
@@ -989,7 +990,7 @@ export default function PainelEmpresa() {
           </main>
 
           <footer className="border-t border-white/10 py-8 text-center">
-            <BrandMark size="sm" href="/" centered subtitle="Online Reputation" className="opacity-80" />
+            <BrandMark size="sm" href="/" centered subtitle={L('Reputação online','Online reputation','Reputación online','在线声誉')} className="opacity-80" />
           </footer>
         </div>
       </div>

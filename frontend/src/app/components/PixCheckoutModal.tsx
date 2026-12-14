@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/apiFailover';
 import { trackEvent } from '../lib/analytics';
 import { Loader2, Copy, Check, X } from 'lucide-react';
+import { useLanguage } from '../Contexts/LanguageContext';
 
 function checkoutAuthHeaders(): Record<string, string> {
   const h: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -45,6 +46,8 @@ export function PixCheckoutModal({
   empresaId,
   email,
 }: Props) {
+  const { language } = useLanguage();
+  const L = (pt: string, en: string, es: string, zh: string) => language === 'en' ? en : language === 'es' ? es : language === 'zh' ? zh : pt;
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
   const [pix, setPix] = useState<PixPayload | null>(null);
@@ -72,7 +75,7 @@ export function PixCheckoutModal({
         throw new Error(
           data.error ||
             (res.status === 503
-              ? 'Pix não configurado. Defina MP_ACCESS_TOKEN no backend.'
+              ? L('Pagamento por Pix indisponível no momento.','Pix payment is unavailable right now.','El pago por Pix no está disponible en este momento.','Pix 付款暂时不可用。')
               : `Erro ${res.status}`)
         );
       }
@@ -87,11 +90,11 @@ export function PixCheckoutModal({
         poll_token: data.poll_token || null,
       });
     } catch (e: any) {
-      setErro(e.message || 'Falha ao gerar Pix');
+      setErro(L('Falha ao gerar o Pix. Tente novamente.','Failed to generate Pix. Please try again.','No se pudo generar el Pix. Inténtalo de nuevo.','生成 Pix 失败，请重试。'));
     } finally {
       setLoading(false);
     }
-  }, [planoKey, empresaId, email]);
+  }, [planoKey, empresaId, email, language]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- dispara a criação do Pix ao abrir
@@ -138,13 +141,13 @@ export function PixCheckoutModal({
           type="button"
           onClick={onClose}
           className="absolute top-3 right-3 text-zinc-500 hover:text-zinc-200 z-10"
-          aria-label="Fechar"
+          aria-label={L('Fechar','Close','Cerrar','关闭')}
         >
           <X size={20} />
         </button>
 
         <div className="pr-8">
-          <h3 className="text-lg font-bold text-zinc-50">Pagar com Pix</h3>
+          <h3 className="text-lg font-bold text-zinc-50">{L('Pagar com Pix','Pay with Pix','Pagar con Pix','使用 Pix 付款')}</h3>
           <p className="text-sm text-zinc-400 mt-1">
             {planoLabel || planoKey}
             {pix?.amount != null ? ` · R$ ${Number(pix.amount).toFixed(2)}` : ''}
@@ -153,7 +156,7 @@ export function PixCheckoutModal({
 
         {loading && (
           <div className="flex items-center justify-center gap-2 py-10 text-zinc-400 text-sm">
-            <Loader2 className="animate-spin" size={18} /> Gerando QR Code…
+            <Loader2 className="animate-spin" size={18} /> {L('Gerando código QR…','Generating QR code…','Generando código QR…','正在生成二维码…')}
           </div>
         )}
 
@@ -165,14 +168,14 @@ export function PixCheckoutModal({
 
         {pago && (
           <div className="text-center py-6 space-y-2">
-            <p className="text-emerald-400 font-semibold">Pagamento confirmado!</p>
-            <p className="text-xs text-zinc-500">Seu plano será ativado em instantes.</p>
+            <p className="text-emerald-400 font-semibold">{L('Pagamento confirmado!','Payment confirmed!','¡Pago confirmado!','付款已确认！')}</p>
+            <p className="text-xs text-zinc-500">{L('Seu plano será ativado em instantes.','Your plan will be activated shortly.','Tu plan se activará en instantes.','您的方案即将激活。')}</p>
             <button
               type="button"
               onClick={onClose}
               className="mt-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium"
             >
-              Fechar
+              {L('Fechar','Close','Cerrar','关闭')}
             </button>
           </div>
         )}
@@ -190,7 +193,7 @@ export function PixCheckoutModal({
               </div>
             )}
             <p className="text-xs text-zinc-500 text-center">
-              Escaneie o QR no app do banco ou use o copia e cola
+              {L('Escaneie o código QR no aplicativo do banco ou use o copia e cola','Scan the QR code in your bank app or use copy and paste','Escanea el código QR en la aplicación del banco o usa copiar y pegar','使用银行应用扫描二维码，或使用复制粘贴')}
             </p>
             {copia && (
               <div className="space-y-2">
@@ -211,12 +214,12 @@ export function PixCheckoutModal({
                   className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium"
                 >
                   {copiado ? <Check size={16} /> : <Copy size={16} />}
-                  {copiado ? 'Copiado!' : 'Copia e cola'}
+                  {copiado ? L('Copiado!','Copied!','¡Copiado!','已复制！') : L('Copia e cola','Copy and paste','Copiar y pegar','复制粘贴')}
                 </button>
               </div>
             )}
             <p className="text-[11px] text-zinc-600 text-center">
-              Aguardando pagamento… (atualiza sozinho)
+              {L('Aguardando pagamento… (atualiza sozinho)','Waiting for payment… (updates automatically)','Esperando el pago… (se actualiza solo)','等待付款…（自动更新）')}
             </p>
           </div>
         )}
