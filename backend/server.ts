@@ -49,6 +49,8 @@ import { mountSmtpTestRoutes } from './routes/smtpTestRoutes.js';
 import { mountMcpRoutes } from './routes/mcpRoutes.js';
 import { mountDotRoutes } from './routes/dotRoutes.js';
 import { mountDotAccessRoutes } from './routes/dotAccessRoutes.js';
+import { mountWhatsappOfficialRoutes } from './routes/whatsappOfficialRoutes.js';
+import { ensureWhatsappSchema } from './services/whatsappOfficial.js';
 import { startDotMonitorScheduler } from './services/dotScheduler.js';
 import { ensureDotSchema } from './services/dotSchema.js';
 import { mountPasswordResetRoutes } from './passwordResetRoutes.js';
@@ -84,7 +86,7 @@ app.use(requestIdMiddleware);
 app.use(securityHeaders);
 app.use(cookieParser());
 app.use(latencyMiddleware as any);
-app.use((req, res, next) => req.originalUrl?.startsWith('/api/webhook/stripe') ? next() : express.json({ limit: '20kb' })(req, res, next));
+app.use((req, res, next) => (req.originalUrl?.startsWith('/api/webhook/stripe') || req.originalUrl?.startsWith('/api/webhook/whatsapp')) ? next() : express.json({ limit: '20kb' })(req, res, next));
 app.use(csrfProtection());
 app.use(cors(buildCorsOptions()));
 app.get('/api/live', (_req, res) => res.status(200).json({ ok: true, live: true, build: BUILD, time: new Date().toISOString() }));
@@ -126,7 +128,9 @@ async function main() {
   if (dotEnabled) {
     try { await ensureDotSchema(); } catch (e) { console.error('DOT schema:', e); throw e; }
     mountDotRoutes(app);
+    try { await ensureWhatsappSchema(); } catch (e) { console.error('WhatsApp schema:', e); throw e; }
     mountDotAccessRoutes(app);
+    mountWhatsappOfficialRoutes(app);
     if (process.env.FILTRA_DOT_SCHEDULER_ENABLED === '1') startDotMonitorScheduler();
   }
   mountAdminLoginRoute(app, getDb, { setAuthCookie, JWT_SECRET }); mountAdminPasswordResetRoutes(app, getDb); mountMfaRoutes(app, getDb, { JWT_SECRET, setAuthCookie, autenticarToken }); mountPasswordResetRoutes(app, getDb); mountStripeRoutes(app, getDb);
