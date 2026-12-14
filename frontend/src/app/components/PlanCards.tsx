@@ -84,14 +84,14 @@ function textOrFallback(value: unknown, fallback: string): string {
 }
 
 function featuresForPlan(plan: string, limit: number, t: any) {
-  const fb = textOrFallback(t.feat_feedbacks, '{n} feedbacks/mês').replace(
+  const fb = textOrFallback(t.feat_feedbacks, '{n} avaliações/mês').replace(
     '{n}',
     // Locale fixo: garante o mesmo texto no SSR (build) e no cliente,
     // evitando mismatch de hidratação quando o runtime do build não é pt-BR.
     limit.toLocaleString('pt-BR')
   );
   const wpp = textOrFallback(t.feat_wpp, 'WhatsApp integrado');
-  const dashboard = textOrFallback(t.feat_basic_charts, 'Dashboard');
+  const dashboard = textOrFallback(t.feat_basic_charts, 'Painel');
   const ai = textOrFallback(t.feat_ai, 'IA integrada');
   const reportFallback =
     t.lang_name === 'English'
@@ -103,42 +103,32 @@ function featuresForPlan(plan: string, limit: number, t: any) {
           : '1 relatório profissional por mês';
   const report = textOrFallback(t.feat_report, reportFallback);
   const aiMissing = textOrFallback(t.feat_ai_missing, 'IA integrada');
-  const analytics = textOrFallback(t.feat_dashboard, 'Dashboard com análises');
-  const unitManagement = textOrFallback(t.feat_unit_management, 'Gestão consolidada de múltiplas unidades com links exclusivos de avaliação');
-  const unitPerformance = textOrFallback(t.feat_unit_performance, 'Ranking comparativo, análise de resultados e prioridades de ação por unidade');
+  const analytics = textOrFallback(t.feat_dashboard, 'Painel com análises');
+  const unitManagement = textOrFallback(t.feat_unit_management, 'Gestão consolidada de múltiplas unidades com endereços exclusivos de avaliação');
+  const unitPerformance = textOrFallback(t.feat_unit_performance, 'Comparativo entre unidades, análise de resultados e prioridades de ação');
   const support = textOrFallback(t.feat_support, 'Suporte Prioritário');
   const early = textOrFallback(t.feat_early, 'Acesso antecipado a novas funções');
   const strategicRadar = textOrFallback(t.feat_strategic_radar, 'Radar estratégico de riscos e tendências');
   const growth = textOrFallback(t.feat_growth, 'Oportunidades de crescimento priorizadas');
-  const dotFallback =
-    t.lang_name === 'English'
-      ? 'Filtra Dot: AI reputation agent'
-      : t.lang_name === 'Español'
-        ? 'Filtra Dot: agente de reputación con IA'
-        : t.lang_name === '中文'
-          ? 'Filtra Dot：AI 声誉代理'
-          : 'Filtra Dot: agente de reputação com IA';
-  const dot = textOrFallback(t.feat_dot, dotFallback);
+  // Filtra Dot é apresentado uma única vez, acima dos planos. Nos cartões
+  // ficam só preço, mensagens e limites comerciais de cada plano.
   const pend = (msgs: string, proativas: string) => [
     `${msgs} mensagens/mês no WhatsApp (${proativas} proativas)`,
-    'Pendências com Dot níveis 0–4, nível escolhido pela empresa',
-    'Nota do Google no painel, link direto e QR sem gating',
   ];
-  const dotCompleto = (tokens: string) => `Dot completo: chat, monitor, briefing e missões · ${tokens} tokens/mês`;
 
   const map: Record<string, { features: string[]; missing?: string[] }> = {
     inicial: { features: [fb, ...pend('500', '25'), dashboard], missing: [report, aiMissing] },
     pro: { features: [fb, ...pend('950', '50'), dashboard, report], missing: [aiMissing] },
-    ultra: { features: [fb, ...pend('2.250', '100'), dotCompleto('100 mil'), ai, report, analytics] },
+    ultra: { features: [fb, ...pend('2.250', '100'), ai, report, analytics] },
     corporativo: {
       features: [
-        fb, ...pend('5.000', '200'), dotCompleto('200 mil'), ai, report, analytics, unitManagement, unitPerformance, dot, support, early,
+        fb, ...pend('5.000', '200'), ai, report, analytics, unitManagement, unitPerformance, support, early,
       ],
     },
     rei: {
       features: [
-        fb, ...pend('11.000', '450'), dotCompleto('600 mil'), ai, report, analytics, unitManagement, unitPerformance,
-        strategicRadar, growth, dot, support, early,
+        fb, ...pend('11.000', '450'), ai, report, analytics, unitManagement, unitPerformance,
+        strategicRadar, growth, support, early,
       ],
     },
   };
@@ -259,7 +249,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
     if (!empresaId) {
       // Checkout sem empresa capturava sem ativar ninguém: o backend
       // recusa (EMPRESA_ID_REQUIRED). Conta/trial primeiro, depois assinar.
-      setErro('Faça login ou ative o trial antes de assinar: o plano é vinculado à sua empresa.');
+      setErro('Faça login ou ative o teste gratuito antes de assinar: o plano é vinculado à sua empresa.');
       return;
     }
     setAceite(false);
@@ -462,6 +452,18 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
             {labelAnual}
           </button>
         </div>
+      </div>
+      <div className="max-w-3xl mx-auto text-center space-y-2">
+        <h3 className="text-lg font-semibold text-white tracking-tight">Filtra Dot</h3>
+        <p className="text-sm text-slate-300 leading-relaxed">
+          {t.lang_name === 'English'
+            ? 'Dot resolves your customers’ issues on WhatsApp at the autonomy level your company chooses, invites everyone to review on Google, and, from Ultra on, also chats, monitors, briefs and runs missions. Every plan includes Dot; plans differ in price and message allowance.'
+            : t.lang_name === 'Español'
+              ? 'Dot resuelve los pendientes de tus clientes en WhatsApp con el nivel de autonomía que elige tu empresa, invita a todos a evaluar en Google y, desde Ultra, también conversa, monitorea, resume el día y ejecuta misiones. Todos los planes incluyen Dot; cambian el precio y la cantidad de mensajes.'
+              : t.lang_name === '中文'
+                ? 'Dot 按企业选择的自主级别在 WhatsApp 上解决客户问题，邀请所有人在 Google 评价；Ultra 起还可聊天、监测、简报并执行任务。所有套餐均含 Dot，区别在于价格与消息量。'
+                : 'O Dot resolve as pendências dos seus clientes no WhatsApp no nível de autonomia que a sua empresa escolher, convida todos a avaliar no Google e, a partir do Ultra, também conversa, monitora, resume o dia e executa missões. Todos os planos incluem o Dot; o que muda é o preço e a quantidade de mensagens.'}
+        </p>
       </div>
       {erro && (
         <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-center max-w-3xl mx-auto">
