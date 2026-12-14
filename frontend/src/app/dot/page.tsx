@@ -5,6 +5,7 @@ import { AlertTriangle, Bot, CheckCircle2, Clock3, KeyRound, Lock, Play, Refresh
 import type { LucideIcon } from 'lucide-react';
 import { apiFetch } from '../utils/apiFailover';
 import { BrandMark } from '../components/BrandMark';
+import WhatsappPanel from './WhatsappPanel';
 
 type DotData = {
   status: any;
@@ -254,6 +255,8 @@ export default function DotPage() {
             )}
           </section>
         )}
+
+        <WhatsappPanel />
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {([
