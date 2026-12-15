@@ -156,6 +156,7 @@ export const schemaTrialAtivar: Schema = {
   senha: { required: true, type: 'password_empresa' },
   google_review_url: { required: false, type: 'url', max: 500 },
   whatsapp: { required: false, type: 'string', max: 20 },
+  proactive_consent: { required: false, type: 'boolean' },
 };
 
 /** Login: e-mail + senha. */

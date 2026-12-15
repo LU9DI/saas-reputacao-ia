@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     languages: {
       'pt-BR': 'https://filtraai.com/reputacao-google',
       en: 'https://filtraai.com/en/google-reputation',
-      es: 'https://filtraai.com/es/reputacion-google',
+      es: 'https://filtraai.com/es/resenas-google',
       'x-default': 'https://filtraai.com/reputacao-google',
     },
   },
