@@ -68,7 +68,7 @@ export default function Page() {
       lead="Centralize avaliações e feedback, identifique padrões com IA e organize ações para melhorar a experiência do cliente. A Filtra.AI ajuda sua equipe a transformar sinais de reputação em prioridades verificáveis."
       breadcrumbHref="/gestao-de-reputacao-online"
       contextLinks={[
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/filtra-ai', title: 'Filtra.AI — plataforma de reputação', description: 'Centralize avaliações Google, feedback, análise por IA e rotina de reputação.' },
         { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Organize avaliações e os sinais que aparecem no Google Maps.' },
         { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação online', description: 'Acompanhe mudanças, temas recorrentes e prioridades.' },

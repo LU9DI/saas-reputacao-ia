@@ -45,7 +45,7 @@ export default function Page() {
       breadcrumbHref="/analise-de-avaliacoes-com-ia"
       contextLinks={[
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Entenda temas e padrões do feedback com IA e resolva pendências no WhatsApp com o Dot. Não importamos reviews do Google automaticamente.' },
         { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Conecte comentários a decisões.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Transforme padrões em ações.' },

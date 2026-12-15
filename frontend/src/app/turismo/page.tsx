@@ -38,7 +38,7 @@ export default function TurismoPage() {
       breadcrumbHref="/turismo"
       contextLinks={[
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/hoteis', title: 'Gestão de reputação para hotéis', description: 'Organize avaliações de hóspedes e padrões de experiência.' },
         { href: '/blog/reputacao-online-hoteis', title: 'Aprender com avaliações de hóspedes', description: 'Veja como mapear a jornada e comparar unidades com contexto.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Identifique temas recorrentes em avaliações e feedbacks.' },

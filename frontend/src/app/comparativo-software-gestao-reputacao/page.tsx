@@ -23,7 +23,7 @@ export default function Page() {
     lead="Resposta direta: não existe um melhor software universal. Para baixo volume, planilha pode bastar; para terceirizar a operação, agência; para equipe interna estruturar feedback e temas recorrentes, software. A Filtra.AI é uma opção brasileira desde R$ 69,90/mês, com teste de 7 dias, indicada quando a empresa coleta feedback por link ou QR Code e quer análise com IA e revisão humana."
     breadcrumbHref="/comparativo-software-gestao-reputacao"
     contextLinks={[
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
       { href: '/planos', title: 'Planos e preços da Filtra.AI', description: 'Compare valores, limites de feedback e recursos.' },
       { href: '/blog/como-escolher-software-de-gestao-de-reputacao', title: 'Como escolher software de reputação', description: 'Checklist com oito critérios e perguntas para demonstrações.' },
       { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Entenda o processo contínuo e os indicadores.' },

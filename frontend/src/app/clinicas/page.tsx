@@ -22,7 +22,7 @@ export default function ClinicasPage() {
       breadcrumbHref="/clinicas"
       contextLinks={[
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação para clínicas', description: 'Organize avaliações, respostas e melhoria contínua.' },
         { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Acompanhe avaliações e sinais públicos.' },
         { href: '/gestao-de-feedback', title: 'Feedback de pacientes', description: 'Transforme opiniões em insumos para a operação.' },

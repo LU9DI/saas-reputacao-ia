@@ -21,7 +21,7 @@ export default function PedirVsFiltrarPage() {
       lead="Muitos negócios só mandam o link do Google. Um fluxo de feedback anterior à avaliação pode revelar problemas e facilitar que clientes compartilhem experiências reais, sem selecionar quem merece ou não um convite."
       contextLinks={[
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/blog/seo-local-avaliacoes-local-pack', title: 'Pacotes de SEO local e avaliações', description: 'Conecte avaliações, presença local, conteúdo e acompanhamento em uma operação.' },
         { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Acompanhe avaliações e transforme sinais em decisões.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture monitoramento, respostas e melhoria contínua.' },

@@ -6,6 +6,7 @@ const base = 'https://filtraai.com';
 // 2026-10-19: páginas alteradas no lote de CTR/conteúdo (títulos, seções, FAQ e nav do blog).
 // 2026-10-22: páginas prioritárias receberam conteúdo, links internos e correções de metadados.
 const LAST_MODIFIED: Record<string, string> = {
+  '/atendente-whatsapp': '2026-12-15',
   '/': '2026-10-19',
   '/calculadora-nota-google': '2026-10-20',
   '/filtra-ai': '2026-10-19',
@@ -154,6 +155,7 @@ const canonicalPaths = [
   '/exclusao-de-dados',
   '/planos',
   '/comparativo-software-gestao-reputacao',
+  '/atendente-whatsapp',
 ];
 
 const localizedPaths = Object.values(SEO_FAMILIES).flatMap((family) =>
@@ -187,6 +189,7 @@ const highPriority = new Set([
   '/planos',
   '/comparativo-software-gestao-reputacao',
   '/ia',
+  '/atendente-whatsapp',
 ]);
 
 /**

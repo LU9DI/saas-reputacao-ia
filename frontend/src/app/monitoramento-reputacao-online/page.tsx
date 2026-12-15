@@ -45,7 +45,7 @@ export default function Page() {
       breadcrumbHref="/monitoramento-reputacao-online"
       contextLinks={[
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
-        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/filtra-ai', title: 'Monitoramento de feedback de clientes e reputação', description: 'Acompanhe o feedback que seus clientes enviam por link, QR Code e WhatsApp. Não importamos reviews públicos do Google automaticamente.' },
         { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Entenda a diferença entre reviews públicos e feedback privado.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture uma rotina contínua de melhoria.' },
