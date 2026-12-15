@@ -1950,7 +1950,7 @@ const UNIQUE_CONTENT: Partial<Record<string,{sections:Section[];faq:Faq[]}>> = {
   },
 };
 
-const sourcePaths=['/ia','/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google','/filtra-ai','/avaliacoes-google','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback','/hoteis','/turismo','/agencias','/clinicas','/franquias','/associacoes','/restaurantes','/como-funciona','/parceiros','/pedir-estrela-vs-filtrar','/auditoria-gratuita'];
+const sourcePaths=['/ia','/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google','/filtra-ai','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/hoteis','/turismo','/agencias','/clinicas','/franquias','/associacoes','/restaurantes','/como-funciona','/parceiros','/pedir-estrela-vs-filtrar','/auditoria-gratuita'];
 
 export function generateStaticParams(){return (Object.entries(pages) as [Lang,Item[]][]).flatMap(([lang,items])=>items.map(x=>({lang,slug:x.slug})));}
 
@@ -1963,12 +1963,10 @@ function get(lang:string,slug:string){
 
 const pageFamilies:Record<string,{pt:string;en:string;es:string;zh:string}>={
   '/ia':{pt:'/ia',en:'/en/ai',es:'/es/ia',zh:'/zh/ai'},
-  '/gestao-de-feedback':{pt:'/gestao-de-feedback',en:'/en/customer-feedback',es:'/es/feedback-clientes',zh:'/zh/customer-feedback'},
   '/analise-de-avaliacoes-com-ia':{pt:'/analise-de-avaliacoes-com-ia',en:'/en/ai-review-analysis',es:'/es/analisis-resenas-ia',zh:'/zh/ai-review-analysis'},
   '/gestao-de-reputacao-online':{pt:'/gestao-de-reputacao-online',en:'/en/online-reputation-management',es:'/es/gestion-reputacion-online',zh:'/zh/online-reputation-management'},
   '/avaliacoes-google':{pt:'/avaliacoes-google',en:'/en/google-reviews',es:'/es/resenas-google',zh:'/zh/google-reviews'},
   '/filtra-ai':{pt:'/filtra-ai',en:'/en/filtra-ai',es:'/es/filtra-ai',zh:'/zh/filtra-ai'},
-  '/avaliacoes-google':{pt:'/avaliacoes-google',en:'/en/google-reputation',es:'/es/reputacion-google',zh:'/zh/google-reputation'},
   '/como-melhorar-avaliacoes-google':{pt:'/como-melhorar-avaliacoes-google',en:'/en/improve-google-reviews',es:'/es/mejorar-resenas-google',zh:'/zh/improve-google-reviews'},
   '/monitoramento-reputacao-online':{pt:'/monitoramento-reputacao-online',en:'/en/online-reputation-monitoring',es:'/es/monitoreo-reputacion-online',zh:'/zh/online-reputation-monitoring'},
   '/gestao-de-feedback':{pt:'/gestao-de-feedback',en:'/en/customer-feedback-management',es:'/es/gestion-feedback-clientes',zh:'/zh/customer-feedback-management'},
@@ -2007,21 +2005,19 @@ const labels={
 
 const RELATED_BY_SOURCE:Record<string,string[]>={
   '/filtra-ai':['/gestao-de-reputacao-online','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-feedback'],
-  '/gestao-de-reputacao-online':['/monitoramento-reputacao-online','/avaliacoes-google','/avaliacoes-google','/gestao-de-feedback'],
+  '/gestao-de-reputacao-online':['/monitoramento-reputacao-online','/avaliacoes-google','/gestao-de-feedback'],
   '/avaliacoes-google':['/como-melhorar-avaliacoes-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online'],
-  '/avaliacoes-google':['/avaliacoes-google','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-reputacao-online'],
   '/analise-de-avaliacoes-com-ia':['/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
-  '/gestao-de-feedback':['/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/avaliacoes-google','/gestao-de-reputacao-online'],
-  '/como-melhorar-avaliacoes-google':['/avaliacoes-google','/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
-  '/monitoramento-reputacao-online':['/gestao-de-reputacao-online','/avaliacoes-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia'],
+  '/como-melhorar-avaliacoes-google':['/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
+  '/monitoramento-reputacao-online':['/gestao-de-reputacao-online','/avaliacoes-google','/analise-de-avaliacoes-com-ia'],
   '/gestao-de-feedback':['/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google'],
-  '/hoteis':['/avaliacoes-google','/avaliacoes-google','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
+  '/hoteis':['/avaliacoes-google','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
   '/turismo':['/avaliacoes-google','/gestao-de-reputacao-online','/gestao-de-feedback','/monitoramento-reputacao-online'],
   '/agencias':['/gestao-de-reputacao-online','/avaliacoes-google','/auditoria-gratuita','/parceiros'],
-  '/clinicas':['/avaliacoes-google','/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
+  '/clinicas':['/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
   '/franquias':['/monitoramento-reputacao-online','/gestao-de-reputacao-online','/avaliacoes-google','/avaliacoes-google'],
   '/associacoes':['/gestao-de-feedback','/gestao-de-feedback','/gestao-de-reputacao-online','/auditoria-gratuita'],
-  '/restaurantes':['/avaliacoes-google','/avaliacoes-google','/como-melhorar-avaliacoes-google','/gestao-de-feedback'],
+  '/restaurantes':['/avaliacoes-google','/como-melhorar-avaliacoes-google','/gestao-de-feedback'],
   '/como-funciona':['/filtra-ai','/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
   '/parceiros':['/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/auditoria-gratuita'],
   '/pedir-estrela-vs-filtrar':['/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online','/como-melhorar-avaliacoes-google'],
@@ -2037,7 +2033,7 @@ function relatedIndexes(index:number,count:number){
     if(candidate>=0 && candidate!==index && !result.includes(candidate)) result.push(candidate);
     if(result.length>=count)return result;
   }
-  const authority=['/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-feedback','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback'];
+  const authority=['/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-feedback','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback'];
   for(const path of authority){
     const candidate=sourcePaths.indexOf(path);
     if(candidate>=0 && candidate!==index && !result.includes(candidate))result.push(candidate);
