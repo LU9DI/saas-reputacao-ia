@@ -13,7 +13,8 @@ Sources of truth for the production Workers `filtra-indexnow-key` (`filtra-index
 
 1. **Primary — Render runtime:** `https://filtra-ai-web-runtime.onrender.com`.
 2. **Fallback — Vercel:** `https://saas-reputacao-ia.vercel.app`. The project builds the same `main` and serves `/sitemap.xml` as a `force-static` route, so it is the canonical alternate origin while Render is unavailable.
-3. **Last known-good — internal Cache API:** entries are stored under `https://filtraai.com/__seo-cache-v2/{primary|fallback}/...`. They are considered fresh for 60 seconds and can be served stale for up to 7 days with `Warning: 110`.
+   Both origins are fetched and the **freshest copy wins** (newest declared `<lastmod>`; ties keep the primary). The origins deploy independently, so a reachable primary can be an old build: on 2026-12-15 Render served the pre-consolidation 109-URL set while Vercel served the current 106-URL set, and the old primary-first chain masked the newer copy at the edge.
+3. **Last known-good — internal Cache API:** entries are stored under `https://filtraai.com/__seo-cache-v3/{primary|fallback}/...`. They are considered fresh for 60 seconds and can be served stale for up to 7 days with `Warning: 110`.
 4. **503:** only when neither origin answers and there is no integral cached copy.
 
 The retired static export `https://filtra-ai-frontend.filtra-ai.workers.dev` is **not read at runtime**. On 2026-11-11 it served 125 raw URLs, 28 of them `/zh`, and only 97 canonical URLs — 10 fewer than the primary. It remains documented as historical context, not as a fallback.
@@ -21,9 +22,8 @@ The retired static export `https://filtra-ai-frontend.filtra-ai.workers.dev` is 
 ### Parity guardrail
 
 - The fallback is sanitized to HTTPS `filtraai.com`, without query/hash, trailing slash (except the root), duplicates or `/zh`.
-- When a last known-good primary set exists, the fallback must contain **every** URL in that set. Extra URLs are discarded, so the served set is exactly the known canonical set.
-- A cold cache has no reference set. In that case the fallback must still contain at least 100 URLs; a truncated export (such as the 97-URL copy) is rejected and the Worker returns `503`.
-- `CACHE_VERSION` is `v2`. Bumping it invalidates old cache entries without a zone purge and without touching unrelated paths. The previous `__seo-cache` keys are intentionally ignored.
+- The fallback must contain at least 100 URLs; a truncated export (such as the 97-URL copy) is rejected. When both origins fail, the freshest last known-good cached copy is served stale; with no cache the Worker returns `503`.
+- `CACHE_VERSION` is `v3` (bumped 2026-12-15 for freshest-origin selection). Bumping it invalidates old cache entries without a zone purge and without touching unrelated paths. The previous `__seo-cache` keys are intentionally ignored.
 
 ### Public response headers
 
@@ -31,7 +31,7 @@ The retired static export `https://filtra-ai-frontend.filtra-ai.workers.dev` is 
 
 - `x-filtra-seo-origin`: `render-primary`, `vercel-fallback`, `generated-robots-fallback`.
 - `x-filtra-seo-cache`: `fresh`, `miss`, `stale`, `generated`.
-- `x-filtra-seo-version`: cache contract version (`v2`).
+- `x-filtra-seo-version`: cache contract version (`v3`).
 - `x-filtra-seo-urls`: sitemap URL count (sitemap only).
 
 ## Production routing
@@ -51,7 +51,7 @@ node --test infra/cloudflare/filtra-indexnow-key.test.mjs
 node --test infra/cloudflare/filtra-indice-proxy.test.mjs
 ```
 
-The IndexNow suite executes the Worker in a `vm` context with controlled `fetch`/`caches` and covers the 125 → 97 legacy sanitization, 107-URL parity, divergence rejection, v2 cache isolation, the cold-cache 503 and the IndexNow URL list. It does not depend on the network.
+The IndexNow suite executes the Worker in a `vm` context with controlled `fetch`/`caches` and covers the 125 → 97 legacy sanitization, 107-URL parity, stale-primary masking regression (2026-12-15), v3 cache isolation, the cold-cache 503 and the IndexNow URL list. It does not depend on the network.
 
 After a deploy, verify production with:
 

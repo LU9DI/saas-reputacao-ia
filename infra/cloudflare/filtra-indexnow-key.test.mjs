@@ -70,11 +70,11 @@ const ROBOTS_OK = [
   '',
 ].join('\n');
 
-function makeSitemap(locs) {
+function makeSitemap(locs, lastmod = null) {
   const entries = locs.map((loc, index) => [
     '  <url>',
     `    <loc>${loc}</loc>`,
-    `    <lastmod>2026-11-${String((index % 28) + 1).padStart(2, '0')}</lastmod>`,
+    `    <lastmod>${lastmod ?? `2026-11-${String((index % 28) + 1).padStart(2, '0')}`}</lastmod>`,
     '  </url>',
   ].join('\n'));
   return [
@@ -177,7 +177,7 @@ async function seedCache(cache, kind, pathname, body, { ageMs = 0, origin = kind
     'x-filtra-seo-origin': origin,
   };
   await cache.put(
-    new Request(`${SITE}/__seo-cache-v2/${kind}${pathname}`),
+    new Request(`${SITE}/__seo-cache-v3/${kind}${pathname}`),
     new Response(body, { status: 200, headers }),
   );
 }
@@ -246,9 +246,9 @@ test('rejeita urlset incompleto e sitemapindex no fallback', () => {
   );
 });
 
-// --- Sitemap: cadeia Render -> Vercel -> cache v2 -> 503 ---------------------
+// --- Sitemap: cadeia Render/Vercel (mais fresco) -> cache v3 -> 503 ---------------------
 
-test('serve o sitemap primário com 107 URLs e grava cache v2', async () => {
+test('serve o sitemap primário com 107 URLs e grava cache v3', async () => {
   const cache = makeCache();
   const calls = [];
   const worker = loadWorker({
@@ -261,13 +261,13 @@ test('serve o sitemap primário com 107 URLs e grava cache v2', async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-filtra-seo-origin'), 'render-primary');
   assert.equal(response.headers.get('x-filtra-seo-cache'), 'miss');
-  assert.equal(response.headers.get('x-filtra-seo-version'), 'v2');
+  assert.equal(response.headers.get('x-filtra-seo-version'), 'v3');
   assert.equal(response.headers.get('x-filtra-seo-urls'), '107');
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(locsOf(await response.text()).length, 107);
-  assert.ok(cache.entries.has(`${SITE}/__seo-cache-v2/primary/sitemap.xml`));
+  assert.ok(cache.entries.has(`${SITE}/__seo-cache-v3/primary/sitemap.xml`));
   assert.equal(calls.filter((c) => c.url.startsWith(RENDER)).length, 1);
-  assert.equal(calls.filter((c) => c.url.startsWith(VERCEL)).length, 0);
+  assert.equal(calls.filter((c) => c.url.startsWith(VERCEL)).length, 1);
 });
 
 test('usa a Vercel com paridade quando o Render falha', async () => {
@@ -288,13 +288,13 @@ test('usa a Vercel com paridade quando o Render falha', async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-filtra-seo-origin'), 'vercel-fallback');
   assert.equal(response.headers.get('x-filtra-seo-cache'), 'miss');
-  assert.equal(response.headers.get('x-filtra-seo-version'), 'v2');
+  assert.equal(response.headers.get('x-filtra-seo-version'), 'v3');
   assert.equal(response.headers.get('x-filtra-seo-urls'), '107');
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(locsOf(await response.text()).length, 107);
   assert.equal(renderCalls, 2);
   assert.equal(calls.filter((c) => c.url.startsWith(VERCEL)).length, 1);
-  assert.ok(cache.entries.has(`${SITE}/__seo-cache-v2/fallback/sitemap.xml`));
+  assert.ok(cache.entries.has(`${SITE}/__seo-cache-v3/fallback/sitemap.xml`));
 });
 
 test('rejeita fallback de 97 mesmo com o Render fora e serve o cache 107', async () => {
@@ -324,6 +324,33 @@ test('rejeita fallback de 97 mesmo com o Render fora e serve o cache 107', async
   assert.equal(renderCalls, 2);
 });
 
+test('primário defasado não mascara fallback mais novo (incidente 2026-12-15)', async () => {
+  // Render reachable but on an old build: consolidated URLs present, new
+  // commercial pages absent, older lastmod. Vercel already serves current set.
+  const stalePrimary = [...CANONICAL_107, `${SITE}/reputacao-google`, `${SITE}/feedback-de-clientes`];
+  const freshFallback = [
+    ...CANONICAL_107,
+    `${SITE}/atendente-whatsapp`,
+    `${SITE}/atendimento-whatsapp-controle-humano`,
+    `${SITE}/recuperar-cliente-insatisfeito-whatsapp`,
+  ];
+  const worker = loadWorker({
+    fetchImpl: mockFetch({
+      [`${RENDER}/sitemap.xml`]: () => sitemapResponse(makeSitemap(stalePrimary, '2026-12-10')),
+      [`${VERCEL}/sitemap.xml`]: () => sitemapResponse(makeSitemap(freshFallback, '2026-12-15')),
+    }),
+  });
+  const { response } = await worker.handle(`${SITE}/sitemap.xml`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-filtra-seo-origin'), 'vercel-fallback');
+  assert.equal(response.headers.get('x-filtra-seo-version'), 'v3');
+  const locs = locsOf(await response.text());
+  assert.ok(locs.includes(`${SITE}/atendente-whatsapp`));
+  assert.ok(locs.includes(`${SITE}/recuperar-cliente-insatisfeito-whatsapp`));
+  assert.ok(!locs.includes(`${SITE}/reputacao-google`));
+  assert.ok(!locs.includes(`${SITE}/feedback-de-clientes`));
+});
+
 test('cold cache + Vercel 97 retorna 503 em vez de servir o conjunto menor', async () => {
   const cache = makeCache();
   const worker = loadWorker({
@@ -337,7 +364,7 @@ test('cold cache + Vercel 97 retorna 503 em vez de servir o conjunto menor', asy
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('retry-after'), '60');
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.equal(cache.entries.has(`${SITE}/__seo-cache-v2/fallback/sitemap.xml`), false);
+  assert.equal(cache.entries.has(`${SITE}/__seo-cache-v3/fallback/sitemap.xml`), false);
   assert.match(await response.text(), /temporarily unavailable/);
 });
 
@@ -400,7 +427,7 @@ test('ignora a cópia antiga do cache v1 (97 URLs)', async () => {
   });
   const { response } = await worker.handle(`${SITE}/sitemap.xml`);
   assert.equal(response.status, 503);
-  assert.equal(cache.entries.has(`${SITE}/__seo-cache-v2/fallback/sitemap.xml`), false);
+  assert.equal(cache.entries.has(`${SITE}/__seo-cache-v3/fallback/sitemap.xml`), false);
 });
 
 test('cache fresco do fallback evita bater nas duas origens a cada request', async () => {
@@ -441,7 +468,7 @@ test('resposta pública é no-store com versão e contagem; HEAD não tem corpo'
   assert.equal(response.status, 200);
   assert.equal(await response.text(), '');
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.equal(response.headers.get('x-filtra-seo-version'), 'v2');
+  assert.equal(response.headers.get('x-filtra-seo-version'), 'v3');
   assert.equal(response.headers.get('x-filtra-seo-urls'), '107');
   assert.match(response.headers.get('content-type') ?? '', /application\/xml/);
 });

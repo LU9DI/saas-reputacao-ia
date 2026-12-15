@@ -9,12 +9,14 @@ const KEY = 'a3d7f1c94b2e6a805d1f7c3b9e4a6d82';
 const KEY_PATH = `/${KEY}.txt`;
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const CACHE_TTL_MS = 60000;
-// v2 isolates the new cache entries from copies written before the parity
-// guardrail. Bumping the version invalidates the old cache without a zone purge
-// and without touching unrelated paths.
-const CACHE_VERSION = 'v2';
-// Cold-cache sanity floor for the fallback only. The public sitemap has 107
-// URLs (2026-11); a smaller export is treated as truncated/stale instead of
+// v3 isolates cache entries from copies written before the freshest-origin
+// selection below (2026-12-15: the Render runtime kept serving a pre-consolidation
+// 109-URL sitemap while Vercel already served the current 106-URL set, and the
+// primary-first chain masked the newer copy). Bumping the version invalidates
+// the old cache without a zone purge and without touching unrelated paths.
+const CACHE_VERSION = 'v3';
+// Sanity floor for the fallback only. The public sitemap has ~106 URLs
+// (2026-12); a smaller export is treated as truncated/stale instead of
 // being served as if it were the canonical site. The primary is never floored.
 const MIN_SITEMAP_URLS = 100;
 const RETRYABLE = new Set([429, 500, 502, 503, 504, 521, 522, 523, 524]);
@@ -36,6 +38,7 @@ async function readCached(kind, pathname) {
       age: Number.isFinite(storedAt) && storedAt > 0 ? Date.now() - storedAt : Infinity,
       origin: response.headers.get('x-filtra-seo-origin') || kind,
       urls: body === null ? null : sitemapUrlSet(body),
+      freshness: body === null ? 0 : sitemapFreshness(body),
     };
   } catch {
     return null;
@@ -100,6 +103,21 @@ function sitemapUrlSet(xml) {
     if (normalized) urls.add(normalized);
   }
   return urls;
+}
+
+/**
+ * Freshness of a sitemap copy: the newest <lastmod> it declares (epoch ms, 0
+ * when absent/unparseable). Both origins build the same `main`, but they
+ * deploy independently, so a reachable primary can still be an old build.
+ * Comparing declared lastmod lets the newer copy win instead of masking it.
+ */
+function sitemapFreshness(xml) {
+  let newest = 0;
+  for (const match of String(xml).matchAll(/<lastmod>\s*([^<]+?)\s*<\/lastmod>/gi)) {
+    const parsed = Date.parse(match[1]);
+    if (Number.isFinite(parsed) && parsed > newest) newest = parsed;
+  }
+  return newest;
 }
 
 /**
@@ -202,36 +220,52 @@ async function resolveSitemap() {
     return { response: fallbackCache.response, origin: fallbackCache.origin, cacheState: 'fresh', urls: fallbackCache.urls };
   }
 
+  // Fetch both origins and serve the freshest copy (newest declared
+  // <lastmod>; ties keep the primary). A reachable-but-stale primary must not
+  // mask a newer fallback: on 2026-12-15 Render served the pre-consolidation
+  // 109-URL set (with 301-consolidated URLs, without the new commercial
+  // pages) while Vercel already served the current 106-URL set.
+  const candidates = [];
   let primaryError = null;
   try {
     const primary = await fetchText(SEO_ORIGIN, '/sitemap.xml');
     const sanitized = sanitizeSitemapFallback(primary.body);
-    const response = await storeCached('primary', '/sitemap.xml', sanitized.xml, primary.headers, 'render-primary');
-    return { response, origin: 'render-primary', cacheState: 'miss', urls: sanitized.urls };
+    candidates.push({
+      kind: 'primary', origin: 'render-primary', headers: primary.headers,
+      xml: sanitized.xml, urls: sanitized.urls, freshness: sitemapFreshness(sanitized.xml),
+    });
   } catch (error) {
     primaryError = error;
   }
 
   try {
     const fallback = await fetchText(FALLBACK_SEO_ORIGIN, '/sitemap.xml');
-    const reference = primaryCache?.urls?.size ? primaryCache.urls : null;
-    const sanitized = sanitizeSitemapFallback(fallback.body, reference);
-    if (!reference && sanitized.urls.size < MIN_SITEMAP_URLS) {
+    const sanitized = sanitizeSitemapFallback(fallback.body);
+    if (sanitized.urls.size < MIN_SITEMAP_URLS) {
       throw new Error(`Vercel fallback has only ${sanitized.urls.size} canonical URLs (minimum ${MIN_SITEMAP_URLS})`);
     }
-    const response = await storeCached('fallback', '/sitemap.xml', sanitized.xml, fallback.headers, 'vercel-fallback');
-    return { response, origin: 'vercel-fallback', cacheState: 'miss', urls: sanitized.urls };
+    candidates.push({
+      kind: 'fallback', origin: 'vercel-fallback', headers: fallback.headers,
+      xml: sanitized.xml, urls: sanitized.urls, freshness: sitemapFreshness(sanitized.xml),
+    });
   } catch {
-    // The alternate origin also failed or diverged; below we use the last
-    // known-good primary copy, never the retired static export.
+    // The alternate origin failed or was truncated; the primary candidate
+    // (when present) or the last known-good cache below is served instead.
   }
 
-  if (primaryCache) {
-    return { response: primaryCache.response, origin: primaryCache.origin, cacheState: 'stale', urls: primaryCache.urls };
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => b.freshness - a.freshness);
+    const chosen = candidates[0];
+    const response = await storeCached(chosen.kind, '/sitemap.xml', chosen.xml, chosen.headers, chosen.origin);
+    return { response, origin: chosen.origin, cacheState: 'miss', urls: chosen.urls };
   }
 
-  if (fallbackCache) {
-    return { response: fallbackCache.response, origin: fallbackCache.origin, cacheState: 'stale', urls: fallbackCache.urls };
+  // Both origins failed: serve the freshest last known-good copy, never the
+  // retired static export.
+  const cached = [primaryCache, fallbackCache].filter(Boolean)
+    .sort((a, b) => (b.freshness || 0) - (a.freshness || 0));
+  if (cached.length > 0) {
+    return { response: cached[0].response, origin: cached[0].origin, cacheState: 'stale', urls: cached[0].urls };
   }
 
   throw primaryError || new Error('Canonical sitemap temporarily unavailable');
