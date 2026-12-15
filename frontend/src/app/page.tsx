@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import PreviewLanding from './preview/page';
 
 export const metadata: Metadata = {
-  title: 'Filtra.AI | Gestão de reputação online e avaliações Google com IA',
+  title: 'Filtra.AI | Atendimento no WhatsApp e avaliações no Google',
   description:
-    'Gestão de reputação online e avaliações Google com IA: colete feedback por link ou QR Code, analise padrões e aja. Teste 7 dias grátis.',
+    'O Filtra Dot atende seus clientes no WhatsApp oficial, resolve pendências e convida todos a avaliar no Google. Teste 7 dias grátis, sem cartão.',
   alternates: {
     canonical: 'https://filtraai.com/',
     languages: {
@@ -18,17 +18,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://filtraai.com/',
-    title: 'Filtra.AI | Gestão de reputação online e avaliações Google com IA',
+    title: 'Filtra.AI | Atendimento no WhatsApp e avaliações no Google',
     siteName: 'Filtra.AI',
     description:
-      'Colete feedback por link ou QR Code, analise temas com IA e transforme a voz do cliente em ações de melhoria.',
+      'Atendente de IA no WhatsApp oficial: responde, resolve pendências e convida todo cliente a avaliar no Google, igual para todos.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Filtra.AI — Gestão de avaliações Google' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Filtra.AI | Gestão de reputação online e avaliações Google com IA',
+    title: 'Filtra.AI | Atendimento no WhatsApp e avaliações no Google',
     description:
-      'Colete feedback de clientes, analise temas com IA e acompanhe oportunidades de melhoria. Teste 7 dias grátis, sem cartão.',
+      'O Dot resolve pendências dos seus clientes no WhatsApp e você acompanha tudo em um painel simples. Teste 7 dias grátis, sem cartão.',
     images: ['/og-image.png'],
   },
 };
@@ -39,7 +39,7 @@ export default function Home() {
     '@type': 'WebPage',
     '@id': 'https://filtraai.com/#webpage',
     url: 'https://filtraai.com/',
-    name: 'Filtra.AI | Gestão de reputação online e avaliações Google com IA',
+    name: 'Filtra.AI | Atendimento no WhatsApp e avaliações no Google',
     description:
       'Organize o feedback e as avaliações que sua empresa coleta por link ou QR Code, identifique padrões com IA e apoie a gestão da reputação online. Não monitora nem importa avaliações públicas do Google automaticamente.',
     isPartOf: { '@id': 'https://filtraai.com/#website' },
