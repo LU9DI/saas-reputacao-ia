@@ -10,6 +10,7 @@ import { notificarCriticaPrivada, notificarAlertaCrise } from '../lib/notificati
 import { normalizeLocale } from '../lib/locale.js';
 import { ensureUnidadesSchema } from '../lib/unidades.js';
 import { invalidateCompanyReviewsCache } from './companyReviewsCache.js';
+import { scheduleProactiveOutreach } from './dotProactiveOutreach.js';
 export type ReviewInput={name?:string;comment?:string;rating:number;empresa_id?:string;empresa_ref?:string;website?:string;is_test?:boolean;ip?:string;client_whatsapp?:string;locale?:string;unidade_id?:string};
 export type ReviewResult={success:true;id:number|undefined;ai:boolean;is_test?:boolean;sentiment?:string;ai_skipped_quota?:boolean;locale?:string;whatsapp_empresa_url?:string|null;whatsapp_mensagem?:string|null;google_review_url?:string|null};
 export class ReviewNotFoundError extends Error{status=404;constructor(message='Empresa não encontrada.'){super(message);this.name='ReviewNotFoundError';}}
@@ -74,6 +75,8 @@ export async function criarReview(input:ReviewInput,db:Database=getDb()):Promise
   let lastErr:any;for(const a of attempts){try{result=await db.run(a.sql,a.params);lastErr=null;break;}catch(e){lastErr=e;}}if(lastErr)throw lastErr;
   if (empresaId) invalidateCompanyReviewsCache(empresaId);
   if(!isTest&&empresaId&&rating<=3){
+    // Dot proativo em 24h se cliente nao contatar (gate desligado por padrao; numero deixado para retorno de contato).
+    if(clientWpp&&result?.lastID)scheduleProactiveOutreach({reviewId:result.lastID,empresaId,customerPhone:clientWpp,rating,consent:true}).catch((e)=>console.warn('dot proactive:',e?.message||e));
     notifyCrisisReview(db,{empresaId,rating,name:name||undefined,slugOrId}).catch((e)=>console.warn('push crise:',e?.message||e));
     emailDaEmpresa(db,empresaId).then(async(email)=>{if(!email)return;await notificarCriticaPrivada({email,nomeEmpresa:nomeEmpresa||'Empresa',nomeCliente:name||undefined,rating,comment,aiReply,clientWhatsapp:clientWpp,slug:slugOrId,empresaId});try{const ha24h=new Date(Date.now()-24*60*60*1000).toISOString();const row=await db.get(`SELECT COUNT(*) as n FROM reviews WHERE empresa_id=? AND rating<=2 AND COALESCE(is_test,0)=0 AND createdAt>=?`,[empresaId,ha24h]);const n=Number(row?.n||0);if(n>=3)await notificarAlertaCrise({email,nomeEmpresa:nomeEmpresa||'Empresa',quantidade:n,slug:slugOrId,empresaId});}catch{}}).catch((e)=>console.warn('e-mail crítica:',e?.message||e));
   }
