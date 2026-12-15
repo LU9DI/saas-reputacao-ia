@@ -48,7 +48,23 @@ export default {
       }
     }
 
-    const resposta = await env.ASSETS.fetch(request);
+    let resposta;
+    try {
+      resposta = await env.ASSETS.fetch(request);
+    } catch {
+      // GSC 15/12/2026: 260 URLs com 5xx, nao reproduzido em amostra.
+      // Excecao do ASSETS sem tratamento vira 500 cru do Worker; responder
+      // 503 controlado com Retry-After sinaliza transitorio ao crawler e
+      // evita cachear o erro. Nao mascara 404 nem sucesso.
+      return new Response('Service Unavailable', {
+        status: 503,
+        headers: {
+          'Retry-After': '60',
+          'Cache-Control': 'private, no-cache, no-store, max-age=0, must-revalidate',
+          'X-Robots-Tag': 'noindex',
+        },
+      });
+    }
     if (resposta.status === 404) {
       const headers = new Headers(resposta.headers);
       headers.set('Cache-Control', 'private, no-cache, no-store, max-age=0, must-revalidate');
