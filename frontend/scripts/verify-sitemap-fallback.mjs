@@ -135,7 +135,9 @@ async function analisarSitemap(nome, url, { obrigatorio }) {
       ok(`${nome}: ${validas.size} URLs canônicas, sem /zh, duplicatas ou query`);
     }
   }
-  return { nome, url, status: resposta.status, headers: resposta.headers, set: validas, brutas: brutas.length };
+  const freshness = Math.max(0, ...[...resposta.corpo.matchAll(/<lastmod>\s*([^<]+?)\s*<\/lastmod>/gi)]
+    .map((m) => Date.parse(m[1])).filter(Number.isFinite));
+  return { nome, url, status: resposta.status, headers: resposta.headers, set: validas, brutas: brutas.length, freshness };
 }
 
 function comparar(nome, referencia, candidato) {
@@ -143,10 +145,10 @@ function comparar(nome, referencia, candidato) {
   const faltando = [...referencia.set].filter((url) => !candidato.set.has(url));
   const extras = [...candidato.set].filter((url) => !referencia.set.has(url));
   if (faltando.length === 0 && extras.length === 0) {
-    ok(`${nome}: conjunto idêntico ao primário (${referencia.set.size} URLs)`);
+    ok(`${nome}: conjunto idêntico à referência mais fresca (${referencia.nome}, ${referencia.set.size} URLs)`);
     return;
   }
-  fail(`${nome}: divergente do primário (${faltando.length} ausentes, ${extras.length} extras)`);
+  fail(`${nome}: divergente da referência mais fresca (${faltando.length} ausentes, ${extras.length} extras)`);
   for (const url of faltando.slice(0, 10)) console.log(`  · ausente: ${url}`);
   for (const url of extras.slice(0, 10)) console.log(`  · extra:   ${url}`);
 }
@@ -156,7 +158,7 @@ function verificarCabecalhos(nome, resposta, urlsEsperadas) {
   if (!cache.includes('no-store')) fail(`${nome}: cache-control "${cache || 'ausente'}" (esperado no-store)`);
 
   const versao = resposta.headers.get('x-filtra-seo-version');
-  if (versao !== 'v2') fail(`${nome}: x-filtra-seo-version "${versao ?? 'ausente'}" (esperado v2)`);
+  if (versao !== 'v3') fail(`${nome}: x-filtra-seo-version "${versao ?? 'ausente'}" (esperado v3)`);
 
   const origem = resposta.headers.get('x-filtra-seo-origin');
   if (!['render-primary', 'vercel-fallback'].includes(origem)) {
@@ -177,7 +179,7 @@ function verificarCabecalhos(nome, resposta, urlsEsperadas) {
   } else if (urlsEsperadas !== undefined && contagem !== urlsEsperadas) {
     fail(`${nome}: x-filtra-seo-urls=${contagem}, mas o XML tem ${urlsEsperadas} URLs`);
   } else {
-    ok(`${nome}: no-store, versão v2, origem ${origem}, cache ${estado}, ${contagem} URLs`);
+    ok(`${nome}: no-store, versão v3, origem ${origem}, cache ${estado}, ${contagem} URLs`);
   }
 }
 
@@ -225,7 +227,7 @@ async function verificarRobots() {
   }
   const cache = resposta.headers.get('cache-control') ?? '';
   if (!cache.includes('no-store')) fail(`robots.txt: cache-control "${cache || 'ausente'}"`);
-  if (resposta.headers.get('x-filtra-seo-version') !== 'v2') {
+  if (resposta.headers.get('x-filtra-seo-version') !== 'v3') {
     fail(`robots.txt: x-filtra-seo-version "${resposta.headers.get('x-filtra-seo-version') ?? 'ausente'}"`);
   }
   if (falhas.length === falhasAntes) ok('robots.txt 200 com índice central, /api/ bloqueado e no-store');
@@ -245,8 +247,16 @@ const borda = await analisarSitemap('Borda pública', EDGE, { obrigatorio: true 
 const legado = await analisarSitemap('Host legado (aposentado)', LEGACY, { obrigatorio: false });
 
 console.log('\n== Paridade');
-comparar('Fallback', primario, fallback);
-comparar('Borda pública', primario, borda);
+// A borda serve a cópia mais fresca (maior lastmod) entre Render e Vercel:
+// primário alcançável mas defasado não pode mascarar o fallback novo
+// (incidente 2026-12-15: Render 109 URLs antigas, Vercel 106 atuais).
+const origens = [primario, fallback].filter(Boolean).sort((a, b) => b.freshness - a.freshness);
+const referencia = origens[0];
+if (primario && fallback && primario.freshness !== fallback.freshness) {
+  warn(`Origens divergem em frescor: Render lastmod máx ${new Date(primario.freshness).toISOString().slice(0, 10)}, ` +
+    `Vercel ${new Date(fallback.freshness).toISOString().slice(0, 10)}; referência é ${referencia.nome}`);
+}
+comparar('Borda pública', referencia, borda);
 
 console.log('\n== Cabeçalhos da borda');
 if (borda) verificarCabecalhos('Borda pública', borda, borda.set.size);
@@ -264,4 +274,4 @@ if (falhas.length) {
   console.error(`Verificação FALHOU (${falhas.length} problemas).`);
   process.exit(1);
 }
-console.log('Verificação aprovada: primário, fallback e borda servem o mesmo conjunto canônico.');
+console.log('Verificação aprovada: a borda serve o conjunto canônico mais fresco.');
