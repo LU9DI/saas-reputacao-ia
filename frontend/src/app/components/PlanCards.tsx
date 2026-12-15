@@ -478,7 +478,7 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
               ? 'Los mensajes proactivos son los que inicia tu empresa, como un seguimiento después del plazo de la conversación, un recordatorio o una invitación a evaluar en Google. Las respuestas dentro de una conversación en curso no son proactivas.'
               : t.lang_name === '中文'
                 ? '主动消息是由您的企业发起的消息，例如对话期限后的跟进、提醒，或邀请客户在 Google 上评价。正在进行的对话中的回复不属于主动消息。'
-                : 'Mensagens proativas são as que a sua empresa inicia, como um retorno após o prazo da conversa, um lembrete ou um convite para avaliar no Google. Respostas dentro de uma conversa em andamento não são proativas.'}
+                : 'Mensagens proativas são as que a sua empresa inicia, como um lembrete ou o retorno opcional a um cliente que deixou o WhatsApp e não chamou em 24 horas — sempre com o consentimento dele, e você pode desligar. Respostas dentro de uma conversa em andamento não são proativas.'}
         </p>
       </div>
       {erro && (
