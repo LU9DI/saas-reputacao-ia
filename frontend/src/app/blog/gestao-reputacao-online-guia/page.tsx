@@ -123,7 +123,7 @@ export default function BlogReputacaoOnlinePage() {
           <h2 className="text-lg font-semibold text-zinc-100">4. Crie um fluxo contínuo de feedback</h2>
           <p>Depois de cada atendimento, facilite o envio de feedback com um <Link href="/blog/qr-code-balcao-reviews" className="text-indigo-400 underline">link ou QR Code</Link> e registre os sinais recebidos.</p>
           <p>O pedido deve buscar opinião autêntica, sem comprar avaliações, oferecer vantagem em troca de estrelas ou pressionar clientes a publicar uma nota específica.</p>
-          <p>O objetivo é transformar a <Link href="/feedback-de-clientes" className="text-indigo-400 underline">voz do cliente</Link> em uma rotina de gestão.</p>
+          <p>O objetivo é transformar a <Link href="/gestao-de-feedback" className="text-indigo-400 underline">voz do cliente</Link> em uma rotina de gestão.</p>
         </section>
 
         <section className="space-y-3">
@@ -249,7 +249,7 @@ export default function BlogReputacaoOnlinePage() {
           <Link href="/agencias">Agências de SEO local</Link>
           <Link href="/avaliacoes-google">Avaliações Google</Link>
           <Link href="/analise-de-avaliacoes-com-ia">Análise com IA</Link>
-          <Link href="/feedback-de-clientes">Feedback de clientes</Link>
+          <Link href="/gestao-de-feedback">Feedback de clientes</Link>
           <Link href="/auditoria-gratuita">Auditoria gratuita</Link>
           <Link href="/blog/seo-local-avaliacoes-local-pack">SEO local</Link>
         </nav>

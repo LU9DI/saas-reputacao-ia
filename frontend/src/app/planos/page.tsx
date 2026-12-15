@@ -19,7 +19,7 @@ const faq = [
 export const metadata: Metadata = {
   title: { absolute: 'Planos e preços | Filtra.AI' },
   description:
-    'Compare os planos da Filtra.AI para analisar avaliações Google com IA, organizar feedback de clientes e acompanhar a reputação online.',
+    'Planos do Filtra.AI a partir de R$ 69,90/mês, todos com Filtra Dot no WhatsApp oficial, recuperação de pendências e convite neutro ao Google. Teste de 7 dias.',
   alternates: {
     canonical: 'https://filtraai.com/planos',
   },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     title: 'Planos e preços | Filtra.AI',
     description:
-      'Compare os planos da Filtra.AI para analisar avaliações Google com IA, organizar feedback de clientes e acompanhar a reputação online.',
+      'Planos do Filtra.AI a partir de R$ 69,90/mês, todos com Filtra Dot no WhatsApp oficial, recuperação de pendências e convite neutro ao Google. Teste de 7 dias.',
     images: [
       {
         url: 'https://filtraai.com/og-image.png',
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Planos e preços | Filtra.AI',
     description:
-      'Compare os planos da Filtra.AI para analisar avaliações Google com IA, organizar feedback de clientes e acompanhar a reputação online.',
+      'Planos do Filtra.AI a partir de R$ 69,90/mês, todos com Filtra Dot no WhatsApp oficial, recuperação de pendências e convite neutro ao Google. Teste de 7 dias.',
     images: ['https://filtraai.com/og-image.png'],
   },
 };

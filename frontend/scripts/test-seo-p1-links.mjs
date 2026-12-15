@@ -123,12 +123,12 @@ test('Links do PR #199 estão preservados', () => {
   );
   const qr = read('blog/qr-code-balcao-reviews/page.tsx');
   assert.ok(
-    qr.includes('href="/feedback-de-clientes"'),
+    qr.includes('href="/gestao-de-feedback"'),
     'PR #199: qr-code-balcao-reviews -> feedback-de-clientes preservado'
   );
   const estrela = read('blog/review-1-estrela-primeiras-24-horas/page.tsx');
   assert.ok(
-    estrela.includes('href="/feedback-de-clientes"'),
+    estrela.includes('href="/gestao-de-feedback"'),
     'PR #199: review-1-estrela -> feedback-de-clientes preservado'
   );
 });
@@ -290,7 +290,7 @@ test('CTA de teste grátis do login permanece em /preview/teste', () => {
   assert.ok(content.includes('href="/preview/teste"'), 'login deve manter o CTA para /preview/teste');
   assert.ok(!/href="\/planos"/.test(content), 'login não deve trocar o teste grátis por /planos');
   assert.ok(
-    !/href="\/feedback-de-clientes"/.test(content),
+    !/href="\/gestao-de-feedback"/.test(content),
     'login não deve trocar o teste grátis por uma página de feedback/depoimentos',
   );
 });
@@ -316,8 +316,8 @@ test('Nenhum CTA do app do Índice troca a auditoria por página de feedback', (
     for (const m of fonte.matchAll(/destino=(?:"([^"]+)"|'([^']+)'|{`([^`]+)`})/g)) {
       const valor = m[1] ?? m[2] ?? m[3] ?? '';
       assert.ok(
-        !valor.includes('/feedback-de-clientes'),
-        'CTA do Índice não pode apontar para /feedback-de-clientes: a intenção é auditoria gratuita',
+        !valor.includes('/gestao-de-feedback'),
+        'CTA do Índice não pode apontar para /gestao-de-feedback: a intenção é auditoria gratuita',
       );
     }
   }

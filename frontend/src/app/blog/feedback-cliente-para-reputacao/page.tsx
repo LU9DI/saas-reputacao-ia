@@ -50,7 +50,7 @@ export default function Page() {
           A rotina deve terminar com uma ação registrada e uma revisão posterior. Sem esse passo, a coleta vira apenas armazenamento. Com ele, feedback começa a funcionar como sistema de melhoria.
         </p>
         <p>
-          Aprofunde em <Link href="/feedback-de-clientes" className="text-indigo-300 underline">feedback de clientes</Link>, <Link href="/gestao-de-feedback" className="text-indigo-300 underline">gestão de feedback</Link> e <Link href="/analise-de-avaliacoes-com-ia" className="text-indigo-300 underline">análise com IA</Link>.
+          Aprofunde em <Link href="/gestao-de-feedback" className="text-indigo-300 underline">feedback de clientes</Link>, <Link href="/gestao-de-feedback" className="text-indigo-300 underline">gestão de feedback</Link> e <Link href="/analise-de-avaliacoes-com-ia" className="text-indigo-300 underline">análise com IA</Link>.
         </p>
       </BlogArticle>
     </>

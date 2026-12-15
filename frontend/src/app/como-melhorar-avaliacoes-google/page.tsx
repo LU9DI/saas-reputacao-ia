@@ -3,9 +3,9 @@ import { SeoLanding } from '../components/SeoLanding';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Como melhorar avaliações Google de uma empresa',
+    title: 'Como melhorar avaliações no Google sem filtrar clientes',
   description:
-    'Estratégias práticas para aumentar o volume de avaliações Google honestas, entender feedback e melhorar a experiência do cliente.',
+    'Melhore a experiência, resolva pendências no WhatsApp e convide todo cliente a avaliar no Google, igual para todos. Sem gating e sem promessa de nota.',
   alternates: {
     canonical: 'https://filtraai.com/como-melhorar-avaliacoes-google',
     languages: {
@@ -25,6 +25,8 @@ export default function Page() {
       lead="Melhorar a reputação começa pela experiência e por um processo consistente de coleta de feedback. Veja como transformar esse processo em rotina."
       breadcrumbHref="/como-melhorar-avaliacoes-google"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/filtra-ai', title: 'Filtra.AI', description: 'Gestão de reputação, avaliações Google e feedback com IA.' },
         { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Organize avaliações e feedback.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture uma rotina contínua.' },
@@ -32,6 +34,10 @@ export default function Page() {
         { href: '/blog/qr-code-balcao-reviews', title: 'QR Code no balcão', description: 'Veja como colocar o convite no ponto de contato da experiência.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         { heading: 'Comece pela experiência', body: 'Mais pedidos de avaliação não compensam problemas recorrentes. Antes de acelerar a coleta, identifique os pontos da jornada que mais geram atrito.' },
         { heading: 'Reduza a fricção para avaliar', body: 'Links diretos, QR codes e chamadas no momento certo tornam o processo simples para quem já decidiu compartilhar a experiência.' },
         { heading: 'Peça no momento adequado', body: 'O melhor momento é aquele em que a experiência ainda está fresca, sem pressão e sem condicionar benefícios a uma nota positiva.' },

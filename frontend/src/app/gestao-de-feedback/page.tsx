@@ -3,9 +3,9 @@ import { SeoLanding } from '../components/SeoLanding';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Gestão de feedback de clientes: método e ferramentas',
+    title: 'Gestão de feedback de clientes com WhatsApp e IA',
   description:
-    'Como estruturar coleta, análise e acompanhamento de feedback de clientes para transformar opiniões em melhoria operacional.',
+    'Colete feedback, resolva pendências no WhatsApp com o Filtra Dot e transforme opiniões em melhoria. Convite ao Google igual para todos.',
   alternates: {
     canonical: 'https://filtraai.com/gestao-de-feedback',
     languages: {
@@ -25,6 +25,8 @@ export default function Page() {
       lead="Feedback só cria valor quando chega à pessoa certa e vira uma decisão. Estruture coleta, análise e acompanhamento em um fluxo contínuo."
       breadcrumbHref="/gestao-de-feedback"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/filtra-ai', title: 'Filtra.AI', description: 'Gestão de reputação, avaliações Google e feedback com IA.' },
         { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Organize avaliações e feedback.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture uma rotina contínua.' },
@@ -32,6 +34,10 @@ export default function Page() {
         { href: '/blog/review-1-estrela-primeiras-24-horas', title: 'Primeiras 24 horas de uma avaliação 1★', description: 'Use um checklist para investigar e responder sem improviso.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         { heading: 'Colete feedback perto da experiência', body: 'Quanto mais próximo o pedido estiver do momento vivido pelo cliente, mais ricos tendem a ser os detalhes úteis para melhoria.' },
         { heading: 'Organize por tema e prioridade', body: 'Comentários precisam de contexto, tema, urgência e responsável para não desaparecerem em uma caixa de entrada genérica.' },
         { heading: 'Separe sinais públicos e privados', body: 'Avaliações públicas afetam a percepção externa; feedback privado pode revelar problemas operacionais que exigem tratamento interno.' },

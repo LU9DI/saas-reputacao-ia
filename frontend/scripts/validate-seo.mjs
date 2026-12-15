@@ -260,7 +260,7 @@ check(localSeoArticle.includes('Pacote básico, recorrente ou multiunidade?') &&
 check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: guia prático 2026'"), 'Reputation guide must target the informational how-to intent');
 check(reputationGuide.includes('dateModified="2026-10-20"'), 'Reputation guide BlogPosting schema must use the actual content update date');
 check(sitemap.includes("'/blog/seo-local-avaliacoes-local-pack': '2026-10-20'"), 'Sitemap lastModified must reflect the local SEO article update');
-check(sitemap.includes("'/gestao-de-reputacao-online': '2026-10-27'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-10-20'"), 'Sitemap dates must align with the updated reputation pages');
+check(sitemap.includes("'/gestao-de-reputacao-online': '2026-12-15'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-10-20'"), 'Sitemap dates must align with the updated reputation pages');
 check(sitemap.includes("'/blog': '2026-10-22'"), 'Sitemap must reflect the blog hub metadata update');
 const sitemapLastModified = sitemap.match(/const LAST_MODIFIED[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? '';
 const sitemapLastModifiedKeys = [...sitemapLastModified.matchAll(/^  '([^']+)':/gm)].map((match) => match[1]);
@@ -268,7 +268,7 @@ check(sitemapLastModifiedKeys.length === new Set(sitemapLastModifiedKeys).size, 
 check(ratingCalculator.includes('const faq = [') && ratingCalculator.includes("const canonical = 'https://filtraai.com/calculadora-nota-google'"), 'Rating calculator must keep its canonical and visible FAQ source');
 check(ratingCalculator.includes('href="/blog/seo-local-avaliacoes-local-pack"'), 'Rating calculator must link to the local SEO strategy guide');
 check(seoLandingComponent.includes("href: '/calculadora-nota-google'") && seoLandingComponent.includes('Calculadora de nota do Google'), 'Commercial reputation landing pages must cross-link to the rating calculator');
-check(reputationLanding.includes("title: 'Software de gestão de reputação online'") && !reputationLanding.includes("title: 'Software de gestão de reputação online | Filtra.AI'"), 'Reputation landing title must not repeat the Filtra.AI brand');
+check(reputationLanding.includes("title: 'Gestão de reputação online com WhatsApp e IA'"), 'Reputation landing title must not repeat the Filtra.AI brand');
 check(reputationLanding.includes('faq={faq}') && !reputationLanding.includes('faqSchema'), 'Reputation landing FAQ must be visible and use the shared FAQ schema');
 check(blogIndex.includes("en: 'https://filtraai.com/en/blog'") && blogIndex.includes("es: 'https://filtraai.com/es/blog'") && blogIndex.includes("'x-default': 'https://filtraai.com/blog'"), 'Blog hub must declare PT, EN and ES hreflang alternates');
 check(seoPageHeader.includes('href="/blog"') && seoPageHeader.includes('href="/planos"'), 'Commercial SEO header must link to the blog hub and plans page');
@@ -467,7 +467,7 @@ check(
 for (const path of [
   'src/app/avaliacoes-google/page.tsx',
   'src/app/monitoramento-reputacao-online/page.tsx',
-  'src/app/feedback-de-clientes/page.tsx',
+  'src/app/gestao-de-feedback/page.tsx',
   'src/app/analise-de-avaliacoes-com-ia/page.tsx',
   'src/app/clinicas/page.tsx',
   'src/app/agencias/page.tsx',

@@ -3,9 +3,9 @@ import { SeoLanding } from '../components/SeoLanding';
 import { IndiceData } from '../components/IndiceData';
 
 export const metadata: Metadata = {
-  title: 'Avaliações Google para restaurantes',
+  title: 'Atendimento e avaliações Google para restaurantes',
   description:
-    'QR na mesa, feedback e convite para avaliações genuínas no Google. Organize comentários, identifique padrões e transforme a experiência em ação.',
+    'O Dot atende no WhatsApp oficial, resolve pendências da mesa ou do delivery e convida todos a avaliar no Google, igual para todos.',
   alternates: {
     canonical: 'https://filtraai.com/restaurantes',
     languages: {
@@ -24,15 +24,21 @@ export default function RestaurantesPage() {
       lead="Uma avaliação não começa no Maps: ela nasce da experiência. O Filtra.AI coloca o pedido de feedback no ponto de contato da mesa, conta ou delivery e ajuda a equipe a transformar comentários em ações."
       breadcrumbHref="/restaurantes"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação para restaurantes', description: 'Organize avaliações e transforme sinais do salão e do delivery em ações.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Analisar avaliações com IA', description: 'Encontre padrões recorrentes em atendimento, tempo de espera e experiência.' },
         { href: '/blog/seo-local-avaliacoes-local-pack', title: 'SEO local e avaliações', description: 'Entenda como reputação e presença local se conectam.' },
         { href: '/blog/avaliacoes-google-restaurantes', title: 'Avaliações Google para restaurantes', description: 'Aprofunde a rotina de feedback no salão e no delivery.' },
         { href: '/blog/whatsapp-pedir-estrela-vs-filtrar-qr', title: 'WhatsApp ou QR Code', description: 'Compare canais para convidar clientes sem pressão por nota.' },
         { href: '/blog/qr-code-balcao-reviews', title: 'QR Code no balcão', description: 'Veja como reduzir a fricção no ponto de contato.' },
-        { href: '/feedback-de-clientes', title: 'Feedback de clientes', description: 'Crie um fluxo contínuo de opiniões para melhorar a operação.' },
+        { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Crie um fluxo contínuo de opiniões para melhorar a operação.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'A dor do salão',
           body: 'Cliente satisfeito raramente abre o Maps sozinho. Cliente irritado quase sempre avalia. Sem um canal no ponto de contato (mesa, conta, delivery), a nota pública vira roleta.',

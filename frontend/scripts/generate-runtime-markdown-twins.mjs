@@ -122,8 +122,8 @@ await writeFile(llmsPath, llms, 'utf8');
 const fullPath = path.join(publicDir, 'llms-full.txt');
 const fullSource = (await readFile(fullPath, 'utf8')).split('\n# Conteúdo das páginas principais')[0].trimEnd();
 const corePaths = [
-  '/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/reputacao-google',
-  '/analise-de-avaliacoes-com-ia','/feedback-de-clientes','/como-melhorar-avaliacoes-google',
+  '/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/atendente-whatsapp',
+  '/analise-de-avaliacoes-com-ia','/como-melhorar-avaliacoes-google',
   '/monitoramento-reputacao-online','/gestao-de-feedback','/metodologia','/planos',
 ];
 const core = corePaths.map((pathname) => unique.find((page) => page.pathname === pathname)).filter(Boolean);

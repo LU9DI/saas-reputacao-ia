@@ -4,8 +4,8 @@ import { SeoLanding } from '../components/SeoLanding';
 import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export const metadata: Metadata = {
-  title: 'Comparativo de software de gestão de reputação',
-  description: 'Compare planilha, agência e software de gestão de reputação por canais, IA, respostas, relatórios, preço e limites. Veja quando a Filtra.AI é ou não é a melhor opção.',
+  title: 'Comparativo de software de reputação e WhatsApp',
+  description: 'Compare planilha, agência e software. O Filtra.AI junta Dot no WhatsApp oficial em todos os planos, recuperação de pendências e convite neutro ao Google.',
   alternates: { canonical: 'https://filtraai.com/comparativo-software-gestao-reputacao' },
   openGraph: { type: 'website', url: 'https://filtraai.com/comparativo-software-gestao-reputacao', siteName: 'Filtra.AI', locale: 'pt_BR', title: 'Comparativo de software de gestão de reputação', description: 'Critérios objetivos para comparar alternativas e decidir entre planilha, agência e software.', images: [OG_IMAGE_META] },
 };
@@ -23,6 +23,7 @@ export default function Page() {
     lead="Resposta direta: não existe um melhor software universal. Para baixo volume, planilha pode bastar; para terceirizar a operação, agência; para equipe interna estruturar feedback e temas recorrentes, software. A Filtra.AI é uma opção brasileira desde R$ 69,90/mês, com teste de 7 dias, indicada quando a empresa coleta feedback por link ou QR Code e quer análise com IA e revisão humana."
     breadcrumbHref="/comparativo-software-gestao-reputacao"
     contextLinks={[
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
       { href: '/planos', title: 'Planos e preços da Filtra.AI', description: 'Compare valores, limites de feedback e recursos.' },
       { href: '/blog/como-escolher-software-de-gestao-de-reputacao', title: 'Como escolher software de reputação', description: 'Checklist com oito critérios e perguntas para demonstrações.' },
       { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Entenda o processo contínuo e os indicadores.' },
@@ -30,6 +31,10 @@ export default function Page() {
       { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece por um diagnóstico pontual.' },
     ]}
     sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
       { heading: 'Como comparar alternativas sem cair em promessa de nota', body: 'Compare canais realmente cobertos, origem dos dados, classificação de temas, fluxo de aprovação de respostas, relatórios por unidade, exportação, suporte, preço total e limites documentados. Desconfie de garantia de nota, posição no Google, remoção de avaliações legítimas ou publicação automática sem revisão.' },
       { heading: 'Quando a Filtra.AI é uma boa opção', body: 'Quando a empresa quer coletar feedback privado por link ou QR Code, organizar temas recorrentes, usar IA como apoio e manter a decisão com a equipe. Os planos começam em R$ 69,90 por mês no Inicial, com até 100 feedbacks por ciclo; há opções maiores para volume e múltiplas unidades.' },
       { heading: 'Quando outra alternativa pode ser melhor', body: 'Se a necessidade principal é importar e responder avaliações públicas do Google automaticamente, operar muitos canais sociais ou terceirizar toda a comunicação, avalie uma ferramenta ou agência especializada nesses fluxos. A Filtra.AI não se conecta ao Perfil da Empresa no Google para importar avaliações nem publica respostas no Google.' },

@@ -3,9 +3,9 @@ import { SeoLanding } from '../components/SeoLanding';
 import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export const metadata: Metadata = {
-  title: 'Reputação online para turismo e hotelaria',
+  title: 'Atendimento e reputação para turismo no WhatsApp',
   description:
-    'Organize avaliações e feedback de hóspedes, clientes e visitantes no turismo. Identifique padrões de experiência e priorize ações com o Filtra.AI.',
+    'O Dot atende viajantes no WhatsApp oficial, resolve pendências e convida todos a avaliar no Google, igual para todos.',
   alternates: {
     canonical: 'https://filtraai.com/turismo',
     languages: {
@@ -37,6 +37,8 @@ export default function TurismoPage() {
       lead="Hotéis, resorts, operadores e negócios turísticos vivem de confiança. O Filtra.AI organiza avaliações e feedback para revelar padrões de experiência e oportunidades de melhoria."
       breadcrumbHref="/turismo"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/hoteis', title: 'Gestão de reputação para hotéis', description: 'Organize avaliações de hóspedes e padrões de experiência.' },
         { href: '/blog/reputacao-online-hoteis', title: 'Aprender com avaliações de hóspedes', description: 'Veja como mapear a jornada e comparar unidades com contexto.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Identifique temas recorrentes em avaliações e feedbacks.' },
@@ -44,6 +46,10 @@ export default function TurismoPage() {
         { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Faça um diagnóstico inicial da reputação do negócio.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'Capture feedback no momento certo',
           body: 'Facilite o envio de feedback após hospedagem, passeio, atendimento ou outra etapa da jornada, quando a experiência ainda está recente.',

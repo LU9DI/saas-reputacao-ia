@@ -37,7 +37,7 @@ export function ComoFunciona() {
             </h3>
             <p>
               {t.how_purpose_p1 ||
-                'O Filtra.AI fortalece a presença digital positiva e trata reclamações com discrição. Avaliações favoráveis vão ao Google; insatisfações ficam sob controle interno.'}
+                'Todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota. Quem está insatisfeito ganha um caminho de resolução no WhatsApp com o Filtra Dot, sem esconder a avaliação.'}
             </p>
             <p>
               {t.how_purpose_p2 ||
