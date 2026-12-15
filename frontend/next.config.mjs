@@ -208,6 +208,26 @@ const nextConfig = {
       { source: '/es/:cidade/farmacias', destination: '/indice/es/:cidade/farmacias', statusCode: 301 },
       { source: '/es/:cidade/oficinas', destination: '/indice/es/:cidade/oficinas', statusCode: 301 },
       { source: '/es/:cidade/supermercados', destination: '/indice/es/:cidade/supermercados', statusCode: 301 },
+      // GSC 15/12/2026: legado da era filtros de produtos retorna 404 sem
+      // redirect (2.535 no GSC) e sitemaps filhos antigos na raiz retornam
+      // 404 (reais em /indice/sitemap/). Destinos tematicos atuais, nunca
+      // home generica. Espelhar em public/_redirects (paridade testada).
+      { source: '/supermercado', destination: '/gestao-de-reputacao-online', statusCode: 301 },
+      { source: '/produtos', destination: '/dot', statusCode: 301 },
+      { source: '/produtos/:slug', destination: '/dot', statusCode: 301 },
+      { source: '/solucoes', destination: '/gestao-de-reputacao-online', statusCode: 301 },
+      { source: '/solucoes/:slug', destination: '/gestao-de-reputacao-online', statusCode: 301 },
+      { source: '/plataformas', destination: '/dot', statusCode: 301 },
+      { source: '/plataformas/:slug', destination: '/dot', statusCode: 301 },
+      { source: '/guias', destination: '/blog', statusCode: 301 },
+      { source: '/guias/:slug', destination: '/blog', statusCode: 301 },
+      { source: '/guides', destination: '/en/blog', statusCode: 301 },
+      { source: '/guides/:slug', destination: '/en/blog', statusCode: 301 },
+      { source: '/sitemap-us-0.xml', destination: '/indice/sitemap/us-0.xml', statusCode: 301 },
+      { source: '/sitemap-uk-0.xml', destination: '/indice/sitemap/uk-0.xml', statusCode: 301 },
+      { source: '/sitemap-fr-0.xml', destination: '/indice/sitemap/fr-0.xml', statusCode: 301 },
+      { source: '/sitemap-sg-0.xml', destination: '/indice/sitemap/sg-0.xml', statusCode: 301 },
+      { source: '/sitemap-ie-0.xml', destination: '/indice/sitemap/ie-0.xml', statusCode: 301 },
     ];
   },
 
