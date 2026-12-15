@@ -9,13 +9,18 @@ function fakeDb(): WaDb & { tables: Map<string, any[]> } {
   const tables = new Map<string, any[]>();
   const rows = (t: string) => { if (!tables.has(t)) tables.set(t, []); return tables.get(t)!; };
   const match = (sql: string, params: any[]) => (r: any) => {
-    const m = sql.match(/WHERE (.+)$/i); if (!m) return true;
+    const m = sql.match(/WHERE (.+)$/is); if (!m) return true;
+    const where = m[1].replace(/\s+(ORDER\s+BY|LIMIT|GROUP\s+BY)\b.*$/is, '');
     let pi = 0;
-    return m[1].split(/\s+AND\s+/i).every((c) => {
-      const mm = c.trim().match(/^(\w+)\s*(<=|>=|=)\s*\?$/); if (!mm) return true;
-      const v = params[pi++];
+    return where.split(/\s+AND\s+/i).every((c) => {
+      const mm = c.trim().match(/^(\w+)\s*(<=|>=|<|>|=)\s*(\?|'[^']*'|-?\d+(?:\.\d+)?)$/);
+      if (!mm) return true;
+      const v = mm[3] === '?' ? params[pi++] : mm[3].replace(/^'|'$/g, '');
+      if (r[mm[1]] === null || r[mm[1]] === undefined) return false;
       if (mm[2] === '<=') return String(r[mm[1]]) <= String(v);
       if (mm[2] === '>=') return String(r[mm[1]]) >= String(v);
+      if (mm[2] === '<') return String(r[mm[1]]) < String(v);
+      if (mm[2] === '>') return String(r[mm[1]]) > String(v);
       return String(r[mm[1]]) === String(v);
     });
   };
@@ -23,7 +28,7 @@ function fakeDb(): WaDb & { tables: Map<string, any[]> } {
     tables,
     async exec(sql) { const m = sql.match(/CREATE TABLE IF NOT EXISTS (\w+)/i); if (m) rows(m[1]); },
     async run(sql, params = []) {
-      const ins = sql.match(/INSERT INTO (\w+) \(([^)]+)\)\s*VALUES \(([^)]+)\)/is);
+      const ins = sql.match(/INSERT(?:\s+OR\s+\w+)?\s+INTO\s+(\w+)\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/is);
       if (ins) {
         const cols = ins[2].split(',').map((c) => c.trim());
         const vals = ins[3].split(',').map((c) => c.trim());
@@ -34,7 +39,7 @@ function fakeDb(): WaDb & { tables: Map<string, any[]> } {
       const upd = sql.match(/UPDATE (\w+) SET (.+?) WHERE/is);
       if (upd) {
         let changes = 0;
-        for (const r of rows(upd[1])) if (match(sql, params.slice(upd[2].split(',').length))(r)) {
+        for (const r of rows(upd[1])) if (match(sql, params.slice((upd[2].match(/\?/g) || []).length))(r)) {
           let pi = 0;
           for (const set of upd[2].split(',').map((c) => c.trim())) {
             const [col, val] = set.split('=').map((x) => x.trim());
