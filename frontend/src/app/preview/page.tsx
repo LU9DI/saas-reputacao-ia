@@ -109,7 +109,7 @@ const copy: Record<Language, Copy> = {
     badge: 'Official WhatsApp + Google Reviews',
     heroTitle: 'Customers helped.',
     heroAccent: 'Problems solved.',
-    heroText: 'Filtra Dot is an AI assistant on your official WhatsApp. It replies, fixes what it can, and calls your team when needed. If a customer is unhappy or leaves a low rating, Dot helps fix it on WhatsApp, without hiding their review.',
+    heroText: 'Filtra Dot is an AI assistant on your official WhatsApp. It replies, fixes what it can, and calls your team when needed. If a customer is unhappy or leaves a low rating, Dot helps fix it on WhatsApp, without hiding any review.',
     start: 'Start 7-day free trial',
     howCta: 'See how it works',
     noCard: 'No credit card',
