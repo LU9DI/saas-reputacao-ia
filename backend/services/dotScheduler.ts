@@ -2,6 +2,7 @@ import { getDb, dbEngine } from '../lib/db.js';
 import { getDotPreferences } from './dotPreferences.js';
 import { runDotMonitor } from './dotMonitor.js';
 import { monitorDueDotFollowUps } from './dotFollowUp.js';
+import { processDueProactiveOutreach } from './dotProactiveOutreach.js';
 
 type DotSchedulerStatus = {
   running: boolean;
@@ -84,6 +85,7 @@ export async function runDueDotMonitors() {
     let actionsPrepared = 0;
     const results = [];
 
+    await processDueProactiveOutreach().catch((e) => console.warn('Dot proactive outreach:', e?.message || e));
     const followUpResults = await monitorDueDotFollowUps();
     let followupsProcessed = followUpResults.length;
     for (const followup of followUpResults) {
