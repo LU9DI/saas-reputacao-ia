@@ -1,0 +1,36 @@
+/**
+ * Regressão anti-review-gating (frontend): convite Google idêntico para
+ * qualquer nota, sem condição de nota alta; copy sem filtro por nota.
+ * Teste unitário estático — sem banco nem dependências externas.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const client = fs.readFileSync(
+  path.join(__dirname, '../../frontend/src/app/avaliacao/[id]/Client.tsx'),
+  'utf8',
+);
+const preview = fs.readFileSync(
+  path.join(__dirname, '../../frontend/src/app/preview/page.tsx'),
+  'utf8',
+);
+
+describe('anti-review-gating (frontend copy/condição)', () => {
+  it('convite Google não é condicionado a nota alta', () => {
+    assert.ok(!client.includes('rating >= 4'), 'bloco Google não pode exigir rating >= 4');
+    assert.ok(client.includes("tx('google_invite_body')"));
+    // convite no formulário (qualquer nota) + tela pós-envio
+    assert.equal(client.split("tx('google_invite_body')").length - 1, 2);
+    // ramo privado de recuperação nota <= 3 permanece
+    assert.ok(client.includes('rating <= 3'));
+  });
+
+  it('copy pública não descreve filtro por nota', () => {
+    assert.ok(!preview.includes('Nota 4 e 5 vai para o Google'));
+    assert.ok(!preview.includes('Ratings 4 and 5 go to Google'));
+  });
+});
