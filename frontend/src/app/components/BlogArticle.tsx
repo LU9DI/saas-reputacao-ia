@@ -54,7 +54,7 @@ export function BlogArticle({
           <Link href="/calculadora-nota-google" className="hover:text-zinc-300">
             Calculadora de nota do Google
           </Link>
-          <Link href="/feedback-de-clientes" className="hover:text-zinc-300">
+          <Link href="/gestao-de-feedback" className="hover:text-zinc-300">
             Feedback de clientes
           </Link>
           <Link href="/analise-de-avaliacoes-com-ia" className="hover:text-zinc-300">

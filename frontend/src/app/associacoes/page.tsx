@@ -3,9 +3,9 @@ import { SeoLanding } from '../components/SeoLanding';
 import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export const metadata: Metadata = {
-  title: 'Gestão de reputação para associações e federações',
+  title: 'Feedback e atendimento WhatsApp para associações',
   description:
-    'Organize feedback, avaliações e sinais de reputação de associados, empresas e unidades em um fluxo centralizado com o Filtra.AI.',
+    'Organize o feedback de associados, resolva pendências no WhatsApp com o Dot e acompanhe a reputação sem selecionar avaliações.',
   alternates: {
     canonical: 'https://filtraai.com/associacoes',
     languages: {
@@ -37,13 +37,19 @@ export default function AssociacoesPage() {
       lead="Entidades setoriais recebem sinais de associados, empresas e públicos diferentes. O Filtra.AI ajuda a organizar feedback e identificar padrões para que a equipe saiba onde concentrar atenção."
       breadcrumbHref="/associacoes"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Organize monitoramento, respostas e evolução da reputação.' },
-        { href: '/feedback-de-clientes', title: 'Feedback de clientes', description: 'Transforme opiniões de associados e públicos em informação útil.' },
+        { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Transforme opiniões de associados e públicos em informação útil.' },
         { href: '/blog/feedback-cliente-para-reputacao', title: 'Feedback do cliente para reputação', description: 'Veja como fechar o ciclo entre opinião, ação e acompanhamento.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Identifique padrões e temas recorrentes nas avaliações.' },
         { href: '/parceiros', title: 'Programa de parceiros', description: 'Veja como entidades e parceiros podem apoiar clientes em um piloto.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'Escute associados e empresas',
           body: 'Centralize avaliações e feedbacks de diferentes pontos de contato em vez de depender de mensagens dispersas, planilhas ou relatos isolados.',

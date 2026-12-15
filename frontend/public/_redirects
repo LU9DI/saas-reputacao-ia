@@ -5,7 +5,7 @@
 /en/auditoria-gratuita     /en/free-review-audit              301
 /en/turismo                /en/tourism                        301
 /es/parceiros              /es/socios                         301
-/es/feedback-de-clientes   /es/feedback-clientes              301
+/es/feedback-de-clientes   /es/gestion-feedback-clientes              301
 /zh/gestao-de-reputacao-online /zh/online-reputation-management 301
 /zh/agencias               /zh/agencies                       301
 /zh/restaurantes           /zh/restaurants                    301
@@ -14,8 +14,8 @@
 # geográficas sem /indice/ -> equivalente real. Espelhar em next.config.mjs.
 /en/ia /en/ai 301
 /zh/ia /zh/ai 301
-/en/feedback-de-clientes /en/customer-feedback 301
-/zh/feedback-de-clientes /zh/customer-feedback 301
+/en/feedback-de-clientes /en/customer-feedback-management 301
+/zh/feedback-de-clientes /zh/customer-feedback-management 301
 /en/analise-de-avaliacoes-com-ia /en/ai-review-analysis 301
 /es/analise-de-avaliacoes-com-ia /es/analisis-resenas-ia 301
 /zh/analise-de-avaliacoes-com-ia /zh/ai-review-analysis 301
@@ -23,9 +23,9 @@
 /es/gestao-de-reputacao-online /es/gestion-reputacion-online 301
 /en/avaliacoes-google /en/google-reviews 301
 /es/avaliacoes-google /es/resenas-google 301
-/en/reputacao-google /en/google-reputation 301
-/es/reputacao-google /es/reputacion-google 301
-/zh/reputacao-google /zh/google-reputation 301
+/en/reputacao-google /en/google-reviews 301
+/es/reputacao-google /es/resenas-google 301
+/zh/reputacao-google /zh/google-reviews 301
 /en/como-melhorar-avaliacoes-google /en/improve-google-reviews 301
 /es/como-melhorar-avaliacoes-google /es/mejorar-resenas-google 301
 /zh/como-melhorar-avaliacoes-google /zh/improve-google-reviews 301
@@ -182,3 +182,12 @@
 /painel/*        /painel/_.html        200
 /avaliacao/*     /avaliacao/_.html     200
 /widget/*        /widget/_.html       200
+# P1 HOF-20261215-12 consolidação anti-canibalização
+/reputacao-google /avaliacoes-google 301
+/feedback-de-clientes /gestao-de-feedback 301
+/en/google-reputation /en/google-reviews 301
+/es/reputacion-google /es/resenas-google 301
+/zh/google-reputation /zh/google-reviews 301
+/en/customer-feedback /en/customer-feedback-management 301
+/es/feedback-clientes /es/gestion-feedback-clientes 301
+/zh/customer-feedback /zh/customer-feedback-management 301

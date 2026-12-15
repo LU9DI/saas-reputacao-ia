@@ -5,8 +5,8 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Avaliações Google para clínicas: reputação e feedback',
-    description: 'Entenda o papel das avaliações Google na reputação de clínicas e organize o feedback de pacientes com o Filtra.AI.',
+    title: 'Atendimento e avaliações Google para clínicas',
+    description: 'O Dot atende pacientes no WhatsApp oficial, resolve pendências e convida todos a avaliar no Google, igual para todos. Planos a partir de R$ 69,90/mês.',
     alternates: { canonical:'https://filtraai.com/clinicas', languages:{ 'pt-BR':'https://filtraai.com/clinicas', en:'https://filtraai.com/en/clinics', es:'https://filtraai.com/es/clinicas', 'x-default':'https://filtraai.com/clinicas' } },
     openGraph: { title:'Avaliações Google para clínicas: reputação e feedback', description:'Entenda o papel das avaliações Google na reputação de clínicas e organize o feedback de pacientes com o Filtra.AI.', url:'https://filtraai.com/clinicas', type:'website',
       images: [OG_IMAGE_META],
@@ -21,9 +21,11 @@ export default function ClinicasPage() {
       lead="A reputação de uma clínica depende da experiência percebida em cada etapa. O Filtra.AI organiza feedback de pacientes, avaliações e temas recorrentes para a equipe entender o que precisa de atenção."
       breadcrumbHref="/clinicas"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação para clínicas', description: 'Organize avaliações, respostas e melhoria contínua.' },
         { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Acompanhe avaliações e sinais públicos.' },
-        { href: '/feedback-de-clientes', title: 'Feedback de pacientes', description: 'Transforme opiniões em insumos para a operação.' },
+        { href: '/gestao-de-feedback', title: 'Feedback de pacientes', description: 'Transforme opiniões em insumos para a operação.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise com IA', description: 'Encontre temas recorrentes em escala.' },
         { href: '/blog/clinica-checklist-avaliacoes-google', title: 'Checklist de avaliações para clínicas', description: 'Guia prático para organizar o processo.' },
         { href: '/blog/reputacao-online-clinicas', title: 'Reputação online para clínicas', description: 'Aprofunde a leitura de avaliações e feedback de pacientes.' },
@@ -31,6 +33,10 @@ export default function ClinicasPage() {
         { href: '/filtra-ai', title: 'Conheça a Filtra.AI', description: 'Gestão de reputação, avaliações e feedback com IA.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'A jornada do paciente gera sinais',
           body: 'Recepção, agendamento, tempo de espera, comunicação, atendimento, retorno e acompanhamento podem aparecer nas avaliações. A nota resume a experiência; os comentários ajudam a explicar o motivo.'

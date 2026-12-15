@@ -3,8 +3,8 @@ import { SeoLanding } from '../components/SeoLanding';
 import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export const metadata: Metadata = {
-  title: 'Avaliações Google e feedback: entenda e organize a reputação',
-  description: 'Entenda o papel das avaliações públicas do Google e organize o feedback coletado por link ou QR Code. O Filtra.AI não importa reviews automaticamente.',
+  title: 'Avaliações no Google: convite igual para todos os clientes',
+  description: 'Convide todo cliente a avaliar no Google, sem selecionar por nota, e resolva pendências no WhatsApp com o Filtra Dot. Sem importar reviews automaticamente.',
   alternates: {
     canonical: 'https://filtraai.com/avaliacoes-google',
     languages: {
@@ -31,10 +31,12 @@ export default function Page() {
       lead="Entenda como gerir avaliações públicas do Google e feedback privado. Importante: o Filtra.AI não importa nem monitora automaticamente avaliações do Google; a plataforma analisa feedback enviado à empresa por link ou QR Code."
       breadcrumbHref="/avaliacoes-google"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação online', description: 'Acompanhe mudanças e temas recorrentes depois das avaliações.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Conecte avaliações, feedback, monitoramento e melhoria contínua.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Agrupe temas e encontre padrões em escala.' },
-        { href: '/reputacao-google', title: 'Reputação no Google', description: 'Entenda o papel das avaliações na confiança e presença local.' },
+        { href: '/avaliacoes-google', title: 'Reputação no Google', description: 'Entenda o papel das avaliações na confiança e presença local.' },
         { href: '/como-melhorar-avaliacoes-google', title: 'Como melhorar avaliações Google', description: 'Melhore experiência, reduza fricção e construa uma rotina de coleta.' },
         { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Faça um diagnóstico inicial da reputação e dos pontos de atenção.' },
         { href: '/filtra-ai', title: 'Conheça a Filtra.AI', description: 'Plataforma para gestão de reputação, avaliações e feedback com IA.' },
@@ -44,6 +46,10 @@ export default function Page() {
         { href: '/blog/como-responder-avaliacoes-negativas', title: 'Como responder avaliações negativas', description: 'Veja um processo para responder com contexto e corrigir a causa.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'Como gerir avaliações públicas e feedback privado',
           body: 'Avaliações públicas do Google são publicadas no Perfil da Empresa e devem ser acompanhadas no próprio Google. O Filtra.AI não se conecta a esse perfil para importar ou monitorar reviews automaticamente. Na plataforma, a empresa coleta feedback privado por link ou QR Code e analisa notas e comentários enviados pelos clientes.'

@@ -4,9 +4,9 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 import { serializeJsonLd } from '../lib/safeJsonLd';
 
 export const metadata: Metadata = {
-  title: 'Como funciona: feedback, avaliações e reputação',
+  title: 'Como funciona o Filtra.AI: WhatsApp, Dot e avaliações',
   description:
-    'Veja como o Filtra.AI organiza feedback, apoia convites para avaliações genuínas e ajuda a equipe a transformar insatisfação em melhoria.',
+    'O cliente chama no WhatsApp, o Dot resolve a pendência e todo cliente recebe o mesmo convite para avaliar no Google. Entenda o fluxo em linguagem simples.',
   alternates: {
     canonical: 'https://filtraai.com/como-funciona',
     languages: {
@@ -77,6 +77,10 @@ export default function ComoFuncionaPage() {
         h1="Como o Filtra.AI protege sua reputação no Google"
         lead="O Filtra.AI não substitui o Google Reviews. Ele cria um fluxo de feedback próximo à experiência, facilita convites não seletivos para avaliações genuínas e ajuda a equipe a tratar insatisfações com discrição."
         sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: '1. Canal de avaliação',
           body: 'Após ativar a conta, você recebe um link e um QR Code para balcão, cardápio, embalagem ou WhatsApp. O cliente inicia o fluxo de feedback próximo à experiência e decide como deseja compartilhar sua opinião.',

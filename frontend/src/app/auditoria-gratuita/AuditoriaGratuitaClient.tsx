@@ -329,7 +329,7 @@ export function AuditoriaGratuitaClient({ languageOverride }: { languageOverride
           </div>
         </section>
         <nav className="flex flex-wrap gap-4 text-sm text-zinc-400">
-          <Link href="/feedback-de-clientes" className="underline">
+          <Link href="/gestao-de-feedback" className="underline">
             {c.nav1}
           </Link>
           <Link href="/analise-de-avaliacoes-com-ia" className="underline">

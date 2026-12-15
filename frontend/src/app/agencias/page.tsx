@@ -5,8 +5,8 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'SEO local para agências: reputação e avaliações',
-    description: 'Gestão de reputação e avaliações Google para agências de SEO local. Estruture uma oferta recorrente e acompanhe clientes com a Filtra.AI.',
+    title: 'Reputação e WhatsApp para agências: serviço recorrente',
+    description: 'Ofereça atendimento no WhatsApp com o Dot, recuperação de pendências e convite neutro ao Google como serviço recorrente para seus clientes.',
     alternates: {
       canonical: 'https://filtraai.com/agencias',
       languages: {
@@ -33,6 +33,8 @@ export default function AgenciasPage() {
       lead="Agências de SEO local e marketing digital podem ampliar a entrega ao cliente conectando Google, avaliações, feedback e reputação em uma operação recorrente. O Filtra.AI organiza essa camada para que a agência acompanhe sinais, encontre padrões e transforme feedback em ações."
       breadcrumbHref="/agencias"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture a operação de reputação que sua agência entrega aos clientes.' },
         { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Conecte avaliações, presença local e acompanhamento de feedback.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Transforme reviews em temas, padrões e prioridades.' },
@@ -42,6 +44,10 @@ export default function AgenciasPage() {
         { href: '/filtra-ai', title: 'Conheça a Filtra.AI', description: 'Plataforma de reputação, avaliações e feedback com IA.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'Por que uma agência de SEO local deve incluir reputação?',
           body: 'A presença local não termina no site ou no Perfil da Empresa no Google. Avaliações, feedback e percepção dos clientes fazem parte da experiência que o consumidor encontra antes de escolher uma empresa. Ao incorporar reputação ao serviço, a agência amplia o escopo da estratégia local sem transformar a operação em tarefas isoladas.'

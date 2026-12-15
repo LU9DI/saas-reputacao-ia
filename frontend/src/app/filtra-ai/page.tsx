@@ -158,7 +158,7 @@ export default function FiltraAiPage() {
           A Filtra.AI foi criada para transformar reputação em uma disciplina de crescimento. Em vez de tratar cada avaliação como um comentário isolado, a plataforma ajuda a empresa a enxergar volume, temas, padrões, pontos de atenção e oportunidades de melhoria.
         </p>
         <p className="leading-8 text-zinc-400">
-          Isso conecta três áreas que normalmente ficam separadas: <Link href="/feedback-de-clientes" className="text-indigo-400 underline">feedback de clientes</Link>, <Link href="/avaliacoes-google" className="text-indigo-400 underline">avaliações Google</Link> e <Link href="/gestao-de-reputacao-online" className="text-indigo-400 underline">gestão de reputação online</Link>.
+          Isso conecta três áreas que normalmente ficam separadas: <Link href="/gestao-de-feedback" className="text-indigo-400 underline">feedback de clientes</Link>, <Link href="/avaliacoes-google" className="text-indigo-400 underline">avaliações Google</Link> e <Link href="/gestao-de-reputacao-online" className="text-indigo-400 underline">gestão de reputação online</Link>.
         </p>
         <p className="leading-8 text-zinc-400">
           Para negócios locais, a reputação também participa da jornada de descoberta. Por isso a Filtra.AI se conecta ao contexto de <Link href="/blog/seo-local-avaliacoes-local-pack" className="text-indigo-400 underline">SEO local</Link>, presença no Google e experiência do cliente.

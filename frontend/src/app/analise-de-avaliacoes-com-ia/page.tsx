@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     openGraph: {
-      title: 'Análise de avaliações com IA: encontre padrões e riscos | Filtra.AI',
+      title: 'Análise de avaliações com IA e atendimento no WhatsApp',
       description,
       url,
       type: 'website',
@@ -44,8 +44,10 @@ export default function Page() {
       lead="A leitura manual de centenas de avaliações consome tempo e dificulta encontrar recorrências. O Filtra.AI analisa feedback enviado à empresa por link ou QR Code; não importa automaticamente avaliações públicas do Google. A auditoria gratuita também permite analisar avaliações que a empresa inserir manualmente."
       breadcrumbHref="/analise-de-avaliacoes-com-ia"
       contextLinks={[
-        { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Organize a matéria-prima da análise.' },
-        { href: '/feedback-de-clientes', title: 'Feedback de clientes', description: 'Conecte comentários a decisões.' },
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
+        { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Entenda temas e padrões do feedback com IA e resolva pendências no WhatsApp com o Dot. Não importamos reviews do Google automaticamente.' },
+        { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Conecte comentários a decisões.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Transforme padrões em ações.' },
         { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação', description: 'Acompanhe mudanças e recorrências.' },
         { href: '/filtra-ai', title: 'Filtra.AI', description: 'Conheça a plataforma.' },
@@ -56,6 +58,10 @@ export default function Page() {
         { href: '/glossario', title: 'Glossário de reputação online', description: 'Definições curtas dos termos da análise.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         { heading: 'Como analisar avaliações com IA passo a passo', body: 'Para usar o Filtra.AI continuamente, convide clientes a enviar feedback privado pelo link ou QR Code da empresa. A plataforma organiza notas e comentários recebidos. Para uma análise pontual de avaliações públicas já existentes, a auditoria gratuita aceita que a empresa cole o conteúdo manualmente. A plataforma não importa reviews do Google automaticamente.' },
         { heading: 'Análise de reviews com IA para operações multilocais', body: 'Quando existem várias unidades, a análise pode mostrar temas comuns à rede e problemas concentrados em locais específicos. Essa separação ajuda a decidir o que precisa de uma ação central e o que deve ser tratado localmente.' },
         { heading: 'O que medir depois da análise', body: 'Não pare no resumo gerado. Registre temas prioritários, responsáveis, ações e evolução nos ciclos seguintes. O ganho aparece quando a análise muda uma decisão ou reduz um problema recorrente.' },

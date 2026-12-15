@@ -81,7 +81,7 @@ export default function Page() {
       <p>
         O feedback privado também ajuda a identificar padrões que ainda não aparecem nas avaliações públicas.
         Para entender como esse processo pode ser estruturado, veja o guia de{' '}
-        <Link href="/feedback-de-clientes" className="underline">feedback de clientes</Link>.
+        <Link href="/gestao-de-feedback" className="underline">feedback de clientes</Link>.
       </p>
 
       <H2>3. Trate avaliações públicas como parte da operação</H2>

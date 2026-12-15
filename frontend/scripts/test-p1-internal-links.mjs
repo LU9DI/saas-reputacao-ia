@@ -31,7 +31,7 @@ test('local SEO guide links to the São Paulo restaurant cell', () => {
 });
 
 test('QR Code guide preserves the feedback link and adds the national ranking', () => {
-  assert.match(qr, /href="\/feedback-de-clientes"[^>]*>registrar feedback<\/Link>/);
+  assert.match(qr, /href="\/gestao-de-feedback"[^>]*>registrar feedback<\/Link>/);
   assert.match(qr, /href="\/indice\/rankings\/ativos\/restaurantes"[^>]*>ranking nacional de restaurantes<\/Link>/);
 });
 
@@ -47,6 +47,6 @@ test('negative-review guide links to the Rio de Janeiro state ranking', () => {
 test('the four internal links delivered by PR #199 remain present', () => {
   assert.match(guide, /href="\/blog\/como-responder-avaliacoes-negativas"/);
   assert.match(guide, /href="\/blog\/qr-code-balcao-reviews"/);
-  assert.match(qr, /href="\/feedback-de-clientes"/);
-  assert.match(oneStar, /href="\/feedback-de-clientes"/);
+  assert.match(qr, /href="\/gestao-de-feedback"/);
+  assert.match(oneStar, /href="\/gestao-de-feedback"/);
 });

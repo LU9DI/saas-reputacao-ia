@@ -33,12 +33,12 @@ en:[
 {slug:'customer-feedback',title:'Customer Feedback Management with AI',description:'Centralize customer feedback, identify patterns and turn customer voice into growth opportunities.',h1:'Customer feedback that becomes action',intro:'Customer feedback is more than a collection of comments. Filtra.AI turns what customers say into decisions that improve experience and growth.',bullets:['Organize customer feedback','Detect patterns across reviews','Prioritize the issues that matter','Measure reputation and experience signals'],cta:'See how Filtra.AI works'},
 {slug:'ai-review-analysis',title:'AI Review Analysis for Businesses',description:'Analyze online reviews with AI, detect trends and identify what customers value or criticize most.',h1:'Analyze reviews with AI',intro:'Understand the meaning behind your reviews without reading every comment manually.',bullets:['Find recurring themes','Detect negative experience signals','Discover customer strengths','Create actionable priorities'],cta:'Get a free audit'},
 {slug:'online-reputation-management',title:'AI Online Reputation Management',description:'Understand customer reviews and transform reputation signals into actions for visibility, trust and growth.',h1:'Manage online reputation with intelligence',intro:'Your reputation is built by customer experiences. Filtra.AI helps teams understand reputation signals and act on them.',bullets:['Understand reputation signals','Understand negative reviews','Identify improvement opportunities','Turn reputation into a growth asset'],cta:'Explore reputation management'},
-{slug:'google-reviews',title:'Google Reviews Analysis and Reputation Insights',description:'Analyze the Google reviews your company provides with AI and discover opportunities to improve customer experience and online reputation.',h1:'Turn Google Reviews into growth signals',intro:'Google reviews influence how customers perceive a business. Filtra.AI helps you understand what those reviews reveal.',bullets:['Analyze Google review patterns','Find recurring customer issues','Understand positive experience drivers','Build a stronger review strategy'],cta:'Start with a free audit'},
+{slug:'google-reviews',title:'Google Reviews Analysis and Reputation Insights',description:'Analyze the Google reviews your company provides with AI and discover opportunities to improve customer experience and online reputation.',h1:'Turn Google Reviews into growth signals',intro:'Google reviews influence how customers perceive a business. Filtra Dot answers customers on official WhatsApp, resolves pending issues, and every customer gets the same neutral Google review invite.',bullets:['Analyze Google review patterns','Find recurring customer issues','Understand positive experience drivers','Build a stronger review strategy'],cta:'Start with a free audit'},
 {slug:'filtra-ai',title:'Reviews, Feedback and Reputation Platform',description:'Filtra.AI helps businesses organize online reputation, Google reviews and customer feedback with AI.',h1:'Turn customer voice into business growth with AI',intro:'Filtra.AI helps businesses transform reviews, customer feedback and reputation signals into practical growth decisions.',bullets:['Organize online reputation with AI','Organize Google reviews and feedback','Find recurring themes and priorities','Turn customer voice into action'],cta:'Start your free audit'},
 {slug:'google-reputation',title:'Google Reputation: Signals and Feedback | Filtra.AI',description:'Understand Google reputation, review signals and customer feedback with Filtra.AI.',h1:'Google reputation management',intro:'Turn Google review signals into a continuous reputation management routine.',bullets:['Understand public reputation signals','Create a consistent review flow','Read themes beyond stars','Connect reviews to operational action'],cta:'Start with a free audit'},
 {slug:'improve-google-reviews',title:'How to Improve Google Reviews | Filtra.AI',description:'Practical ways to improve Google reviews by improving experience and making honest review collection easier.',h1:'How to improve Google reviews',intro:'Improve the experience first, then make it easier for satisfied customers to share honest reviews.',bullets:['Start with the customer experience','Reduce friction with direct links','Ask at the right moment','Learn from recurring criticism'],cta:'Start with a free audit'},
 {slug:'online-reputation-monitoring',title:'Online Reputation Monitoring for Feedback | Filtra.AI',description:'Track the feedback your business collects, recurring themes and changes in customer perception with Filtra.AI.',h1:'Online reputation monitoring',intro:'Understand meaningful changes in the feedback you collect, recurring themes and customer perception and turn them into management priorities.',bullets:['Track feedback volume and themes','Spot meaningful changes','Prioritize actionable signals','Build a weekly monitoring routine'],cta:'Start with a free audit'},
-{slug:'customer-feedback-management',title:'Customer Feedback Management | Filtra.AI',description:'Structure customer feedback collection, analysis and follow-up to turn opinions into measurable improvement.',h1:'Customer feedback management',intro:'Route the right feedback to the right team and close the loop with measurable action.',bullets:['Collect feedback close to experience','Organize by theme and priority','Separate public and private signals','Track operational improvement'],cta:'Start with a free audit'},{slug:'hotels',title:'Hotel Reputation Management and Guest Reviews | Filtra.AI',description:'Manage hotel reviews and guest feedback with AI to identify recurring experience issues and opportunities.',h1:'Hotel reputation management that turns guest reviews into action',intro:'Filtra.AI organizes guest reviews and feedback so hotel teams can see recurring themes across rooms, service, breakfast, cleanliness and the guest journey.',bullets:['Analyze guest reviews with AI','Find recurring experience problems','Compare patterns by property or location','Turn feedback into operational priorities'],cta:'Start a free hotel audit'},
+{slug:'customer-feedback-management',title:'Customer Feedback Management | Filtra.AI',description:'Structure customer feedback collection, analysis and follow-up to turn opinions into measurable improvement.',h1:'Customer feedback management',intro:'Route the right feedback to the right team and close the loop with measurable action. Filtra Dot resolves pending issues on official WhatsApp, included in every plan.',bullets:['Collect feedback close to experience','Organize by theme and priority','Separate public and private signals','Track operational improvement'],cta:'Start with a free audit'},{slug:'hotels',title:'Hotel Reputation Management and Guest Reviews | Filtra.AI',description:'Manage hotel reviews and guest feedback with AI to identify recurring experience issues and opportunities.',h1:'Hotel reputation management that turns guest reviews into action',intro:'Filtra.AI organizes guest reviews and feedback so hotel teams can see recurring themes across rooms, service, breakfast, cleanliness and the guest journey.',bullets:['Analyze guest reviews with AI','Find recurring experience problems','Compare patterns by property or location','Turn feedback into operational priorities'],cta:'Start a free hotel audit'},
 {slug:'tourism',title:'Tourism Reputation Management and Reviews | Filtra.AI',description:'Use AI to analyze tourism reviews and feedback across hotels, tours, destinations and visitor experiences.',h1:'Turn tourism reviews into better visitor experiences',intro:'Organize feedback across the visitor journey, separate public reputation signals from internal issues and identify recurring opportunities to improve.',bullets:['Analyze reviews across tourism operations','Compare themes by service or destination','Identify recurring visitor friction','Build a continuous reputation routine'],cta:'Start a free tourism audit'},
 {slug:'agencies',title:'Reputation Management for Agencies | Filtra.AI',description:'Offer AI-powered review and reputation management as a recurring service for local SEO and marketing clients.',h1:'Add reputation management to your agency offer',intro:'Filtra.AI gives agencies a repeatable way to organize reviews, feedback and reporting alongside local SEO and marketing services.',bullets:['Add reputation operations to client retainers','Turn reviews into local SEO evidence','Create recurring client reports','Start with one pilot account'],cta:'Start an agency audit'},
 {slug:'clinics',title:'Clinic Reputation Management and Patient Reviews | Filtra.AI',description:'Manage clinic reviews and patient feedback with AI while separating public reputation from issues that need internal care.',h1:'Clinic reputation management before the next Google review',intro:'Filtra.AI helps clinics collect, organize and analyze patient feedback to find recurring service friction and improve experience.',bullets:['Analyze patient reviews and feedback','Find recurring experience issues','Compare multiple clinic locations','Route private issues to the right team'],cta:'Start a free clinic audit'},
@@ -1950,7 +1950,7 @@ const UNIQUE_CONTENT: Partial<Record<string,{sections:Section[];faq:Faq[]}>> = {
   },
 };
 
-const sourcePaths=['/ia','/feedback-de-clientes','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google','/filtra-ai','/reputacao-google','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback','/hoteis','/turismo','/agencias','/clinicas','/franquias','/associacoes','/restaurantes','/como-funciona','/parceiros','/pedir-estrela-vs-filtrar','/auditoria-gratuita'];
+const sourcePaths=['/ia','/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google','/filtra-ai','/avaliacoes-google','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback','/hoteis','/turismo','/agencias','/clinicas','/franquias','/associacoes','/restaurantes','/como-funciona','/parceiros','/pedir-estrela-vs-filtrar','/auditoria-gratuita'];
 
 export function generateStaticParams(){return (Object.entries(pages) as [Lang,Item[]][]).flatMap(([lang,items])=>items.map(x=>({lang,slug:x.slug})));}
 
@@ -1963,12 +1963,12 @@ function get(lang:string,slug:string){
 
 const pageFamilies:Record<string,{pt:string;en:string;es:string;zh:string}>={
   '/ia':{pt:'/ia',en:'/en/ai',es:'/es/ia',zh:'/zh/ai'},
-  '/feedback-de-clientes':{pt:'/feedback-de-clientes',en:'/en/customer-feedback',es:'/es/feedback-clientes',zh:'/zh/customer-feedback'},
+  '/gestao-de-feedback':{pt:'/gestao-de-feedback',en:'/en/customer-feedback',es:'/es/feedback-clientes',zh:'/zh/customer-feedback'},
   '/analise-de-avaliacoes-com-ia':{pt:'/analise-de-avaliacoes-com-ia',en:'/en/ai-review-analysis',es:'/es/analisis-resenas-ia',zh:'/zh/ai-review-analysis'},
   '/gestao-de-reputacao-online':{pt:'/gestao-de-reputacao-online',en:'/en/online-reputation-management',es:'/es/gestion-reputacion-online',zh:'/zh/online-reputation-management'},
   '/avaliacoes-google':{pt:'/avaliacoes-google',en:'/en/google-reviews',es:'/es/resenas-google',zh:'/zh/google-reviews'},
   '/filtra-ai':{pt:'/filtra-ai',en:'/en/filtra-ai',es:'/es/filtra-ai',zh:'/zh/filtra-ai'},
-  '/reputacao-google':{pt:'/reputacao-google',en:'/en/google-reputation',es:'/es/reputacion-google',zh:'/zh/google-reputation'},
+  '/avaliacoes-google':{pt:'/avaliacoes-google',en:'/en/google-reputation',es:'/es/reputacion-google',zh:'/zh/google-reputation'},
   '/como-melhorar-avaliacoes-google':{pt:'/como-melhorar-avaliacoes-google',en:'/en/improve-google-reviews',es:'/es/mejorar-resenas-google',zh:'/zh/improve-google-reviews'},
   '/monitoramento-reputacao-online':{pt:'/monitoramento-reputacao-online',en:'/en/online-reputation-monitoring',es:'/es/monitoreo-reputacion-online',zh:'/zh/online-reputation-monitoring'},
   '/gestao-de-feedback':{pt:'/gestao-de-feedback',en:'/en/customer-feedback-management',es:'/es/gestion-feedback-clientes',zh:'/zh/customer-feedback-management'},
@@ -2006,25 +2006,25 @@ const labels={
 };
 
 const RELATED_BY_SOURCE:Record<string,string[]>={
-  '/filtra-ai':['/gestao-de-reputacao-online','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/feedback-de-clientes'],
-  '/gestao-de-reputacao-online':['/monitoramento-reputacao-online','/reputacao-google','/avaliacoes-google','/gestao-de-feedback'],
-  '/avaliacoes-google':['/como-melhorar-avaliacoes-google','/reputacao-google','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online'],
-  '/reputacao-google':['/avaliacoes-google','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-reputacao-online'],
-  '/analise-de-avaliacoes-com-ia':['/avaliacoes-google','/feedback-de-clientes','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
-  '/feedback-de-clientes':['/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/avaliacoes-google','/gestao-de-reputacao-online'],
-  '/como-melhorar-avaliacoes-google':['/avaliacoes-google','/reputacao-google','/feedback-de-clientes','/gestao-de-reputacao-online'],
-  '/monitoramento-reputacao-online':['/gestao-de-reputacao-online','/reputacao-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia'],
-  '/gestao-de-feedback':['/feedback-de-clientes','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google'],
-  '/hoteis':['/reputacao-google','/avaliacoes-google','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
-  '/turismo':['/reputacao-google','/gestao-de-reputacao-online','/feedback-de-clientes','/monitoramento-reputacao-online'],
+  '/filtra-ai':['/gestao-de-reputacao-online','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-feedback'],
+  '/gestao-de-reputacao-online':['/monitoramento-reputacao-online','/avaliacoes-google','/avaliacoes-google','/gestao-de-feedback'],
+  '/avaliacoes-google':['/como-melhorar-avaliacoes-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online'],
+  '/avaliacoes-google':['/avaliacoes-google','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-reputacao-online'],
+  '/analise-de-avaliacoes-com-ia':['/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
+  '/gestao-de-feedback':['/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/avaliacoes-google','/gestao-de-reputacao-online'],
+  '/como-melhorar-avaliacoes-google':['/avaliacoes-google','/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
+  '/monitoramento-reputacao-online':['/gestao-de-reputacao-online','/avaliacoes-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia'],
+  '/gestao-de-feedback':['/gestao-de-feedback','/analise-de-avaliacoes-com-ia','/gestao-de-reputacao-online','/avaliacoes-google'],
+  '/hoteis':['/avaliacoes-google','/avaliacoes-google','/gestao-de-reputacao-online','/monitoramento-reputacao-online'],
+  '/turismo':['/avaliacoes-google','/gestao-de-reputacao-online','/gestao-de-feedback','/monitoramento-reputacao-online'],
   '/agencias':['/gestao-de-reputacao-online','/avaliacoes-google','/auditoria-gratuita','/parceiros'],
-  '/clinicas':['/avaliacoes-google','/reputacao-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
-  '/franquias':['/monitoramento-reputacao-online','/gestao-de-reputacao-online','/avaliacoes-google','/reputacao-google'],
-  '/associacoes':['/feedback-de-clientes','/gestao-de-feedback','/gestao-de-reputacao-online','/auditoria-gratuita'],
-  '/restaurantes':['/avaliacoes-google','/reputacao-google','/como-melhorar-avaliacoes-google','/feedback-de-clientes'],
-  '/como-funciona':['/filtra-ai','/avaliacoes-google','/feedback-de-clientes','/gestao-de-reputacao-online'],
+  '/clinicas':['/avaliacoes-google','/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
+  '/franquias':['/monitoramento-reputacao-online','/gestao-de-reputacao-online','/avaliacoes-google','/avaliacoes-google'],
+  '/associacoes':['/gestao-de-feedback','/gestao-de-feedback','/gestao-de-reputacao-online','/auditoria-gratuita'],
+  '/restaurantes':['/avaliacoes-google','/avaliacoes-google','/como-melhorar-avaliacoes-google','/gestao-de-feedback'],
+  '/como-funciona':['/filtra-ai','/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online'],
   '/parceiros':['/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/auditoria-gratuita'],
-  '/pedir-estrela-vs-filtrar':['/avaliacoes-google','/feedback-de-clientes','/gestao-de-reputacao-online','/como-melhorar-avaliacoes-google'],
+  '/pedir-estrela-vs-filtrar':['/avaliacoes-google','/gestao-de-feedback','/gestao-de-reputacao-online','/como-melhorar-avaliacoes-google'],
   '/auditoria-gratuita':['/filtra-ai','/avaliacoes-google','/gestao-de-reputacao-online','/analise-de-avaliacoes-com-ia'],
 };
 
@@ -2037,7 +2037,7 @@ function relatedIndexes(index:number,count:number){
     if(candidate>=0 && candidate!==index && !result.includes(candidate)) result.push(candidate);
     if(result.length>=count)return result;
   }
-  const authority=['/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/reputacao-google','/analise-de-avaliacoes-com-ia','/feedback-de-clientes','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback'];
+  const authority=['/filtra-ai','/gestao-de-reputacao-online','/avaliacoes-google','/avaliacoes-google','/analise-de-avaliacoes-com-ia','/gestao-de-feedback','/como-melhorar-avaliacoes-google','/monitoramento-reputacao-online','/gestao-de-feedback'];
   for(const path of authority){
     const candidate=sourcePaths.indexOf(path);
     if(candidate>=0 && candidate!==index && !result.includes(candidate))result.push(candidate);
@@ -2109,12 +2109,12 @@ export default async function Page({params}:{params:Promise<{lang:string;slug:st
   const resourceByPage:Record<string,typeof blogFamilies[number]>={
     '/avaliacoes-google':blogFamilies[0],
     '/como-melhorar-avaliacoes-google':blogFamilies[0],
-    '/reputacao-google':blogFamilies[0],
+    '/avaliacoes-google':blogFamilies[0],
     '/gestao-de-reputacao-online':blogFamilies[1],
     '/monitoramento-reputacao-online':blogFamilies[1],
     '/analise-de-avaliacoes-com-ia':blogFamilies[2],
     '/ia':blogFamilies[2],
-    '/feedback-de-clientes':blogFamilies[3],
+    '/gestao-de-feedback':blogFamilies[3],
     '/gestao-de-feedback':blogFamilies[3],
     '/filtra-ai':blogFamilies[2],
     '/agencias':blogFamilies[5],

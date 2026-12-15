@@ -95,7 +95,7 @@ export default function BlogIndexPage() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {[
               ['/agencias', 'Agências de SEO local'],
-              ['/feedback-de-clientes', 'Feedback de clientes'],
+              ['/gestao-de-feedback', 'Feedback de clientes'],
               ['/analise-de-avaliacoes-com-ia', 'Análise de avaliações com IA'],
               ['/gestao-de-reputacao-online', 'Gestão de reputação online'],
               ['/avaliacoes-google', 'Avaliações Google'],

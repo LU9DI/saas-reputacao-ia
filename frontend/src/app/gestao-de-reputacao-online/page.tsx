@@ -5,8 +5,8 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Software de gestão de reputação online',
-    description: 'Organize avaliações e feedback de clientes, analise temas com IA e transforme recorrências em ações de melhoria para a reputação online.',
+    title: 'Gestão de reputação online com WhatsApp e IA',
+    description: 'Atenda no WhatsApp oficial com o Filtra Dot, resolva pendências e convide todo cliente a avaliar no Google, igual para todos. Planos a partir de R$ 69,90/mês.',
     alternates: {
       canonical: 'https://filtraai.com/gestao-de-reputacao-online',
       languages: {
@@ -68,11 +68,12 @@ export default function Page() {
       lead="Centralize avaliações e feedback, identifique padrões com IA e organize ações para melhorar a experiência do cliente. A Filtra.AI ajuda sua equipe a transformar sinais de reputação em prioridades verificáveis."
       breadcrumbHref="/gestao-de-reputacao-online"
       contextLinks={[
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/filtra-ai', title: 'Filtra.AI — plataforma de reputação', description: 'Centralize avaliações Google, feedback, análise por IA e rotina de reputação.' },
         { href: '/avaliacoes-google', title: 'Gestão de avaliações Google', description: 'Organize avaliações e os sinais que aparecem no Google Maps.' },
         { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação online', description: 'Acompanhe mudanças, temas recorrentes e prioridades.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Encontre temas, padrões, riscos e oportunidades em escala.' },
-        { href: '/feedback-de-clientes', title: 'Feedback de clientes', description: 'Use a voz do cliente como dado para decisões de crescimento.' },
+        { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Use a voz do cliente como dado para decisões de crescimento.' },
         { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece com um diagnóstico da presença e dos principais sinais de reputação.' },
         { href: '/blog/gestao-reputacao-online-guia', title: 'Guia de reputação online', description: 'Aprofunde conceitos, indicadores e rotinas para gerir a reputação.' },
         { href: '/planos', title: 'Planos e preços', description: 'Valores desde R$ 69,90/mês, limites e teste de 7 dias.' },
@@ -81,6 +82,10 @@ export default function Page() {
         { href: '/blog/seo-local-avaliacoes-local-pack', title: 'Pacotes de SEO local', description: 'Conecte reputação, avaliações e descoberta local.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'O que é gestão de reputação online?',
           body: 'É uma disciplina operacional que conecta percepção pública e melhoria interna. Em vez de olhar apenas a nota média, a empresa acompanha avaliações novas, temas recorrentes, distribuição de notas, respostas, diferenças entre unidades e evolução ao longo do tempo.'

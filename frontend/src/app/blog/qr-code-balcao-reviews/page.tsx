@@ -50,7 +50,7 @@ export default function Page() {
       </p>
       <H2>O que acontece depois do toque</H2>
       <p>
-        Com o Filtra.AI, o cliente pode <Link href="/feedback-de-clientes" className="text-indigo-400 underline">registrar feedback</Link> próximo à experiência e receber um convite para
+        Com o Filtra.AI, o cliente pode <Link href="/gestao-de-feedback" className="text-indigo-400 underline">registrar feedback</Link> próximo à experiência e receber um convite para
         compartilhar uma avaliação genuína no Google. Quem preferir falar diretamente com a empresa também
         pode deixar feedback privado para acompanhamento.
       </p>
@@ -73,7 +73,7 @@ export default function Page() {
       </p>
       <p>
         Para conectar o convite a uma operação contínua, veja também a{' '}
-        <Link href="/reputacao-google" className="text-indigo-400 underline">
+        <Link href="/avaliacoes-google" className="text-indigo-400 underline">
           gestão de avaliações Google
         </Link>{' '}
         e a{' '}

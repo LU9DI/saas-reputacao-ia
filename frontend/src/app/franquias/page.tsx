@@ -3,9 +3,9 @@ import { SeoLanding } from '../components/SeoLanding';
 import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export const metadata: Metadata = {
-  title: 'Gestão de reputação para franquias e redes',
+  title: 'Reputação e atendimento WhatsApp para franquias',
   description:
-    'Gestão de reputação para franquias e redes: compare avaliações por unidade, encontre padrões e transforme feedback em ações operacionais.',
+    'Veja cada unidade, atenda no WhatsApp oficial com o Dot em todos os planos e convide todo cliente a avaliar no Google, igual para todos.',
   alternates: {
     canonical: 'https://filtraai.com/franquias',
     languages: {
@@ -37,14 +37,20 @@ export default function FranquiasPage() {
       lead="Cada unidade influencia a percepção da marca. O Filtra.AI ajuda redes e franquias a organizar avaliações e feedback, identificar padrões e enxergar onde a experiência precisa de atenção."
       breadcrumbHref="/franquias"
       contextLinks={[
+        { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, a partir de R$ 69,90/mês, com 7 dias de teste.' },
+        { href: '/dot', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Organize monitoramento, respostas e evolução da reputação.' },
-        { href: '/feedback-de-clientes', title: 'Feedback de clientes', description: 'Transforme opiniões em informação operacional para a rede.' },
+        { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Transforme opiniões em informação operacional para a rede.' },
         { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Encontre padrões recorrentes entre unidades e avaliações.' },
         { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Faça um diagnóstico inicial de uma unidade ou da rede.' },
         { href: '/blog/reputacao-franquias-multilocal', title: 'Reputação para franquias multilocal', description: 'Aprofunde a comparação de unidades e a governança entre central e franqueado.' },
         { href: '/blog/seo-local-avaliacoes-local-pack', title: 'SEO local e avaliações', description: 'Entenda como avaliações entram na operação de SEO local.' },
       ]}
       sections={[
+        {
+          heading: 'Atendimento no WhatsApp com o Filtra Dot',
+          body: 'O Filtra Dot é um atendente de IA no WhatsApp oficial da empresa, incluído em todos os planos. Ele responde o cliente, resolve pendências simples e chama uma pessoa da equipe quando o caso pede. No fim, todo cliente recebe o mesmo convite para avaliar no Google, seja qual for a nota: sem esconder nota baixa e sem forçar nota alta. Cliente insatisfeito ganha um caminho de resolução no WhatsApp, e a avaliação pública continua sendo escolha dele.'
+        },
         {
           heading: 'Visão por unidade',
           body: 'Organize os sinais de reputação de cada endereço para separar problemas locais de padrões que aparecem em várias unidades.',
