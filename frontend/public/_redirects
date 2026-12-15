@@ -161,6 +161,23 @@
 /es/:cidade/farmacias /indice/es/:cidade/farmacias 301
 /es/:cidade/oficinas /indice/es/:cidade/oficinas 301
 /es/:cidade/supermercados /indice/es/:cidade/supermercados 301
+# GSC 15/12/2026: legado filtros (404) + sitemaps filhos obsoletos na raiz.
+/supermercado /gestao-de-reputacao-online 301
+/produtos /dot 301
+/produtos/:slug /dot 301
+/solucoes /gestao-de-reputacao-online 301
+/solucoes/:slug /gestao-de-reputacao-online 301
+/plataformas /dot 301
+/plataformas/:slug /dot 301
+/guias /blog 301
+/guias/:slug /blog 301
+/guides /en/blog 301
+/guides/:slug /en/blog 301
+/sitemap-us-0.xml /indice/sitemap/us-0.xml 301
+/sitemap-uk-0.xml /indice/sitemap/uk-0.xml 301
+/sitemap-fr-0.xml /indice/sitemap/fr-0.xml 301
+/sitemap-sg-0.xml /indice/sitemap/sg-0.xml 301
+/sitemap-ie-0.xml /indice/sitemap/ie-0.xml 301
 /painel/preview  /painel/preview.html  200
 /painel/*        /painel/_.html        200
 /avaliacao/*     /avaliacao/_.html     200

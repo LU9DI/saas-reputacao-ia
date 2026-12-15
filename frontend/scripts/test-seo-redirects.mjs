@@ -59,6 +59,21 @@ test('GSC 404 samples from 06/12/2026 have a 301 to a real equivalent', () => {
     '/blog/como-conseguir-mais-avaliacoes-google': '/blog/como-conseguir-avaliacoes-google',
     '/mg/visconde-do-rio-branco/restaurantes': '/indice/mg/visconde-do-rio-branco/restaurantes',
     '/pr/iguaracu': '/indice/pr/iguaracu',
+    // GSC 15/12/2026: legado filtros + sitemaps filhos obsoletos na raiz.
+    '/supermercado': '/gestao-de-reputacao-online',
+    '/produtos': '/dot',
+    '/produtos/supermercado': '/dot',
+    '/solucoes': '/gestao-de-reputacao-online',
+    '/plataformas/shopify': '/dot',
+    '/guias': '/blog',
+    '/guias/filtros-de-produtos-para-ecommerce': '/blog',
+    '/guides': '/en/blog',
+    '/guides/shopify-faceted-search': '/en/blog',
+    '/sitemap-us-0.xml': '/indice/sitemap/us-0.xml',
+    '/sitemap-uk-0.xml': '/indice/sitemap/uk-0.xml',
+    '/sitemap-fr-0.xml': '/indice/sitemap/fr-0.xml',
+    '/sitemap-sg-0.xml': '/indice/sitemap/sg-0.xml',
+    '/sitemap-ie-0.xml': '/indice/sitemap/ie-0.xml',
   };
   // As regras geográficas são padrões com placeholder; resolver a amostra.
   const resolve = (path) => {
@@ -97,4 +112,13 @@ test('language switcher never invents a slug in another language', () => {
     !source.includes('return `/${language}${rest}`'),
     'targetFor must not reuse the same slug under another language prefix',
   );
+});
+
+test('robots and sitemap index point to the canonical sitemaps only', () => {
+  const robots = read('src/app/robots.ts');
+  assert.ok(robots.includes('`${base}/sitemap-index.xml`'), 'robots must declare sitemap-index.xml');
+  assert.ok(!/sitemap-(us|uk|fr|sg|ie)-0\.xml/.test(robots), 'robots must not declare stale root child sitemaps');
+  const index = read('src/app/sitemap-index.xml/route.ts');
+  assert.ok(index.includes('/indice/sitemap/${nome}.xml'), 'index must point to real /indice/sitemap/ leaves');
+  assert.ok(!index.includes('${base}/sitemap-us'), 'index must not point to stale root child sitemaps');
 });
