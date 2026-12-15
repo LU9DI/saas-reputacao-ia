@@ -7,6 +7,8 @@ const base = 'https://filtraai.com';
 // 2026-10-22: páginas prioritárias receberam conteúdo, links internos e correções de metadados.
 const LAST_MODIFIED: Record<string, string> = {
   '/atendente-whatsapp': '2026-12-15',
+  '/atendimento-whatsapp-controle-humano': '2026-12-15',
+  '/recuperar-cliente-insatisfeito-whatsapp': '2026-12-15',
   '/': '2026-10-19',
   '/calculadora-nota-google': '2026-10-20',
   '/filtra-ai': '2026-10-19',
@@ -156,6 +158,8 @@ const canonicalPaths = [
   '/planos',
   '/comparativo-software-gestao-reputacao',
   '/atendente-whatsapp',
+  '/atendimento-whatsapp-controle-humano',
+  '/recuperar-cliente-insatisfeito-whatsapp',
 ];
 
 const localizedPaths = Object.values(SEO_FAMILIES).flatMap((family) =>
@@ -190,6 +194,8 @@ const highPriority = new Set([
   '/comparativo-software-gestao-reputacao',
   '/ia',
   '/atendente-whatsapp',
+  '/atendimento-whatsapp-controle-humano',
+  '/recuperar-cliente-insatisfeito-whatsapp',
 ]);
 
 /**
