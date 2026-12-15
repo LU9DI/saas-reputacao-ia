@@ -2105,12 +2105,10 @@ export default async function Page({params}:{params:Promise<{lang:string;slug:st
   const resourceByPage:Record<string,typeof blogFamilies[number]>={
     '/avaliacoes-google':blogFamilies[0],
     '/como-melhorar-avaliacoes-google':blogFamilies[0],
-    '/avaliacoes-google':blogFamilies[0],
     '/gestao-de-reputacao-online':blogFamilies[1],
     '/monitoramento-reputacao-online':blogFamilies[1],
     '/analise-de-avaliacoes-com-ia':blogFamilies[2],
     '/ia':blogFamilies[2],
-    '/gestao-de-feedback':blogFamilies[3],
     '/gestao-de-feedback':blogFamilies[3],
     '/filtra-ai':blogFamilies[2],
     '/agencias':blogFamilies[5],
