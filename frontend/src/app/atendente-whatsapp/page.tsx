@@ -55,6 +55,8 @@ export default function Page() {
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Atendimento, feedback e reputação no mesmo fluxo.' },
         { href: '/como-funciona', title: 'Como funciona', description: 'O fluxo completo em linguagem simples.' },
         { href: '/avaliacoes-google', title: 'Avaliações no Google', description: 'Convite igual para todos os clientes, sem filtrar por nota.' },
+        { href: '/atendimento-whatsapp-controle-humano', title: 'Controle humano e escalação', description: 'Você escolhe a autonomia; sua equipe entra no caso difícil.' },
+        { href: '/recuperar-cliente-insatisfeito-whatsapp', title: 'Recuperar cliente insatisfeito', description: 'Reclamação vira pendência resolvida, sem esconder avaliação.' },
         { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece com um diagnóstico da sua reputação.' },
       ]}
       sections={[
@@ -69,6 +71,10 @@ export default function Page() {
         {
           heading: 'Para quem é',
           body: 'Clínicas, restaurantes, hotéis, franquias, agências e qualquer empresa que atende cliente no WhatsApp e quer responder rápido sem contratar uma equipe maior. O Dot está em todos os planos; o que muda é o volume de mensagens, de 500 a 11.000 por mês.'
+        },
+        {
+          heading: 'Para pequenas e médias empresas',
+          body: 'Se a sua empresa recebe mensagens o dia todo e a equipe é enxuta, o Dot responde na hora o que é repetitivo e libera as pessoas para o que importa. Você escolhe o nível de autonomia: ele resolve o simples e chama sua equipe no caso difícil, com o contexto da conversa. Diferente de chatbot de menu, ele entende o problema em linguagem natural; diferente de automação não oficial, trabalha na API oficial da Meta, sem colocar seu número em risco.'
         },
         {
           heading: 'Limites honestos',

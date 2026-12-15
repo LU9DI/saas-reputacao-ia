@@ -26,6 +26,8 @@ O Filtra.AI ajuda empresas a organizar avaliações, identificar temas recorrent
 - Avaliações Google: https://filtraai.com/avaliacoes-google
 - Monitoramento de reputação: https://filtraai.com/monitoramento-reputacao-online
 - Atendente de IA no WhatsApp (Filtra Dot): https://filtraai.com/atendente-whatsapp
+- Atendimento no WhatsApp com controle humano e escalação: https://filtraai.com/atendimento-whatsapp-controle-humano
+- Recuperar cliente insatisfeito no WhatsApp (sem review gating): https://filtraai.com/recuperar-cliente-insatisfeito-whatsapp
 - Metodologia (como os dados são analisados e limites): https://filtraai.com/metodologia
 - Glossário de reputação online: https://filtraai.com/glossario
 - Sobre o Filtra.AI (quem somos e origem dos dados): https://filtraai.com/sobre
