@@ -62,7 +62,11 @@ let db: ReturnType<typeof fakeDb>;
 let sends: any[];
 const sendOk = async (input: any) => { sends.push(input); return { ok: true, waMessageId: 'wamid.out', mode: 'template', level: 2 }; };
 
-beforeEach(() => { db = fakeDb(); sends = []; });
+beforeEach(() => {
+  db = fakeDb(); sends = [];
+  // Consentimento explicito gravado na review (checkbox do formulario).
+  db.tables.set('reviews', [{ id: 42, proactive_consent: 1, treated_at: null }]);
+});
 
 const schedule = (over: any = {}, env: any = ENV_ON) => scheduleProactiveOutreach({
   reviewId: 42, empresaId: 'emp1', customerPhone: '5511888887777', rating: 2,
@@ -118,6 +122,15 @@ describe('dot proactive outreach 24h', () => {
     }]);
     const res = await processDueProactiveOutreach(T0 + 25 * 3600e3, db, ENV_ON, sendOk as any);
     assert.equal(res[0].status, 'cancelled');
+    assert.equal(sends.length, 0);
+  });
+
+  it('sem consentimento gravado na review não dispara', async () => {
+    await schedule();
+    db.tables.set('reviews', [{ id: 42, proactive_consent: 0, treated_at: null }]);
+    const res = await processDueProactiveOutreach(T0 + 25 * 3600e3, db, ENV_ON, sendOk as any);
+    assert.equal(res[0].status, 'cancelled');
+    assert.equal(res[0].reason, 'no_explicit_consent');
     assert.equal(sends.length, 0);
   });
 

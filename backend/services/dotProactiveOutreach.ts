@@ -5,10 +5,10 @@
  * antes, nenhum outreach.
  *
  * Gates (falha fechado):
- * - FILTRA_DOT_PROACTIVE_ENABLED=1 liga; padrao DESLIGADO. O numero e
- *   exigido no formulario "para a empresa poder retornar o contato",
- *   mas consentimento para template proativo e ambiguo: sem o gate,
- *   nada e agendado/enviado.
+ * - FILTRA_DOT_PROACTIVE_ENABLED=1 liga; padrao DESLIGADO.
+ * - Consentimento explicito do formulario (reviews.proactive_consent=1,
+ *   checkbox opcional): sem ele nada e agendado, e o disparo reconfere
+ *   o consentimento gravado antes de enviar.
  * - Fora da janela de atendimento de 24h do cliente, so template
  *   utility aprovado (WHATSAPP_PROACTIVE_TEMPLATE). Sem template
  *   configurado: estado escalated + auditoria, nunca texto livre.
@@ -116,11 +116,13 @@ export async function processDueProactiveOutreach(
     if (Number.isFinite(lastInbound) && lastInbound > Date.parse(row.review_created_at)) {
       await finish('replied', 'customer_contacted_first'); continue;
     }
-    // Sinal secundario: review tratada pela empresa.
-    try {
-      const rev = await d.get('SELECT treated_at FROM reviews WHERE id = ?', [row.review_id]);
-      if (rev?.treated_at) { await finish('resolved', 'review_treated'); continue; }
-    } catch { /* coluna pode nao existir: segue sem o sinal */ }
+    // Consentimento explicito gravado na review + sinal de tratada.
+    // Coluna ausente (schema antigo) = sem consentimento: falha fechado.
+    let rev: any;
+    try { rev = await d.get('SELECT treated_at, proactive_consent FROM reviews WHERE id = ?', [row.review_id]); }
+    catch { rev = undefined; }
+    if (!rev || Number(rev.proactive_consent) !== 1) { await finish('cancelled', 'no_explicit_consent'); continue; }
+    if (rev.treated_at) { await finish('resolved', 'review_treated'); continue; }
 
     const templateName = (env.WHATSAPP_PROACTIVE_TEMPLATE || '').trim();
     if (!templateName) { await finish('escalated', 'template_not_configured'); continue; }

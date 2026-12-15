@@ -61,6 +61,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     wpp_label: 'Seu WhatsApp',
     wpp_placeholder: 'DDD + número (ex: 11999998888)',
     wpp_hint: 'Usamos só para a empresa entrar em contato sobre esta reclamação.',
+    proactive_consent: 'Autorizo a empresa a me chamar no WhatsApp se eu não chamar em até 24 horas, para resolver o problema. (Opcional — sem marcar, ninguém te chama.)',
     wpp_invalid: 'Informe um WhatsApp válido com DDD (ex: 11 99999-8888).',
     wpp_not_configured: 'A empresa ainda não configurou WhatsApp de suporte.',
     required: 'é obrigatório.',
@@ -96,6 +97,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     wpp_label: 'Your WhatsApp',
     wpp_placeholder: 'Country code + number',
     wpp_hint: 'Used only so the business can contact you about this feedback.',
+    proactive_consent: 'I allow the business to message me on WhatsApp if I do not message them within 24 hours, to resolve the issue. (Optional — if unchecked, no one will message you.)',
     wpp_invalid: 'Enter a valid WhatsApp number with area code.',
     wpp_not_configured: 'This business has not set up support WhatsApp yet.',
     required: 'is required.',
@@ -131,6 +133,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     wpp_label: 'Tu WhatsApp',
     wpp_placeholder: 'Código de país + número',
     wpp_hint: 'Solo para que la empresa contacte sobre este comentario.',
+    proactive_consent: 'Autorizo a la empresa a escribirme por WhatsApp si no le escribo en 24 horas, para resolver el problema. (Opcional: si no lo marcas, nadie te escribirá.)',
     wpp_invalid: 'Indica un WhatsApp válido con código de área.',
     wpp_not_configured: 'La empresa aún no configuró WhatsApp de soporte.',
     required: 'es obligatorio.',
@@ -166,6 +169,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     wpp_label: '您的 WhatsApp',
     wpp_placeholder: '国家代码 + 号码',
     wpp_hint: '仅用于商家就本次反馈联系您。',
+    proactive_consent: '我同意：如果我 24 小时内没有主动联系，商家可以通过 WhatsApp 联系我解决问题。（可选——不勾选则无人联系您。）',
     wpp_invalid: '请输入有效的 WhatsApp 号码。',
     wpp_not_configured: '商家尚未配置客服 WhatsApp。',
     required: '为必填项。',
@@ -211,6 +215,7 @@ export default function PaginaAvaliacao() {
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState('');
   const [clientWhatsapp, setClientWhatsapp] = useState('');
+  const [proactiveConsent, setProactiveConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
@@ -253,6 +258,7 @@ export default function PaginaAvaliacao() {
     empresa_id: empresaId,
     website: '',
     client_whatsapp: clientWhatsapp.trim() || undefined,
+    proactive_consent: selectedRating <= 3 ? proactiveConsent : undefined,
     canal: searchParams.get('canal') || undefined,
     locale: language,
     ...(unidadeId ? { unidade_id: unidadeId } : {}),
@@ -441,6 +447,15 @@ export default function PaginaAvaliacao() {
                   />
                   <p className="text-xs text-zinc-500 mt-2">{tx('wpp_hint')}</p>
                 </div>
+                <label className="flex items-start gap-3 rounded-xl bg-zinc-900 border border-zinc-800 px-4 py-3 text-left cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={proactiveConsent}
+                    onChange={(e) => setProactiveConsent(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-indigo-600"
+                  />
+                  <span className="text-sm text-zinc-300">{tx('proactive_consent')}</span>
+                </label>
                 <button
                   type="submit"
                   disabled={loading}
