@@ -29,6 +29,16 @@ describe('anti-review-gating (frontend copy/condição)', () => {
     assert.ok(client.includes('rating <= 3'));
   });
 
+  it('convite neutro nos 4 idiomas, sem pedir nota alta/positiva', () => {
+    const bodies = [...client.matchAll(/google_invite_body: '([^']+)'/g)].map((m) => m[1]);
+    const buttons = [...client.matchAll(/btn_google: '([^']+)'/g)].map((m) => m[1]);
+    assert.equal(bodies.length, 4, 'pt/en/es/zh');
+    assert.equal(buttons.length, 4, 'pt/en/es/zh');
+    for (const copy of [...bodies, ...buttons]) {
+      assert.doesNotMatch(copy, /positiv|5 estrelas|five|nota alta|high rating|好评|五星/i, copy);
+    }
+  });
+
   it('copy pública não descreve filtro por nota', () => {
     assert.ok(!preview.includes('Nota 4 e 5 vai para o Google'));
     assert.ok(!preview.includes('Ratings 4 and 5 go to Google'));
