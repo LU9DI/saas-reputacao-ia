@@ -15,6 +15,7 @@ import { Definicao } from '@/components/Definicao';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
+import { VerticalDoSegmento } from '@/components/VerticalComercial';
 
 type Props = { params: Promise<{ uf: string; municipio: string; segmento: string }> };
 
@@ -235,6 +236,8 @@ export default async function Page({ params }: Props) {
           </ul>
         </>
       )}
+
+      <VerticalDoSegmento segmento={seg.slug} />
 
       <Cta
         campanha={`${uf}-${municipio}-${segmento}`}

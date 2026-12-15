@@ -12,6 +12,7 @@ import { Definicao } from '@/components/Definicao';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
+import { VerticaisDoMunicipio } from '@/components/VerticalComercial';
 
 type Props = { params: Promise<{ uf: string; municipio: string }> };
 
@@ -179,6 +180,7 @@ export default async function Page({ params }: Props) {
 
       <FonteDados />
       <Citacao caminho={`/${uf}/${municipio}`} titulo={`Estabelecimentos ativos por segmento em ${mun.nome} (${sigla})`} />
+      <VerticaisDoMunicipio segmentos={segs.map(({ seg }) => seg.slug)} />
       <Cta campanha={`${uf}-${municipio}`} texto={`Quem pesquisa uma empresa em ${mun.nome} compara nota e comentários. Veja como está a reputação do seu negócio no Google.`} />
     </>
   );
