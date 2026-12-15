@@ -42,15 +42,6 @@ const CONTEXT_LINKS_BY_PATH: Record<string, ContextLink[]> = {
     { href: '/blog/como-conseguir-avaliacoes-google', title: 'Como conseguir avaliações Google', description: 'Aprenda práticas para facilitar avaliações genuínas.' },
     { href: '/calculadora-nota-google', title: 'Calculadora de nota do Google', description: 'Estime quantas avaliações seriam necessárias para atingir uma nota desejada.' },
   ],
-  '/avaliacoes-google': [
-    { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Organize a gestão das avaliações e seus sinais.' },
-    { href: '/como-melhorar-avaliacoes-google', title: 'Como melhorar avaliações Google', description: 'Conecte experiência, feedback e evolução da percepção.' },
-    { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação online', description: 'Acompanhe mudanças e recorrências.' },
-    { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture a operação contínua de reputação.' },
-    { href: '/calculadora-nota-google', title: 'Calculadora de nota do Google', description: 'Compare cenários de nota e volume de avaliações com uma estimativa matemática.' },
-    { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Entenda a experiência antes e depois da avaliação pública.' },
-    { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Encontre oportunidades na presença e reputação.' },
-  ],
   '/analise-de-avaliacoes-com-ia': [
     { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Aplique análise aos sinais que chegam pelas avaliações.' },
     { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Una avaliações públicas e feedback estruturado.' },
@@ -66,14 +57,6 @@ const CONTEXT_LINKS_BY_PATH: Record<string, ContextLink[]> = {
     { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Transforme sinais da experiência em gestão contínua.' },
     { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação online', description: 'Acompanhe tendências e problemas recorrentes.' },
     { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece com um diagnóstico da reputação.' },
-  ],
-  '/gestao-de-feedback': [
-    { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Entenda como estruturar a voz do cliente.' },
-    { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Priorize temas recorrentes com IA.' },
-    { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Conecte feedback à reputação e à operação.' },
-    { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Relacione feedback e avaliações públicas.' },
-    { href: '/monitoramento-reputacao-online', title: 'Monitoramento de reputação online', description: 'Acompanhe se os problemas persistem.' },
-    { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Identifique os principais pontos de atenção.' },
   ],
   '/como-melhorar-avaliacoes-google': [
     { href: '/avaliacoes-google', title: 'Avaliações Google', description: 'Estruture a rotina de avaliações da empresa.' },
