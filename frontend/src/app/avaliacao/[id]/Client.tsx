@@ -53,7 +53,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_hint: 'Toque nas estrelas para avaliar.',
     low_title: 'Queremos resolver com você',
     low_body: 'Conte o que aconteceu e deixe seu WhatsApp. A empresa vai falar com você para resolver.',
-    high_body: 'Que bom! Publique sua avaliação no Google.',
+    google_invite_body: 'Se quiser, você também pode publicar sua avaliação no Google — sua opinião, seja qual for.',
     btn_google: 'Avaliar no Google',
     private_label: 'Prefere falar direto com a empresa? Conte aqui (opcional):',
     comment_label: 'Seu comentário (opcional)',
@@ -88,7 +88,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_hint: 'Tap the stars to rate.',
     low_title: 'We want to make it right',
     low_body: 'Tell us what happened and leave your WhatsApp. The business will contact you to resolve it.',
-    high_body: 'Great! Publish your review on Google.',
+    google_invite_body: 'If you like, you can also publish your review on Google — your opinion, whatever it is.',
     btn_google: 'Review on Google',
     private_label: 'Prefer to talk directly to the business? Tell us here (optional):',
     comment_label: 'Your comment (optional)',
@@ -123,7 +123,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_hint: 'Toca las estrellas para evaluar.',
     low_title: 'Queremos resolverlo contigo',
     low_body: 'Cuéntanos qué pasó y deja tu WhatsApp. La empresa te contactará para resolverlo.',
-    high_body: '¡Qué bueno! Publica tu evaluación en Google.',
+    google_invite_body: 'Si quieres, también puedes publicar tu evaluación en Google: tu opinión, sea cual sea.',
     btn_google: 'Evaluar en Google',
     private_label: '¿Prefieres hablar directo con la empresa? Cuéntanos aquí (opcional):',
     comment_label: 'Tu comentario (opcional)',
@@ -158,7 +158,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_hint: '点击星星评分。',
     low_title: '我们想为您解决问题',
     low_body: '请说明发生了什么并留下您的 WhatsApp，商家会联系您处理。',
-    high_body: '太好了！请在 Google 发布您的评价。',
+    google_invite_body: '如果您愿意，也可以到 Google 发布您的评价——无论您的看法如何。',
     btn_google: '在 Google 评价',
     private_label: '想直接联系商家？在这里留言（可选）：',
     comment_label: '您的留言（可选）',
@@ -272,8 +272,9 @@ export default function PaginaAvaliacao() {
     return texto;
   };
 
-  // Filtro do Filtra: nota 0-3 não vê convite Google, resolve no WhatsApp
-  // da empresa; nota 4-5 vai direto para o Google Reviews.
+  // Anti-review-gating: o convite Google é neutro e idêntico para qualquer
+  // nota (1-5), sem exigir resolução prévia nem mudança de nota. Nota <=3
+  // mantém, em paralelo, o ramo privado de recuperação no WhatsApp.
   const handleStarClick = (selectedRating: number) => {
     if (loading) return;
     setRating(selectedRating);
@@ -351,6 +352,14 @@ export default function PaginaAvaliacao() {
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">{tx('thanks_title')}</h1>
           <p className="text-zinc-400">{tx('thanks_body')}</p>
+          {googleReviewUrl && (
+            <div className="space-y-3 mt-6">
+              <p className="text-sm text-zinc-300">{tx('google_invite_body')}</p>
+              <a href={googleReviewUrl} className="block rounded-xl bg-white text-zinc-900 px-4 py-3 font-semibold text-center">
+                {tx('btn_google')}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -392,9 +401,9 @@ export default function PaginaAvaliacao() {
               </div>
               <p className="text-xs text-zinc-500 text-center mt-2">{tx('rating_hint')}</p>
             </div>
-            {rating !== null && rating >= 4 && (
+            {rating !== null && (
               <div className="space-y-3 text-center">
-                <p className="text-sm text-zinc-300">{tx('high_body')}</p>
+                <p className="text-sm text-zinc-300">{tx('google_invite_body')}</p>
                 {googleReviewUrl ? (
                   <a href={googleReviewUrl} className="block rounded-xl bg-white text-zinc-900 px-4 py-3 font-semibold text-center">
                     {tx('btn_google')}
