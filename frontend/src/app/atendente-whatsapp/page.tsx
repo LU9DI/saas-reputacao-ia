@@ -58,6 +58,9 @@ export default function Page() {
         { href: '/atendimento-whatsapp-controle-humano', title: 'Controle humano e escalação', description: 'Você escolhe a autonomia; sua equipe entra no caso difícil.' },
         { href: '/recuperar-cliente-insatisfeito-whatsapp', title: 'Recuperar cliente insatisfeito', description: 'Reclamação vira pendência resolvida, sem esconder avaliação.' },
         { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece com um diagnóstico da sua reputação.' },
+        { href: '/atendimento-whatsapp-fora-do-horario', title: 'Atendimento fora do horário', description: 'Mensagem da noite respondida e registrada para a manhã.' },
+        { href: '/pendencias-whatsapp-clientes', title: 'Pendências de clientes no WhatsApp', description: 'Nenhuma conversa esquecida: dono, prazo e escalação.' },
+        { href: '/api-oficial-whatsapp-vs-qr-code', title: 'API oficial vs QR code não oficial', description: 'Risco de bloqueio, janela de 24 horas e custo comparados.' },
       ]}
       sections={[
         {

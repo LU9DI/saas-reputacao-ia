@@ -44,7 +44,7 @@ function publicPath(pathname) {
  * buscados da origem confiável (Vercel, que não adormece) mesmo durante failover.
  */
 function isSitemapPath(pathname) {
-  return pathname === '/robots.txt' || pathname === '/sitemap.xml' || pathname === '/sitemap-index.xml';
+  return pathname === '/robots.txt' || pathname === '/sitemap.xml' || pathname === '/sitemap-comercial.xml' || pathname === '/sitemap-index.xml';
 }
 
 function buildTarget(origin, requestUrl) {

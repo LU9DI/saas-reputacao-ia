@@ -5,7 +5,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  ATENDENTE_WHATSAPP,
   VERTICAIS_POR_SEGMENTO,
   verticalDoSegmento,
   verticaisDosSegmentos,
@@ -16,7 +15,7 @@ test('segmentos com vertical comercial estão mapeados', () => {
   assert.equal(verticalDoSegmento('hoteis')?.destino, '/hoteis');
   assert.equal(verticalDoSegmento('clinicas')?.destino, '/clinicas');
   assert.equal(verticalDoSegmento('profissionais-de-saude')?.destino, '/clinicas');
-  assert.equal(verticalDoSegmento('saloes-de-beleza')?.destino, ATENDENTE_WHATSAPP);
+  assert.equal(verticalDoSegmento('saloes-de-beleza')?.destino, '/saloes');
 });
 
 test('segmentos sem vertical não exibem bloco', () => {

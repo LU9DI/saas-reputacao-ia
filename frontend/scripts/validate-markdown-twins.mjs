@@ -15,7 +15,10 @@ if (!(await exists(out))) {
 const errors = [];
 const check = (ok, msg) => { if (!ok) errors.push(msg); };
 
-const sitemap = await readFile(path.join(out, 'sitemap.xml'), 'utf8');
+const comercial = (await exists(path.join(out, 'sitemap-comercial.xml')))
+  ? await readFile(path.join(out, 'sitemap-comercial.xml'), 'utf8')
+  : '';
+const sitemap = (await readFile(path.join(out, 'sitemap.xml'), 'utf8')) + comercial;
 const urls = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1]);
 
 // 1) .md nunca entra no sitemap (o HTML é o canônico).

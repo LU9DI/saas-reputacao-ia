@@ -30,6 +30,7 @@ const LAST_MODIFIED: Record<string, string> = {
   '/associacoes': '2026-12-15',
   '/ia': '2026-10-22',
   '/clinicas': '2026-12-15',
+  '/saloes': '2026-12-15',
   '/franquias': '2026-12-15',
   '/blog/gestao-reputacao-online-guia': '2026-10-20',
   '/blog/seo-local-avaliacoes-local-pack': '2026-10-20',
@@ -160,6 +161,7 @@ const canonicalPaths = [
   '/atendente-whatsapp',
   '/atendimento-whatsapp-controle-humano',
   '/recuperar-cliente-insatisfeito-whatsapp',
+  '/saloes',
 ];
 
 const localizedPaths = Object.values(SEO_FAMILIES).flatMap((family) =>
@@ -196,6 +198,7 @@ const highPriority = new Set([
   '/atendente-whatsapp',
   '/atendimento-whatsapp-controle-humano',
   '/recuperar-cliente-insatisfeito-whatsapp',
+  '/saloes',
 ]);
 
 /**

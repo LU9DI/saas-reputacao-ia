@@ -91,7 +91,10 @@ if (!existsSync(SITEMAP)) fail('out/sitemap.xml is missing');
 if (!existsSync(ROBOTS)) fail('out/robots.txt is missing');
 if (process.exitCode) process.exit(process.exitCode);
 
-const sitemap = readFileSync(SITEMAP, 'utf8');
+// Lote A comercial vive em sitemap segmentado; canonical/og/duplicidade valem p/ os dois.
+const comercialPath = join(OUT, 'sitemap-comercial.xml');
+if (!existsSync(comercialPath)) fail('out/sitemap-comercial.xml is missing');
+const sitemap = readFileSync(SITEMAP, 'utf8') + (existsSync(comercialPath) ? readFileSync(comercialPath, 'utf8') : '');
 const robots = readFileSync(ROBOTS, 'utf8');
 const urls = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((m) =>
   m[1].replaceAll('&amp;', '&').trim(),
@@ -342,8 +345,8 @@ if (!existsSync(centralIndexPath)) {
   indiceShards.forEach((loc, index) => {
     if (!loc.endsWith(`/indice/sitemap/${expectedNames[index]}.xml`)) fail(`central shard mismatch ${loc}`);
   });
-  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml)$/.test(loc))) {
-    fail('central sitemap index must list only country shards');
+  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|sitemap-comercial\.xml|indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml)$/.test(loc))) {
+    fail('central sitemap index must list only core, commercial batch and country shards');
   }
 }
 

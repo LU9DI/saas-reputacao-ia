@@ -56,6 +56,8 @@ const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK], ...urlsGen
 );
 const SITEMAPS = [
   `${base}/sitemap.xml`,
+  // Lote A comercial: leaf segmentado p/ medição isolada no GSC (28d).
+  `${base}/sitemap-comercial.xml`,
   ...(nomesShards.length ? nomesShards : ['br-0']).map((nome) => `${base}/indice/sitemap/${nome}.xml`),
 ];
 
