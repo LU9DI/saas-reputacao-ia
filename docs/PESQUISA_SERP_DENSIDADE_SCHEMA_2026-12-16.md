@@ -74,7 +74,7 @@ Distribuição das células publicadas por tamanho (BR/US/UK, mínimo 10):
   39,8%; UK 9.422 = 30,4%) — 34,9% das células, ~33% de todas as URLs.
   São as páginas mais finas: contagem pequena, pouca variação real entre
   páginas vizinhas; o texto é majoritariamente template com números trocados.
-- 20–49: 47.729 (31,8% das células BR/US/UK somadas ao recorte).
+- 20–49: 47.229 (31,8% das células BR/US/UK somadas ao recorte).
 - 50–199: 33.336. 200+: 10.249 (6,8% das células totais).
 - FR/SG/IE têm mínimos altos (200/60/20) e medianas altas: densidade
   estruturalmente melhor, mas são só 6.890 células (4,6%).
