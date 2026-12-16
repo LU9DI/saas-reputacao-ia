@@ -464,20 +464,20 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
         <h3 className="text-lg font-semibold text-white tracking-tight">Filtra Dot</h3>
         <p className="text-sm text-slate-300 leading-relaxed">
           {t.lang_name === 'English'
-            ? 'Dot resolves your customers’ issues on WhatsApp at the autonomy level your company chooses, invites everyone to review on Google, and, from Ultra on, also chats, monitors, briefs and runs missions. Every plan includes Dot; plans differ in price and message allowance.'
+            ? 'Dot resolves your customers’ issues on WhatsApp at the autonomy level your company chooses, helps win back unhappy or low-rating customers, and, from Ultra on, also chats, monitors, briefs and runs missions. Every plan includes Dot; plans differ in price and message allowance.'
             : t.lang_name === 'Español'
-              ? 'Dot resuelve los pendientes de tus clientes en WhatsApp con el nivel de autonomía que elige tu empresa, invita a todos a evaluar en Google y, desde Ultra, también conversa, monitorea, resume el día y ejecuta misiones. Todos los planes incluyen Dot; cambian el precio y la cantidad de mensajes.'
+              ? 'Dot resuelve los pendientes de tus clientes en WhatsApp con el nivel de autonomía que elige tu empresa, ayuda a recuperar a quien quedó insatisfecho o dejó una nota baja y, desde Ultra, también conversa, monitorea, resume el día y ejecuta misiones. Todos los planes incluyen Dot; cambian el precio y la cantidad de mensajes.'
               : t.lang_name === '中文'
-                ? 'Dot 按企业选择的自主级别在 WhatsApp 上解决客户问题，邀请所有人在 Google 评价；Ultra 起还可聊天、监测、简报并执行任务。所有套餐均含 Dot，区别在于价格与消息量。'
-                : 'O Dot resolve as pendências dos seus clientes no WhatsApp no nível de autonomia que a sua empresa escolher, convida todos a avaliar no Google e, a partir do Ultra, também conversa, monitora, resume o dia e executa missões. Todos os planos incluem o Dot; o que muda é o preço e a quantidade de mensagens.'}
+                ? 'Dot 按企业选择的自主级别在 WhatsApp 上解决客户问题，帮助挽回不满意或给出低分的客户；Ultra 起还可聊天、监测、简报并执行任务。所有套餐均含 Dot，区别在于价格与消息量。'
+                : 'O Dot resolve as pendências dos seus clientes no WhatsApp no nível de autonomia que a sua empresa escolher, ajuda a recuperar quem ficou insatisfeito ou deu nota baixa e, a partir do Ultra, também conversa, monitora, resume o dia e executa missões. Todos os planos incluem o Dot; o que muda é o preço e a quantidade de mensagens.'}
         </p>
         <p className="text-sm text-slate-400 leading-relaxed">
           {t.lang_name === 'English'
-            ? 'Proactive messages are the ones your company starts, such as a follow-up after the conversation window, a reminder, or an invitation to review on Google. Replies within an ongoing conversation are not proactive.'
+            ? 'Proactive messages are the ones your company starts, such as a reminder or the optional follow-up to a customer who left a low rating on WhatsApp and did not reach out within 24 hours — always with their consent, and you can turn it off. Replies within an ongoing conversation are not proactive.'
             : t.lang_name === 'Español'
-              ? 'Los mensajes proactivos son los que inicia tu empresa, como un seguimiento después del plazo de la conversación, un recordatorio o una invitación a evaluar en Google. Las respuestas dentro de una conversación en curso no son proactivas.'
+              ? 'Los mensajes proactivos son los que inicia tu empresa, como un recordatorio o el retorno opcional a un cliente que dejó una nota baja en WhatsApp y no llamó en 24 horas — siempre con su consentimiento, y puedes desactivarlo. Las respuestas dentro de una conversación en curso no son proactivas.'
               : t.lang_name === '中文'
-                ? '主动消息是由您的企业发起的消息，例如对话期限后的跟进、提醒，或邀请客户在 Google 上评价。正在进行的对话中的回复不属于主动消息。'
+                ? '主动消息是由您的企业发起的消息，例如提醒，或在客户于 WhatsApp 给出低分且 24 小时内未联系时可选的跟进——始终需客户同意，您也可以关闭。正在进行的对话中的回复不属于主动消息。'
                 : 'Mensagens proativas são as que a sua empresa inicia, como um lembrete ou o retorno opcional a um cliente que deixou o WhatsApp e não chamou em 24 horas — sempre com o consentimento dele, e você pode desligar. Respostas dentro de uma conversa em andamento não são proativas.'}
         </p>
       </div>
