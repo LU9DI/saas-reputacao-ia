@@ -50,7 +50,7 @@ export default function ApiOficialVsQrPage() {
         { heading: 'Janela de 24 horas e templates', body: 'Na API oficial, quando o cliente chama, abre uma janela de 24 horas para conversar livremente. Fora dela, a empresa só inicia conversa com template aprovado pela Meta e consentimento do cliente. Parece burocracia, mas é o que separa atendimento de spam — e protege seu número.' },
         { heading: 'Custo: onde cada um cobra', body: 'A automação por QR costuma parecer mais barata no começo, até o bloqueio custar o canal inteiro. Na API oficial, a Meta cobra por conversa conforme a categoria, e plataformas como o Filtra incluem quotas de mensagens no plano: aqui, de 500 a 11.000 mensagens por mês, em planos de R$ 69,90 a R$ 999,90, com Dot em todos.' },
         { heading: 'Quando o QR ainda aparece', body: 'Para uso pessoal ou teste rápido, muita gente começa pelo QR. Para atendimento de cliente, recuperação de insatisfeito e convite de avaliação — onde perder o número significa perder a operação — o canal oficial é a escolha responsável.' },
-        { heading: 'Avaliação no Google, igual para todos', body: 'Seja qual for o canal, a regra do Google não muda: todo cliente recebe o mesmo convite para avaliar, sem selecionar por nota. No Filtra, esse fluxo roda no WhatsApp oficial, com registro de cada pendência.' },
+        { heading: 'Avaliação no Google, igual para todos', body: 'Seja qual for o canal, a regra do Google não muda: todo cliente recebe o mesmo convite para avaliar, sem selecionar por nota. No Filtra, o convite vai por QR ou link, fora do WhatsApp; o WhatsApp oficial fica só para recuperação e resolução de pendências, com registro de cada uma.' },
       ]}
       faq={faq}
     />
