@@ -7,7 +7,7 @@ import { anosPublicadosDoSegmento, rankingsAtivosDaUF } from '@/lib/rankings';
 import { ufDeSlug, UFS } from '@/lib/ufs';
 import { n, ord, pct, minuscula, mesPorExtenso, mesCurto, corta, dataCurta } from '@/lib/format';
 import { ate, maiuscula, rotuloSegmento } from '@/lib/rotulos';
-import { JsonLd, datasetDoRecorte, urlAbsoluta, OG_IMAGE } from '@/lib/seo';
+import { JsonLd, datasetDoRecorte, itemListLd, urlAbsoluta, OG_IMAGE } from '@/lib/seo';
 import { Barras } from '@/components/Barras';
 import { Citacao } from '@/components/Citacao';
 import { Cta } from '@/components/Cta';
@@ -133,6 +133,14 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <JsonLd data={dataset} />
+      {p.maisNaUF.length > 0 && (
+        <JsonLd
+          data={itemListLd(
+            `${seg.nome} em outros municípios de ${t.nomeUF}`,
+            p.maisNaUF.map(({ mun: m }) => ({ nome: `${seg.nome} em ${m.nome} (${sigla})`, caminho: `/${uf}/${m.slug}/${segmento}` })),
+          )}
+        />
+      )}
       <Migalhas
         indice
         caminhoAtual={caminho}

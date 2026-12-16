@@ -39,6 +39,23 @@ export function faqLd(itens: { pergunta: string; resposta: string }[]) {
   };
 }
 
+// ItemList do ranking real exibido na página (municípios do segmento na UF),
+// para rich result e leitura por IA sem inventar posição: ordem = a da lista.
+export function itemListLd(nome: string, itens: { nome: string; caminho: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: nome,
+    numberOfItems: itens.length,
+    itemListElement: itens.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.nome,
+      url: urlAbsoluta(it.caminho),
+    })),
+  };
+}
+
 // Entidade editorial identificável: organização, sem inventar pessoa física.
 export const organization = {
   '@type': 'Organization',
