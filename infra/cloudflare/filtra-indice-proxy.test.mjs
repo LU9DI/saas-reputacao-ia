@@ -248,6 +248,9 @@ test("chaveSitemapKv mapeia só os caminhos de sitemap", () => {
   assert.equal(chaveSitemapKv("/indice/sitemap/ie-0.xml"), "sitemap/ie-0.xml");
   assert.equal(chaveSitemapKv("/indice/sitemap/sg-0.xml"), "sitemap/sg-0.xml");
   assert.equal(chaveSitemapKv("/indice/sitemap/br-12.xml"), "sitemap/br-12.xml");
+  assert.equal(chaveSitemapKv("/indice/sitemap/hubs-core-0.xml"), "sitemap/hubs-core-0.xml");
+  assert.equal(chaveSitemapKv("/indice/sitemap/entities-tier1-1.xml"), "sitemap/entities-tier1-1.xml");
+  assert.equal(chaveSitemapKv("/indice/sitemap/longtail-13.xml"), "sitemap/longtail-13.xml");
   assert.equal(chaveSitemapKv("/indice/metodologia"), null);
   assert.equal(chaveSitemapKv("/indice/sitemap/x.xml"), null);
 });

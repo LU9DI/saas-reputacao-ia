@@ -118,9 +118,21 @@ const lastmodDe = (p) => {
   }
   return lastmodBrasil(p);
 };
-const xmlIndex = xmlSitemapIndex(shards, meta.geradoEm);
+// Folhas segmentadas de descoberta (hubs-core/entities-tier1/longtail): partição
+// exata gerada em runtime por src/lib/caminhos.ts e servida pela origem/cache do
+// Worker; o artefato estático declara as folhas no índice para o KV não publicar
+// um índice desatualizado sem elas. Contagem derivada do total, como no frontend.
+const folhasSegmentadas = [
+  'hubs-core-0',
+  ...Array.from({ length: Math.max(1, Math.ceil((caminhos.length * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
+  ...Array.from(
+    { length: Math.max(1, Math.ceil((caminhos.length - 1000 - Math.ceil(caminhos.length * 0.125)) / POR_ARQUIVO)) },
+    (_, i) => `longtail-${i}`,
+  ),
+];
+const xmlIndex = xmlSitemapIndex([...shards, ...folhasSegmentadas], meta.geradoEm);
 
-const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe });
+const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe, folhasSegmentadas });
 
 // Coerência com o snapshot que o site principal usa para declarar os shards.
 // Divergência aqui significa que o índice central passaria a apontar para um

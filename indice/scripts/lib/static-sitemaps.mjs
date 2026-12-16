@@ -179,10 +179,14 @@ export function criarLastmodDe(mapaLastmod, geradoEm) {
  * Checagens de integridade de um artefato já serializado.
  * Devolve a lista de erros; vazia significa íntegro.
  */
-export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_ARQUIVO, lastmodDe }) {
+export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_ARQUIVO, lastmodDe, folhasSegmentadas = [] }) {
   const erros = [];
   const totalShards = Number((xmlIndex.match(/<sitemap>/g) ?? []).length);
-  if (totalShards !== shards.length) erros.push(`índice declara ${totalShards} shards, artefato tem ${shards.length}`);
+  if (totalShards !== shards.length + folhasSegmentadas.length)
+    erros.push(`índice declara ${totalShards} shards, artefato tem ${shards.length} + ${folhasSegmentadas.length} segmentadas`);
+  for (const nome of folhasSegmentadas) {
+    if (!xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`)) erros.push(`índice não declara a folha segmentada ${nome}`);
+  }
 
   const normalizados = shards.map((shard, i) => Array.isArray(shard) ? { nome: String(i), caminhos: shard } : shard);
   const urls = normalizados.flatMap((shard) => shard.caminhos);
