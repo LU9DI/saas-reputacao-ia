@@ -5,7 +5,7 @@ import PreviewLanding from './preview/page';
 export const metadata: Metadata = {
   title: 'Filtra.AI | Atendimento no WhatsApp e avaliações no Google',
   description:
-    'O Filtra Dot atende seus clientes no WhatsApp oficial, resolve pendências e convida todos a avaliar no Google. Teste 7 dias grátis, sem cartão.',
+    'O Filtra Dot atende seus clientes no WhatsApp oficial, resolve pendências; o convite para avaliar no Google é neutro, por QR Code ou link. Teste 7 dias grátis, sem cartão.',
   alternates: {
     canonical: 'https://filtraai.com/',
     languages: {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     title: 'Filtra.AI | Atendimento no WhatsApp e avaliações no Google',
     siteName: 'Filtra.AI',
     description:
-      'Atendente de IA no WhatsApp oficial: responde, resolve pendências e convida todo cliente a avaliar no Google, igual para todos.',
+      'Atendente de IA no WhatsApp oficial: responde e resolve pendências; convite neutro ao Google, igual para todos, por QR Code ou link.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Filtra.AI — Gestão de avaliações Google' }],
   },
   twitter: {
