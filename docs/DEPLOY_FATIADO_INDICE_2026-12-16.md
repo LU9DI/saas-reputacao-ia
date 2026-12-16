@@ -183,3 +183,35 @@ Baseline 16/12/2026 acima. Acompanhar por fatia e no total:
   `indice/scripts/lib/cloudflare-slices.mjs`
 - `infra/cloudflare/filtra-indice-proxy.js` (janela 03–05 UTC, 503 frozen-miss)
 - Issue #315 (handoff Muse ↔ GPT) e Holy-Of-Holies#8 (revisão do GPT)
+
+## Atualização 16/12 (revisão GPT + correção de Lucas)
+
+Lucas corrigiu: Cloudflare e Render são plataformas diferentes; não é um
+deploy único no Render. Mapa por plataforma:
+
+- **Vercel**: frontend Next.js (páginas comerciais, home, llms.txt) —
+  PRs #316, #317, #320 deployam aqui ao mergear na main.
+- **Cloudflare**: Worker principal (cache/failover/discovery), proxy do
+  Índice e futuro Workers Static Assets do piloto — PR #319 e piloto
+  hub+IE deployam aqui, com gate próprio.
+- **Render**: API `filtra-ia-api` (repo LU9DI/backend) e origem atual do
+  Índice. Nenhum PR deste pacote altera a API; nada deploya no Render
+  nesta janela. Render/proxy só desligam no fim, após validação e
+  28 dias de leitura, com aprovação de Lucas.
+
+Contagens, separadas como pedido na revisão:
+
+- **Medição histórica (09/12)**: export de 43.920 HTML, 87.864 arquivos,
+  2.532,9 MiB, 6 fatias. Anterior aos dados FR/IE/SG de 10/12.
+- **Estimativa recalculada (16/12)**: gerador reproduz 158.736 URLs
+  (BR 28.853, US 91.497, UK 31.335, FR 5.323, SG 944, IE 784);
+  export novo esperado: 158.736 HTML + 120.350 twins Markdown (BR+US)
+  = ~279 mil arquivos, ~15 fatias. Conta de URLs fechada; nenhuma URL
+  some em silêncio.
+- **Medido do export vigente**: pendente. Antes do piloto, anexar o
+  manifest real do build novo (arquivos, bytes e contagem por fatia).
+  A estimativa acima não substitui esse manifest.
+
+Status: Lucas aprovou plano+piloto condicionado à conta de URLs
+(fechada) e à validação do GPT. Piloto hub+IE (784 URLs) preparado,
+**não deployado** — aguarda manifest + validação do GPT. NO_DEPLOY.
