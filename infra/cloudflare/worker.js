@@ -82,6 +82,9 @@ async function readEdgeCache(request) {
 }
 
 function storeEdgeCache(request, response, cacheControl, ctx) {
+  // GET-only: um HEAD miss gravaria corpo vazio sob a chave GET e o GET
+  // seguinte receberia sitemap/asset vazio do cache (bloqueador GPT #319).
+  if (request.method !== 'GET') return;
   if (!response || response.status !== 200 || response.headers.has('set-cookie')) return;
   const stored = response.clone();
   const headers = new Headers(stored.headers);

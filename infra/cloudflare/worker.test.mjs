@@ -351,3 +351,38 @@ test("asset imutavel do Next e cacheado com immutable", async () => {
     assert.equal(calls, 1);
   });
 });
+
+test("HEAD miss de sitemap nao envenena a chave GET do cache", async () => {
+  const kv = makeKV(); const cache = makeCache(); let calls = 0;
+  const fetchImpl = async (input) => {
+    calls += 1;
+    const method = typeof input === "string" ? "GET" : input.method;
+    return new Response(method === "HEAD" ? null : SITEMAP_XML, { status: 200, headers: { "content-type": "application/xml" } });
+  };
+  await withGlobals({ fetchImpl, cache, kv }, async (env, ctx) => {
+    const head = await worker.fetch(new Request("https://filtraai.com/sitemap.xml", { method: "HEAD" }), env, ctx);
+    assert.equal(head.status, 200);
+    const get = await worker.fetch(new Request("https://filtraai.com/sitemap.xml"), env, ctx);
+    assert.equal(get.status, 200);
+    assert.match(await get.text(), /urlset|sitemap/);
+    assert.equal(calls, 2);
+  });
+});
+
+test("HEAD miss de asset nao envenena a chave GET do cache", async () => {
+  const kv = makeKV(); const cache = makeCache(); let calls = 0;
+  const fetchImpl = async (input) => {
+    calls += 1;
+    const method = typeof input === "string" ? "GET" : input.method;
+    return new Response(method === "HEAD" ? null : "js-body", { status: 200, headers: { "content-type": "text/javascript" } });
+  };
+  await withGlobals({ fetchImpl, cache, kv }, async (env, ctx) => {
+    const url = "https://filtraai.com/_next/static/chunks/app-head.js";
+    const head = await worker.fetch(new Request(url, { method: "HEAD" }), env, ctx);
+    assert.equal(head.status, 200);
+    const get = await worker.fetch(new Request(url), env, ctx);
+    assert.equal(get.status, 200);
+    assert.equal(await get.text(), "js-body");
+    assert.equal(calls, 2);
+  });
+});
