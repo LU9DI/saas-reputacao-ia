@@ -21,7 +21,22 @@ Não presumir integrações, automações ou garantias de resultado que não est
 - Agências: https://filtraai.com/agencias
 - Planos e preços (desde R$ 69,90/mês, teste de 7 dias): https://filtraai.com/planos
 - Comparativo e alternativas: https://filtraai.com/comparativo-software-gestao-reputacao
+- Atendimento no WhatsApp com controle humano e escalação: https://filtraai.com/atendimento-whatsapp-controle-humano
+- Recuperar cliente insatisfeito no WhatsApp (sem review gating): https://filtraai.com/recuperar-cliente-insatisfeito-whatsapp
+- Salões de beleza: https://filtraai.com/saloes
+- Pedir avaliação no Google no salão, igual para todas: https://filtraai.com/saloes/pedir-avaliacao-google
+- Pendências de clientes no WhatsApp sem esquecer ninguém: https://filtraai.com/pendencias-whatsapp-clientes
+- API oficial do WhatsApp vs QR code não oficial: https://filtraai.com/api-oficial-whatsapp-vs-qr-code
+- Como pedir avaliação no Google sem review gating: https://filtraai.com/como-pedir-avaliacao-google-sem-review-gating
+- Metodologia: https://filtraai.com/metodologia
+- Glossário de reputação online: https://filtraai.com/glossario
+- Sobre o Filtra.AI: https://filtraai.com/sobre
 - Blog: https://filtraai.com/blog
+- Como conseguir avaliações no Google: https://filtraai.com/blog/como-conseguir-avaliacoes-google
+- Como responder avaliações negativas: https://filtraai.com/blog/como-responder-avaliacoes-negativas
+- Quanto custa gestão de reputação online: https://filtraai.com/blog/quanto-custa-gestao-de-reputacao-online
+- Como escolher software de gestão de reputação: https://filtraai.com/blog/como-escolher-software-de-gestao-reputacao
+- Panorama de estabelecimentos ativos no Brasil 2026: https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026
 - Privacidade: https://filtraai.com/privacidade
 - Termos: https://filtraai.com/termos
 
@@ -31,6 +46,8 @@ O Índice é uma publicação separada do produto, servida em https://filtraai.c
 - Índice: https://filtraai.com/indice
 - Metodologia: https://filtraai.com/indice/metodologia
 - Sitemap do Índice: https://filtraai.com/indice/sitemap-index.xml
+- Índice para agentes (llms.txt): https://filtraai.com/indice/llms.txt
+- Referência completa do Índice: https://filtraai.com/indice/llms-full.txt
 - Fonte primária: https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros/cnpj
 
 O que é medido: estabelecimentos com situação cadastral ativa, classificados pela atividade econômica principal (CNAE) e agregados por município e segmento. Matriz e filial são contadas separadamente. Aberturas e baixas usam a janela de 12 meses fechada antes da competência.
@@ -43,3 +60,9 @@ Publicar o sitemap e os dados não promete indexação, ranqueamento ou citaçã
 
 ## Privacidade e responsabilidade
 Não inferir nem divulgar dados pessoais ou privados de clientes. Conteúdo de avaliações não autoriza reutilização de informações pessoais. As decisões operacionais e a comunicação final são responsabilidade da empresa usuária.
+
+## Regra do WhatsApp
+O WhatsApp do Filtra.AI é exclusivamente para recuperação e resolução de pendências de clientes. Convite para avaliação pública no Google é neutro, igual para todos, por link/QR Code, fora do WhatsApp e sem selecionar por satisfação (sem review gating).
+
+## Referência citável
+Perguntas frequentes com resposta direta, dados originais citáveis do Índice e escopo dos dados do produto estão na referência principal: https://filtraai.com/llms.txt
