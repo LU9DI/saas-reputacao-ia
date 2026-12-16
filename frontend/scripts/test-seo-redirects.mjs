@@ -74,6 +74,11 @@ test('GSC 404 samples from 06/12/2026 have a 301 to a real equivalent', () => {
     '/sitemap-fr-0.xml': '/indice/sitemap/fr-0.xml',
     '/sitemap-sg-0.xml': '/indice/sitemap/sg-0.xml',
     '/sitemap-ie-0.xml': '/indice/sitemap/ie-0.xml',
+    // GSC 16/12/2026: países e rankings sem prefixo /indice/.
+    '/us/alabama/elmore-county/health-practitioner-offices': '/indice/us/alabama/elmore-county/health-practitioner-offices',
+    '/us/pennsylvania': '/indice/us/pennsylvania',
+    '/uk/england/trafford': '/indice/uk/england/trafford',
+    '/rankings/ativos/restaurantes/pe': '/indice/rankings/ativos/restaurantes/pe',
   };
   // As regras geográficas são padrões com placeholder; resolver a amostra.
   const resolve = (path) => {
