@@ -5,7 +5,7 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Atendente de IA no WhatsApp para empresas | Filtra Dot',
-    description: 'O Filtra Dot atende no WhatsApp oficial, resolve pendências; o convite para avaliar no Google é neutro, igual para todos, por QR Code ou link. Em todos os planos, desde R$ 69,90/mês.',
+    description: 'Filtra Dot no WhatsApp oficial para pendências; convite neutro ao Google por QR ou link. Desde R$ 69,90/mês.',
     alternates: { canonical: 'https://filtraai.com/atendente-whatsapp' },
     openGraph: {
       type: 'website',
