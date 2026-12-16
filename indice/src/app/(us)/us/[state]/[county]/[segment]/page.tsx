@@ -83,7 +83,7 @@ export default async function Page({ params }: Props) {
   const tamanho = reg.sz.every((x): x is number => x !== null) ? (reg.sz as number[]).reduce((soma, x) => soma + x, 0) : null;
   const st = p.county.state;
   const estado = ESTADOS_US[st];
-  const outrosCondados = usTopCondados(seg.slug, 9, st).filter((x) => x.county.slug !== county).slice(0, 8);
+  const outrosCondados = usTopCondados(seg.slug, 9, st).filter((x) => x.county.slug !== county && x.e >= 50).slice(0, 6);
   return (
     <>
       <JsonLd data={{
@@ -159,7 +159,7 @@ export default async function Page({ params }: Props) {
           <h3>Other counties in {estado}</h3>
           <ul className="lista">
             {outrosCondados.map(({ county: c, e }) => (
-              <li key={c.slug}><Link href={`/us/${slugEstado(c.state)}/${c.slug}/${seg.slug}`}>{c.nome}</Link><span>{nUS(e)}</span></li>
+              <li key={c.slug}><Link href={`/us/${slugEstado(c.state)}/${c.slug}/${seg.slug}`}>{seg.nome} in {c.nome}</Link><span>{nUS(e)}</span></li>
             ))}
           </ul>
         </>
@@ -168,8 +168,8 @@ export default async function Page({ params }: Props) {
         <>
           <h3>Other categories in {p.county.nome}</h3>
           <ul className="lista">
-            {p.outros.slice(0, 8).map(({ seg: s, reg: r }) => (
-              <li key={s.slug}><Link href={`/us/${state}/${county}/${s.slug}`}>{s.nome}</Link><span>{r.e === null ? '—' : nUS(r.e)}</span></li>
+            {p.outros.filter(({ reg: r }) => typeof r.e === 'number' && r.e >= 50).slice(0, 6).map(({ seg: s, reg: r }) => (
+              <li key={s.slug}><Link href={`/us/${state}/${county}/${s.slug}`}>{s.nome} in {p.county.nome}</Link><span>{r.e === null ? '—' : nUS(r.e)}</span></li>
             ))}
           </ul>
         </>

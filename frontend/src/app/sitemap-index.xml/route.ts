@@ -54,11 +54,25 @@ const urlsBR = Math.max(
 const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK], ...urlsGenericos] as const).flatMap(([pais, total]) =>
   Array.from({ length: Math.ceil(total / POR_ARQUIVO) }, (_, id) => `${pais}-${id}`),
 );
+// Folhas segmentadas de descoberta do Índice (hubs-core/entities-tier1/longtail):
+// partição exata das mesmas URLs dos shards por país, sem remover nenhuma deles.
+// A contagem de folhas é derivada do total do snapshot (hubs-core fecha em ~1.000,
+// tier1 é o top 12,5% das células); o índice do próprio Índice
+// do próprio Índice é a declaração autoritativa gerada em runtime.
+const folhasSegmentadas = [
+  'hubs-core-0',
+  ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
+  ...Array.from(
+    { length: Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / POR_ARQUIVO)) },
+    (_, i) => `longtail-${i}`,
+  ),
+];
 const SITEMAPS = [
   `${base}/sitemap.xml`,
   // Lote A comercial: leaf segmentado p/ medição isolada no GSC (28d).
   `${base}/sitemap-comercial.xml`,
   ...(nomesShards.length ? nomesShards : ['br-0']).map((nome) => `${base}/indice/sitemap/${nome}.xml`),
+  ...folhasSegmentadas.map((nome) => `${base}/indice/sitemap/${nome}.xml`),
 ];
 
 export function GET() {

@@ -83,7 +83,7 @@ export default async function Page({ params }: Props) {
   const t = textos(p, meta.ano);
   const { seg, reg } = p;
   const nome = NACOES_UK[p.auth.nation];
-  const outras = ukTopAutoridades(seg.slug, 9, p.auth.nation).filter((x) => x.auth.slug !== authority).slice(0, 8);
+  const outras = ukTopAutoridades(seg.slug, 9, p.auth.nation).filter((x) => x.auth.slug !== authority && x.e >= 50).slice(0, 6);
   const caminho = `/uk/${nation}/${authority}/${segment}`;
   return (
     <>
@@ -159,7 +159,7 @@ export default async function Page({ params }: Props) {
           <h3>Other local authorities in {nome}</h3>
           <ul className="lista">
             {outras.map(({ auth: c, e }) => (
-              <li key={c.slug}><Link href={`/uk/${c.nation}/${c.slug}/${seg.slug}`}>{c.nome}</Link><span>{nUS(e)}</span></li>
+              <li key={c.slug}><Link href={`/uk/${c.nation}/${c.slug}/${seg.slug}`}>{seg.nome} in {c.nome}</Link><span>{nUS(e)}</span></li>
             ))}
           </ul>
         </>
@@ -168,8 +168,8 @@ export default async function Page({ params }: Props) {
         <>
           <h3>Other categories in {p.auth.nome}</h3>
           <ul className="lista">
-            {p.outros.slice(0, 8).map(({ seg: s, reg: r }) => (
-              <li key={s.slug}><Link href={`/uk/${nation}/${authority}/${s.slug}`}>{s.nome}</Link><span>{nUS(r.e)}</span></li>
+            {p.outros.filter(({ reg: r }) => r.e >= 50).slice(0, 6).map(({ seg: s, reg: r }) => (
+              <li key={s.slug}><Link href={`/uk/${nation}/${authority}/${s.slug}`}>{s.nome} in {p.auth.nome}</Link><span>{nUS(r.e)}</span></li>
             ))}
           </ul>
         </>

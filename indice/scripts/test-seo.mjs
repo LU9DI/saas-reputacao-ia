@@ -1245,16 +1245,27 @@ try {
   check('sitemap index não expõe onrender.com', !/onrender\.com/i.test(sitemapIndexXml));
 
   const filhos = sitemapLocs(sitemapIndexXml);
+  // Shards por país (cobertura completa) + folhas segmentadas de descoberta
+  // (hubs-core/entities-tier1/longtail: partição exata das mesmas URLs).
+  const folhasSegmentadasEsperadas =
+    1 +
+    Math.max(1, Math.ceil((SNAPSHOT_FRONTEND.urls.total * 0.125) / 10000)) +
+    Math.max(1, Math.ceil((SNAPSHOT_FRONTEND.urls.total - 1000 - Math.ceil(SNAPSHOT_FRONTEND.urls.total * 0.125)) / 10000));
   check(
     'índice central do site principal declara todos os shards',
-    filhos.length === [['br',SNAPSHOT_FRONTEND.urls.total-(SNAPSHOT_FRONTEND.urls.eua??0)-(SNAPSHOT_FRONTEND.urls.uk??0)-(SNAPSHOT_FRONTEND.urls.fr??0)-(SNAPSHOT_FRONTEND.urls.ie??0)-(SNAPSHOT_FRONTEND.urls.sg??0)],['us',SNAPSHOT_FRONTEND.urls.eua??0],['uk',SNAPSHOT_FRONTEND.urls.uk??0],['fr',SNAPSHOT_FRONTEND.urls.fr??0],['ie',SNAPSHOT_FRONTEND.urls.ie??0],['sg',SNAPSHOT_FRONTEND.urls.sg??0]].reduce((t,[,n])=>t+(n?Math.ceil(n/10000):0),0),
+    filhos.length === [['br',SNAPSHOT_FRONTEND.urls.total-(SNAPSHOT_FRONTEND.urls.eua??0)-(SNAPSHOT_FRONTEND.urls.uk??0)-(SNAPSHOT_FRONTEND.urls.fr??0)-(SNAPSHOT_FRONTEND.urls.ie??0)-(SNAPSHOT_FRONTEND.urls.sg??0)],['us',SNAPSHOT_FRONTEND.urls.eua??0],['uk',SNAPSHOT_FRONTEND.urls.uk??0],['fr',SNAPSHOT_FRONTEND.urls.fr??0],['ie',SNAPSHOT_FRONTEND.urls.ie??0],['sg',SNAPSHOT_FRONTEND.urls.sg??0]].reduce((t,[,n])=>t+(n?Math.ceil(n/10000):0),0) + folhasSegmentadasEsperadas,
     `filhos=${filhos.length} snapshot=${SNAPSHOT_FRONTEND.urls.total}`,
   );
+  check('sitemap index declara hubs-core', filhos.some((url) => url.endsWith('/sitemap/hubs-core-0.xml')));
+  check('sitemap index declara entities-tier1', filhos.some((url) => /\/sitemap\/entities-tier1-\d+\.xml$/.test(url)));
+  check('sitemap index declara longtail', filhos.some((url) => /\/sitemap\/longtail-\d+\.xml$/.test(url)));
   check('sitemap index tem filhos', filhos.length > 0, String(filhos.length));
   check('sitemap index não repete filhos', new Set(filhos).size === filhos.length);
   check('todos os filhos do sitemap estão sob /indice', filhos.every((url) => url.startsWith(`${CANONICAL_BASE}/sitemap/`)));
 
   const todasAsLocs = [];
+  const locsPorCamada = { pais: [], segmentada: [] };
+  const locsPorSegmento = { 'hubs-core': [], 'entities-tier1': [], longtail: [] };
   for (const filho of filhos) {
     const caminhoFilho = new URL(filho).pathname;
     const child = await request(caminhoFilho);
@@ -1295,10 +1306,34 @@ try {
       }
     }
     todasAsLocs.push(...locsFilho);
+    const segmento = Object.keys(locsPorSegmento).find((nome) => filho.includes(`/sitemap/${nome}-`));
+    if (segmento) {
+      locsPorCamada.segmentada.push(...locsFilho);
+      locsPorSegmento[segmento].push(...locsFilho);
+    } else {
+      locsPorCamada.pais.push(...locsFilho);
+    }
   }
 
   const conjuntoLocs = new Set(todasAsLocs);
-  check('sitemap não tem duplicatas', conjuntoLocs.size === todasAsLocs.length, `${todasAsLocs.length} URLs`);
+  // Duplicação só é permitida ENTRE camadas (país × segmentada); dentro de cada
+  // camada a partição é exata, sem duplicatas, e as duas cobrem o mesmo conjunto.
+  const conjuntoPais = new Set(locsPorCamada.pais);
+  check('shards por país não têm duplicatas', new Set(locsPorCamada.pais).size === locsPorCamada.pais.length, `${locsPorCamada.pais.length} URLs`);
+  check('folhas segmentadas não têm duplicatas', new Set(locsPorCamada.segmentada).size === locsPorCamada.segmentada.length, `${locsPorCamada.segmentada.length} URLs`);
+  check(
+    'camada segmentada cobre exatamente o mesmo conjunto dos shards por país',
+    locsPorCamada.segmentada.length === locsPorCamada.pais.length &&
+      locsPorCamada.segmentada.every((url) => conjuntoPais.has(url)),
+    `segmentada=${locsPorCamada.segmentada.length} pais=${locsPorCamada.pais.length}`,
+  );
+  check('hubs-core entre 500 e 2.000 URLs', locsPorSegmento['hubs-core'].length >= 500 && locsPorSegmento['hubs-core'].length <= 2000, `${locsPorSegmento['hubs-core'].length}`);
+  check('entities-tier1 entre 15 e 25 mil URLs', locsPorSegmento['entities-tier1'].length >= 15000 && locsPorSegmento['entities-tier1'].length <= 25000, `${locsPorSegmento['entities-tier1'].length}`);
+  check(
+    'partição reconciliada: hubs-core + entities-tier1 + longtail = total por país',
+    locsPorSegmento['hubs-core'].length + locsPorSegmento['entities-tier1'].length + locsPorSegmento.longtail.length === locsPorCamada.pais.length,
+    `${locsPorSegmento['hubs-core'].length}+${locsPorSegmento['entities-tier1'].length}+${locsPorSegmento.longtail.length} != ${locsPorCamada.pais.length}`,
+  );
   check(
     'sitemap não tem raiz com barra final',
     !conjuntoLocs.has(`${CANONICAL_BASE}/`),

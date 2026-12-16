@@ -137,7 +137,7 @@ export default async function Page({ params }: Props) {
         <JsonLd
           data={itemListLd(
             `${seg.nome} em outros municípios de ${t.nomeUF}`,
-            p.maisNaUF.map(({ mun: m }) => ({ nome: `${seg.nome} em ${m.nome} (${sigla})`, caminho: `/${uf}/${m.slug}/${segmento}` })),
+            p.maisNaUF.filter(({ a }) => a >= 50).map(({ mun: m }) => ({ nome: `${seg.nome} em ${m.nome} (${sigla})`, caminho: `/${uf}/${m.slug}/${segmento}` })),
           )}
         />
       )}
@@ -216,8 +216,8 @@ export default async function Page({ params }: Props) {
         <>
           <h2>Outros municípios de {t.nomeUF} neste segmento</h2>
           <ul className="lista">
-            {p.maisNaUF.map(({ mun: m, a }) => (
-              <li key={m.slug}><Link href={`/${uf}/${m.slug}/${segmento}`}>{m.nome}</Link><span>{n(a)} ativos</span></li>
+            {p.maisNaUF.filter(({ a }) => a >= 50).slice(0, 6).map(({ mun: m, a }) => (
+              <li key={m.slug}><Link href={`/${uf}/${m.slug}/${segmento}`}>{seg.nome} em {m.nome}</Link><span>{n(a)} ativos</span></li>
             ))}
           </ul>
         </>
@@ -241,8 +241,8 @@ export default async function Page({ params }: Props) {
         <>
           <h2>Outros segmentos em {mun.nome}</h2>
           <ul className="lista">
-            {p.outrosSegmentos.map(({ seg: s, reg: rr }) => (
-              <li key={s.slug}><Link href={`/${uf}/${municipio}/${s.slug}`}>{s.nome}</Link><span>{n(rr.a)} ativos</span></li>
+            {p.outrosSegmentos.filter(({ reg: rr }) => rr.a >= 50).slice(0, 6).map(({ seg: s, reg: rr }) => (
+              <li key={s.slug}><Link href={`/${uf}/${municipio}/${s.slug}`}>{s.nome} em {mun.nome}</Link><span>{n(rr.a)} ativos</span></li>
             ))}
           </ul>
         </>
