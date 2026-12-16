@@ -28,6 +28,17 @@ O Filtra.AI ajuda empresas a organizar avaliações, identificar temas recorrent
 - Atendente de IA no WhatsApp (Filtra Dot): https://filtraai.com/atendente-whatsapp
 - Atendimento no WhatsApp com controle humano e escalação: https://filtraai.com/atendimento-whatsapp-controle-humano
 - Recuperar cliente insatisfeito no WhatsApp (sem review gating): https://filtraai.com/recuperar-cliente-insatisfeito-whatsapp
+- Atendimento no WhatsApp para restaurantes: https://filtraai.com/restaurantes/atendimento-whatsapp
+- Cliente insatisfeito no restaurante, como recuperar: https://filtraai.com/restaurantes/recuperar-cliente-insatisfeito
+- Atendimento no WhatsApp para clínicas (sem diagnóstico): https://filtraai.com/clinicas/atendimento-whatsapp
+- Confirmação de consulta pelo WhatsApp: https://filtraai.com/clinicas/confirmacao-consulta-whatsapp
+- Salões de beleza: https://filtraai.com/saloes
+- Atendimento no WhatsApp para salão de beleza: https://filtraai.com/saloes/atendimento-whatsapp
+- Pedir avaliação no Google no salão, igual para todas: https://filtraai.com/saloes/pedir-avaliacao-google
+- Cliente sem resposta fora do horário no WhatsApp: https://filtraai.com/atendimento-whatsapp-fora-do-horario
+- Pendências de clientes no WhatsApp sem esquecer ninguém: https://filtraai.com/pendencias-whatsapp-clientes
+- API oficial do WhatsApp vs QR code não oficial: https://filtraai.com/api-oficial-whatsapp-vs-qr-code
+- Como pedir avaliação no Google sem review gating: https://filtraai.com/como-pedir-avaliacao-google-sem-review-gating
 - Metodologia (como os dados são analisados e limites): https://filtraai.com/metodologia
 - Glossário de reputação online: https://filtraai.com/glossario
 - Sobre o Filtra.AI (quem somos e origem dos dados): https://filtraai.com/sobre
@@ -82,3 +93,4 @@ O Índice publica contagens mensais de estabelecimentos com CNPJ ativo por munic
 - A auditoria gratuita é uma análise pontual separada do texto que a empresa cola manualmente; não busca avaliações no Google ou em outros sites.
 - Nos planos elegíveis e para feedbacks sensíveis, a IA pode sugerir resposta e tags de tema. A equipe decide se aprova, edita ou descarta a sugestão.
 - Avaliações públicas do Google são distintas do feedback privado coletado pelo Filtra.AI. Não descreva a plataforma como integração de monitoramento ou publicação de avaliações do Google.
+

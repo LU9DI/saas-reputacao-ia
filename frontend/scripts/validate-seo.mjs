@@ -583,5 +583,42 @@ check(
   'robots.txt must keep advertising the Índice sitemap index (separate app)',
 );
 
+// --- Lote A comercial: 10 URLs em sitemap segmentado -----------------------
+// Cada página: rota real, canonical próprio, FAQ visível+schema (SeoLanding),
+// preço conferido, convite neutro igual para todos e link p/ planos.
+// O lote NÃO entra no sitemap core (medição isolada no GSC por 28d).
+const comercialLib = read('src/app/lib/sitemapComercial.ts');
+const comercialRoute = read('src/app/sitemap-comercial.xml/route.ts');
+const batchAPaths = [...comercialLib.matchAll(/^\s*'([^']+)',?$/gm)].map((m) => m[1]);
+check(batchAPaths.length === 10, `Batch A sitemap must list 10 URLs, found ${batchAPaths.length}`);
+check(new Set(batchAPaths).size === batchAPaths.length, 'Batch A sitemap contains duplicate URLs');
+check(
+  comercialRoute.includes('SITEMAP_COMERCIAL_PATHS') && comercialRoute.includes('urlset xmlns='),
+  'sitemap-comercial.xml must be a <urlset> leaf generated from the shared list',
+);
+check(
+  centralIndex.includes('`${base}/sitemap-comercial.xml`'),
+  'Central sitemap index must reference the Batch A commercial leaf',
+);
+check(
+  robotsSitemapBlock.includes('`${base}/sitemap-comercial.xml`'),
+  'robots.txt must advertise the Batch A commercial sitemap',
+);
+for (const path of batchAPaths) {
+  check(staticRoutes.has(path), `Batch A route has no static page: ${path}`);
+  check(!sitemapPaths.includes(path), `Batch A URL must stay out of core sitemap: ${path}`);
+  const source = read(`src/app${path}/page.tsx`);
+  check(source.includes(`canonical: 'https://filtraai.com${path}'`), `Batch A canonical mismatch: ${path}`);
+  check(source.includes(`breadcrumbHref="${path}"`), `Batch A breadcrumb/schema path mismatch: ${path}`);
+  check(source.includes('faq={faq}'), `Batch A page must expose FAQ + FAQPage schema: ${path}`);
+  check(source.includes("href: '/planos'"), `Batch A page must link to /planos: ${path}`);
+  check(source.includes('R$ 69,90') && source.includes('R$ 999,90'), `Batch A page must state checked price range: ${path}`);
+  check(/igual para tod/i.test(source), `Batch A page must state neutral Google invite: ${path}`);
+  check(!/só para (cliente|quem)[^']*satisfeit/i.test(source.replace(/não[^.']*/gi, '')), `Batch A page must not gate the invite: ${path}`);
+}
+// Página-mãe /saloes (vertical nova do lote) entra no core, como restaurantes/clinicas.
+check(sitemapPaths.includes('/saloes'), 'Core sitemap must include /saloes mother page');
+check(read('src/app/saloes/page.tsx').includes('faq={faq}'), '/saloes must expose FAQ + schema');
+
 assert.equal(errors.length, 0, errors.map((error) => `- ${error}`).join('\n'));
 console.log(`SEO source validation passed: ${paths.length} canonical paths, ${families.length} hreflang families and ${sitemapPaths.length} unique sitemap path literals checked.`);

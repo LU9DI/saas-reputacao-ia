@@ -3,8 +3,7 @@
  *
  * Só segmentos com vertical comercial correspondente entram no mapa; os
  * demais (academias, farmácias, oficinas, supermercados) não exibem o bloco.
- * Salões de beleza não têm vertical própria: apontam direto para a página do
- * atendente no WhatsApp. Nenhum texto aqui promete resultado nem atribui ao
+ * Salões de beleza têm vertical própria (/saloes) desde o lote A comercial. Nenhum texto aqui promete resultado nem atribui ao
  * Índice uma métrica de reputação que ele não mede.
  */
 export type VerticalComercial = {
@@ -38,8 +37,8 @@ export const VERTICAIS_POR_SEGMENTO: Record<string, VerticalComercial> = {
     segmento: 'consultório ou serviço de saúde',
   },
   'saloes-de-beleza': {
-    destino: '/atendente-whatsapp',
-    rotulo: 'Atendente no WhatsApp para o seu salão',
+    destino: '/saloes',
+    rotulo: 'Filtra.AI para salões de beleza',
     segmento: 'salão de beleza',
   },
 };

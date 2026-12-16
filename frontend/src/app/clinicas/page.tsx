@@ -31,6 +31,8 @@ export default function ClinicasPage() {
         { href: '/blog/reputacao-online-clinicas', title: 'Reputação online para clínicas', description: 'Aprofunde a leitura de avaliações e feedback de pacientes.' },
         { href: '/blog/seo-local-avaliacoes-local-pack', title: 'SEO local e avaliações', description: 'Conecte reputação, avaliações e descoberta local no Google.' },
         { href: '/filtra-ai', title: 'Conheça a Filtra.AI', description: 'Gestão de reputação, avaliações e feedback com IA.' },
+        { href: '/clinicas/atendimento-whatsapp', title: 'Atendimento no WhatsApp da clínica', description: 'Convênio, horário e preparo, sem diagnóstico e com a recepção no controle.' },
+        { href: '/clinicas/confirmacao-consulta-whatsapp', title: 'Confirmação de consulta no WhatsApp', description: 'Confirmar e remarcar com consentimento, sem sobrecarregar a recepção.' },
       ]}
       sections={[
         {

@@ -124,7 +124,9 @@ if (!existsSync(SITEMAP)) {
   process.exit(0);
 }
 
-const sitemap = readFileSync(SITEMAP, 'utf8');
+// Lote A comercial vive em sitemap segmentado; a auditoria cobre os dois leaves.
+const comercialPath = join(OUT, 'sitemap-comercial.xml');
+const sitemap = readFileSync(SITEMAP, 'utf8') + (existsSync(comercialPath) ? readFileSync(comercialPath, 'utf8') : '');
 const urls = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((match) => match[1].replaceAll('&amp;', '&'));
 if (!urls.length) {
   console.error('Meta audit FAILED: sitemap contains no URLs.');

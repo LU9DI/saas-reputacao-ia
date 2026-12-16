@@ -33,6 +33,8 @@ export default function RestaurantesPage() {
         { href: '/blog/whatsapp-pedir-estrela-vs-filtrar-qr', title: 'WhatsApp ou QR Code', description: 'Compare canais para convidar clientes sem pressão por nota.' },
         { href: '/blog/qr-code-balcao-reviews', title: 'QR Code no balcão', description: 'Veja como reduzir a fricção no ponto de contato.' },
         { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Crie um fluxo contínuo de opiniões para melhorar a operação.' },
+        { href: '/restaurantes/atendimento-whatsapp', title: 'Atendimento no WhatsApp do restaurante', description: 'Cardápio, horário e pendências da mesa ou do delivery sem travar o salão.' },
+        { href: '/restaurantes/recuperar-cliente-insatisfeito', title: 'Cliente insatisfeito no restaurante', description: 'Pedido errado ou atraso: recuperar resolvendo, sem esconder a avaliação.' },
       ]}
       sections={[
         {

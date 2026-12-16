@@ -31,7 +31,10 @@ if (!(await exists(outputDir))) {
   process.exit(0);
 }
 
-const sitemapXml = await readFile(path.join(outputDir, 'sitemap.xml'), 'utf8');
+const comercialXml = (await exists(path.join(outputDir, 'sitemap-comercial.xml')))
+  ? await readFile(path.join(outputDir, 'sitemap-comercial.xml'), 'utf8')
+  : '';
+const sitemapXml = (await readFile(path.join(outputDir, 'sitemap.xml'), 'utf8')) + comercialXml;
 const urls = [...sitemapXml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'));
 const lastmodByUrl = new Map(
   [...sitemapXml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [

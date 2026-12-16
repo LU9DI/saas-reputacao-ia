@@ -167,6 +167,7 @@ function generatedRobotsFallback() {
   groups.push(
     'Sitemap: https://filtraai.com/sitemap-index.xml',
     'Sitemap: https://filtraai.com/sitemap.xml',
+    'Sitemap: https://filtraai.com/sitemap-comercial.xml',
     'Sitemap: https://filtraai.com/indice/sitemap-index.xml',
   );
   return groups.join('\n') + '\n';
