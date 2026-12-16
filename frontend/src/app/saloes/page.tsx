@@ -5,7 +5,7 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Atendimento e avaliações Google para salões de beleza',
-    description: 'O Dot atende no WhatsApp oficial do salão e resolve pendências; o convite para avaliar no Google é neutro, igual para todas, por QR Code ou link.',
+    description: 'Dot no WhatsApp do salão para pendências; convite neutro ao Google, igual para todas, por QR ou link.',
     alternates: { canonical: 'https://filtraai.com/saloes' },
     openGraph: {
       type: 'website',
@@ -13,13 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Filtra.AI',
       locale: 'pt_BR',
       title: 'Atendimento e avaliações Google para salões de beleza',
-      description: 'O Dot atende no WhatsApp oficial do salão e resolve pendências; o convite para avaliar no Google é neutro, igual para todas, por QR Code ou link.',
+      description: 'Dot no WhatsApp do salão para pendências; convite neutro ao Google, igual para todas, por QR ou link.',
       images: [OG_IMAGE_META],
     },
     twitter: {
       card: 'summary_large_image',
       title: 'Atendimento e avaliações Google para salões de beleza',
-      description: 'O Dot atende no WhatsApp oficial do salão e resolve pendências; o convite para avaliar no Google é neutro, igual para todas, por QR Code ou link.',
+      description: 'Dot no WhatsApp do salão para pendências; convite neutro ao Google, igual para todas, por QR ou link.',
       images: [OG_IMAGE_META.url],
     },
   };
