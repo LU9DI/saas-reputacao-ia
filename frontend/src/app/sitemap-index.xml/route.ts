@@ -58,7 +58,7 @@ const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK], ...urlsGen
 // partição exata das mesmas URLs dos shards por país, sem remover nenhuma deles.
 // A contagem de folhas é derivada do total do snapshot (hubs-core fecha em ~1.000,
 // tier1 é o top 12,5% das células); o índice do próprio Índice
-// (/indice/sitemap-index.xml) é a declaração autoritativa gerada em runtime.
+// do próprio Índice é a declaração autoritativa gerada em runtime.
 const folhasSegmentadas = [
   'hubs-core-0',
   ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
