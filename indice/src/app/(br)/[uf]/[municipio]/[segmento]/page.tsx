@@ -50,9 +50,12 @@ function textos(p: Pagina, sigla: string) {
   const lead = `${mun.nome} (${sigla}) tem ${n(reg.a)} estabelecimentos com CNPJ ativo de ${seg.curto} na competência ${comp}, segundo o cadastro aberto da Receita Federal (dados gerados em ${dataCurta(meta.geradoEm)}). ${ranking}`;
   const titulo = `${seg.nome} em ${mun.nome} (${sigla}): ${n(reg.a)} estabelecimentos ativos`;
   const rot = maiuscula(rotuloSegmento(seg.slug, seg.nome));
+  // CTR (GSC 16/12/2026): páginas de cidade/segmento em posição 7–12 com
+  // CTR 0–1,5%. Título casa com a intenção ("quantos X tem em Y") e a
+  // descrição lidera com o número, o ranking e a fonte, sem promessa nova.
   const tituloMeta = ate(60, `Quantos ${seg.curto} tem em ${mun.nome} (${sigla})? ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla})`);
   const descricao = corta(
-    `São ${n(reg.a)} estabelecimentos com CNPJ ativo de ${minuscula(seg.nome)} em ${mun.nome} (${sigla}), competência ${comp}. ${n(reg.ab)} abertos e ${n(reg.ba)} baixas em 12 meses.`,
+    `${mun.nome} (${sigla}) tem ${n(reg.a)} ${seg.curto} com CNPJ ativo. Veja o ranking no estado, ${n(reg.ab)} ${reg.ab === 1 ? 'abertura' : 'aberturas'} e ${n(reg.ba)} ${reg.ba === 1 ? 'baixa' : 'baixas'} em 12 meses. Fonte: Receita Federal, ${comp}.`,
     158,
   );
   const faq: ItemFaq[] = [

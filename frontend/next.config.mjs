@@ -237,6 +237,36 @@ const nextConfig = {
       { source: '/sitemap-fr-0.xml', destination: '/indice/sitemap/fr-0.xml', statusCode: 301 },
       { source: '/sitemap-sg-0.xml', destination: '/indice/sitemap/sg-0.xml', statusCode: 301 },
       { source: '/sitemap-ie-0.xml', destination: '/indice/sitemap/ie-0.xml', statusCode: 301 },
+      // GSC 16/12/2026: 404 restantes sao URLs do Indice sem o prefixo
+      // /indice/ nos paises (us/uk) e em /rankings; BR e locales ja
+      // redirecionavam desde 06/12 e saem no recrawl. fr/ie/sg entram
+      // preventivamente no mesmo padrao. Espelhar em public/_redirects.
+      { source: '/us', destination: '/indice/us', statusCode: 301 },
+      { source: '/us/:a', destination: '/indice/us/:a', statusCode: 301 },
+      { source: '/us/:a/:b', destination: '/indice/us/:a/:b', statusCode: 301 },
+      { source: '/us/:a/:b/:d', destination: '/indice/us/:a/:b/:d', statusCode: 301 },
+      { source: '/uk', destination: '/indice/uk', statusCode: 301 },
+      { source: '/uk/:a', destination: '/indice/uk/:a', statusCode: 301 },
+      { source: '/uk/:a/:b', destination: '/indice/uk/:a/:b', statusCode: 301 },
+      { source: '/uk/:a/:b/:d', destination: '/indice/uk/:a/:b/:d', statusCode: 301 },
+      { source: '/fr', destination: '/indice/fr', statusCode: 301 },
+      { source: '/fr/:a', destination: '/indice/fr/:a', statusCode: 301 },
+      { source: '/fr/:a/:b', destination: '/indice/fr/:a/:b', statusCode: 301 },
+      { source: '/fr/:a/:b/:d', destination: '/indice/fr/:a/:b/:d', statusCode: 301 },
+      { source: '/ie', destination: '/indice/ie', statusCode: 301 },
+      { source: '/ie/:a', destination: '/indice/ie/:a', statusCode: 301 },
+      { source: '/ie/:a/:b', destination: '/indice/ie/:a/:b', statusCode: 301 },
+      { source: '/ie/:a/:b/:d', destination: '/indice/ie/:a/:b/:d', statusCode: 301 },
+      { source: '/sg', destination: '/indice/sg', statusCode: 301 },
+      { source: '/sg/:a', destination: '/indice/sg/:a', statusCode: 301 },
+      { source: '/sg/:a/:b', destination: '/indice/sg/:a/:b', statusCode: 301 },
+      { source: '/sg/:a/:b/:d', destination: '/indice/sg/:a/:b/:d', statusCode: 301 },
+      { source: '/rankings/ativos', destination: '/indice/rankings/ativos', statusCode: 301 },
+      { source: '/rankings/ativos/:seg', destination: '/indice/rankings/ativos/:seg', statusCode: 301 },
+      { source: '/rankings/ativos/:seg/:uf', destination: '/indice/rankings/ativos/:seg/:uf', statusCode: 301 },
+      { source: '/rankings/aberturas', destination: '/indice/rankings/aberturas', statusCode: 301 },
+      { source: '/rankings/aberturas/:seg', destination: '/indice/rankings/aberturas/:seg', statusCode: 301 },
+      { source: '/rankings/aberturas/:seg/:ano', destination: '/indice/rankings/aberturas/:seg/:ano', statusCode: 301 },
     ];
   },
 

@@ -19,6 +19,16 @@ const CACHEABLE_PREFIXES = [
   '/pedir-estrela-vs-filtrar', '/tourism', '/restaurants', '/hotels', '/associations', '/partners',
   '/reputacao-google', '/como-melhorar-avaliacoes-google',
   '/monitoramento-reputacao-online', '/gestao-de-feedback', '/blog',
+  // Paginas comerciais/SEO publicas (Batch A e anteriores) que ficavam fora
+  // do cache de HTML: cada crawl/pageview batia na origem.
+  '/saloes', '/pendencias-whatsapp-clientes',
+  '/como-pedir-avaliacao-google-sem-review-gating',
+  '/api-oficial-whatsapp-vs-qr-code', '/atendimento-whatsapp-fora-do-horario',
+  '/atendimento-whatsapp-controle-humano', '/atendente-whatsapp',
+  '/recuperar-cliente-insatisfeito-whatsapp', '/restaurantes', '/hoteis',
+  '/associacoes', '/parceiros', '/como-funciona', '/sobre', '/metodologia',
+  '/glossario', '/calculadora-nota-google',
+  '/comparativo-software-gestao-reputacao', '/privacidade', '/exclusao-de-dados',
 ];
 
 function normalizeOrigin(value) { return new URL(value).origin; }
@@ -45,6 +55,47 @@ function publicPath(pathname) {
  */
 function isSitemapPath(pathname) {
   return pathname === '/robots.txt' || pathname === '/sitemap.xml' || pathname === '/sitemap-comercial.xml' || pathname === '/sitemap-index.xml';
+}
+
+const DISCOVERY_CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600';
+const STATIC_ASSET_PATH = /^\/_next\/static\//;
+
+function isDiscoveryCacheRequest(request) {
+  if (!['GET', 'HEAD'].includes(request.method)) return false;
+  const url = new URL(request.url);
+  return isSitemapPath(url.pathname) && !url.search &&
+    !request.headers.has('authorization') && !request.headers.has('cookie');
+}
+
+function isStaticAssetRequest(request) {
+  if (!['GET', 'HEAD'].includes(request.method)) return false;
+  const url = new URL(request.url);
+  return STATIC_ASSET_PATH.test(url.pathname) &&
+    !request.headers.has('authorization') && !request.headers.has('cookie');
+}
+
+async function readEdgeCache(request) {
+  try {
+    const cached = await caches.default.match(new Request(request.url, { method: 'GET' }));
+    return cached || null;
+  } catch { return null; }
+}
+
+function storeEdgeCache(request, response, cacheControl, ctx) {
+  // GET-only: um HEAD miss gravaria corpo vazio sob a chave GET e o GET
+  // seguinte receberia sitemap/asset vazio do cache (bloqueador GPT #319).
+  if (request.method !== 'GET') return;
+  if (!response || response.status !== 200 || response.headers.has('set-cookie')) return;
+  const stored = response.clone();
+  const headers = new Headers(stored.headers);
+  headers.set('cache-control', cacheControl);
+  headers.delete('content-length'); headers.delete('content-encoding');
+  const write = caches.default.put(
+    new Request(request.url, { method: 'GET' }),
+    new Response(stored.body, { status: 200, headers }),
+  ).catch(() => {});
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(write);
+  return write;
 }
 
 function buildTarget(origin, requestUrl) {
@@ -414,6 +465,20 @@ export default {
       return handleFailoverWebhook(request, env);
     }
 
+    // Descoberta (robots/sitemaps) e assets imutaveis: hit de borda antes de
+    // ler o KV de failover e antes de qualquer origem. Antes, sitemap nunca
+    // entrava no cache (candidato exigia text/html) e cada asset do Next
+    // batia na origem, queimando cota de Workers e de origem.
+    if (isDiscoveryCacheRequest(request) || isStaticAssetRequest(request)) {
+      const cached = await readEdgeCache(request);
+      if (cached) {
+        const headers = new Headers(cached.headers);
+        headers.set('x-filtra-cache', 'hit');
+        return new Response(request.method === 'HEAD' ? null : cached.body,
+          { status: cached.status, headers });
+      }
+    }
+
     const probeInterval = Math.max(60000, Number(env.RECOVERY_PROBE_INTERVAL_MS || 300000));
     let state = await readState(env);
 
@@ -468,8 +533,13 @@ export default {
       for (const { name, try: tryOrigin } of origins) {
         const result = await tryOrigin();
         if (result.response && result.response.ok) {
-          cacheResponse(request, result.response, ctx);
-          return decorate(result.response, name, request.url, request);
+          storeEdgeCache(request, result.response, DISCOVERY_CACHE_CONTROL, ctx);
+          const headers = new Headers(result.response.headers);
+          headers.set('cache-control', DISCOVERY_CACHE_CONTROL);
+          headers.set('x-filtra-failover-origin', name);
+          headers.delete('content-length'); headers.delete('content-encoding');
+          return new Response(request.method === 'HEAD' ? null : result.response.body,
+            { status: result.response.status, headers });
         }
       }
       return new Response('Sitemap temporarily unavailable', {
@@ -489,6 +559,21 @@ export default {
       const primary = await fetchPrimary(request, env);
       if (primary.response && !primary.retryable) return decorate(primary.response, 'primary', request.url, request);
       return new Response('API temporarily unavailable', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    }
+
+    if (isStaticAssetRequest(request)) {
+      const asset = await fetchRuntimeFast(request, env);
+      if (asset.response && asset.response.ok) {
+        const cc = 'public, max-age=31536000, immutable';
+        storeEdgeCache(request, asset.response, cc, ctx);
+        const headers = new Headers(asset.response.headers);
+        headers.set('cache-control', cc);
+        headers.set('x-filtra-cache', 'miss');
+        headers.delete('content-length'); headers.delete('content-encoding');
+        return new Response(request.method === 'HEAD' ? null : asset.response.body,
+          { status: asset.response.status, headers });
+      }
+      if (asset.response && !asset.retryable) return decorate(asset.response, 'render-frontend-runtime', request.url, request);
     }
 
     const runtime = await fetchRuntimeFast(request, env);
