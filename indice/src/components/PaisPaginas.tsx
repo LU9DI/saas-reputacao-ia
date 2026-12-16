@@ -846,9 +846,9 @@ export function PaisCelula({
         <>
           <h3>{fr ? `Autres ${config.regiaoPlural} en ${segmento.nome}` : `Other ${config.regiaoPlural} in ${segmento.nome}`}</h3>
           <ul className="lista">
-            {pagina.topRegioes.map(({ regiao: outra, e }) => (
+            {pagina.topRegioes.filter(({ e }) => e >= 50).slice(0, 6).map(({ regiao: outra, e }) => (
               <li key={outra.slug}>
-                <Link href={`/${codigo}/${outra.slug}/${segmentoSlug}`}>{outra.nome}</Link>
+                <Link href={`/${codigo}/${outra.slug}/${segmentoSlug}`}>{segmento.nome} — {outra.nome}</Link>
                 <span>{f.n(e)}</span>
               </li>
             ))}
@@ -859,9 +859,9 @@ export function PaisCelula({
         <>
           <h3>{fr ? `Autres segments à ${regiao.nome}` : `Other segments in ${regiao.nome}`}</h3>
           <ul className="lista">
-            {pagina.outros.slice(0, 8).map((c) => (
+            {pagina.outros.filter((c) => c.reg.e >= 50).slice(0, 6).map((c) => (
               <li key={c.segmento.slug}>
-                <Link href={`/${codigo}/${regiaoSlug}/${c.segmento.slug}`}>{c.segmento.nome}</Link>
+                <Link href={`/${codigo}/${regiaoSlug}/${c.segmento.slug}`}>{c.segmento.nome} — {regiao.nome}</Link>
                 <span>{f.n(c.reg.e)}</span>
               </li>
             ))}
