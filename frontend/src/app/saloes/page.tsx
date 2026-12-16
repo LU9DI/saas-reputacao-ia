@@ -5,7 +5,7 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Atendimento e avaliações Google para salões de beleza',
-    description: 'O Dot atende no WhatsApp oficial do salão, resolve pendências e convida todas as clientes a avaliar no Google, igual para todas.',
+    description: 'O Dot atende no WhatsApp oficial do salão e resolve pendências; o convite para avaliar no Google é neutro, igual para todas, por QR Code ou link.',
     alternates: { canonical: 'https://filtraai.com/saloes' },
     openGraph: {
       type: 'website',
@@ -13,13 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Filtra.AI',
       locale: 'pt_BR',
       title: 'Atendimento e avaliações Google para salões de beleza',
-      description: 'O Dot atende no WhatsApp oficial do salão, resolve pendências e convida todas as clientes a avaliar no Google, igual para todas.',
+      description: 'O Dot atende no WhatsApp oficial do salão e resolve pendências; o convite para avaliar no Google é neutro, igual para todas, por QR Code ou link.',
       images: [OG_IMAGE_META],
     },
     twitter: {
       card: 'summary_large_image',
       title: 'Atendimento e avaliações Google para salões de beleza',
-      description: 'O Dot atende no WhatsApp oficial do salão, resolve pendências e convida todas as clientes a avaliar no Google, igual para todas.',
+      description: 'O Dot atende no WhatsApp oficial do salão e resolve pendências; o convite para avaliar no Google é neutro, igual para todas, por QR Code ou link.',
       images: [OG_IMAGE_META.url],
     },
   };
@@ -36,7 +36,7 @@ export default function SaloesPage() {
   return (
     <SeoLanding
       h1="Reputação no Google para salões de beleza"
-      lead="Resposta direta: o Filtra Dot atende no WhatsApp oficial do salão, responde dúvidas de serviço e preço, registra pendências e convida todas as clientes a avaliar no Google, igual para todas — sem esconder nota baixa e sem forçar nota alta."
+      lead="Resposta direta: o Filtra Dot atende no WhatsApp oficial do salão para dúvidas de serviço e preço e registro de pendências; convite neutro para avaliar no Google, igual para todas, por QR Code ou link — sem esconder nota baixa e sem forçar nota alta."
       breadcrumbHref="/saloes"
       contextLinks={[
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },
