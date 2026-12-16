@@ -345,8 +345,14 @@ if (!existsSync(centralIndexPath)) {
   indiceShards.forEach((loc, index) => {
     if (!loc.endsWith(`/indice/sitemap/${expectedNames[index]}.xml`)) fail(`central shard mismatch ${loc}`);
   });
-  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|sitemap-comercial\.xml|indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml)$/.test(loc))) {
-    fail('central sitemap index must list only core, commercial batch and country shards');
+  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|sitemap-comercial\.xml|indice\/sitemap\/(?:br|us|uk|fr|ie|sg|hubs-core|entities-tier1|longtail)-\d+\.xml)$/.test(loc))) {
+    fail('central sitemap index must list only core, commercial batch, country shards and discovery segments');
+  }
+  // Folhas segmentadas de descoberta (hubs-core/entities-tier1/longtail).
+  for (const segmento of ['hubs-core', 'entities-tier1', 'longtail']) {
+    if (!locs.some((loc) => new RegExp(`/indice/sitemap/${segmento}-\\d+\\.xml$`).test(loc))) {
+      fail(`central sitemap index must list discovery segment ${segmento}`);
+    }
   }
 }
 
