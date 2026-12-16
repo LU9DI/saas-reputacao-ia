@@ -252,7 +252,7 @@ export default {
       }
     }
 
-    const isPublicPage = request.method === "GET" &&
+    const isPublicPage = (request.method === "GET" || request.method === "HEAD") &&
       PAGE_CACHEABLE_PATH.test(incoming.pathname) &&
       !CACHEABLE_PATH.test(incoming.pathname) &&
       incoming.search === "" &&
@@ -265,7 +265,7 @@ export default {
     const freshFor = isSitemap ? FRESH_CACHE_MS : PAGE_FRESH_CACHE_MS;
 
     if (cached && cacheAgeMs(cached) <= freshFor) {
-      return withHeaders(cached.clone(), {
+      const hit = withHeaders(cached.clone(), {
         "cache-control": isSitemap
           ? "public, max-age=3600, s-maxage=86400"
           : "public, max-age=60, s-maxage=86400",
@@ -273,6 +273,9 @@ export default {
         "x-indice-cache": "hit",
         "x-indice-upstream-status": "200",
       });
+      return request.method === "HEAD"
+        ? new Response(null, { status: hit.status, headers: hit.headers })
+        : hit;
     }
 
     // Congelamento: fora da janela diária nada acorda o Render para página.
@@ -282,7 +285,7 @@ export default {
     // crawlers fora da janela. Páginas HTML seguem sem tocar na origem.
     if (originWindow.enabled && isCacheable && !originWindowOpen()) {
       if (cached) {
-        return withHeaders(cached.clone(), {
+        const stale = withHeaders(cached.clone(), {
           "cache-control": isSitemap
             ? "public, max-age=3600, s-maxage=86400"
             : "public, max-age=60, s-maxage=86400",
@@ -291,6 +294,9 @@ export default {
           "x-indice-upstream-status": "frozen",
           warning: '110 - "Response is stale"',
         });
+        return request.method === "HEAD"
+          ? new Response(null, { status: stale.status, headers: stale.headers })
+          : stale;
       }
 
       if (isSitemap) {
@@ -364,7 +370,7 @@ export default {
       const responseHeaders = new Headers(upstream.headers);
       responseHeaders.set("x-indice-proxy", "render-origin");
       responseHeaders.set("x-indice-upstream-status", String(upstream.status));
-      const canCachePage = isPublicPage && isSafePublicPageResponse(upstream);
+      const canCachePage = isPublicPage && request.method === "GET" && isSafePublicPageResponse(upstream);
       // Clone before transferring the upstream body into the outgoing Response.
       const pageToCache = canCachePage ? upstream.clone() : null;
       responseHeaders.set("cache-control", isSitemap
