@@ -5,7 +5,7 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 export const metadata: Metadata = {
   title: 'Atendimento e reputação para turismo no WhatsApp',
   description:
-    'O Dot atende viajantes no WhatsApp oficial, resolve pendências e convida todos a avaliar no Google, igual para todos.',
+    'O Dot atende viajantes no WhatsApp oficial, resolve pendências; o convite para avaliar no Google é neutro, igual para todos, por QR Code ou link.',
   alternates: {
     canonical: 'https://filtraai.com/turismo',
     languages: {
