@@ -325,3 +325,29 @@ test("redirect externo legítimo não é reescrito", async () => {
     assert.equal(res.headers.get("location"), "https://accounts.google.com/o/oauth2/auth");
   });
 });
+
+test("sitemap entra no cache de borda e segundo acesso nao bate na origem", async () => {
+  const kv = makeKV(); const cache = makeCache(); let calls = 0;
+  const fetchImpl = async () => { calls += 1; return new Response(SITEMAP_XML, { status: 200, headers: { "content-type": "application/xml" } }); };
+  await withGlobals({ fetchImpl, cache, kv }, async (env, ctx) => {
+    const r1 = await worker.fetch(new Request("https://filtraai.com/sitemap.xml"), env, ctx);
+    assert.equal(r1.status, 200);
+    assert.match(r1.headers.get("cache-control") || "", /s-maxage=86400/);
+    const r2 = await worker.fetch(new Request("https://filtraai.com/sitemap.xml"), env, ctx);
+    assert.equal(r2.headers.get("x-filtra-cache"), "hit");
+    assert.equal(calls, 1);
+  });
+});
+
+test("asset imutavel do Next e cacheado com immutable", async () => {
+  const kv = makeKV(); const cache = makeCache(); let calls = 0;
+  const fetchImpl = async () => { calls += 1; return new Response("js", { status: 200, headers: { "content-type": "text/javascript" } }); };
+  await withGlobals({ fetchImpl, cache, kv }, async (env, ctx) => {
+    const url = "https://filtraai.com/_next/static/chunks/app-abc.js";
+    const r1 = await worker.fetch(new Request(url), env, ctx);
+    assert.match(r1.headers.get("cache-control") || "", /immutable/);
+    const r2 = await worker.fetch(new Request(url), env, ctx);
+    assert.equal(r2.headers.get("x-filtra-cache"), "hit");
+    assert.equal(calls, 1);
+  });
+});

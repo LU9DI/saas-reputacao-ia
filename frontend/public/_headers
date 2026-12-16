@@ -23,3 +23,7 @@
   Link: <https://filtraai.com/:splat>; rel="canonical"
   X-Content-Type-Options: nosniff
   Cache-Control: public, max-age=3600
+
+# Assets imutaveis do Next (hash no nome): cache longo no navegador e na borda.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
