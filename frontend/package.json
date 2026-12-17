@@ -33,6 +33,7 @@
   "scripts": {
     "dev": "cross-env NEXT_PUBLIC_API_URL=http://127.0.0.1:5000 next dev -H 127.0.0.1 -p 3000",
     "build": "node scripts/sync-indice-snapshot.mjs --check && next build && node scripts/copy-llms-assets.mjs && node scripts/fix-static-html-lang.mjs && node scripts/validate-html-language.mjs && node scripts/generate-markdown-twins.mjs && node scripts/audit-meta-descriptions.mjs && node scripts/generate-runtime-markdown-twins.mjs",
+    "test:avaliacao": "node --test scripts/test-avaliacao-anti-gating.mjs",
     "sync:indice": "node scripts/sync-indice-snapshot.mjs",
     "start": "next start",
     "lint": "eslint .",
@@ -52,8 +53,7 @@
     "test:seo:gsc:indexing": "node --test scripts/test-gsc-indexing.mjs",
     "test:seo:redirects": "node --test scripts/test-seo-redirects.mjs",
     "seo:gsc:analyze": "node scripts/gsc-export.mjs",
-    "seo:gsc:indexing": "node scripts/gsc-indexing.mjs",
-    "test:avaliacao": "node --test scripts/test-avaliacao-anti-gating.mjs"
+    "seo:gsc:indexing": "node scripts/gsc-indexing.mjs"
   },
   "overrides": {
     "cross-spawn": "^7.1.2",
