@@ -1,6 +1,6 @@
 /**
- * Regressão anti-review-gating (frontend): convite Google idêntico para
- * qualquer nota, sem condição de nota alta; copy sem filtro por nota.
+ * Regressão anti-review-gating (frontend): aviso WhatsApp somente 1-3 e redirect Google 4-5 (ordem Lucas
+ * 2026-12-17); link Google visível p/ qualquer nota antes do envio.
  * Teste unitário estático — sem banco nem dependências externas.
  */
 import { describe, it } from 'node:test';
@@ -20,16 +20,16 @@ const preview = fs.readFileSync(
 );
 
 describe('anti-review-gating (frontend copy/condição)', () => {
-  it('convite Google não é condicionado a nota alta', () => {
-    assert.ok(!client.includes('rating >= 4'), 'bloco Google não pode exigir rating >= 4');
+  it('aviso WhatsApp só 1-3; 4-5 redireciona Google após enviar', () => {
     assert.ok(client.includes("tx('google_invite_body')"));
-    // convite no formulário (qualquer nota) + tela pós-envio
     assert.equal(client.split("tx('google_invite_body')").length - 1, 2);
-    // sem ramo por nota: WhatsApp opcional idêntico p/ 1-5, sem gating
-    assert.ok(!client.includes('rating <= 3'), 'nenhum bloco pode ser condicionado a nota <= 3');
-    assert.ok(client.includes("tx('talk_body')"), 'aviso educado de WhatsApp p/ todas as notas');
+    assert.ok(client.includes('rating <= 3'), 'aviso WhatsApp condicionado a nota <= 3');
+    assert.ok(client.includes('rating >= 4 && destinoGoogle'), 'redirect Google p/ 4-5');
+    assert.ok(client.includes('window.location.href = destinoGoogle'));
+    assert.ok(client.includes("tx('talk_body')"), 'aviso educado de WhatsApp 1-3');
+    assert.ok(!client.includes('seja qual for sua nota'));
     assert.ok(client.includes('clientWhatsapp.trim() && !whatsappValido'), 'WhatsApp opcional: valida só se preenchido');
-    assert.ok(client.includes('proactive_consent: proactiveConsent'), 'consentimento Dot 24h enviado p/ qualquer nota');
+    assert.ok(client.includes('proactive_consent: proactiveConsent'), 'consentimento Dot 24h');
   });
 
   it('convite neutro nos 4 idiomas, sem pedir nota alta/positiva', () => {

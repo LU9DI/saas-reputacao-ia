@@ -5,14 +5,15 @@ import test from 'node:test';
 
 const client = readFileSync(join(process.cwd(), 'src/app/avaliacao/[id]/Client.tsx'), 'utf8');
 
-test('avaliacao: nenhum ramo por nota (sem review gating)', () => {
-  assert.doesNotMatch(client, /rating\s*<=\s*3|selectedRating\s*<=\s*3/);
-  assert.doesNotMatch(client, /low_title|low_body|btn_send_private/);
+test('avaliacao: aviso WhatsApp somente 1-3, redirect Google 4-5', () => {
+  assert.match(client, /rating <= 3/);
+  assert.match(client, /if \(rating >= 4 && destinoGoogle\) \{\s+window\.location\.href = destinoGoogle;/);
+  assert.match(client, /talk_body: 'Se quiser conversar sobre sua experiência ou resolver qualquer pendência, chame a empresa no WhatsApp — é opcional\.'/);
+  assert.doesNotMatch(client, /seja qual for sua nota/);
 });
 
-test('avaliacao: convite Google neutro + aviso WhatsApp educado para 1-5', () => {
+test('avaliacao: link Google visivel antes do envio p/ qualquer nota', () => {
   assert.match(client, /google_invite_body/);
-  assert.match(client, /talk_body: 'Se quiser conversar sobre sua experiência ou resolver qualquer pendência, chame a empresa no WhatsApp — é opcional, seja qual for sua nota\.'/);
   assert.match(client, /\{rating !== null && \(/);
 });
 
