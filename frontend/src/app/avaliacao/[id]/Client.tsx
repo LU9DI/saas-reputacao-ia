@@ -52,7 +52,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_label: 'Sua nota',
     rating_hint: 'Toque nas estrelas para avaliar.',
     talk_title: 'Prefere falar com a gente?',
-    talk_body: 'Se quiser conversar sobre sua experiência ou resolver qualquer pendência, chame a empresa no WhatsApp — é opcional, seja qual for sua nota.',
+    talk_body: 'Se quiser conversar sobre sua experiência ou resolver qualquer pendência, chame a empresa no WhatsApp — é opcional.',
     google_invite_body: 'Se quiser, você também pode publicar sua avaliação no Google — sua opinião, seja qual for.',
     btn_google: 'Avaliar no Google',
     private_label: 'Prefere falar direto com a empresa? Conte aqui (opcional):',
@@ -88,7 +88,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_label: 'Your rating',
     rating_hint: 'Tap the stars to rate.',
     talk_title: 'Prefer to talk to us?',
-    talk_body: 'If you would like to talk about your experience or resolve anything, message the business on WhatsApp — it is optional, whatever your rating.',
+    talk_body: 'If you would like to talk about your experience or resolve anything, message the business on WhatsApp — it is optional.',
     google_invite_body: 'If you like, you can also publish your review on Google — your opinion, whatever it is.',
     btn_google: 'Review on Google',
     private_label: 'Prefer to talk directly to the business? Tell us here (optional):',
@@ -124,7 +124,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_label: 'Tu nota',
     rating_hint: 'Toca las estrellas para evaluar.',
     talk_title: '¿Prefieres hablar con nosotros?',
-    talk_body: 'Si quieres conversar sobre tu experiencia o resolver cualquier pendiente, escribe a la empresa por WhatsApp: es opcional, sea cual sea tu nota.',
+    talk_body: 'Si quieres conversar sobre tu experiencia o resolver cualquier pendiente, escribe a la empresa por WhatsApp: es opcional.',
     google_invite_body: 'Si quieres, también puedes publicar tu evaluación en Google: tu opinión, sea cual sea.',
     btn_google: 'Evaluar en Google',
     private_label: '¿Prefieres hablar directo con la empresa? Cuéntanos aquí (opcional):',
@@ -160,7 +160,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     rating_label: '您的评分',
     rating_hint: '点击星星评分。',
     talk_title: '想和我们聊聊吗？',
-    talk_body: '如果您想聊聊这次体验或处理任何待办事项，可以通过 WhatsApp 联系商家——无论评分如何，都是可选的。',
+    talk_body: '如果您想聊聊这次体验或处理任何待办事项，可以通过 WhatsApp 联系商家——这是可选的。',
     google_invite_body: '如果您愿意，也可以到 Google 发布您的评价——无论您的看法如何。',
     btn_google: '在 Google 评价',
     private_label: '想直接联系商家？在这里留言（可选）：',
@@ -278,10 +278,9 @@ export default function PaginaAvaliacao() {
     return texto;
   };
 
-  // Anti-review-gating: convite Google neutro e idêntico para qualquer nota
-  // (1-5), junto do aviso educado de WhatsApp também idêntico para 1-5.
-  // WhatsApp/comentário/consentimento são opcionais; nada é condição do
-  // convite Google nem do envio da avaliação.
+  // Ordem de Lucas (2026-12-17): aviso educado de WhatsApp somente nas
+  // notas 1-3; notas 4-5 redirecionam ao Google após enviar. O link do
+  // Google segue visível para qualquer nota antes do envio.
   const handleStarClick = (selectedRating: number) => {
     if (loading) return;
     setRating(selectedRating);
@@ -305,6 +304,12 @@ export default function PaginaAvaliacao() {
       });
       if (!response.ok) {
         setErro(await readApiError(response, tx('send_error')));
+        return;
+      }
+      const data = await response.json().catch(() => ({}));
+      const destinoGoogle = data.google_review_url || googleReviewUrl;
+      if (rating >= 4 && destinoGoogle) {
+        window.location.href = destinoGoogle;
         return;
       }
       setSubmitted(true);
@@ -360,8 +365,10 @@ export default function PaginaAvaliacao() {
           <h1 className="text-2xl font-bold mb-3">{tx('thanks_title')}</h1>
           <p className="text-zinc-400">{tx('thanks_body')}</p>
           <div className="space-y-3 mt-6">
-            <p className="text-sm text-zinc-300">{tx('talk_body')}</p>
-            {whatsappUrl && (
+            {rating !== null && rating <= 3 && (
+              <p className="text-sm text-zinc-300">{tx('talk_body')}</p>
+            )}
+            {rating !== null && rating <= 3 && whatsappUrl && (
               <a href={`${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`} className="block rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-center">
                 {tx('btn_talk_wpp')}
               </a>
@@ -428,7 +435,7 @@ export default function PaginaAvaliacao() {
                 )}
               </div>
             )}
-            {rating !== null && (
+            {rating !== null && rating <= 3 && (
               <>
                 <div className="text-center space-y-1">
                   <p className="font-semibold text-white">{tx('talk_title')}</p>
@@ -465,6 +472,10 @@ export default function PaginaAvaliacao() {
                   />
                   <span className="text-sm text-zinc-300">{tx('proactive_consent')}</span>
                 </label>
+              </>
+            )}
+            {rating !== null && (
+              <>
                 <button
                   type="submit"
                   disabled={loading}
@@ -472,7 +483,7 @@ export default function PaginaAvaliacao() {
                 >
                   {loading ? tx('sending') : tx('btn_send')}
                 </button>
-                {whatsappUrl && (
+                {rating <= 3 && whatsappUrl && (
                   <a
                     href={`${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`}
                     className="block rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-center"
