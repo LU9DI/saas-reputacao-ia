@@ -25,8 +25,11 @@ describe('anti-review-gating (frontend copy/condição)', () => {
     assert.ok(client.includes("tx('google_invite_body')"));
     // convite no formulário (qualquer nota) + tela pós-envio
     assert.equal(client.split("tx('google_invite_body')").length - 1, 2);
-    // ramo privado de recuperação nota <= 3 permanece
-    assert.ok(client.includes('rating <= 3'));
+    // sem ramo por nota: WhatsApp opcional idêntico p/ 1-5, sem gating
+    assert.ok(!client.includes('rating <= 3'), 'nenhum bloco pode ser condicionado a nota <= 3');
+    assert.ok(client.includes("tx('talk_body')"), 'aviso educado de WhatsApp p/ todas as notas');
+    assert.ok(client.includes('clientWhatsapp.trim() && !whatsappValido'), 'WhatsApp opcional: valida só se preenchido');
+    assert.ok(client.includes('proactive_consent: proactiveConsent'), 'consentimento Dot 24h enviado p/ qualquer nota');
   });
 
   it('convite neutro nos 4 idiomas, sem pedir nota alta/positiva', () => {

@@ -51,22 +51,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_placeholder: 'Como podemos te chamar?',
     rating_label: 'Sua nota',
     rating_hint: 'Toque nas estrelas para avaliar.',
-    low_title: 'Queremos resolver com você',
-    low_body: 'Conte o que aconteceu e deixe seu WhatsApp. A empresa vai falar com você para resolver.',
+    talk_title: 'Prefere falar com a gente?',
+    talk_body: 'Se quiser conversar sobre sua experiência ou resolver qualquer pendência, chame a empresa no WhatsApp — é opcional, seja qual for sua nota.',
     google_invite_body: 'Se quiser, você também pode publicar sua avaliação no Google — sua opinião, seja qual for.',
     btn_google: 'Avaliar no Google',
     private_label: 'Prefere falar direto com a empresa? Conte aqui (opcional):',
     comment_label: 'Seu comentário (opcional)',
     comment_placeholder: 'Conte com detalhes para podermos resolver…',
-    wpp_label: 'Seu WhatsApp',
+    wpp_label: 'Seu WhatsApp (opcional)',
     wpp_placeholder: 'DDD + número (ex: 11999998888)',
-    wpp_hint: 'Usamos só para a empresa entrar em contato sobre esta reclamação.',
-    proactive_consent: 'Autorizo a empresa a me chamar no WhatsApp se eu não chamar em até 24 horas, para resolver o problema. (Opcional — sem marcar, ninguém te chama.)',
+    wpp_hint: 'Opcional. Usamos só para contato sobre esta avaliação, se você autorizar abaixo.',
+    proactive_consent: 'Opcional, deixando seu WhatsApp acima: autorizo o Dot (atendente da empresa no WhatsApp) a me chamar em até 24 horas se eu não chamar primeiro, para conversar sobre esta avaliação. Sem marcar, ninguém te chama.',
     wpp_invalid: 'Informe um WhatsApp válido com DDD (ex: 11 99999-8888).',
     wpp_not_configured: 'A empresa ainda não configurou WhatsApp de suporte.',
     required: 'é obrigatório.',
     btn_send_wpp: 'Enviar e falar no WhatsApp',
-    btn_send_private: 'Enviar e resolver no WhatsApp',
+    btn_send: 'Enviar avaliação',
     btn_open_wpp: 'Abrir WhatsApp da empresa',
     btn_talk_wpp: 'Falar no WhatsApp',
     sending: 'Enviando…',
@@ -76,7 +76,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: 'Este link de avaliação não está disponível.',
     see_plans: 'Ver planos',
     thanks_title: 'Obrigado pelo feedback',
-    thanks_body: 'Recebido. A empresa vai falar com você no WhatsApp para resolver.',
+    thanks_body: 'Recebido, obrigado! Se quiser, você ainda pode falar com a empresa no WhatsApp ou avaliar no Google — a escolha é sua.',
     loading: 'Carregando…',
   },
   en: {
@@ -87,22 +87,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_placeholder: 'What should we call you?',
     rating_label: 'Your rating',
     rating_hint: 'Tap the stars to rate.',
-    low_title: 'We want to make it right',
-    low_body: 'Tell us what happened and leave your WhatsApp. The business will contact you to resolve it.',
+    talk_title: 'Prefer to talk to us?',
+    talk_body: 'If you would like to talk about your experience or resolve anything, message the business on WhatsApp — it is optional, whatever your rating.',
     google_invite_body: 'If you like, you can also publish your review on Google — your opinion, whatever it is.',
     btn_google: 'Review on Google',
     private_label: 'Prefer to talk directly to the business? Tell us here (optional):',
     comment_label: 'Your comment (optional)',
     comment_placeholder: 'Share details so we can help…',
-    wpp_label: 'Your WhatsApp',
+    wpp_label: 'Your WhatsApp (optional)',
     wpp_placeholder: 'Country code + number',
-    wpp_hint: 'Used only so the business can contact you about this feedback.',
-    proactive_consent: 'I allow the business to message me on WhatsApp if I do not message them within 24 hours, to resolve the issue. (Optional — if unchecked, no one will message you.)',
+    wpp_hint: 'Optional. Used only to contact you about this review, if you allow it below.',
+    proactive_consent: 'Optional, if I leave my WhatsApp above: I allow Dot (the business WhatsApp assistant) to message me within 24 hours if I do not message first, to talk about this review. If unchecked, no one will message you.',
     wpp_invalid: 'Enter a valid WhatsApp number with area code.',
     wpp_not_configured: 'This business has not set up support WhatsApp yet.',
     required: 'is required.',
     btn_send_wpp: 'Send and open WhatsApp',
-    btn_send_private: 'Send and resolve on WhatsApp',
+    btn_send: 'Send review',
     btn_open_wpp: 'Open business WhatsApp',
     btn_talk_wpp: 'Chat on WhatsApp',
     sending: 'Sending…',
@@ -112,7 +112,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: 'This review link is not available.',
     see_plans: 'See plans',
     thanks_title: 'Thank you for your feedback',
-    thanks_body: 'Received. The business will contact you on WhatsApp to resolve it.',
+    thanks_body: 'Received, thank you! If you like, you can still message the business on WhatsApp or review on Google — the choice is yours.',
     loading: 'Loading…',
   },
   es: {
@@ -123,22 +123,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_placeholder: '¿Cómo podemos llamarte?',
     rating_label: 'Tu nota',
     rating_hint: 'Toca las estrellas para evaluar.',
-    low_title: 'Queremos resolverlo contigo',
-    low_body: 'Cuéntanos qué pasó y deja tu WhatsApp. La empresa te contactará para resolverlo.',
+    talk_title: '¿Prefieres hablar con nosotros?',
+    talk_body: 'Si quieres conversar sobre tu experiencia o resolver cualquier pendiente, escribe a la empresa por WhatsApp: es opcional, sea cual sea tu nota.',
     google_invite_body: 'Si quieres, también puedes publicar tu evaluación en Google: tu opinión, sea cual sea.',
     btn_google: 'Evaluar en Google',
     private_label: '¿Prefieres hablar directo con la empresa? Cuéntanos aquí (opcional):',
     comment_label: 'Tu comentario (opcional)',
     comment_placeholder: 'Cuéntanos con detalle para poder ayudar…',
-    wpp_label: 'Tu WhatsApp',
+    wpp_label: 'Tu WhatsApp (opcional)',
     wpp_placeholder: 'Código de país + número',
-    wpp_hint: 'Solo para que la empresa contacte sobre este comentario.',
-    proactive_consent: 'Autorizo a la empresa a escribirme por WhatsApp si no le escribo en 24 horas, para resolver el problema. (Opcional: si no lo marcas, nadie te escribirá.)',
+    wpp_hint: 'Opcional. Solo para contactarte sobre esta evaluación, si lo autorizas abajo.',
+    proactive_consent: 'Opcional, dejando tu WhatsApp arriba: autorizo a Dot (asistente de la empresa en WhatsApp) a escribirme en 24 horas si no escribo primero, para conversar sobre esta evaluación. Si no lo marcas, nadie te escribirá.',
     wpp_invalid: 'Indica un WhatsApp válido con código de área.',
     wpp_not_configured: 'La empresa aún no configuró WhatsApp de soporte.',
     required: 'es obligatorio.',
     btn_send_wpp: 'Enviar y abrir WhatsApp',
-    btn_send_private: 'Enviar y resolver por WhatsApp',
+    btn_send: 'Enviar evaluación',
     btn_open_wpp: 'Abrir WhatsApp de la empresa',
     btn_talk_wpp: 'Hablar por WhatsApp',
     sending: 'Enviando…',
@@ -148,7 +148,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: 'Este enlace de evaluación no está disponible.',
     see_plans: 'Ver planes',
     thanks_title: 'Gracias por tu feedback',
-    thanks_body: 'Recibido. La empresa te contactará por WhatsApp para resolverlo.',
+    thanks_body: 'Recibido, ¡gracias! Si quieres, aún puedes escribir a la empresa por WhatsApp o evaluar en Google: la elección es tuya.',
     loading: 'Cargando…',
   },
   zh: {
@@ -159,22 +159,22 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     name_placeholder: '我们如何称呼您？',
     rating_label: '您的评分',
     rating_hint: '点击星星评分。',
-    low_title: '我们想为您解决问题',
-    low_body: '请说明发生了什么并留下您的 WhatsApp，商家会联系您处理。',
+    talk_title: '想和我们聊聊吗？',
+    talk_body: '如果您想聊聊这次体验或处理任何待办事项，可以通过 WhatsApp 联系商家——无论评分如何，都是可选的。',
     google_invite_body: '如果您愿意，也可以到 Google 发布您的评价——无论您的看法如何。',
     btn_google: '在 Google 评价',
     private_label: '想直接联系商家？在这里留言（可选）：',
     comment_label: '您的留言（可选）',
     comment_placeholder: '请详细说明，以便我们处理…',
-    wpp_label: '您的 WhatsApp',
+    wpp_label: '您的 WhatsApp（可选）',
     wpp_placeholder: '国家代码 + 号码',
-    wpp_hint: '仅用于商家就本次反馈联系您。',
-    proactive_consent: '我同意：如果我 24 小时内没有主动联系，商家可以通过 WhatsApp 联系我解决问题。（可选——不勾选则无人联系您。）',
+    wpp_hint: '可选。仅在您下方授权时，用于就本次评价联系您。',
+    proactive_consent: '可选（留下上方 WhatsApp 时）：我同意 Dot（商家的 WhatsApp 助手）在我 24 小时内没有主动联系时联系我，聊聊本次评价。不勾选则无人联系您。',
     wpp_invalid: '请输入有效的 WhatsApp 号码。',
     wpp_not_configured: '商家尚未配置客服 WhatsApp。',
     required: '为必填项。',
     btn_send_wpp: '发送并打开 WhatsApp',
-    btn_send_private: '发送并通过 WhatsApp 处理',
+    btn_send: '发送评价',
     btn_open_wpp: '打开商家 WhatsApp',
     btn_talk_wpp: '通过 WhatsApp 联系',
     sending: '发送中…',
@@ -184,7 +184,7 @@ const EVAL_FALLBACK: Record<string, Record<string, string>> = {
     access_closed: '此评价链接不可用。',
     see_plans: '查看套餐',
     thanks_title: '感谢您的反馈',
-    thanks_body: '已收到。商家会通过 WhatsApp 联系您处理。',
+    thanks_body: '已收到，谢谢！如果您愿意，仍可通过 WhatsApp 联系商家或到 Google 评价——由您决定。',
     loading: '加载中…',
   },
 };
@@ -258,7 +258,7 @@ export default function PaginaAvaliacao() {
     empresa_id: empresaId,
     website: '',
     client_whatsapp: clientWhatsapp.trim() || undefined,
-    proactive_consent: selectedRating <= 3 ? proactiveConsent : undefined,
+    proactive_consent: proactiveConsent,
     canal: searchParams.get('canal') || undefined,
     locale: language,
     ...(unidadeId ? { unidade_id: unidadeId } : {}),
@@ -278,9 +278,10 @@ export default function PaginaAvaliacao() {
     return texto;
   };
 
-  // Anti-review-gating: o convite Google é neutro e idêntico para qualquer
-  // nota (1-5), sem exigir resolução prévia nem mudança de nota. Nota <=3
-  // mantém, em paralelo, o ramo privado de recuperação no WhatsApp.
+  // Anti-review-gating: convite Google neutro e idêntico para qualquer nota
+  // (1-5), junto do aviso educado de WhatsApp também idêntico para 1-5.
+  // WhatsApp/comentário/consentimento são opcionais; nada é condição do
+  // convite Google nem do envio da avaliação.
   const handleStarClick = (selectedRating: number) => {
     if (loading) return;
     setRating(selectedRating);
@@ -290,7 +291,7 @@ export default function PaginaAvaliacao() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rating) return;
-    if (rating <= 3 && !whatsappValido(clientWhatsapp)) {
+    if (clientWhatsapp.trim() && !whatsappValido(clientWhatsapp)) {
       setErro(tx('wpp_invalid'));
       return;
     }
@@ -358,14 +359,22 @@ export default function PaginaAvaliacao() {
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">{tx('thanks_title')}</h1>
           <p className="text-zinc-400">{tx('thanks_body')}</p>
-          {googleReviewUrl && (
-            <div className="space-y-3 mt-6">
-              <p className="text-sm text-zinc-300">{tx('google_invite_body')}</p>
-              <a href={googleReviewUrl} className="block rounded-xl bg-white text-zinc-900 px-4 py-3 font-semibold text-center">
-                {tx('btn_google')}
+          <div className="space-y-3 mt-6">
+            <p className="text-sm text-zinc-300">{tx('talk_body')}</p>
+            {whatsappUrl && (
+              <a href={`${whatsappUrl}${whatsappUrl.includes('?') ? '&' : '?'}text=${encodeURIComponent(mensagemClienteParaEmpresa())}`} className="block rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-center">
+                {tx('btn_talk_wpp')}
               </a>
-            </div>
-          )}
+            )}
+            {googleReviewUrl && (
+              <>
+                <p className="text-sm text-zinc-300">{tx('google_invite_body')}</p>
+                <a href={googleReviewUrl} className="block rounded-xl bg-white text-zinc-900 px-4 py-3 font-semibold text-center">
+                  {tx('btn_google')}
+                </a>
+              </>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -419,11 +428,11 @@ export default function PaginaAvaliacao() {
                 )}
               </div>
             )}
-            {rating !== null && rating <= 3 && (
+            {rating !== null && (
               <>
                 <div className="text-center space-y-1">
-                  <p className="font-semibold text-white">{tx('low_title')}</p>
-                  <p className="text-sm text-zinc-400">{tx('low_body')}</p>
+                  <p className="font-semibold text-white">{tx('talk_title')}</p>
+                  <p className="text-sm text-zinc-400">{tx('talk_body')}</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-zinc-300 mb-2">{tx('comment_label')}</label>
@@ -461,7 +470,7 @@ export default function PaginaAvaliacao() {
                   disabled={loading}
                   className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-4 py-3 font-semibold"
                 >
-                  {loading ? tx('sending') : tx('btn_send_private')}
+                  {loading ? tx('sending') : tx('btn_send')}
                 </button>
                 {whatsappUrl && (
                   <a
