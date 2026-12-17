@@ -74,4 +74,4 @@ Passos (ação do dono da conta, nada é aplicado automaticamente):
 
 Limites do plano Free (documentação Cloudflare): 100 mil leituras/dia e 1 mil gravações/dia; cada publicação grava ~6 chaves. Limite por valor (25 MiB) é do conhecimento do autor, não verificado; os shards têm 0,5–1,4 MB.
 
-Limitação: isto cobre só os sitemaps. Páginas HTML não cacheadas continuam sujeitas ao 503 fora da janela.
+Páginas prioritárias: o workflow semanal `indice-priority-pages-kv.yml` grava as 400 primeiras URLs do sitemap (hubs, rankings, UFs e municípios maiores) como `page:/indice/...` no mesmo KV, buscando o HTML na origem dentro da janela 03–05 UTC. Fora da janela, cache miss serve essa cópia stale em vez de 503. São 400 writes/semana, abaixo do limite Free de 1.000 writes/dia; leituras só ocorrem em cache miss. Limitação: URLs fora das 400 e nunca cacheadas continuam sujeitas ao 503 fora da janela; rodar manualmente após deploy que mude assets.
