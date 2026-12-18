@@ -5,7 +5,8 @@ import { getMeta, getPagina, nomeSubclasse, type Pagina } from '@/lib/data';
 import { paramsCelula } from '@/lib/export-params';
 import { anosPublicadosDoSegmento, rankingsAtivosDaUF } from '@/lib/rankings';
 import { ufDeSlug, UFS } from '@/lib/ufs';
-import { n, ord, pct, minuscula, mesPorExtenso, mesCurto, corta, dataCurta } from '@/lib/format';
+import { n, ord, pct, minuscula, mesPorExtenso, mesCurto, corta, dataCurta, plural } from '@/lib/format';
+import { noTesteGsc } from '@/lib/gsc-teste';
 import { ate, maiuscula, rotuloSegmento } from '@/lib/rotulos';
 import { JsonLd, datasetDoRecorte, itemListLd, urlAbsoluta, OG_IMAGE } from '@/lib/seo';
 import { Barras } from '@/components/Barras';
@@ -34,7 +35,7 @@ function resolver(uf: string, municipio: string, segmento: string) {
 }
 
 /** Fonte única dos textos: metadados, corpo, FAQ e JSON-LD saem daqui. */
-function textos(p: Pagina, sigla: string) {
+function textos(p: Pagina, sigla: string, caminho = '') {
   const meta = getMeta();
   const nomeUF = UFS[sigla];
   const { mun, seg, reg } = p;
@@ -47,21 +48,28 @@ function textos(p: Pagina, sigla: string) {
     : `É ${posUF} e ${posBR}, entre ${n(p.totalRankBR)} municípios com ao menos um estabelecimento do segmento na base.`;
   const participacaoUF = pct(reg.a, p.totalUF);
   const participacaoBR = pct(reg.a, p.totalBR);
-  const lead = `${mun.nome} (${sigla}) tem ${n(reg.a)} estabelecimentos com CNPJ ativo de ${seg.curto} na competência ${comp}, segundo o cadastro aberto da Receita Federal (dados gerados em ${dataCurta(meta.geradoEm)}). ${ranking}`;
-  const titulo = `${seg.nome} em ${mun.nome} (${sigla}): ${n(reg.a)} estabelecimentos ativos`;
+  const lead = `${mun.nome} (${sigla}) tem ${n(reg.a)} ${plural(reg.a, 'estabelecimento', 'estabelecimentos')} com CNPJ ativo de ${seg.curto} na competência ${comp}, segundo o cadastro aberto da Receita Federal (dados gerados em ${dataCurta(meta.geradoEm)}). ${ranking}`;
+  const titulo = `${seg.nome} em ${mun.nome} (${sigla}): ${n(reg.a)} ${plural(reg.a, 'estabelecimento ativo', 'estabelecimentos ativos')}`;
   const rot = maiuscula(rotuloSegmento(seg.slug, seg.nome));
   // CTR (GSC 16/12/2026): páginas de cidade/segmento em posição 7–12 com
   // CTR 0–1,5%. Título casa com a intenção ("quantos X tem em Y") e a
   // descrição lidera com o número, o ranking e a fonte, sem promessa nova.
-  const tituloMeta = ate(60, `Quantos ${seg.curto} tem em ${mun.nome} (${sigla})? ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ativos`, `${rot} em ${mun.nome} (${sigla})`);
+  const ativo = plural(reg.a, 'ativo', 'ativos');
+  // Grupo de teste GSC semana 1: título/descrição de lista, sem nota Google
+  // (não temos) e sem mudar URL/canonical. Controle mantém o texto atual.
+  const tituloMeta = noTesteGsc(caminho)
+    ? ate(60, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ${plural(reg.a, 'endereço com CNPJ ativo', 'endereços com CNPJ ativo')}`, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ${ativo}`, `${rot} em ${mun.nome} (${sigla})`)
+    : ate(60, `Quantos ${seg.curto} tem em ${mun.nome} (${sigla})? ${n(reg.a)} ${ativo}`, `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ${ativo}`, `${rot} em ${mun.nome} (${sigla})`);
   const descricao = corta(
-    `${mun.nome} (${sigla}) tem ${n(reg.a)} ${seg.curto} com CNPJ ativo. Veja o ranking no estado, ${n(reg.ab)} ${reg.ab === 1 ? 'abertura' : 'aberturas'} e ${n(reg.ba)} ${reg.ba === 1 ? 'baixa' : 'baixas'} em 12 meses. Fonte: Receita Federal, ${comp}.`,
+    noTesteGsc(caminho)
+      ? `${rot} em ${mun.nome} (${sigla}): ${n(reg.a)} ${plural(reg.a, 'estabelecimento', 'estabelecimentos')} com CNPJ ativo, ${n(reg.ab)} ${plural(reg.ab, 'abertura', 'aberturas')} e ${n(reg.ba)} ${plural(reg.ba, 'baixa', 'baixas')} em 12 meses. Fonte: Receita Federal, ${comp}.`
+      : `${mun.nome} (${sigla}) tem ${n(reg.a)} ${seg.curto} com CNPJ ativo. Veja o ranking no estado, ${n(reg.ab)} ${plural(reg.ab, 'abertura', 'aberturas')} e ${n(reg.ba)} ${plural(reg.ba, 'baixa', 'baixas')} em 12 meses. Fonte: Receita Federal, ${comp}.`,
     158,
   );
   const faq: ItemFaq[] = [
     {
       pergunta: `Quantos estabelecimentos de ${seg.curto} existem em ${mun.nome}?`,
-      resposta: `Há ${n(reg.a)} estabelecimentos com CNPJ ativo na base aberta da Receita Federal (competência ${comp}), sendo ${n(reg.m)} matrizes e ${n(reg.a - reg.m)} filiais. Isso representa ${participacaoUF} do total do segmento no estado de ${nomeUF} (todos os municípios da base) e ${participacaoBR} do total no Brasil.`,
+      resposta: `Há ${n(reg.a)} ${plural(reg.a, 'estabelecimento', 'estabelecimentos')} com CNPJ ativo na base aberta da Receita Federal (competência ${comp}), sendo ${n(reg.m)} ${plural(reg.m, 'matriz', 'matrizes')} e ${n(reg.a - reg.m)} ${plural(reg.a - reg.m, 'filial', 'filiais')}. Isso representa ${participacaoUF} do total do segmento no estado de ${nomeUF} (todos os municípios da base) e ${participacaoBR} do total no Brasil.`,
     },
     {
       pergunta: 'Como o Índice define um estabelecimento ativo?',
@@ -69,7 +77,7 @@ function textos(p: Pagina, sigla: string) {
     },
     {
       pergunta: `Quantos estabelecimentos de ${seg.curto} abriram e quantos tiveram o CNPJ baixado em ${mun.nome} nos últimos 12 meses?`,
-      resposta: `Entre ${janela}, ${n(reg.ab)} estabelecimentos iniciaram atividade e ${n(reg.ba)} tiveram o CNPJ baixado. Os dois números não formam um saldo: as aberturas incluem estabelecimentos que depois foram baixados, e baixa de CNPJ não significa necessariamente que o negócio fechou.`,
+      resposta: `Entre ${janela}, ${n(reg.ab)} ${plural(reg.ab, 'estabelecimento iniciou', 'estabelecimentos iniciaram')} atividade e ${n(reg.ba)} ${plural(reg.ba, 'teve', 'tiveram')} o CNPJ baixado. Os dois números não formam um saldo: as aberturas incluem estabelecimentos que depois foram baixados, e baixa de CNPJ não significa necessariamente que o negócio fechou.`,
     },
     {
       pergunta: 'O Índice mede a reputação ou a qualidade desses estabelecimentos?',
@@ -87,7 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { uf, municipio, segmento } = await params;
   const r = resolver(uf, municipio, segmento);
   if (!r) return { robots: { index: false } };
-  const t = textos(r.pagina, r.sigla);
+  const t = textos(r.pagina, r.sigla, `/${uf}/${municipio}/${segmento}`);
   const url = urlAbsoluta(`/${uf}/${municipio}/${segmento}`);
   return {
     title: { absolute: t.tituloMeta },
@@ -103,9 +111,9 @@ export default async function Page({ params }: Props) {
   const r = resolver(uf, municipio, segmento);
   if (!r) notFound();
   const { sigla, pagina: p } = r;
-  const t = textos(p, sigla);
-  const { mun, seg, reg } = p;
   const caminho = `/${uf}/${municipio}/${segmento}`;
+  const t = textos(p, sigla, caminho);
+  const { mun, seg, reg } = p;
   const subclasses = Object.entries(reg.sub).sort((a, b) => b[1] - a[1]);
   const somaSubclasses = subclasses.reduce((soma, [, qtd]) => soma + qtd, 0);
   const anos = Object.keys(reg.ano).map(Number);
@@ -155,7 +163,7 @@ export default async function Page({ params }: Props) {
       </p>
 
       <div className="cards">
-        <div className="card"><strong>{n(reg.a)}</strong><small>estabelecimentos ativos</small></div>
+        <div className="card"><strong>{n(reg.a)}</strong><small>{plural(reg.a, 'estabelecimento ativo', 'estabelecimentos ativos')}</small></div>
         <div className="card"><strong>{pct(reg.m, reg.a)}</strong><small>{n(reg.m)} matrizes e {n(reg.a - reg.m)} filiais</small></div>
         <div className="card"><strong>{n(reg.ab)}</strong><small>iniciaram atividade no segmento ({t.janela})</small></div>
         <div className="card"><strong>{n(reg.ba)}</strong><small>CNPJs do segmento baixados no mesmo período</small></div>
@@ -217,7 +225,7 @@ export default async function Page({ params }: Props) {
           <h2>Outros municípios de {t.nomeUF} neste segmento</h2>
           <ul className="lista">
             {p.maisNaUF.filter(({ a }) => a >= 50).slice(0, 6).map(({ mun: m, a }) => (
-              <li key={m.slug}><Link href={`/${uf}/${m.slug}/${segmento}`}>{seg.nome} em {m.nome}</Link><span>{n(a)} ativos</span></li>
+              <li key={m.slug}><Link href={`/${uf}/${m.slug}/${segmento}`}>{seg.nome} em {m.nome}</Link><span>{n(a)} {plural(a, 'ativo', 'ativos')}</span></li>
             ))}
           </ul>
         </>
@@ -242,7 +250,7 @@ export default async function Page({ params }: Props) {
           <h2>Outros segmentos em {mun.nome}</h2>
           <ul className="lista">
             {p.outrosSegmentos.filter(({ reg: rr }) => rr.a >= 50).slice(0, 6).map(({ seg: s, reg: rr }) => (
-              <li key={s.slug}><Link href={`/${uf}/${municipio}/${s.slug}`}>{s.nome} em {mun.nome}</Link><span>{n(rr.a)} ativos</span></li>
+              <li key={s.slug}><Link href={`/${uf}/${municipio}/${s.slug}`}>{s.nome} em {mun.nome}</Link><span>{n(rr.a)} {plural(rr.a, 'ativo', 'ativos')}</span></li>
             ))}
           </ul>
         </>
