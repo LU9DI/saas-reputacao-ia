@@ -12,7 +12,11 @@ import { ensureUnidadesSchema } from '../lib/unidades.js';
 import { invalidateCompanyReviewsCache } from './companyReviewsCache.js';
 import { scheduleProactiveOutreach } from './dotProactiveOutreach.js';
 export type ReviewInput={name?:string;comment?:string;rating:number;empresa_id?:string;empresa_ref?:string;website?:string;is_test?:boolean;ip?:string;client_whatsapp?:string;locale?:string;unidade_id?:string;proactive_consent?:boolean};
-export type ReviewResult={success:true;id:number|undefined;ai:boolean;is_test?:boolean;sentiment?:string;ai_skipped_quota?:boolean;locale?:string;whatsapp_empresa_url?:string|null;whatsapp_mensagem?:string|null;google_review_url?:string|null};
+export type ReviewResult={success:true;id:number|undefined;ai:boolean;is_test?:boolean;sentiment?:string;ai_skipped_quota?:boolean;locale?:string;whatsapp_empresa_url?:string|null;whatsapp_mensagem?:string|null;google_review_url:string|null;recuperacao_whatsapp:boolean};
+/** Anti-review-gating: convite Google idêntico para notas 1–5; WhatsApp é só recuperação/pendência, nunca condição do convite. Sem destino por nota. */
+export function reviewOutcome(rating:number,googleReviewUrl:string|null):{google_review_url:string|null;recuperacao_whatsapp:boolean}{
+  return{google_review_url:googleReviewUrl,recuperacao_whatsapp:rating<=3};
+}
 export class ReviewNotFoundError extends Error{status=404;constructor(message='Empresa não encontrada.'){super(message);this.name='ReviewNotFoundError';}}
 export class ReviewQuotaError extends Error{status=429;constructor(message:string){super(message);this.name='ReviewQuotaError';}}
 export class ReviewValidationError extends Error{status=400;constructor(message:string){super(message);this.name='ReviewValidationError';}}
@@ -35,8 +39,9 @@ export async function criarReview(input:ReviewInput,db:Database=getDb()):Promise
   const ipHash=hashIp(ip);
   const locale=normalizeLocale(input.locale);
   const proactiveConsent=!isTest&&rating<=3&&input.proactive_consent===true;
-  let clientWpp:string|null=null;
-  if(!isTest&&rating<=3){clientWpp=normalizarWhatsapp(input.client_whatsapp);if(!clientWpp)throw new ReviewValidationError('Informe seu WhatsApp/telefone para a empresa poder retornar o contato.');}
+  // WhatsApp do cliente é opcional (só recuperação/pendência); nunca exigido
+  // para registrar a avaliação nem para liberar o convite Google.
+  const clientWpp:string|null=!isTest&&rating<=3?normalizarWhatsapp(input.client_whatsapp):null;
   let empresaId:string|null=null;let nomeEmpresa:string|undefined;let plan='trial';let slugOrId:string|undefined;let empresaWpp:string|null=null;let googleReviewUrl:string|null=null;
   const unidadeId = input.unidade_id ? String(input.unidade_id).trim().slice(0,100) : null;
   if(empresaRef){
@@ -83,7 +88,7 @@ export async function criarReview(input:ReviewInput,db:Database=getDb()):Promise
     emailDaEmpresa(db,empresaId).then(async(email)=>{if(!email)return;await notificarCriticaPrivada({email,nomeEmpresa:nomeEmpresa||'Empresa',nomeCliente:name||undefined,rating,comment,aiReply,clientWhatsapp:clientWpp,slug:slugOrId,empresaId});try{const ha24h=new Date(Date.now()-24*60*60*1000).toISOString();const row=await db.get(`SELECT COUNT(*) as n FROM reviews WHERE empresa_id=? AND rating<=2 AND COALESCE(is_test,0)=0 AND createdAt>=?`,[empresaId,ha24h]);const n=Number(row?.n||0);if(n>=3)await notificarAlertaCrise({email,nomeEmpresa:nomeEmpresa||'Empresa',quantidade:n,slug:slugOrId,empresaId});}catch{}}).catch((e)=>console.warn('e-mail crítica:',e?.message||e));
   }
   let whatsapp_empresa_url:string|null=null;let whatsapp_mensagem:string|null=null;if(!isTest&&rating<=3&&empresaWpp){whatsapp_mensagem=mensagemClienteParaEmpresa({nomeEmpresa,nomeCliente:name||undefined,rating,comment:comment||undefined});whatsapp_empresa_url=linkWhatsapp(empresaWpp,whatsapp_mensagem);}
-  return{success:true,id:result?.lastID,ai:Boolean(aiReply),is_test:isTest,sentiment:sentiment.label,ai_skipped_quota:aiSkippedQuota,locale,whatsapp_empresa_url,whatsapp_mensagem,google_review_url:googleReviewUrl};
+  return{success:true,id:result?.lastID,...reviewOutcome(rating,googleReviewUrl),ai:Boolean(aiReply),is_test:isTest,sentiment:sentiment.label,ai_skipped_quota:aiSkippedQuota,locale,whatsapp_empresa_url,whatsapp_mensagem};
 }
 export async function listarReviews(ref:string,db:Database=getDb()){
   const emp=await findEmpresa(ref);if(!emp)throw new ReviewNotFoundError();
