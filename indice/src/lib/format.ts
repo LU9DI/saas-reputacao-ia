@@ -1,6 +1,8 @@
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
 export const n = (x: number) => x.toLocaleString('pt-BR');
+/** 1 -> singular; demais -> plural. Evita "1 abertos/ativos". */
+export const plural = (x: number, singular: string, pluralForma: string) => (x === 1 ? singular : pluralForma);
 export const ord = (x: number) => `${n(x)}º`;
 export const pct = (parte: number, total: number, casas = 1) =>
   total > 0 ? `${((parte / total) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: casas })}%` : '0%';
