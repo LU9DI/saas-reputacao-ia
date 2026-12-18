@@ -170,6 +170,15 @@ export default async function Page({ params }: Props) {
         <div className="card"><strong>{t.participacaoUF}</strong><small>do segmento no estado (todos os municípios da base)</small></div>
       </div>
 
+      {/* Semana 2 GSC: bloco do dono. Sem lista nomeada: a base só tem
+          contagens agregadas por município/segmento, sem nome/endereço. */}
+      <Cta
+        compacto
+        campanha={`${uf}-${municipio}-${segmento}-dono`}
+        destino={`https://filtraai.com/auditoria-gratuita?cidade=${encodeURIComponent(mun.nome)}&categoria=${encodeURIComponent(seg.nome)}`}
+        texto={`É dono de um negócio de ${seg.curto} em ${mun.nome}? Resolva reclamações pelo WhatsApp e veja como está sua reputação no Google.`}
+      />
+
       <Definicao termo="O que este número significa">
         <ul>
           <li>Conta estabelecimentos com CNPJ, não empresas controladoras: matriz e filial entram separadamente.</li>
