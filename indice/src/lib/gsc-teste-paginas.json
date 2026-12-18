@@ -1,4 +1,19 @@
 {
-  "geradoEm": null,
-  "paginas": []
+  "geradoEm": "2026-12-18",
+  "paginas": [
+    "/sc/maravilha/supermercados",
+    "/sp/franca/supermercados",
+    "/pe/oroco/restaurantes",
+    "/pr/santa-cruz-de-monte-castelo/restaurantes",
+    "/rs/aratiba/restaurantes",
+    "/pe/sertania/supermercados",
+    "/rs/sao-marcos/supermercados",
+    "/rs/ibiraiaras/restaurantes",
+    "/pi/oeiras/supermercados",
+    "/rj/teresopolis/supermercados",
+    "/pa/tailandia/restaurantes",
+    "/sp/aparecida-d-oeste/restaurantes",
+    "/se/lagarto/supermercados",
+    "/mg/senador-jose-bento/restaurantes"
+  ]
 }
