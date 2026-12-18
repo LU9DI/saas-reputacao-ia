@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ATENDENTE_WHATSAPP, verticalDoSegmento, verticaisDosSegmentos } from '@/lib/verticais';
+import { ATENDENTE_WHATSAPP, GESTAO_REPUTACAO, verticalDoSegmento, verticaisDosSegmentos } from '@/lib/verticais';
 
 /**
  * Bloco discreto nos hubs BR do Índice ligando à vertical comercial do
@@ -8,8 +8,11 @@ import { ATENDENTE_WHATSAPP, verticalDoSegmento, verticaisDosSegmentos } from '@
  * reputação (ver /metodologia).
  */
 export function VerticalDoSegmento({ segmento }: { segmento: string }) {
-  const vertical = verticalDoSegmento(segmento);
-  if (!vertical) return null;
+  const vertical = verticalDoSegmento(segmento) ?? {
+    destino: GESTAO_REPUTACAO,
+    rotulo: 'Gestão de reputação online na Filtra.AI',
+    segmento: 'negócio',
+  };
   return (
     <aside className="cta">
       <h2>Tem um {vertical.segmento}?</h2>

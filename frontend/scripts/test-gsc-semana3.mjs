@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=(p)=>fs.readFileSync(p,'utf8').normalize('NFC');
+const landing=read('src/app/gestao-de-reputacao-online/page.tsx');
+const guia=read('src/app/blog/gestao-reputacao-online-guia/page.tsx');
+const home=read('src/app/page.tsx');
+const vert=read('../indice/src/lib/verticais.ts');
+const bloco=read('../indice/src/components/VerticalComercial.tsx');
+assert.ok(landing.includes("title: 'Gestão de reputação online | Filtra.AI'"));
+assert.ok(landing.includes('h1="Gestão de reputação online para empresas"'));
+assert.ok(guia.includes('Gestão de reputação online passo a passo'));
+assert.ok(guia.includes('<Link href="/gestao-de-reputacao-online"'));
+assert.ok(home.includes("title: 'Filtra.AI |"));
+for(const d of ['/restaurantes','/hoteis','/clinicas','/saloes']) assert.ok(vert.includes(`destino: '${d}'`),d);
+assert.ok(bloco.includes('GESTAO_REPUTACAO'));
+console.log('gsc-semana3: ok');

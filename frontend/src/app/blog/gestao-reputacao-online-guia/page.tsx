@@ -9,7 +9,7 @@ import { OG_IMAGE_META } from '../../lib/socialMetadata';
 const canonical = 'https://filtraai.com/blog/gestao-reputacao-online-guia';
 
 export const metadata: Metadata = {
-  title: 'Como fazer gestão de reputação online: guia prático 2026',
+  title: 'Gestão de reputação online passo a passo: guia prático',
   description:
     'Aprenda como fazer gestão de reputação online com um processo prático, indicadores, checklist e um plano de 30 dias para transformar avaliações em melhorias.',
   alternates: { canonical, languages: { 'pt-BR': canonical, en: 'https://filtraai.com/en/blog/online-reputation-management-guide', es: 'https://filtraai.com/es/blog/guia-gestion-reputacion-online', 'x-default': canonical } },
@@ -65,7 +65,7 @@ const faqSchema = {
 export default function BlogReputacaoOnlinePage() {
   return <>
     <BlogSchema
-      headline="Como fazer gestão de reputação online: guia prático"
+      headline="Gestão de reputação online passo a passo: guia prático"
       description="Como gerir a reputação da empresa com avaliações, feedback, respostas e indicadores de melhoria."
       canonical={canonical}
       datePublished="2026-09-30"
@@ -79,20 +79,20 @@ export default function BlogReputacaoOnlinePage() {
       </header>
       <article className="max-w-3xl mx-auto px-4 pb-16 space-y-6 text-sm text-zinc-300 leading-relaxed">
         <div className="space-y-2">
-          <BlogBreadcrumb title="Como fazer gestão de reputação online: guia prático" />
+          <BlogBreadcrumb title="Gestão de reputação online passo a passo: guia prático" />
           <p className="text-xs uppercase tracking-wider text-zinc-500">Guia · Gestão de reputação online</p>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">Como fazer gestão de reputação online: guia prático</h1>
-          <p className="text-zinc-400">Este guia mostra como montar uma rotina de gestão de reputação online: o que acompanhar, quem deve agir, quais indicadores revisar e como verificar se as mudanças resolveram os problemas relatados.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">Gestão de reputação online passo a passo</h1>
+          <p className="text-zinc-400">Este guia mostra, passo a passo, como montar uma rotina de reputação: o que acompanhar, quem deve agir, quais indicadores revisar e como verificar se as mudanças resolveram os problemas relatados.</p>
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">O que é gestão de reputação online?</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">Antes do passo a passo: o que acompanhar</h2>
           <p>Gerir reputação online é acompanhar avaliações, feedbacks e menções públicas, identificar riscos e oportunidades e transformar esses sinais em ações. Não é apenas responder a comentários: é entender por que a percepção do cliente muda e acompanhar se a operação melhora.</p>
           <p>Para empresas que dependem de descoberta no Google, reputação, avaliações e experiência do cliente fazem parte da mesma jornada de aquisição. Por isso, a gestão deve conectar feedback, atendimento, presença pública e indicadores.</p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Como fazer gestão de reputação online na prática?</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">Passo a passo na prática</h2>
           <p>Uma gestão de reputação online consistente começa com uma linha de base: reúna avaliações e feedback, identifique os temas que mais aparecem, defina responsáveis e registre quais ações serão acompanhadas. Depois, repita a leitura em uma cadência definida para saber se os problemas recorrentes diminuíram e se novos sinais surgiram.</p>
           <p>Para empresas locais, esse processo deve conectar avaliações Google, experiência do cliente e presença na busca. Para redes, clínicas, restaurantes, hotéis e franquias, a comparação por unidade ajuda a encontrar problemas que ficam escondidos quando toda a operação é analisada apenas pela média da marca.</p>
           <p>A Filtra.AI pode apoiar a triagem e análise de avaliações e feedback com IA, mas a decisão operacional continua com a equipe que conhece o negócio. O objetivo é reduzir trabalho manual e transformar sinais dispersos em prioridades verificáveis.</p>

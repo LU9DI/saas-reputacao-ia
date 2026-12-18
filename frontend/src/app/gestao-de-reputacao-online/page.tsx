@@ -5,7 +5,7 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Gestão de reputação online com WhatsApp e IA',
+    title: 'Gestão de reputação online | Filtra.AI',
     description: 'Atenda no WhatsApp oficial com o Filtra Dot, resolva pendências e convide todo cliente a avaliar no Google, igual para todos. Planos a partir de R$ 69,90/mês.',
     alternates: {
       canonical: 'https://filtraai.com/gestao-de-reputacao-online',
@@ -64,8 +64,8 @@ const faq = [
 export default function Page() {
   return (
     <SeoLanding
-      h1="Software de gestão de reputação online para empresas"
-      lead="Centralize avaliações e feedback, identifique padrões com IA e organize ações para melhorar a experiência do cliente. A Filtra.AI ajuda sua equipe a transformar sinais de reputação em prioridades verificáveis."
+      h1="Gestão de reputação online para empresas"
+      lead="Gestão de reputação online é acompanhar avaliações, resolver pendências e convidar todo cliente a avaliar no Google. Centralize avaliações e feedback, identifique padrões com IA e organize ações para melhorar a experiência do cliente. A Filtra.AI ajuda sua equipe a transformar sinais de reputação em prioridades verificáveis."
       breadcrumbHref="/gestao-de-reputacao-online"
       contextLinks={[
         { href: '/atendente-whatsapp', title: 'Filtra Dot no WhatsApp', description: 'Atendente de IA no WhatsApp oficial, em todos os planos, que resolve pendências e chama sua equipe quando precisa.' },
