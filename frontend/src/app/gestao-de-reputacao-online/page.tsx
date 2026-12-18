@@ -5,7 +5,7 @@ import { OG_IMAGE_META } from '../lib/socialMetadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Gestão de reputação online | Filtra.AI',
+    title: 'Gestão de reputação online com WhatsApp e IA',
     description: 'Atenda no WhatsApp oficial com o Filtra Dot, resolva pendências e convide todo cliente a avaliar no Google, igual para todos. Planos a partir de R$ 69,90/mês.',
     alternates: {
       canonical: 'https://filtraai.com/gestao-de-reputacao-online',

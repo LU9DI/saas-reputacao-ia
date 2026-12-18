@@ -38,7 +38,7 @@ const posts = [
   { href: '/blog/como-escolher-software-de-gestao-de-reputacao', title: 'Como escolher software de gestão de reputação: 8 critérios', intent: 'Compras · software' },
   { href: '/blog/panorama-estabelecimentos-ativos-brasil-2026', title: 'Panorama dos estabelecimentos ativos no Brasil (2026): 9 segmentos em números', intent: 'Dados · CNPJ' },
   { href: '/calculadora-nota-google', title: 'Calculadora de nota do Google: quantas avaliações faltam?', intent: 'Ferramenta gratuita' },
-  { href: '/blog/gestao-reputacao-online-guia', title: 'Gestão de reputação online passo a passo', intent: 'Guia · Reputação' },
+  { href: '/blog/gestao-reputacao-online-guia', title: 'Como fazer gestão de reputação online: guia prático', intent: 'Guia · Reputação' },
   { href: '/blog/como-responder-avaliacoes-negativas', title: 'Como responder avaliações negativas: guia para empresas', intent: 'Guia · Avaliações' },
   { href: '/blog/como-conseguir-avaliacoes-google', title: 'Como conseguir mais avaliações no Google (sem parecer spam)', intent: 'Guia prático' },
   { href: '/blog/velocity-reviews-google-maps-2026', title: 'Como manter avaliações recentes no Google Maps em 2026', intent: 'Tendência / SEO local' },
