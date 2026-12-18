@@ -10,14 +10,12 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const client = fs.readFileSync(
-  path.join(__dirname, '../../frontend/src/app/avaliacao/[id]/Client.tsx'),
-  'utf8',
-);
-const preview = fs.readFileSync(
-  path.join(__dirname, '../../frontend/src/app/preview/page.tsx'),
-  'utf8',
-);
+// Normaliza CRLF e forma Unicode: checkout/CI pode entregar acentos decompostos
+// (NFD) ou fim de linha diferente do ambiente local, sem mudar a copy.
+const readSource = (rel: string) =>
+  fs.readFileSync(path.join(__dirname, rel), 'utf8').replace(/\r\n/g, '\n').normalize('NFC');
+const client = readSource('../../frontend/src/app/avaliacao/[id]/Client.tsx');
+const preview = readSource('../../frontend/src/app/preview/page.tsx');
 
 describe('anti-review-gating (frontend copy/condição)', () => {
   it('aviso WhatsApp só 1-3; 4-5 redireciona Google após enviar', () => {
@@ -35,8 +33,8 @@ describe('anti-review-gating (frontend copy/condição)', () => {
   });
 
   it('convite neutro nos 4 idiomas, sem pedir nota alta/positiva', () => {
-    const bodies = [...client.matchAll(/google_invite_body: '([^']+)'/g)].map((m) => m[1]);
-    const buttons = [...client.matchAll(/btn_google: '([^']+)'/g)].map((m) => m[1]);
+    const bodies = [...client.matchAll(/google_invite_body: '((?:\\'|[^'])+)'/g)].map((m) => m[1]);
+    const buttons = [...client.matchAll(/btn_google: '((?:\\'|[^'])+)'/g)].map((m) => m[1]);
     assert.equal(bodies.length, 4, 'pt/en/es/zh');
     assert.equal(buttons.length, 4, 'pt/en/es/zh');
     for (const copy of [...bodies, ...buttons]) {
