@@ -8,7 +8,7 @@ const client = readFileSync(join(process.cwd(), 'src/app/avaliacao/[id]/Client.t
 test('avaliacao: aviso WhatsApp somente 1-3, redirect Google 4-5', () => {
   assert.match(client, /rating <= 3/);
   assert.match(client, /if \(rating >= 4 && destinoGoogle\) \{\s+window\.location\.href = destinoGoogle;/);
-  assert.match(client, /talk_body: 'Sentimos muito pela experiência\. Se puder, chame a empresa no WhatsApp para tentarmos resolver antes — é opcional, e você também pode avaliar no Google quando quiser\.'/);
+  assert.match(client, /talk_body: 'Sentimos muito pela experiência\. Se quiser ajuda, a empresa pode atender você pelo WhatsApp — é opcional\. Você também pode avaliar no Google quando quiser\.'/);
   assert.doesNotMatch(client, /seja qual for sua nota/);
 });
 
