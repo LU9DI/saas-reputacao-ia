@@ -10,14 +10,12 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const client = fs.readFileSync(
-  path.join(__dirname, '../../frontend/src/app/avaliacao/[id]/Client.tsx'),
-  'utf8',
-);
-const preview = fs.readFileSync(
-  path.join(__dirname, '../../frontend/src/app/preview/page.tsx'),
-  'utf8',
-);
+// Normaliza CRLF e forma Unicode: checkout/CI pode entregar acentos decompostos
+// (NFD) ou fim de linha diferente do ambiente local, sem mudar a copy.
+const readSource = (rel: string) =>
+  fs.readFileSync(path.join(__dirname, rel), 'utf8').replace(/\r\n/g, '\n').normalize('NFC');
+const client = readSource('../../frontend/src/app/avaliacao/[id]/Client.tsx');
+const preview = readSource('../../frontend/src/app/preview/page.tsx');
 
 describe('anti-review-gating (frontend copy/condição)', () => {
   it('aviso WhatsApp só 1-3; 4-5 redireciona Google após enviar', () => {
@@ -27,14 +25,16 @@ describe('anti-review-gating (frontend copy/condição)', () => {
     assert.ok(client.includes('rating >= 4 && destinoGoogle'), 'redirect Google p/ 4-5');
     assert.ok(client.includes('window.location.href = destinoGoogle'));
     assert.ok(client.includes("tx('talk_body')"), 'aviso educado de WhatsApp 1-3');
+    assert.ok(client.includes('chame a empresa no WhatsApp para tentarmos resolver antes'), 'aviso chama p/ resolver antes');
+    assert.ok(client.includes('você também pode avaliar no Google quando quiser'), 'Google visível em 1-3');
     assert.ok(!client.includes('seja qual for sua nota'));
     assert.ok(client.includes('clientWhatsapp.trim() && !whatsappValido'), 'WhatsApp opcional: valida só se preenchido');
     assert.ok(client.includes('proactive_consent: proactiveConsent'), 'consentimento Dot 24h');
   });
 
   it('convite neutro nos 4 idiomas, sem pedir nota alta/positiva', () => {
-    const bodies = [...client.matchAll(/google_invite_body: '([^']+)'/g)].map((m) => m[1]);
-    const buttons = [...client.matchAll(/btn_google: '([^']+)'/g)].map((m) => m[1]);
+    const bodies = [...client.matchAll(/google_invite_body: '((?:\\'|[^'])+)'/g)].map((m) => m[1]);
+    const buttons = [...client.matchAll(/btn_google: '((?:\\'|[^'])+)'/g)].map((m) => m[1]);
     assert.equal(bodies.length, 4, 'pt/en/es/zh');
     assert.equal(buttons.length, 4, 'pt/en/es/zh');
     for (const copy of [...bodies, ...buttons]) {
