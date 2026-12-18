@@ -45,6 +45,9 @@ export const VERTICAIS_POR_SEGMENTO: Record<string, VerticalComercial> = {
 
 export const ATENDENTE_WHATSAPP = '/atendente-whatsapp';
 
+/** Segmentos sem página própria ligam à página principal do tema. */
+export const GESTAO_REPUTACAO = '/gestao-de-reputacao-online';
+
 /** Vertical do segmento, ou undefined quando não há página comercial. */
 export function verticalDoSegmento(slug: string): VerticalComercial | undefined {
   return VERTICAIS_POR_SEGMENTO[slug];
