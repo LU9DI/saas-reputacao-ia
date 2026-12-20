@@ -20,6 +20,7 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { RelatorioInteligentePanel } from '../../components/RelatorioInteligentePanel';
 import { RelatorioProfissionalMensalPanel } from '../../../components/RelatorioProfissionalMensalPanel';
 import { useLanguage } from '../../Contexts/LanguageContext';
+import { planDisplayLabel } from '../../../lib/planLabel';
 
 function authHeaders(json = true): HeadersInit {
   const h: Record<string, string> = {};
@@ -379,7 +380,7 @@ export default function PainelEmpresa() {
   const reportMensalOk = dashboard?.mostrar_relatorio_mensal !== undefined
     ? Boolean(dashboard.mostrar_relatorio_mensal)
     : ['pro', 'ultra', 'corporativo', 'corporate', 'corp', 'rei'].includes(String(empresa.plan || '').toLowerCase());
-  const planLabel = String(empresa.plan || 'trial').toUpperCase();
+  const planLabel = planDisplayLabel(empresa.plan);
   const status = empresa.status_acesso || String(empresa.status || '').toUpperCase();
   const reviews = Array.isArray(data.reviews) ? data.reviews : [];
 

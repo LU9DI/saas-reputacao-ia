@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CalendarDays, Download, ExternalLink, FileText } from 'lucide-react';
 import { buildRelatorioMensalHtml, type RelatorioMensalSnapshot } from '../lib/relatorioMensalHtml';
+import { planDisplayLabel } from '../lib/planLabel';
 
 type Props = {
   empresa: { id?: string; nome_empresa?: string; plan?: string };
@@ -186,7 +187,7 @@ export function RelatorioProfissionalMensalPanel({ empresa, monthlyReports = [],
       <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
         <span className="rounded-full border border-white/10 px-3 py-1.5">{empresa.nome_empresa || t.companyFallback}</span>
         <span className="rounded-full border border-white/10 px-3 py-1.5">{activeMonth || '—'}</span>
-        <span className="rounded-full border border-white/10 px-3 py-1.5">{t.plan}: {String(empresa.plan || '—').toUpperCase()}</span>
+        <span className="rounded-full border border-white/10 px-3 py-1.5">{t.plan}: {empresa.plan ? planDisplayLabel(empresa.plan) : '—'}</span>
       </div>
 
       {activeReport ? (
