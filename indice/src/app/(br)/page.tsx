@@ -14,6 +14,8 @@ import { Migalhas } from '@/components/Migalhas';
 import { temDadosUS } from '@/lib/us';
 import { temDadosUK } from '@/lib/uk';
 import { temDadosPais } from '@/lib/paises';
+import { ehCaminhoPodado } from '@/lib/poda';
+import { LinkSePublicado } from '@/components/LinkSePublicado';
 
 export const revalidate = 86400;
 
@@ -109,11 +111,11 @@ export default function Page() {
       </p>
       <ul className="grade">
         <li><Link href="/" hrefLang="pt-BR" lang="pt-BR">Brasil<small>Receita Federal · português</small></Link></li>
-        {temDadosUS() && <li><Link href="/us" hrefLang="en-US" lang="en-US">United States<small>U.S. Census Bureau · English</small></Link></li>}
-        {temDadosUK() && <li><Link href="/uk" hrefLang="en-GB" lang="en-GB">United Kingdom<small>ONS · English</small></Link></li>}
-        {temDadosPais('fr') && <li><Link href="/fr" hrefLang="fr-FR" lang="fr-FR">France<small>INSEE SIRENE · français</small></Link></li>}
-        {temDadosPais('ie') && <li><Link href="/ie" hrefLang="en-IE" lang="en-IE">Ireland<small>CRO · English</small></Link></li>}
-        {temDadosPais('sg') && <li><Link href="/sg" hrefLang="en-SG" lang="en-SG">Singapore<small>ACRA · English</small></Link></li>}
+        {temDadosUS() && !ehCaminhoPodado('/us') && <li><Link href="/us" hrefLang="en-US" lang="en-US">United States<small>U.S. Census Bureau · English</small></Link></li>}
+        {temDadosUK() && !ehCaminhoPodado('/uk') && <li><Link href="/uk" hrefLang="en-GB" lang="en-GB">United Kingdom<small>ONS · English</small></Link></li>}
+        {temDadosPais('fr') && !ehCaminhoPodado('/fr') && <li><Link href="/fr" hrefLang="fr-FR" lang="fr-FR">France<small>INSEE SIRENE · français</small></Link></li>}
+        {temDadosPais('ie') && !ehCaminhoPodado('/ie') && <li><Link href="/ie" hrefLang="en-IE" lang="en-IE">Ireland<small>CRO · English</small></Link></li>}
+        {temDadosPais('sg') && !ehCaminhoPodado('/sg') && <li><Link href="/sg" hrefLang="en-SG" lang="en-SG">Singapore<small>ACRA · English</small></Link></li>}
       </ul>
 
       <h2>O que o Índice cobre</h2>
@@ -185,7 +187,7 @@ export default function Page() {
             <ul className="lista">
               {top.map(({ mun, a }) => (
                 <li key={`${mun.uf}-${mun.slug}`}>
-                  <Link href={`/${mun.uf.toLowerCase()}/${mun.slug}/${seg.slug}`}>{mun.nome} ({mun.uf})</Link>
+                  <LinkSePublicado href={`/${mun.uf.toLowerCase()}/${mun.slug}/${seg.slug}`}>{mun.nome} ({mun.uf})</LinkSePublicado>
                   <span>{n(a)} ativos</span>
                 </li>
               ))}
@@ -212,6 +214,7 @@ export default function Page() {
         ))}
       </ul>
 
+      {!ehCaminhoPodado('/rankings/aberturas') && (<>
       <h2>Rankings de aberturas por ano</h2>
       <p className="nota">
         Municípios com mais estabelecimentos abertos em cada ano completo, contados pela data de início de atividade na
@@ -232,6 +235,7 @@ export default function Page() {
           );
         })}
       </ul>
+      </>)}
 
       <h2>Como ler os números</h2>
       <ul>

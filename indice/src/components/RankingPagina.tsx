@@ -10,6 +10,8 @@ import { Cta } from './Cta';
 import { Faq } from './Faq';
 import { FonteDados } from './FonteDados';
 import { Migalhas } from './Migalhas';
+import { LinkSePublicado } from './LinkSePublicado';
+import { ehCaminhoPodado } from '@/lib/poda';
 
 const href = (l: LinhaRanking, seg: string) => `/${l.mun.uf.toLowerCase()}/${l.mun.slug}/${seg}`;
 
@@ -54,7 +56,7 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
         {m.porAtivos.slice(0, 3).map((l) => (
           <li key={`${l.mun.uf}/${l.mun.slug}`}>
             <span className="pos">{ord(l.pos)}</span>
-            <Link className="cidade" href={href(l, seg.slug)}>{l.mun.nome}<small>{l.mun.uf}</small></Link>
+            <LinkSePublicado className="cidade" href={href(l, seg.slug)}>{l.mun.nome}<small>{l.mun.uf}</small></LinkSePublicado>
             <span className="valor">{n(l.a)}</span>
             <span className="detalhe">estabelecimentos ativos · {pct(l.a, m.totalEscopo)} do segmento</span>
           </li>
@@ -64,7 +66,7 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
       <ol className="rank-barras" aria-label={`Dez primeiros municípios ${m.escopo}`}>
         {m.porAtivos.slice(0, 10).map((l) => (
           <li key={`${l.mun.uf}/${l.mun.slug}`}>
-            <Link href={href(l, seg.slug)}>{l.mun.nome}{uf ? '' : <small> {l.mun.uf}</small>}</Link>
+            <LinkSePublicado href={href(l, seg.slug)}>{l.mun.nome}{uf ? '' : <small> {l.mun.uf}</small>}</LinkSePublicado>
             <span className="trilho" aria-hidden="true"><i style={{ width: `${Math.max(2, (l.a / m.porAtivos[0].a) * 100)}%` }} /></span>
             <b>{n(l.a)}</b>
           </li>
@@ -90,7 +92,7 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
           {m.porAtivos.map((l) => (
             <tr key={`${l.mun.uf}/${l.mun.slug}`}>
               <td>{ord(l.pos)}</td>
-              <th scope="row"><Link href={href(l, seg.slug)}>{l.mun.nome}</Link>{uf ? '' : <small> {l.mun.uf}</small>}</th>
+              <th scope="row"><LinkSePublicado href={href(l, seg.slug)}>{l.mun.nome}</LinkSePublicado>{uf ? '' : <small> {l.mun.uf}</small>}</th>
               <td className="num">{n(l.a)}</td>
               <td className="num">{pct(l.a, m.totalEscopo)}</td>
             </tr>
@@ -100,8 +102,9 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
       </div>
 
       <p>
-        Este ranking é por estoque de estabelecimentos ativos. Para eventos de abertura por ano, veja os{' '}
-        <Link href="/rankings/aberturas">rankings de aberturas</Link>.
+        Este ranking é por estoque de estabelecimentos ativos.
+        {!ehCaminhoPodado('/rankings/aberturas') && <> Para eventos de abertura por ano, veja os{' '}
+        <Link href="/rankings/aberturas">rankings de aberturas</Link>.</>}
       </p>
 
       <h2>Navegue pelos hubs</h2>
@@ -112,19 +115,22 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
             <span>hub estadual</span>
           </li>
         ) : null}
-        {m.porAtivos.slice(0, 3).map((l) => (
-          <li key={`hub-${l.mun.uf}/${l.mun.slug}`}>
-            <Link href={`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`}>{l.mun.nome}</Link>
-            <span>hub municipal</span>
-          </li>
-        ))}
+        {m.porAtivos
+          .filter((l) => !ehCaminhoPodado(`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`))
+          .slice(0, 3)
+          .map((l) => (
+            <li key={`hub-${l.mun.uf}/${l.mun.slug}`}>
+              <Link href={`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`}>{l.mun.nome}</Link>
+              <span>hub municipal</span>
+            </li>
+          ))}
       </ul>
 
       {!uf ? (
         <>
           <h2>Rankings por estado</h2>
           <ul className="lista">
-            {ufsComRankingsDoSegmento(seg.slug).map((sigla) => (
+            {ufsComRankingsDoSegmento(seg.slug).filter((sigla) => !ehCaminhoPodado(`/rankings/ativos/${seg.slug}/${sigla.toLowerCase()}`)).map((sigla) => (
               <li key={sigla}>
                 <Link href={`/rankings/ativos/${seg.slug}/${sigla.toLowerCase()}`}>{seg.nome} em {UFS[sigla]}</Link>
                 <span>ranking do estado</span>
@@ -141,7 +147,7 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
         ) : null}
         {outros.map((s) => {
           // Só linka o ranking de UF do segmento alvo que existe (>= 10 municípios na UF).
-          const temRankingNaUF = uf ? rankingDoSegmento(s.slug, 'a').filter((l) => l.mun.uf === uf).length >= MIN_MUNICIPIOS_RANKING_UF : false;
+          const temRankingNaUF = uf ? rankingDoSegmento(s.slug, 'a').filter((l) => l.mun.uf === uf).length >= MIN_MUNICIPIOS_RANKING_UF && !ehCaminhoPodado(`/rankings/ativos/${s.slug}/${uf.toLowerCase()}`) : false;
           if (temRankingNaUF && uf) {
             return (
               <li key={s.slug}>

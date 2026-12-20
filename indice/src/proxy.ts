@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { pedeMarkdown } from '@/lib/negociacao';
+import { ehCaminhoPodado } from '@/lib/poda';
 
 /**
  * Negociação de conteúdo: a mesma URL entrega Markdown para agentes que pedem
@@ -10,6 +11,19 @@ import { pedeMarkdown } from '@/lib/negociacao';
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl; // sem o basePath
+  // Poda (lib/poda): caminho podado responde 410 Gone, não 404 — a página
+  // existiu e foi removida de propósito; é o sinal mais rápido para o Google
+  // descartar a URL. Exceção do GSC nunca cai aqui (ehCaminhoPodado já a poupa).
+  if (ehCaminhoPodado(pathname)) {
+    return new NextResponse('410 Gone — página removida do Índice Filtra.AI.\n', {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Robots-Tag': 'noindex',
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      },
+    });
+  }
   if (pedeMarkdown(request.headers.get('accept'))) {
     const url = request.nextUrl.clone();
     url.pathname = `/md${pathname === '/' ? '' : pathname}`;

@@ -198,9 +198,9 @@ const indiceLinks = read('src/app/components/IndiceLinks.tsx');
 check(
   indiceLinks.includes('href="/indice"') &&
     indiceLinks.includes('href="/indice/rankings/ativos"') &&
-    indiceLinks.includes('href="/indice/us"') &&
-    indiceLinks.includes('hrefLang="en"'),
-  'IndiceLinks must link to the Brazilian Índice, its active rankings and the English US Business Index',
+    // Poda lote 1 (20/12/2026): /indice/us responde 410, não pode ser linkado.
+    !indiceLinks.includes('href="/indice/us"'),
+  'IndiceLinks must link to the Brazilian Índice and its active rankings, never to the pruned US index',
 );
 check(homePage.includes('<IndiceLinks'), 'Home footer must include IndiceLinks');
 check(seoLandingComponent.includes('<IndiceLinks'), 'SeoLanding must include IndiceLinks');

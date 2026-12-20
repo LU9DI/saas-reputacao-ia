@@ -16,6 +16,7 @@ import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { anosPublicados, calcularRanking, podePublicar } from './lib/rankings.mjs';
 import { ESTADOS_US } from '../src/lib/us-states.ts';
+import { ehCaminhoPodado } from './lib/poda.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const HOST = '127.0.0.1';
@@ -814,12 +815,14 @@ const PAISES_DADOS = PAISES_GENERICOS.map((pais) => ({
   dados: carregarPais(pais.codigo),
   esperados: caminhosEsperadosPais(pais.codigo, pais.metodologia, carregarPais(pais.codigo)),
 }));
+// Poda (lib/poda): esperado é o publicado — lote 1 tira as estrangeiras do
+// sitemap; lotes 2 e 3 desligados mantêm as folhas BR até a ativação em sequência.
 const ESPERADOS = [
   ...ESPERADOS_BR,
   ...caminhosEsperadosUS(US_DADOS),
   ...ESPERADOS_UK,
   ...PAISES_DADOS.flatMap((pais) => pais.esperados),
-];
+].filter((caminho) => !ehCaminhoPodado(caminho));
 const SNAPSHOT_FRONTEND = JSON.parse(
   readFileSync(resolve(ROOT, '..', 'frontend', 'src', 'generated', 'indice-snapshot.json'), 'utf8'),
 );
@@ -873,9 +876,8 @@ try {
   );
   check('raiz linka todos os estados com dados', rootMeta.text.includes('Escolha um estado'));
   check(
-    'raiz linka hubs de todos os países',
-    rootMeta.text.includes('Índice por país') &&
-      ['/indice/us', '/indice/uk', '/indice/fr', '/indice/ie', '/indice/sg'].every((href) => rootHtml.includes(`href="${href}"`)),
+    'raiz não linka hubs estrangeiros podados (lote 1)',
+    !['/indice/us', '/indice/uk', '/indice/fr', '/indice/ie', '/indice/sg'].some((href) => rootHtml.includes(`href="${href}"`)),
   );
   check(
     'raiz tem definição independente e como ler',
@@ -1158,7 +1160,12 @@ try {
     );
   }
 
-  if (US_DADOS) {
+  if (US_DADOS && ehCaminhoPodado('/us')) {
+    for (const caminho of ['/us', '/us/methodology', '/md/us']) {
+      const page = await request(`${BASE_PATH}${caminho}`);
+      checkEqual(`poda lote 1: GET ${caminho} responde 410`, page.final.status, 410);
+    }
+  } else if (US_DADOS) {
     const usPaths = caminhosEsperadosUS(US_DADOS);
     const usEstado = usPaths.find((caminho) => caminho.split('/').length === 3 && caminho !== '/us/methodology');
     const usCondado = usPaths.find((caminho) => caminho.split('/').length === 4);
@@ -1174,7 +1181,10 @@ try {
     }
   }
 
-  if (UK_DADOS) {
+  if (UK_DADOS && ehCaminhoPodado('/uk')) {
+    const page = await request(`${BASE_PATH}/uk`);
+    checkEqual('poda lote 1: GET /uk responde 410', page.final.status, 410);
+  } else if (UK_DADOS) {
     const ukNation = ESPERADOS_UK.find((item) => item.split('/').length === 3 && item !== '/uk/methodology');
     const ukAuthority = ESPERADOS_UK.find((item) => item.split('/').length === 4);
     const ukCell = ESPERADOS_UK.find((item) => item.split('/').length === 5);
@@ -1203,6 +1213,11 @@ try {
 
   for (const pais of PAISES_DADOS) {
     if (!pais.dados) continue;
+    if (ehCaminhoPodado(`/${pais.codigo}`)) {
+      const page = await request(`${BASE_PATH}/${pais.codigo}`);
+      checkEqual(`poda lote 1: GET /${pais.codigo} responde 410`, page.final.status, 410);
+      continue;
+    }
     const nome = pais.codigo.toUpperCase();
     const regiao = pais.esperados.find((item) => item.split('/').length === 3 && item !== `/${pais.codigo}/${pais.metodologia}`);
     const celula = pais.esperados.find((item) => item.split('/').length === 4);
@@ -1328,7 +1343,7 @@ try {
     `segmentada=${locsPorCamada.segmentada.length} pais=${locsPorCamada.pais.length}`,
   );
   check('hubs-core entre 500 e 2.000 URLs', locsPorSegmento['hubs-core'].length >= 500 && locsPorSegmento['hubs-core'].length <= 2000, `${locsPorSegmento['hubs-core'].length}`);
-  check('entities-tier1 entre 15 e 25 mil URLs', locsPorSegmento['entities-tier1'].length >= 15000 && locsPorSegmento['entities-tier1'].length <= 25000, `${locsPorSegmento['entities-tier1'].length}`);
+  check('entities-tier1 entre 2 e 4 mil URLs (só BR pós-poda)', locsPorSegmento['entities-tier1'].length >= 2000 && locsPorSegmento['entities-tier1'].length <= 4000, `${locsPorSegmento['entities-tier1'].length}`);
   check(
     'partição reconciliada: hubs-core + entities-tier1 + longtail = total por país',
     locsPorSegmento['hubs-core'].length + locsPorSegmento['entities-tier1'].length + locsPorSegmento.longtail.length === locsPorCamada.pais.length,
@@ -1348,6 +1363,10 @@ try {
     'sitemap cobre exatamente as URLs indexáveis',
     conjuntoLocs.size === CONJUNTO_ESPERADO.size && [...CONJUNTO_ESPERADO].every((url) => conjuntoLocs.has(url)),
     `${conjuntoLocs.size} no sitemap, ${CONJUNTO_ESPERADO.size} esperadas`,
+  );
+  check(
+    'sitemap sem URL estrangeira podada',
+    ![...conjuntoLocs].some((url) => /\/indice\/(us|uk|fr|ie|sg)(\/|$)/.test(url)),
   );
   check(
     'sitemap inclui a célula amostrada',
@@ -1373,6 +1392,10 @@ try {
   check('llms.txt não promete indexação', /não promete indexação/i.test(llms.final.body));
   check('llms.txt lista as gêmeas em Markdown', llms.final.body.includes(`${CANONICAL_BASE}/md`));
   check('llms.txt lista os rankings de aberturas', llms.final.body.includes(`${CANONICAL_BASE}/rankings/aberturas`));
+  check(
+    'llms.txt não anuncia país podado',
+    !['/us', '/uk', '/fr', '/ie', '/sg'].some((pais) => llms.final.body.includes(`${CANONICAL_BASE}${pais}`)),
+  );
 
   const llmsFull = await request(`${BASE_PATH}/llms-full.txt`);
   checkEqual('GET /indice/llms-full.txt status', llmsFull.final.status, 200);

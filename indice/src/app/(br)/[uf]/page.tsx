@@ -14,6 +14,8 @@ import { Definicao } from '@/components/Definicao';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
+import { LinkSePublicado } from '@/components/LinkSePublicado';
+import { ehCaminhoPodado } from '@/lib/poda';
 
 type Props = { params: Promise<{ uf: string }> };
 
@@ -178,7 +180,7 @@ export default async function Page({ params }: Props) {
             <h3>{seg.nome}</h3>
             <ul className="lista">
               {top.map(({ mun, a }) => (
-                <li key={mun.slug}><Link href={`/${uf}/${mun.slug}/${seg.slug}`}>{mun.nome}</Link><span>{n(a)} ativos</span></li>
+                <li key={mun.slug}><LinkSePublicado href={`/${uf}/${mun.slug}/${seg.slug}`}>{mun.nome}</LinkSePublicado><span>{n(a)} ativos</span></li>
               ))}
             </ul>
           </section>
@@ -193,7 +195,7 @@ export default async function Page({ params }: Props) {
             só é publicado quando há pelo menos {n(MIN_MUNICIPIOS_RANKING_UF)} municípios com página no segmento.
           </p>
           <ul className="lista">
-            {rankingsUF.map((seg) => (
+            {rankingsUF.filter((seg) => !ehCaminhoPodado(`/rankings/ativos/${seg.slug}/${uf}`)).map((seg) => (
               <li key={seg.slug}>
                 <Link href={`/rankings/ativos/${seg.slug}/${uf}`}>{seg.nome} em {nome}</Link>
                 <span>ranking do estado</span>
@@ -219,7 +221,7 @@ export default async function Page({ params }: Props) {
         <tbody>
           {municipios.map(({ mun, total, segmentos }) => (
             <tr key={mun.slug}>
-              <th scope="row"><Link href={`/${uf}/${mun.slug}`}>{mun.nome}</Link></th>
+              <th scope="row"><LinkSePublicado href={`/${uf}/${mun.slug}`}>{mun.nome}</LinkSePublicado></th>
               <td className="num">{n(total)}</td>
               <td className="num">{n(segmentos)}</td>
             </tr>
@@ -236,6 +238,16 @@ export default async function Page({ params }: Props) {
       <p className="nota">
         O total do rodapé soma os ativos das páginas publicadas; a coluna de segmentos não é somada porque o mesmo município
         pode aparecer em vários segmentos.
+      </p>
+
+      <h2>Concorrência local e reputação em {nome}</h2>
+      <p>
+        Com {n(totalPublicado)} estabelecimentos ativos nos segmentos acompanhados, quem atua em {nome} disputa
+        atenção com muitos concorrentes diretos no mesmo município e segmento. Nesse cenário, a nota e as
+        avaliações no Google pesam na escolha de quem procura: dois negócios parecidos são comparados pela
+        reputação visível antes do preço. Acompanhar feedback, responder avaliações e resolver insatisfações
+        antes que virem avaliação pública é o que separa quem aparece bem de quem só aparece. O Índice mede
+        quantos concorrentes existem; não mede reputação, nota nem qualidade do atendimento.
       </p>
 
       <Faq itens={faq} />

@@ -3,24 +3,33 @@ import { temDadosUS, usCaminhos, usMeta, usRegistro, usSegsDoCondado } from './u
 import { siglaDeSlug } from './us-states';
 import { temDadosUK, ukCaminhos, ukMeta, ukRegistro, ukSegsDaAutoridade } from './uk';
 import { PAISES_GENERICOS, caminhosPais, lojaPais, type CodigoPaisGenerico } from './paises';
+import { ehCaminhoPodado } from './poda';
 
 export type Item = { caminho: string; lastmod: string };
 
-/** Brasil + EUA + Reino Unido + FR/IE/SG, sem alocar a lista inteira. BR: lastmod por página; demais: data de geração da base. */
+/** Brasil + EUA + Reino Unido + FR/IE/SG, sem alocar a lista inteira. BR: lastmod por página; demais: data de geração da base. Caminhos podados (lib/poda) não são publicados: fora do sitemap e 410 no proxy/Workers. */
 export function* iterarItens(): Generator<Item> {
-  for (const caminho of iterarCaminhos()) yield { caminho, lastmod: getLastmod(caminho).toISOString() };
+  for (const caminho of iterarCaminhos()) {
+    if (!ehCaminhoPodado(caminho)) yield { caminho, lastmod: getLastmod(caminho).toISOString() };
+  }
   if (temDadosUS()) {
     const us = usMeta().geradoEm;
-    for (const caminho of usCaminhos()) yield { caminho, lastmod: us };
+    for (const caminho of usCaminhos()) {
+      if (!ehCaminhoPodado(caminho)) yield { caminho, lastmod: us };
+    }
   }
   if (temDadosUK()) {
     const uk = ukMeta().geradoEm;
-    for (const caminho of ukCaminhos()) yield { caminho, lastmod: uk };
+    for (const caminho of ukCaminhos()) {
+      if (!ehCaminhoPodado(caminho)) yield { caminho, lastmod: uk };
+    }
   }
   for (const codigo of PAISES_GENERICOS) {
     const loja = lojaPais(codigo);
     if (!loja) continue;
-    for (const caminho of caminhosPais(codigo)) yield { caminho, lastmod: loja.meta.geradoEm };
+    for (const caminho of caminhosPais(codigo)) {
+      if (!ehCaminhoPodado(caminho)) yield { caminho, lastmod: loja.meta.geradoEm };
+    }
   }
 }
 
@@ -95,9 +104,9 @@ export function itensDoShard(nome: string, porArquivo = 10000): Item[] {
 // Partição EXATA de todas as URLs publicáveis em três camadas, publicada como
 // folhas adicionais de sitemap (hubs-core-0, entities-tier1-N, longtail-N) ao
 // lado dos shards por país — nenhuma URL válida sai dos sitemaps existentes.
-// Conta reconciliada na base de 16/12/2026: 158.736 URLs (BR 28.853, US 91.497,
-// UK 31.335, FR 5.323, IE 784, SG 944) = hubs-core 1.000 + entities-tier1
-// 18.764 + longtail 138.972. Só entram caminhos canônicos já publicáveis
+// Conta reconciliada após a poda lote 1 (20/12/2026): 28.853 URLs, só BR
+// (estrangeiras 129.883 fora; ver lib/poda) = hubs-core 1.000 + entities-tier1
+// 2.946 + longtail 24.907. Só entram caminhos canônicos já publicáveis
 // (iterarItens); lastmod é o mesmo dos shards por país (alteração real/geração
 // da base), sem priority/changefreq.
 //

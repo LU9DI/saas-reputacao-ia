@@ -12,6 +12,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFile
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  arquivoPodado,
   MAX_ARQUIVOS_FATIA,
   empacotarFatias,
   headersDaFatia,
@@ -42,10 +43,12 @@ function* arquivos(dir, prefixo = '') {
 // arquivos e estourariam o limite Free por fatia). Sem eles, a navegação
 // interna cai para carregamento completo da página HTML — aceitável num
 // índice de leitura. llms.txt/llms-full.txt são conteúdo, ficam.
-const lista = [...arquivos(origem)].filter(
+const listaBruta = [...arquivos(origem)].filter(
   (f) => !f.endsWith('.txt') || f === 'llms.txt' || f === 'llms-full.txt',
 );
-const temPrefixo = lista.some((f) => f.startsWith('indice/') || f === 'indice.html');
+const temPrefixo = listaBruta.some((f) => f.startsWith('indice/') || f === 'indice.html');
+// Poda: asset de URL podada não é empacotado (410 é do hub/proxy).
+const lista = listaBruta.filter((f) => !arquivoPodado(temPrefixo ? f : `indice/${f}`));
 const normalizar = (f) => (temPrefixo ? f : `indice/${f}`);
 
 let bytesTotal = 0;

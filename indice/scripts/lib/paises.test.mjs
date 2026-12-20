@@ -125,8 +125,9 @@ test('caminhos: hubs primeiro, células por contagem, paridade app x sitemap est
     '/fr/paris/hotels',
     '/fr/lyon/hotels',
   ];
-  assert.deepEqual(caminhosDoMetaPais('fr', metaFR), esperado);
-  assert.deepEqual(caminhosPais('fr', metaFR), esperado, 'static-sitemaps.mjs deve espelhar paises.ts');
+  assert.deepEqual(caminhosDoMetaPais('fr', metaFR), esperado, 'app continua gerando (dados intactos p/ reversão)');
+  // Poda lote 1: o artefato estático não publica nenhuma rota FR.
+  assert.deepEqual(caminhosPais('fr', metaFR), [], 'static-sitemaps.mjs aplica a poda lote 1');
   assert.deepEqual(caminhosPais('ie', null), []);
   assert.deepEqual(caminhosPais('xx', metaFR), []);
 });

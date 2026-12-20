@@ -12,6 +12,8 @@
 // Markdown das páginas do hub) e rota curinga /indice/* como fallback:
 // rotas mais específicas das fatias geográficas vencem o curinga.
 
+import { ehCaminhoPodado, ehShardSitemapPodado } from './poda.mjs';
+
 export const MAX_ARQUIVOS_FREE = 20_000;
 // Margem para crescimento mensal dos dados sem refazer o desenho.
 export const MAX_ARQUIVOS_FATIA = 19_000;
@@ -125,4 +127,18 @@ export function headersDaFatia() {
     '  X-Content-Type-Options: nosniff',
     '',
   ].join('\n');
+}
+
+/**
+ * Arquivo do export cuja URL está podada (lib/poda): não entra em fatia
+ * nenhuma. Páginas estáticas estrangeiras (home/metodologia) ainda são
+ * geradas pelo Next mesmo sem generateStaticParams; sem este filtro virariam
+ * asset no hub (o Worker responderia 410 antes, mas asset podado não deve
+ * nem ser publicado).
+ */
+export function arquivoPodado(relativo) {
+  const partes = relativo.split('/').filter(Boolean);
+  if (partes[0] !== 'indice') return false;
+  const caminho = `/${partes.slice(1).join('/')}`.replace(/\.(html|txt)$/, '');
+  return ehCaminhoPodado(caminho) || ehShardSitemapPodado(caminho);
 }

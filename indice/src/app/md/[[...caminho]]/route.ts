@@ -1,5 +1,6 @@
 import { markdownDaPagina } from '@/lib/llms';
 import { paramsMarkdown } from '@/lib/export-params';
+import { ehCaminhoPodado } from '@/lib/poda';
 
 type Props = { params: Promise<{ caminho?: string[] }> };
 
@@ -27,6 +28,12 @@ export async function GET(_request: Request, { params }: Props) {
     bruto.length === 1 && bruto[0] === 'index.md'
       ? []
       : bruto.map((parte, i) => (i === bruto.length - 1 ? parte.replace(/\.md$/, '') : parte));
+  if (ehCaminhoPodado(`/${caminho.join('/')}`)) {
+    return new Response('410 Gone — página removida do Índice Filtra.AI.\n', {
+      status: 410,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex' },
+    });
+  }
   const pagina = markdownDaPagina(caminho);
   if (!pagina) {
     return new Response('Not found\n', {

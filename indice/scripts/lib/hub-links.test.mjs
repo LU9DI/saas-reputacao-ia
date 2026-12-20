@@ -1,11 +1,11 @@
-// Contrato de descoberta interna entre os dois hubs do Índice.
+// Contrato de descoberta interna entre os hubs do Índice.
 //
 // Por que existe: em 2026-11-03 a auditoria do Search Console mostrou que as
-// 15.067 URLs dos EUA estavam publicadas e no sitemap, mas com ZERO links
-// internos apontando para `/us` — o único caminho de descoberta era o sitemap,
-// que o Google ainda não havia relido. Este teste impede a regressão: cada hub
-// precisa anunciar o outro em HTML, e nenhum link literal pode apontar para uma
-// rota que o gerador não publica.
+// URLs dos EUA estavam publicadas e no sitemap, mas com ZERO links internos
+// apontando para `/us`. Desde a poda lote 1 (20/12/2026, lib/poda) o contrato
+// inverteu para as estrangeiras: /us responde 410, então nenhum hub mantido
+// pode anunciar link para rota podada — o link cruzado só volta se a poda for
+// revertida (guard `!ehCaminhoPodado('/us')` nos templates).
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { caminhosIndexaveis, caminhosUS, lerEstadosUS } from './static-sitemaps.mjs';
 import { anosPublicados, calcularRanking, podePublicar } from './rankings.mjs';
+import { ehCaminhoPodado } from './poda.mjs';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ler = (relativo) => readFileSync(path.join(raiz, relativo), 'utf8');
@@ -59,9 +60,15 @@ function rotasPublicadas() {
   return new Set([...br, ...us]);
 }
 
-test('o hub brasileiro anuncia o hub dos EUA em HTML', () => {
-  assert.ok(hrefsDe(ler(HEADER_BR)).includes('/us'), `${HEADER_BR} deve conter um link literal para /us`);
-  assert.ok(hrefsDe(ler(LAYOUT_BR)).includes('/us'), `${LAYOUT_BR} deve conter um link literal para /us no rodapé`);
+test('poda lote 1: hub brasileiro não anuncia /us sem o guard da poda', () => {
+  assert.equal(ehCaminhoPodado('/us'), true, 'pré-condição: /us podado');
+  for (const arquivo of [HEADER_BR, LAYOUT_BR]) {
+    const fonte = ler(arquivo);
+    assert.ok(
+      fonte.includes("!ehCaminhoPodado('/us')"),
+      `${arquivo}: link para /us só pode renderizar com a poda revertida`,
+    );
+  }
 });
 
 test('o hub dos EUA anuncia o hub brasileiro em HTML', () => {
@@ -77,16 +84,17 @@ test('o rótulo de cada link cruzado está marcado com o idioma de destino', () 
   assert.match(ler(LAYOUT_US), /href="\/"\s+hrefLang="pt-BR"\s+lang="pt-BR"/);
 });
 
-test('nenhum link literal dos layouts aponta para rota não publicada', () => {
+test('nenhum link literal dos layouts BR aponta para rota não publicada ou podada', () => {
   const publicadas = rotasPublicadas();
-  const origens = [HEADER_BR, LAYOUT_BR, LAYOUT_US];
   const quebrados = [];
-  for (const origem of origens) {
+  for (const origem of [HEADER_BR, LAYOUT_BR]) {
     for (const href of hrefsDe(ler(origem))) {
-      if (!publicadas.has(href)) quebrados.push(`${origem} -> ${href}`);
+      // /us existe no fonte atrás do guard da poda; renderizado, seria 410.
+      if (href === '/us' && ehCaminhoPodado('/us')) continue;
+      if (!publicadas.has(href) || ehCaminhoPodado(href)) quebrados.push(`${origem} -> ${href}`);
     }
   }
-  assert.deepEqual(quebrados, [], 'todos os hrefs literais devem existir no sitemap publicado');
+  assert.deepEqual(quebrados, [], 'todos os hrefs literais renderizados devem existir no sitemap publicado');
 });
 
 test('os links cruzados não criam URLs novas nem duplicadas', () => {
@@ -94,9 +102,8 @@ test('os links cruzados não criam URLs novas nem duplicadas', () => {
   // sendo exatamente o que o gerador de sitemap emite (sem alias novo como
   // /estados-unidos, sem barra final, sem sobreposição BR/EUA).
   const { br, us } = conjuntosPublicados();
-  assert.ok(br.has('/') && us.has('/us'));
-  assert.ok(!br.has('/estados-unidos') && !us.has('/estados-unidos'));
-  assert.ok(![...br, ...us].some((p) => p !== '/' && p.endsWith('/')));
-  const intersecao = [...br].filter((p) => us.has(p));
-  assert.deepEqual(intersecao, [], 'BR e EUA não podem compartilhar o mesmo caminho');
+  assert.ok(br.has('/'));
+  assert.deepEqual([...us], [], 'poda lote 1: nenhuma rota dos EUA publicada');
+  assert.ok(!br.has('/estados-unidos'));
+  assert.ok(![...br].some((p) => p !== '/' && p.endsWith('/')));
 });

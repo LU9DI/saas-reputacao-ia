@@ -199,21 +199,46 @@ function contarUrlsPaisGenerico(codigo) {
   return celulas ? 2 + regioesComPagina.size + celulas : 0;
 }
 
-const paginasBase = 4;
-const urlsEUA = contarUrlsEUA();
-const urlsUK = contarUrlsUK();
-const urlsGenericos = Object.fromEntries(['fr', 'ie', 'sg'].map((codigo) => [codigo, contarUrlsPaisGenerico(codigo)]));
+// Poda do /indice/ (indice/src/lib/poda.ts): o snapshot conta URLs PUBLICADAS,
+// não URLs que os dados gerariam. Lote 1 ativo zera as estrangeiras; lotes 2
+// e 3 (desligados) manteriam só os 39 hubs BR + exceções com backlink
+// editorial verificado (hoje nenhuma).
+const { PODA_LOTE1_ATIVA, PODA_LOTE2_ATIVA, PODA_LOTE3_ATIVA, EXCECOES_PODA, loteDoCaminho } =
+  await import(new URL('../../indice/scripts/lib/poda.mjs', import.meta.url).href);
+
+// Base: /, /metodologia, /rankings/ativos e /rankings/aberturas (esta última
+// sai no lote 2).
+const paginasBase = PODA_LOTE2_ATIVA ? 3 : 4;
+const urlsEUA = PODA_LOTE1_ATIVA ? 0 : contarUrlsEUA();
+const urlsUK = PODA_LOTE1_ATIVA ? 0 : contarUrlsUK();
+const urlsGenericos = Object.fromEntries(
+  ['fr', 'ie', 'sg'].map((codigo) => [codigo, PODA_LOTE1_ATIVA ? 0 : contarUrlsPaisGenerico(codigo)]),
+);
+// Lote 2: município e rankings UF/aberturas só sobrevivem como exceção.
+// Lote 3: célula município×segmento só sobrevive como exceção.
+const urlsMunicipios = PODA_LOTE2_ATIVA
+  ? EXCECOES_PODA.filter((c) => loteDoCaminho(c) === 2 && c.split('/').filter(Boolean).length === 2).length
+  : municipiosTodos.size;
+const urlsCelulas = PODA_LOTE3_ATIVA
+  ? EXCECOES_PODA.filter((c) => loteDoCaminho(c) === 3).length
+  : celulasComPagina;
+const urlsRankingsAtivosUF = PODA_LOTE2_ATIVA
+  ? EXCECOES_PODA.filter((c) => c.startsWith('/rankings/ativos/') && c.split('/').filter(Boolean).length === 4).length
+  : rankingsAtivosUF;
+const urlsRankingsAberturas = PODA_LOTE2_ATIVA
+  ? EXCECOES_PODA.filter((c) => c.startsWith('/rankings/aberturas/')).length
+  : rankingsAberturas;
 const totalUrls =
   paginasBase +
   urlsEUA +
   urlsUK +
   Object.values(urlsGenericos).reduce((t, n) => t + n, 0) +
   ufsComPagina.size +
-  municipiosTodos.size +
-  celulasComPagina +
-  rankingsAberturas +
+  urlsMunicipios +
+  urlsCelulas +
+  urlsRankingsAberturas +
   rankingsAtivosSegmentos +
-  rankingsAtivosUF;
+  urlsRankingsAtivosUF;
 
 const snapshot = {
   competencia: meta.competencia,
@@ -237,15 +262,15 @@ const snapshot = {
   urls: {
     base: paginasBase,
     ufs: ufsComPagina.size,
-    municipios: municipiosTodos.size,
-    celulas: celulasComPagina,
-    rankingsAberturas,
+    municipios: urlsMunicipios,
+    celulas: urlsCelulas,
+    rankingsAberturas: urlsRankingsAberturas,
     rankingsAtivosSegmentos,
-    rankingsAtivosUF,
+    rankingsAtivosUF: urlsRankingsAtivosUF,
     eua: urlsEUA,
     uk: urlsUK,
-    // Só declara FR/IE/SG com dados: sem data-*, o snapshot não muda.
-    ...Object.fromEntries(Object.entries(urlsGenericos).filter(([, n]) => n > 0)),
+    // FR/IE/SG explícitos mesmo zerados pela poda: 0 publicado != sem dados.
+    ...urlsGenericos,
     total: totalUrls,
   },
   segmentos: Object.fromEntries(segmentos),

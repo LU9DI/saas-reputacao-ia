@@ -6,6 +6,8 @@ import { useLanguage } from '../Contexts/LanguageContext';
 /**
  * Porta de entrada para o Índice Filtra.AI (publicado em /indice, outro serviço).
  * prefetch desligado: /indice não é renderizado por este app.
+ * Sem link para /indice/us: poda lote 1 (20/12/2026) responde 410 nas edições
+ * estrangeiras; ver indice/src/lib/poda.ts.
  */
 export default function IndiceLinks({ className = '' }: { className?: string }) {
   const { language } = useLanguage();
@@ -15,7 +17,6 @@ export default function IndiceLinks({ className = '' }: { className?: string }) 
     <span className={className}>
       <Link href="/indice" prefetch={false} className="hover:text-zinc-300">{L('Índice de estabelecimentos por município','Business index by municipality','Índice de establecimientos por municipio','按市镇划分的企业索引')}</Link>
       <Link href="/indice/rankings/ativos" prefetch={false} className="hover:text-zinc-300">{L('Classificação por segmento','Ranking by segment','Clasificación por segmento','按行业排名')}</Link>
-      <Link href="/indice/us" prefetch={false} hrefLang="en" lang="en" className="hover:text-zinc-300">US Business Index</Link>
     </span>
   );
 }

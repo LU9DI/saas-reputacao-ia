@@ -5,6 +5,7 @@ import { n, mesPorExtenso, corta, dataCurta } from '@/lib/format';
 import { JsonLd, datasetDoRecorte, urlAbsoluta, OG_IMAGE } from '@/lib/seo';
 import { Citacao } from '@/components/Citacao';
 import { Cta } from '@/components/Cta';
+import { ehCaminhoPodado } from '@/lib/poda';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
@@ -137,7 +138,7 @@ export default function Page() {
       </div>
 
       <p>
-        Para eventos de abertura por ano, veja os <Link href="/rankings/aberturas">rankings de aberturas</Link>. Para
+        {!ehCaminhoPodado('/rankings/aberturas') && <>Para eventos de abertura por ano, veja os <Link href="/rankings/aberturas">rankings de aberturas</Link>. </>}Para
         entender como os dados são coletados e o que não é medido, leia a <Link href="/metodologia">metodologia</Link>.
       </p>
 

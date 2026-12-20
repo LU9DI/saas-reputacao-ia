@@ -145,7 +145,7 @@ test('a regra de ranking por UF não divergiu do app', () => {
   assert.equal(Number(valor), MIN_MUNICIPIOS_RANKING_UF);
 });
 
-test('US: espelha a regra do app (base, estado, condado e célula acima do mínimo)', () => {
+test('US: poda lote 1 não publica nenhuma rota, mesmo com dados válidos', () => {
   const metaUS = { geradoEm: '2026-10-29T20:45:38.564Z', minimoParaIndexar: 10, segmentos: [{ slug: 'restaurants-and-bars' }, { slug: 'auto-repair-shops' }] };
   const counties = [
     { state: 'CA', slug: 'los-angeles-county', nome: 'Los Angeles County' },
@@ -160,17 +160,10 @@ test('US: espelha a regra do app (base, estado, condado e célula acima do míni
     WY: { 'niobrara-county': { 'restaurants-and-bars': { e: 1 } } },
   };
   const estados = { CA: 'California', WY: 'Wyoming' };
+  // Fixture tem condado/célula acima do mínimo, mas a poda lote 1 (lib/poda)
+  // tira /us inteiro do artefato; os dados seguem no repo para reversão.
   const caminhos = caminhosUS({ meta: metaUS, counties, stats, estados });
-  assert.deepEqual(caminhos, [
-    '/us',
-    '/us/methodology',
-    '/us/california',
-    '/us/california/los-angeles-county',
-    '/us/california/los-angeles-county/restaurants-and-bars',
-    '/us/california/los-angeles-county/auto-repair-shops',
-  ]);
-  assert.ok(!caminhos.some((c) => c.includes('alpine')), 'condado abaixo do mínimo não entra');
-  assert.ok(!caminhos.some((c) => c.includes('wyoming')), 'estado sem condado publicável não entra');
+  assert.deepEqual(caminhos, []);
 });
 
 test('US: sem dados, não gera nenhuma rota', () => {
@@ -264,8 +257,12 @@ test('dados reais: total do artefato bate com o snapshot do site principal', () 
   assert.equal(realUS.length, snapshot.urls.eua, 'URLs dos EUA devem bater com o snapshot');
   assert.equal(realUK.length, snapshot.urls.uk, 'URLs do Reino Unido devem bater com o snapshot');
   assert.equal(new Set(real).size, real.length);
-  assert.ok(realUS.length > 0, 'data-us presente: deve gerar rotas /us');
-  if (existsSync(path.join(dirUK, 'meta.json'))) {
-    assert.ok(realUK.length > 0, 'data-uk presente: deve gerar rotas /uk');
+  // Poda lote 1 (20/12/2026): dados estrangeiros intactos no repo, mas nenhuma
+  // URL estrangeira é publicada — o artefato é só BR (28.853).
+  assert.deepEqual(realUS, [], 'poda lote 1: nenhuma rota /us no artefato');
+  assert.deepEqual(realUK, [], 'poda lote 1: nenhuma rota /uk no artefato');
+  for (const codigo of PAISES_GENERICOS) {
+    assert.deepEqual(realGenericos[codigo], [], `poda lote 1: nenhuma rota /${codigo} no artefato`);
   }
+  assert.equal(real.length, 28853, 'total publicado pós-poda lote 1');
 });

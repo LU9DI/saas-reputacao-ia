@@ -384,3 +384,39 @@ test("fora da janela, HEAD de sitemap tenta a origem uma vez e não devolve corp
     configureOriginWindow({ enabled: false });
   }
 });
+
+test("poda lote 1: estrangeira responde 410 antes de cache, KV e origem", async () => {
+  const cache = makeCache();
+  // Cópia velha no cache não pode ressuscitar URL podada.
+  await cache.put(
+    new Request("https://filtraai.com/indice/us"),
+    new Response("<html>velho</html>", {
+      status: 200,
+      headers: { "content-type": "text/html", "x-indice-cached-at": String(Date.now()) },
+    }),
+  );
+  let calls = 0;
+  await withGlobals({ cache, fetchImpl: async () => { calls += 1; return new Response("origem", { status: 200 }); } }, async () => {
+    const env = { SITEMAPS: { get: async () => { calls += 1; return "<?xml velho?>"; } } };
+    for (const path of ["/indice/us", "/indice/uk/england", "/indice/fr", "/indice/sitemap/us-0.xml"]) {
+      const res = await worker.fetch(new Request(`https://filtraai.com${path}`), env);
+      assert.equal(res.status, 410, path);
+      assert.equal(res.headers.get("x-indice-proxy"), "poda-410", path);
+    }
+    assert.equal(calls, 0, "410 da poda não toca origem nem KV");
+  });
+});
+
+test("poda: folha BR com sinal (lote 2 desligado) não é bloqueada pelo proxy", async () => {
+  const cache = makeCache();
+  await withGlobals({ cache, fetchImpl: async () => new Response("<html>ok</html>", {
+    status: 200,
+    headers: { "content-type": "text/html", "cache-control": "public, max-age=60" },
+  }) }, async () => {
+    const res = await worker.fetch(
+      new Request("https://filtraai.com/indice/sp/santa-fe-do-sul/supermercados"),
+      {},
+    );
+    assert.equal(res.status, 200);
+  });
+});
