@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileText, Lightbulb, TrendingUp } from 'lucide-react';
 import { useLanguage } from '../Contexts/LanguageContext';
 import { uiCopy } from '../utils/relatorioUiCopy';
+import { planDisplayLabel } from '../../lib/planLabel';
 
 type Review = {
   rating?: number | string | null;
@@ -326,7 +327,7 @@ export function RelatorioInteligentePanel({ empresaId, api, authHeaders, panelDa
         {empresa?.plan ? (
           <>
             {' · '}
-            {copy.plan}: <span className="font-medium text-zinc-400">{String(empresa.plan)}</span>
+            {copy.plan}: <span className="font-medium text-zinc-400">{planDisplayLabel(empresa.plan)}</span>
           </>
         ) : null}
       </div>
