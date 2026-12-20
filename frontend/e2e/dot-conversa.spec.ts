@@ -112,7 +112,7 @@ function chatOk(message: string): ChatReply {
 function statusOk(): { status: number; body: Record<string, unknown> } {
   return {
     status: 200,
-    body: { access: true, enabled: true, plan: 'rei', plan_label: 'Rei', plan_identified: true },
+    body: { access: true, enabled: true, plan: 'rei', plan_label: 'Enterprise', plan_identified: true },
   };
 }
 
@@ -183,7 +183,7 @@ test.describe('Filtra Dot — /dot/conversa', () => {
     await openConversation(page);
 
     await expect(page.getByRole('heading', { level: 1, name: /Conversa com o Filtra Dot/i })).toBeVisible();
-    await expect(page.getByText('Plano Rei')).toBeVisible();
+    await expect(page.getByText('Plano Enterprise')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Administração' })).toHaveAttribute('href', '/dot');
     await expect(page.getByLabel('Mensagem para o Filtra Dot')).toBeEditable();
     expect(productionAttempts).toEqual([]);

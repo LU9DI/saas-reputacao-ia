@@ -16,6 +16,7 @@ import { AlertTriangle, Bot, Loader2, RotateCcw, Send, ShieldAlert, Trash2 } fro
 import { apiFetch } from '../../utils/apiFailover';
 import { readFiltraToken } from '../../utils/persistToken';
 import { BrandMark } from '../../components/BrandMark';
+import { planDisplayLabel } from '../../../lib/planLabel';
 
 const SESSION_KEY = 'filtra_dot_session_id';
 const HISTORY_KEY = 'filtra_dot_conversa_history_v1';
@@ -672,7 +673,7 @@ export default function DotConversaPage() {
           <nav aria-label="Navegação do Filtra Dot" className="flex items-center gap-2">
             {status?.plan_label ? (
               <span className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-zinc-300">
-                Plano {status.plan_label}
+                Plano {planDisplayLabel(status.plan || status.plan_label)}
               </span>
             ) : null}
             <Link href="/dot" className={ghostButton}>
