@@ -61,21 +61,22 @@ export function paisDoCaminho(caminho: string): Pais {
   }
   return 'br';
 }
-/** Nomes dos shards por país (10 mil URLs; limite do Google é 50 mil). */
+/**
+ * Nomes dos shards declarados no sitemap-index (10 mil URLs; limite do Google
+ * é 50 mil): só as folhas segmentadas de descoberta
+ * (hubs-core/entities-tier1/longtail), partição exata de todas as URLs
+ * publicáveis. Os shards por país (br-0..2 etc.) cobrem as mesmas URLs e
+ * saíram da listagem em 20/12/2026 — declarar os dois conjuntos fazia o GSC
+ * contar cada URL duas vezes. itensDoShard continua servindo shard por país
+ * em acesso direto; ele só não é mais declarado.
+ */
 export function nomesShards(porArquivo = 10000): string[] {
-  const contagens = Object.fromEntries(PAISES.map((pais) => [pais, 0])) as Record<Pais, number>;
-  for (const { caminho } of iterarItens()) contagens[paisDoCaminho(caminho)] += 1;
   const nomes: string[] = [];
-  for (const pais of PAISES) {
-    for (let i = 0; i < contagens[pais]; i += porArquivo) nomes.push(`${pais}-${i / porArquivo}`);
-  }
-  // Folhas segmentadas de descoberta (hubs-core/entities-tier1/longtail): partição
-  // exata das mesmas URLs, sem remover nenhuma dos shards por país acima.
   for (const segmento of SEGMENTOS_DESCOBERTA) {
     const total = segmentacaoDescoberta()[segmento].length;
     for (let i = 0; i < total; i += porArquivo) nomes.push(`${segmento}-${i / porArquivo}`);
   }
-  return nomes.length ? nomes : ['br-0'];
+  return nomes.length ? nomes : ['hubs-core-0'];
 }
 export function itensDoShard(nome: string, porArquivo = 10000): Item[] {
   const seg = nome.match(/^(hubs-core|entities-tier1|longtail)-(\d+)$/);
@@ -102,8 +103,9 @@ export function itensDoShard(nome: string, porArquivo = 10000): Item[] {
 // Segmentação de descoberta (fatia Gemini, 16/12/2026)
 //
 // Partição EXATA de todas as URLs publicáveis em três camadas, publicada como
-// folhas adicionais de sitemap (hubs-core-0, entities-tier1-N, longtail-N) ao
-// lado dos shards por país — nenhuma URL válida sai dos sitemaps existentes.
+// as folhas de sitemap declaradas (hubs-core-0, entities-tier1-N, longtail-N).
+// Desde 20/12/2026 é o único conjunto listado: os shards por país, que cobrem
+// as mesmas URLs, não são mais declarados (duplicação no GSC).
 // Conta reconciliada após a poda lote 1 (20/12/2026): 28.853 URLs, só BR
 // (estrangeiras 129.883 fora; ver lib/poda) = hubs-core 1.000 + entities-tier1
 // 2.946 + longtail 24.907. Só entram caminhos canônicos já publicáveis

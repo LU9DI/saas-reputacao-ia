@@ -139,6 +139,26 @@ test('validarArtefato reprova duplicata, barra final e descompasso com o índice
   assert.ok(errosShard.some((e) => e.includes('índice não declara o shard 1')));
 });
 
+test('validarArtefato: com folhas segmentadas, índice só declara as folhas', () => {
+  const shards = dividirShardsPorPais(caminhos, POR_ARQUIVO);
+  const folhasSegmentadas = ['hubs-core-0', 'entities-tier1-0', 'longtail-0', 'longtail-1', 'longtail-2'];
+  const lastmodDe = criarLastmodDe({}, meta.geradoEm);
+  // Índice limpo: só as folhas, sem shard por país.
+  assert.deepEqual(
+    validarArtefato({ caminhos, shards, xmlIndex: xmlSitemapIndex(folhasSegmentadas, meta.geradoEm), lastmodDe, folhasSegmentadas }),
+    [],
+  );
+  // Índice duplicado (folhas + shards por país) reprova: era o erro dos 317 mil no GSC.
+  const erros = validarArtefato({
+    caminhos,
+    shards,
+    xmlIndex: xmlSitemapIndex([...shards, ...folhasSegmentadas], meta.geradoEm),
+    lastmodDe,
+    folhasSegmentadas,
+  });
+  assert.ok(erros.some((e) => e.includes('duplicada no GSC')), erros.join('; '));
+});
+
 test('a regra de ranking por UF não divergiu do app', () => {
   const dataTs = readFileSync(path.resolve(raiz, 'src/lib/data.ts'), 'utf8');
   const valor = dataTs.match(/MIN_MUNICIPIOS_RANKING_UF = (\d+)/)?.[1];

@@ -42,11 +42,15 @@ test('tier1 = top 12,5% das células por país, sem página fina (score >= 50)',
   assert.ok(finasSeguradas > 10000, `finas seguradas=${finasSeguradas}`);
 });
 
-test('runtime declara as três folhas sem remover shards por país', () => {
+test('runtime declara só as três folhas, sem shards por país na listagem', () => {
   const fonte = ler('src/lib/caminhos.ts');
   for (const nome of ['hubs-core', 'entities-tier1', 'longtail', 'LIMIAR_ANTI_FINA = 50', 'ALVO_HUBS_CORE = 1000'])
     assert.ok(fonte.includes(nome), `caminhos.ts deve conter ${nome}`);
-  assert.match(fonte, /for \(const pais of PAISES\)/, 'shards por país continuam existindo');
+  // nomesShards é a listagem declarada: só folhas segmentadas. Declarar também
+  // os shards por país duplicava cada URL no GSC (20/12/2026).
+  const corpo = fonte.slice(fonte.indexOf('export function nomesShards'), fonte.indexOf('export function itensDoShard'));
+  assert.match(corpo, /SEGMENTOS_DESCOBERTA/, 'nomesShards lista as folhas segmentadas');
+  assert.ok(!/\$\{pais\}-/.test(corpo), 'nomesShards não lista shard por país');
   assert.ok(!/priority|changefreq/.test(fonte.replace(/sem priority\/changefreq/g, '')), 'sem priority/changefreq');
 });
 

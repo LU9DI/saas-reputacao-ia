@@ -333,20 +333,25 @@ if (!existsSync(centralIndexPath)) {
   const centralIndex = readFileSync(centralIndexPath, 'utf8');
   const locs = [...centralIndex.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((match) => match[1].trim());
   const snapshot = JSON.parse(readFileSync(resolve(process.cwd(), 'src/generated/indice-snapshot.json'), 'utf8'));
-  const expectedNames = [['br', snapshot.urls.total-(snapshot.urls.eua??0)-(snapshot.urls.uk??0)-(snapshot.urls.fr??0)-(snapshot.urls.ie??0)-(snapshot.urls.sg??0)],['us',snapshot.urls.eua??0],['uk',snapshot.urls.uk??0],['fr',snapshot.urls.fr??0],['ie',snapshot.urls.ie??0],['sg',snapshot.urls.sg??0]].flatMap(([pais,total])=>Array.from({length:Math.ceil(total/10000)},(_,id)=>`${pais}-${id}`)); const expectedShards = expectedNames.length||1;
-  const indiceShards = locs.filter((loc) => /\/indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml$/.test(loc));
+  // Só folhas segmentadas do Índice: shards por país cobrem as mesmas URLs e
+  // listá-los duplicava a contagem no GSC (20/12/2026).
+  const countryShards = locs.filter((loc) => /\/indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml$/.test(loc));
+  const expectedLeaves = snapshot.urls.total <= 1000 ? 1
+    : 1 + Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / 10000))
+      + Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / 10000));
+  const indiceLeaves = locs.filter((loc) => /\/indice\/sitemap\/(?:hubs-core|entities-tier1|longtail)-\d+\.xml$/.test(loc));
 
   if (!locs.includes('https://filtraai.com/sitemap.xml')) {
     fail('central sitemap index must reference https://filtraai.com/sitemap.xml');
   }
-  if (indiceShards.length !== expectedShards) {
-    fail(`central sitemap index must list ${expectedShards} Índice shard(s) for ${snapshot.urls.total} URLs, found ${indiceShards.length}`);
+  if (countryShards.length) {
+    fail(`central sitemap index must not list country shards (duplicate URLs in GSC), found ${countryShards.join(', ')}`);
   }
-  indiceShards.forEach((loc, index) => {
-    if (!loc.endsWith(`/indice/sitemap/${expectedNames[index]}.xml`)) fail(`central shard mismatch ${loc}`);
-  });
-  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|sitemap-comercial\.xml|indice\/sitemap\/(?:br|us|uk|fr|ie|sg|hubs-core|entities-tier1|longtail)-\d+\.xml)$/.test(loc))) {
-    fail('central sitemap index must list only core, commercial batch, country shards and discovery segments');
+  if (indiceLeaves.length !== expectedLeaves) {
+    fail(`central sitemap index must list ${expectedLeaves} Índice discovery leaf/leaves for ${snapshot.urls.total} URLs, found ${indiceLeaves.length}`);
+  }
+  if (locs.some((loc) => !/^https:\/\/filtraai\.com\/(?:sitemap\.xml|sitemap-comercial\.xml|indice\/sitemap\/(?:hubs-core|entities-tier1|longtail)-\d+\.xml)$/.test(loc))) {
+    fail('central sitemap index must list only core, commercial batch and discovery segments');
   }
   // Folhas segmentadas de descoberta (hubs-core/entities-tier1/longtail).
   for (const segmento of ['hubs-core', 'entities-tier1', 'longtail']) {

@@ -189,10 +189,20 @@ export function criarLastmodDe(mapaLastmod, geradoEm) {
 export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_ARQUIVO, lastmodDe, folhasSegmentadas = [] }) {
   const erros = [];
   const totalShards = Number((xmlIndex.match(/<sitemap>/g) ?? []).length);
-  if (totalShards !== shards.length + folhasSegmentadas.length)
-    erros.push(`índice declara ${totalShards} shards, artefato tem ${shards.length} + ${folhasSegmentadas.length} segmentadas`);
+  // Com folhas segmentadas, elas são o único conjunto declarado: os shards por
+  // país cobrem as mesmas URLs e listá-los duplicaria a contagem no GSC.
+  const declaradosEsperados = folhasSegmentadas.length ? folhasSegmentadas.length : shards.length;
+  if (totalShards !== declaradosEsperados)
+    erros.push(`índice declara ${totalShards} shards, esperado ${declaradosEsperados} (${folhasSegmentadas.length ? 'só folhas segmentadas' : 'shards do artefato'})`);
   for (const nome of folhasSegmentadas) {
     if (!xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`)) erros.push(`índice não declara a folha segmentada ${nome}`);
+  }
+  if (folhasSegmentadas.length) {
+    for (const shard of shards) {
+      const nome = Array.isArray(shard) ? null : shard.nome;
+      if (nome && xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`))
+        erros.push(`índice declara o shard por país ${nome} junto das folhas segmentadas (URL duplicada no GSC)`);
+    }
   }
 
   const normalizados = shards.map((shard, i) => Array.isArray(shard) ? { nome: String(i), caminhos: shard } : shard);
@@ -217,7 +227,8 @@ export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_A
     if (Buffer.byteLength(xml) > 50 * 1024 * 1024) erros.push(`shard ${nome} excede 50 MB`);
     const ocorrencias = (xml.match(/<loc>/g) ?? []).length;
     if (ocorrencias !== shard.length) erros.push(`shard ${nome}: ${ocorrencias} <loc> para ${shard.length} URLs`);
-    if (!xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`)) erros.push(`índice não declara o shard ${nome}`);
+    if (!folhasSegmentadas.length && !xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`))
+      erros.push(`índice não declara o shard ${nome}`);
   }
   return erros;
 }
