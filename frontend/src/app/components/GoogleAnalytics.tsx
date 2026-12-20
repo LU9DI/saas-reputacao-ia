@@ -31,6 +31,7 @@ export function GoogleAnalytics() {
     if (!isPageViewPath(pathname)) return;
     void loadAnalytics();
     trackPageView(pathname);
+    if (pathname === '/planos') trackEvent('view_planos', { source: 'planos_page' });
   }, [pathname]);
 
   // Consentimento concedido depois do carregamento: mede a rota atual uma vez.
@@ -40,6 +41,7 @@ export function GoogleAnalytics() {
       if (readConsent() !== 'granted') return;
       void loadAnalytics();
       if (pathname) trackPageView(pathname);
+      if (pathname === '/planos') trackEvent('view_planos', { source: 'planos_page' });
     };
     window.addEventListener(CONSENT_CHANGE_EVENT, onConsent);
     return () => window.removeEventListener(CONSENT_CHANGE_EVENT, onConsent);
@@ -62,6 +64,16 @@ export function GoogleAnalytics() {
       const href = anchor.getAttribute('href');
       const channel = contactChannelFromHref(href);
       if (channel) trackEvent('contact', { channel });
+      // Funil: clique para /teste inicia o trial; clique para planos registra
+      // a intenção de ver preços. Sem PII: só plano genérico e placement.
+      const path = (href || '').split(/[?#]/)[0];
+      const placement = anchor.getAttribute('data-ga-placement') || window.location.pathname;
+      if (path === '/teste' || cta === 'trial_start') {
+        trackEvent('begin_trial', { plan: 'trial_7d', placement });
+      }
+      if (path === '/planos' || (href || '').endsWith('#planos') || cta === 'view_plans') {
+        trackEvent('view_planos', { source: placement });
+      }
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);

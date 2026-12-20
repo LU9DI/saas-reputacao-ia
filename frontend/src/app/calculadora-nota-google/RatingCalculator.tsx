@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from 'react';
+import { trackEvent } from '../lib/analytics';
 
 function numeric(value: string, min: number, max: number, integer = false) {
   if (!value.trim()) return Number.NaN;
@@ -34,7 +35,7 @@ export function RatingCalculator() {
     ? `Calculadora de nota do Google: com nota ${currentRating} em ${reviewCount} avaliações, seriam necessárias cerca de ${result.count} novas avaliações com média ${futureAverage} para atingir ${targetRating} (estimativa matemática). https://filtraai.com/calculadora-nota-google`
     : '';
   async function copyResult() {
-    try { await navigator.clipboard.writeText(shareText); setCopied(true); } catch { setCopied(false); }
+    try { await navigator.clipboard.writeText(shareText); setCopied(true); trackEvent('tool_use', { tool: 'rating_calculator', action: 'copy_result' }); } catch { setCopied(false); }
   }
   const number = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(value);
   const fieldClass = 'mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-3 text-base text-zinc-100 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20';

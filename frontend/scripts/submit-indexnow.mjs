@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { filterIndexNowUrls } from "./lib/indexnow-urls.mjs";
 
 const host = "filtraai.com";
 const key = "a3d7f1c94b2e6a805d1f7c3b9e4a6d82";
@@ -6,7 +7,8 @@ const keyLocation = `https://${host}/${key}.txt`;
 const sitemapIndexUrl = `https://${host}/sitemap-index.xml`;
 const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 const MAX_URLS_PER_REQUEST = 10_000;
-const MIN_FULL_SITEMAP_URLS = 10_000;
+// Sem envio em massa: --all significa "todas as comerciais + hubs mantidos"
+// da allowlist (scripts/lib/indexnow-urls.mjs), nunca o sitemap inteiro.
 
 const args = process.argv.slice(2);
 const shouldSubmit = args.includes("--submit");
@@ -47,14 +49,7 @@ function sameHostHttps(value) {
 }
 
 function normalizeUrls(candidates) {
-  const urls = new Set();
-  for (const candidate of candidates) {
-    if (!sameHostHttps(candidate)) continue;
-    const url = new URL(candidate);
-    url.hash = "";
-    urls.add(url.toString());
-  }
-  return [...urls];
+  return filterIndexNowUrls(candidates);
 }
 
 async function fetchSitemap(url) {
@@ -106,23 +101,16 @@ if (urlsFile) {
     throw new Error(`No valid https://${host} URLs found in ${urlsFile}`);
   }
 } else {
-  urlList = await collectSitemapUrls(sitemapIndexUrl);
+  urlList = filterIndexNowUrls(await collectSitemapUrls(sitemapIndexUrl));
   if (urlList.length === 0) {
     throw new Error(`No valid ${host} URLs found through ${sitemapIndexUrl}`);
   }
 }
 
-if (allUrlsRequested && urlList.length < MIN_FULL_SITEMAP_URLS) {
-  throw new Error(
-    `Full-sitemap safety check failed: discovered only ${urlList.length} URLs through ${sitemapIndexUrl}; ` +
-    `expected at least ${MIN_FULL_SITEMAP_URLS}. No IndexNow request was sent. Check sitemap-index.xml and its child sitemaps.`,
-  );
-}
-
 const batchCount = Math.ceil(urlList.length / MAX_URLS_PER_REQUEST);
 if (!shouldSubmit || dryRun) {
   console.log(`IndexNow dry-run: ${urlList.length} unique canonical URLs; ${batchCount} request(s) would be needed.`);
-  console.log("No submission was sent. Use --submit with --urls-file=<path>, or --submit --all for a deliberate full submission.");
+  console.log("No submission was sent. Use --submit with --urls-file=<path>, or --submit --all for commercial URLs + kept hubs only.");
   process.exit(0);
 }
 

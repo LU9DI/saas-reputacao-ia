@@ -121,6 +121,7 @@ export function AuditoriaGratuitaClient({ languageOverride }: { languageOverride
       // texto das avaliações: apenas formulário, idioma e ferramenta.
       trackEvent('form_submit', { form: 'free_audit', locale: language });
       trackEvent('report_generated', { tool: 'free_audit' });
+      trackEvent('tool_use', { tool: 'free_audit', action: 'generate' });
       if (consentData?.lead_id) {
         trackEvent('generate_lead', { form: 'free_audit', locale: language });
       }

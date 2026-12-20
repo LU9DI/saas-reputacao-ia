@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../utils/apiFailover';
 import { MpTransparentCheckout } from './MpTransparentCheckout';
 import { useLanguage } from '../Contexts/LanguageContext';
+import { trackEvent } from '../lib/analytics';
 import { Check, X, ShieldCheck, Loader2, Sparkles, MessageCircle, FileText, BarChart3, Headset, Rocket, Layers } from 'lucide-react';
 
 function checkoutAuthHeaders(): Record<string, string> {
@@ -309,6 +310,12 @@ export function PlanCards({ empresaId: empresaIdProp, requireEmpresa = false, em
       versao_termos: TERMOS_VERSAO,
       versao_privacidade: PRIV_VERSAO,
       plan_base: planBase,
+    });
+    trackEvent('begin_checkout', {
+      plan: planBase === 'rei' ? 'enterprise' : planBase,
+      value: Number(String(price).replace(/[^0-9,]/g, '').replace(',', '.')) || undefined,
+      currency: 'BRL',
+      method,
     });
     fecharAceite();
     if (method === 'mp') abrirMp(planoKey, label);
