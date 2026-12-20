@@ -103,7 +103,7 @@ export default function ComoFuncionaPage() {
         },
         {
           heading: '6. Trial de 7 dias',
-          body: 'Teste sem cartão de crédito. Depois escolha um plano (Inicial, Pro, Ultra, Corporativo ou Rei). Cancele quando quiser; o acesso vale até o fim do período pago.',
+          body: 'Teste sem cartão de crédito. Depois escolha um plano (Inicial, Pro, Ultra, Corporativo ou Enterprise). Cancele quando quiser; o acesso vale até o fim do período pago.',
         },
       ]}
       faq={[

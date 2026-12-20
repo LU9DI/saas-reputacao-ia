@@ -9,7 +9,7 @@ const PLANOS = [
   { key: 'pro', label: 'Pro' },
   { key: 'ultra', label: 'Ultra' },
   { key: 'corporativo', label: 'Corporativo' },
-  { key: 'rei', label: 'REI' },
+  { key: 'rei', label: 'Enterprise' },
 ] as const;
 
 type Props = {

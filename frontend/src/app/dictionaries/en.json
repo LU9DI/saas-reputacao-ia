@@ -195,7 +195,7 @@
   "sub_fail": "Could not update subscription",
   "sub_access_until": "access until",
   "units_title": "Branches / locations",
-  "units_desc": "Corporate and Rei plans (and full trial).",
+  "units_desc": "Corporate and Enterprise plans (and full trial).",
   "units_empty": "No locations registered.",
   "units_name": "Location name",
   "units_city": "City",

@@ -50,7 +50,7 @@ const graph = {
         { '@type': 'Offer', name: 'Plano Pro', price: '109.90', priceCurrency: 'BRL', description: '950 mensagens/mês no WhatsApp (50 proativas); teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
         { '@type': 'Offer', name: 'Plano Ultra', price: '199.90', priceCurrency: 'BRL', description: '2.250 mensagens/mês no WhatsApp (100 proativas); teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
         { '@type': 'Offer', name: 'Plano Corporativo', price: '499.90', priceCurrency: 'BRL', description: '5.000 mensagens/mês no WhatsApp (200 proativas); teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
-        { '@type': 'Offer', name: 'Plano REI', price: '999.90', priceCurrency: 'BRL', description: '11.000 mensagens/mês no WhatsApp (450 proativas); teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
+        { '@type': 'Offer', name: 'Plano Enterprise', price: '999.90', priceCurrency: 'BRL', description: '11.000 mensagens/mês no WhatsApp (450 proativas); teste gratuito de 7 dias sem cartão.', url: `${siteUrl}/planos` },
       ],
       provider: { '@id': `${siteUrl}/#organization` },
     },

@@ -29,6 +29,13 @@ export function RatingCalculator() {
     return { kind: 'estimate', count: needed, current, currentCount: count, target, expected };
   }, [currentRating, reviewCount, targetRating, futureAverage]);
 
+  const [copied, setCopied] = useState(false);
+  const shareText = result.kind === 'estimate'
+    ? `Calculadora de nota do Google: com nota ${currentRating} em ${reviewCount} avaliações, seriam necessárias cerca de ${result.count} novas avaliações com média ${futureAverage} para atingir ${targetRating} (estimativa matemática). https://filtraai.com/calculadora-nota-google`
+    : '';
+  async function copyResult() {
+    try { await navigator.clipboard.writeText(shareText); setCopied(true); } catch { setCopied(false); }
+  }
   const number = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(value);
   const fieldClass = 'mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-3 text-base text-zinc-100 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20';
   const labelClass = 'block text-sm font-medium text-zinc-200';
@@ -86,6 +93,14 @@ export function RatingCalculator() {
           </>
         )}
       </div>
+      {result.kind === 'estimate' ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={copyResult} className="inline-flex rounded-xl border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-100 hover:bg-zinc-900">
+            {copied ? 'Resultado copiado' : 'Copiar resultado para compartilhar'}
+          </button>
+          <span className="text-xs text-zinc-500">Cole no WhatsApp, e-mail ou relatório da equipe.</span>
+        </div>
+      ) : null}
       <p className="mt-4 text-xs leading-5 text-zinc-500">
         Estimativa matemática, não previsão do Google. A nota exibida pode ser arredondada, o histórico real pode diferir do valor informado e avaliações podem levar tempo para atualizar. Nunca condicione benefícios a avaliações positivas nem selecione apenas clientes satisfeitos para pedir avaliações.
       </p>

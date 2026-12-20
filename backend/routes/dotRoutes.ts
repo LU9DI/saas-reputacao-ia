@@ -37,7 +37,7 @@ Responda como um agente, não como um chatbot genérico: use o histórico da con
 
 const DEMO_CONTEXT = `
 EMPRESA DEMO: Hotel Aurora
-PLANO: Rei
+PLANO: Enterprise
 DADOS DEMONSTRATIVOS:
 - Nota média: 4,8/5
 - Avaliações: 1.284
@@ -66,8 +66,8 @@ const sessions = new Map<string, ChatItem[]>();
 const MAX_HISTORY = 12;
 
 const DOT_RESPONSE_TOKEN_LIMITS: Record<string, number> = {
-  // REI é o plano de maior profundidade de inteligência.
-  // Corporativo privilegia escala/governança, sem superar o REI em profundidade por resposta.
+  // Enterprise é o plano de maior profundidade de inteligência.
+  // Corporativo privilegia escala/governança, sem superar o Enterprise em profundidade por resposta.
   rei: Math.max(300, Number(process.env.DOT_REI_RESPONSE_TOKENS || 1800)),
   corporativo: Math.max(300, Number(process.env.DOT_CORPORATIVO_RESPONSE_TOKENS || 1200)),
 };
@@ -86,7 +86,7 @@ function cleanupDotTokenReservations(now = Date.now()) {
 }
 
 function dotPlanKey(plan?: string | null): PlanoOficial | null {
-  // Sem fallback: plano ausente/inválido não vira Rei nem recebe orçamento.
+  // Sem fallback: plano ausente/inválido não vira Enterprise nem recebe orçamento.
   return normalizePlan(plan);
 }
 
@@ -223,7 +223,7 @@ async function resolveDotAccess(req: Request): Promise<DotAccess> {
   // em produção) e não serve de fallback para sessões reais.
   if (!token) {
     if (process.env.DOT_DEMO_MODE === '1' && process.env.NODE_ENV !== 'production') {
-      return { allowed: true, demo: true, plan: 'rei', planLabel: 'REI', userId: null, planIdentified: true };
+      return { allowed: true, demo: true, plan: 'rei', planLabel: 'Enterprise', userId: null, planIdentified: true };
     }
     return { allowed: false, demo: false, plan: null, planLabel: null, userId: null, planIdentified: false, reason: 'Autenticação necessária.' };
   }
@@ -253,7 +253,7 @@ async function resolveDotAccess(req: Request): Promise<DotAccess> {
         planLabel: decision.label,
         userId: null,
         planIdentified: decision.plan !== null,
-        reason: decision.reason || 'O Filtra Dot está em acesso antecipado para os planos Rei e Corporativo.',
+        reason: decision.reason || 'O Filtra Dot está em acesso antecipado para os planos Enterprise e Corporativo.',
       };
     }
 

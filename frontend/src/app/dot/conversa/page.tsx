@@ -337,7 +337,7 @@ export default function DotConversaPage() {
         setAccessState('denied');
         setAccessDetail(
           body?.plan_identified
-            ? 'O plano da sua empresa não inclui o Filtra Dot (disponível nos planos Rei e Corporativo).'
+            ? 'O plano da sua empresa não inclui o Filtra Dot (disponível nos planos Enterprise e Corporativo).'
             : 'O plano da sua empresa ainda não foi identificado. O acesso ao Dot permanece bloqueado.',
         );
         return;

@@ -26,7 +26,7 @@ const copy: Record<Language, Copy> = {
     title: 'Termos de Uso e Contrato de Assinatura SaaS',
     date: 'FILTRA.AI — Versão 10 de dezembro de 2026',
     intro:
-      'Contrato de prestação de serviços SaaS de gestão de reputação online, avaliações e feedback de clientes. Planos: Inicial, Pro, Ultra, Corporativo e Rei. Meios de pagamento: PayPal e Mercado Pago.',
+      'Contrato de prestação de serviços SaaS de gestão de reputação online, avaliações e feedback de clientes. Planos: Inicial, Pro, Ultra, Corporativo e Enterprise. Meios de pagamento: PayPal e Mercado Pago.',
     accept:
       'O aceite vinculante ocorre no checkout ou no cadastro do trial, com caixa não pré-marcada.',
     cancel:
@@ -124,7 +124,7 @@ const copy: Record<Language, Copy> = {
     title: 'Términos de Uso y Contrato de Suscripción SaaS',
     date: 'FILTRA.AI — Versión 10 de diciembre de 2026',
     intro:
-      'Contrato de servicios SaaS de gestión de reputación online, reseñas y comentarios de clientes. Planes: Inicial, Pro, Ultra, Corporativo y Rei. Pagos: PayPal y Mercado Pago.',
+      'Contrato de servicios SaaS de gestión de reputación online, reseñas y comentarios de clientes. Planes: Inicial, Pro, Ultra, Corporativo y Enterprise. Pagos: PayPal y Mercado Pago.',
     accept:
       'La aceptación vinculante ocurre en el checkout o registro de prueba, con una casilla no marcada previamente.',
     cancel:
@@ -145,7 +145,7 @@ const copy: Record<Language, Copy> = {
     title: 'SaaS 使用条款与订阅协议',
     date: 'FILTRA.AI — 版本：2026年12月10日',
     intro:
-      '在线声誉、评价与客户反馈管理 SaaS 服务协议。方案：Inicial、Pro、Ultra、Corporativo 和 Rei。支付方式：PayPal 和 Mercado Pago。',
+      '在线声誉、评价与客户反馈管理 SaaS 服务协议。方案：Inicial、Pro、Ultra、Corporativo 和 Enterprise。支付方式：PayPal 和 Mercado Pago。',
     accept: '具有约束力的同意在结账或试用注册时完成，确认框默认不勾选。',
     cancel:
       '取消：可通过面板或客服完成。访问权限持续到已付款周期结束，并遵守适用的退款和撤销权规则。',
