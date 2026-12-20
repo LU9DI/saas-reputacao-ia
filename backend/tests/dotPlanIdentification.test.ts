@@ -22,10 +22,10 @@ function read(path: string) {
 // Normalização e rótulos
 // ---------------------------------------------------------------------------
 
-test('plano rei é identificado como REI', () => {
+test('plano rei é identificado como Enterprise', () => {
   assert.equal(normalizePlan('rei'), 'rei');
-  assert.equal(planLabel('rei'), 'REI');
-  assert.equal(planLabel('REI'), 'REI');
+  assert.equal(planLabel('rei'), 'Enterprise');
+  assert.equal(planLabel('REI'), 'Enterprise');
   assert.equal(isDotPlan('rei'), true);
 });
 
@@ -61,7 +61,7 @@ test('resolveDotPlan libera Rei e Corporativo com rótulo correto', () => {
   const rei = resolveDotPlan('rei');
   assert.deepEqual(
     { allowed: rei.allowed, plan: rei.plan, label: rei.label, code: rei.code },
-    { allowed: true, plan: 'rei', label: 'REI', code: 'DOT_PLAN_OK' },
+    { allowed: true, plan: 'rei', label: 'Enterprise', code: 'DOT_PLAN_OK' },
   );
 
   for (const value of ['corporativo', 'corp', 'corporate']) {

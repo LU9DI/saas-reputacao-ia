@@ -28,7 +28,7 @@ async function access(req: Request) {
     const empresa = await findEmpresa(payload.empresa_id);
     if (!empresa || !empresaTemAcesso(empresa)) return { ok: false, reason: 'Assinatura/trial inativo.' };
     // Fail-closed: as rotas do Dot exigem um plano Dot identificado na empresa
-    // autenticada. Não há fallback para Rei.
+    // autenticada. Não há fallback para Enterprise.
     const decision = resolveDotPlan(empresa.plan);
     if (!decision.allowed) return { ok: false, reason: decision.reason || 'Acesso ao Dot não liberado para o plano da empresa.' };
     const role = String(payload.role || '').toLowerCase();

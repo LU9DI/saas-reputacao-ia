@@ -8,13 +8,13 @@ const planRows = [
   ['Pro', 'R$ 109,90/mês', '300 feedbacks/ciclo', 'R$ 0,37'],
   ['Ultra', 'R$ 199,90/mês', '800 feedbacks/ciclo', 'R$ 0,25'],
   ['Corporativo', 'R$ 499,90/mês', '2.500 feedbacks/ciclo', 'R$ 0,20'],
-  ['REI', 'R$ 999,90/mês', '8.000 feedbacks/ciclo', 'R$ 0,12'],
+  ['Enterprise', 'R$ 999,90/mês', '8.000 feedbacks/ciclo', 'R$ 0,12'],
 ];
 const faq = [
-  { question: 'Quanto custa a Filtra.AI?', answer: 'Os planos mensais começam em R$ 69,90 no Inicial e vão até R$ 999,90 no REI. Há teste gratuito de 7 dias e opções anuais com valores menores por mês.' },
-  { question: 'Qual plano da Filtra.AI escolher?', answer: 'Escolha pelo volume de feedback por ciclo e pela complexidade da operação: Inicial até 100, Pro até 300, Ultra até 800, Corporativo até 2.500 e REI até 8.000 feedbacks.' },
+  { question: 'Quanto custa a Filtra.AI?', answer: 'Os planos mensais começam em R$ 69,90 no Inicial e vão até R$ 999,90 no Enterprise. Há teste gratuito de 7 dias e opções anuais com valores menores por mês.' },
+  { question: 'Qual plano da Filtra.AI escolher?', answer: 'Escolha pelo volume de feedback por ciclo e pela complexidade da operação: Inicial até 100, Pro até 300, Ultra até 800, Corporativo até 2.500 e Enterprise até 8.000 feedbacks.' },
   { question: 'A Filtra.AI tem teste grátis?', answer: 'Sim, o teste é de 7 dias. Confira na contratação as condições vigentes e os recursos incluídos.' },
-  { question: 'Quanto custa cada feedback na Filtra.AI?', answer: 'Dividindo a mensalidade pelo limite do plano: Inicial R$ 0,70 por feedback, Pro R$ 0,37, Ultra R$ 0,25, Corporativo R$ 0,20 e REI R$ 0,12. Nos planos anuais, o custo por feedback é menor.' },
+  { question: 'Quanto custa cada feedback na Filtra.AI?', answer: 'Dividindo a mensalidade pelo limite do plano: Inicial R$ 0,70 por feedback, Pro R$ 0,37, Ultra R$ 0,25, Corporativo R$ 0,20 e Enterprise R$ 0,12. Nos planos anuais, o custo por feedback é menor.' },
   { question: 'O plano Inicial inclui resposta da IA?', answer: 'Não. O Inicial organiza o feedback e inclui outras funcionalidades de IA, mas a resposta sugerida pela IA está nos planos superiores, como marcado nos cartões acima.' },
 ];
 
@@ -85,7 +85,7 @@ export default function PlanosPage() {
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 sm:p-8">
           <h2 className="text-2xl font-semibold text-white">Custo por feedback: a conta simples</h2>
           <p className="mt-3 leading-7 text-zinc-300">
-            No Inicial, R$ 69,90 por até 100 feedbacks são R$ 0,70 por feedback. No Pro, R$ 0,37; no Ultra, R$ 0,25; no Corporativo, R$ 0,20; no REI, R$ 0,12. Quanto maior o volume, menor o custo unitário, e nos planos anuais ele cai ainda mais. Compare com o tempo de coletar, ler e organizar esse feedback na planilha ou com uma agência, e veja a análise completa no <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/blog/quanto-custa-gestao-de-reputacao-online">guia de quanto custa gestão de reputação</Link>.
+            No Inicial, R$ 69,90 por até 100 feedbacks são R$ 0,70 por feedback. No Pro, R$ 0,37; no Ultra, R$ 0,25; no Corporativo, R$ 0,20; no Enterprise, R$ 0,12. Quanto maior o volume, menor o custo unitário, e nos planos anuais ele cai ainda mais. Compare com o tempo de coletar, ler e organizar esse feedback na planilha ou com uma agência, e veja a análise completa no <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/blog/quanto-custa-gestao-de-reputacao-online">guia de quanto custa gestão de reputação</Link>.
           </p>
           <p className="mt-4 text-sm leading-6 text-zinc-400">
             Ferramentas gratuitas para começar: <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/gerador-qr-code-avaliacao-google">gerador de QR Code de avaliação</Link> e <Link className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200" href="/calculadora-nota-google">calculadora de nota do Google</Link>.

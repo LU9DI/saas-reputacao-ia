@@ -663,7 +663,7 @@ export default function PainelEmpresa() {
               <section id="rei-strategic-radar" className="scroll-mt-28 rounded-3xl border border-violet-400/15 bg-violet-500/4 p-5 sm:p-6">
                 <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-violet-300">{L('REI · Inteligência estratégica','Enterprise · Strategic intelligence','Enterprise · Inteligencia estratégica','Enterprise · 战略情报')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-violet-300">{L('Enterprise · Inteligência estratégica','Enterprise · Strategic intelligence','Enterprise · Inteligencia estratégica','Enterprise · 战略情报')}</p>
                     <h3 className="mt-1 text-xl font-semibold text-white">{L('Radar de crescimento, risco e demanda','Growth, risk and demand radar','Radar de crecimiento, riesgo y demanda','增长、风险与需求雷达')}</h3>
                     <p className="mt-1 text-sm text-zinc-500">{L('Sinais derivados dos feedbacks e da operação, sem gerar uma nova camada de análise duplicada.','Signals derived from reviews and operations, without a duplicated analysis layer.','Señales derivadas de las evaluaciones y la operación, sin duplicar el análisis.','源自评价与运营的信号，不重复分析。')}</p>
                   </div>
@@ -704,7 +704,7 @@ export default function PainelEmpresa() {
                         <div className="text-sm font-semibold text-white">{L('Top oportunidades estratégicas','Top strategic opportunities','Principales oportunidades estratégicas','主要战略机会')}</div>
                         <div className="mt-1 text-xs text-zinc-500">{L('Prioridade calculada por recorrência, abrangência, tendência, demanda e impacto percebido.','Priority based on recurrence, reach, trend, demand and perceived impact.','Prioridad calculada por recurrencia, alcance, tendencia, demanda e impacto percibido.','优先级基于重复出现、覆盖范围、趋势、需求和感知影响。')}</div>
                       </div>
-                      <span className="text-[10px] uppercase tracking-wide text-violet-300">{L('REI · 0–100','Enterprise · 0–100','Enterprise · 0–100','Enterprise · 0–100')}</span>
+                      <span className="text-[10px] uppercase tracking-wide text-violet-300">{L('Enterprise · 0–100','Enterprise · 0–100','Enterprise · 0–100','Enterprise · 0–100')}</span>
                     </div>
                     <div className="mt-3 grid gap-3 lg:grid-cols-2">
                       {metricas.oportunidades_estrategicas.slice(0, 10).map((item: any) => (
@@ -775,7 +775,7 @@ export default function PainelEmpresa() {
                         <div className="text-sm font-semibold text-white">{L('Sinais de crescimento','Growth signals','Señales de crecimiento','增长信号')}</div>
                         <div className="mt-1 text-xs text-zinc-500">{L('Demandas recorrentes que podem virar produto, expansão ou melhoria comercial.','Recurring demands that can become product, expansion or commercial improvements.','Demandas recurrentes que pueden convertirse en producto, expansión o mejora comercial.','可转化为产品、扩张或商业改进的重复需求。')}</div>
                       </div>
-                      <span className="text-[10px] uppercase tracking-wide text-emerald-300">{L('REI','Enterprise','Enterprise','Enterprise')}</span>
+                      <span className="text-[10px] uppercase tracking-wide text-emerald-300">{L('Enterprise','Enterprise','Enterprise','Enterprise')}</span>
                     </div>
                     <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
                       {metricas.radar_estrategico.sinais_crescimento.slice(0, 8).map((item: any) => (

@@ -195,7 +195,7 @@
   "sub_fail": "无法更新订阅",
   "sub_access_until": "访问至",
   "units_title": "分店 / 门店",
-  "units_desc": "适用于 Corporativo 和 Rei 套餐（以及完整试用）。",
+  "units_desc": "适用于 Corporativo 和 Enterprise 套餐（以及完整试用）。",
   "units_empty": "尚未登记门店。",
   "units_name": "门店名称",
   "units_city": "城市",

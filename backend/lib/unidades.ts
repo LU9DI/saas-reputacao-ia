@@ -1,5 +1,5 @@
 /**
- * Multi-unidades / filiais (Corporativo, Rei e trial).
+ * Multi-unidades / filiais (Corporativo, Enterprise e trial).
  */
 import type { Database } from 'sqlite';
 import { getDb } from './db.js';

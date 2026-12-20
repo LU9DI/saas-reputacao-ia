@@ -40,7 +40,7 @@ export function allowPlanSwitch(): boolean {
   return process.env.NODE_ENV !== 'production';
 }
 
-/** Trial / teste de 7 dias. Benefícios exclusivos do REI não devem ser inferidos automaticamente para o Trial. */
+/** Trial / teste de 7 dias. Benefícios exclusivos do Enterprise não devem ser inferidos automaticamente para o Trial. */
 export function isTrialPlan(plan: string | null | undefined): boolean {
   const p = canonicalPlanKey(plan);
   return p === 'trial' || p === 'teste' || p === 'trialing' || p.startsWith('trial');
@@ -63,7 +63,7 @@ export function planLabel(plan: string | null | undefined): string {
     pro: 'Pro',
     ultra: 'Ultra',
     corporativo: 'Corporativo',
-    rei: 'REI',
+    rei: 'Enterprise',
   };
   return map[p] || String(plan ?? '').trim() || '—';
 }
@@ -92,7 +92,7 @@ export type DotPlanDecision = {
  * Decide o acesso ao Dot a partir da ÚNICA fonte de verdade: o plano da
  * empresa autenticada. Ausência de plano nunca libera acesso e nunca vira
  * `rei`. Planos oficiais fora da lista do Dot são negados, mas continuam
- * identificados (ex.: Ultra aparece como Ultra, não como Rei).
+ * identificados (ex.: Ultra aparece como Ultra, não como Enterprise).
  */
 export function resolveDotPlan(plan: string | null | undefined): DotPlanDecision {
   const raw = String(plan ?? '').trim();
@@ -123,7 +123,7 @@ export function resolveDotPlan(plan: string | null | undefined): DotPlanDecision
       plan: normalized,
       label: planLabel(normalized),
       code: 'DOT_PLAN_NOT_ALLOWED',
-      reason: 'O Filtra Dot está em acesso antecipado para os planos Rei e Corporativo.',
+      reason: 'O Filtra Dot está em acesso antecipado para os planos Enterprise e Corporativo.',
     };
   }
 

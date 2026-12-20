@@ -63,7 +63,7 @@ const PLAN_LABELS: Record<string, string> = {
   pro: 'Pro',
   ultra: 'Ultra',
   corporativo: 'Corporativo',
-  rei: 'REI',
+  rei: 'Enterprise',
 };
 
 const PLAN_BENEFITS: Record<string, string[]> = {

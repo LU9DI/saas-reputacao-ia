@@ -37,8 +37,8 @@ const reviews = [
 ];
 
 describe('relatório profissional mensal', () => {
-  it('usa a grafia oficial REI e Corporativo', () => {
-    assert.equal(planLabel('rei'), 'REI');
+  it('usa a grafia oficial Enterprise e Corporativo', () => {
+    assert.equal(planLabel('rei'), 'Enterprise');
     assert.equal(planLabel('corporativo'), 'Corporativo');
   });
 
@@ -74,7 +74,7 @@ describe('relatório profissional mensal', () => {
     assert.ok(ultra.canais.email.text.includes('TEMAS RECORRENTES'));
     assert.ok(ultra.canais.email.text.includes('RISCOS A ACOMPANHAR'));
     assert.ok(!ultra.canais.email.text.includes('RANKING DAS UNIDADES'));
-    assert.ok(!ultra.canais.email.html.includes('Onde atuar'), 'Ultra não deve receber a seção operacional exclusiva de Corporativo/REI');
+    assert.ok(!ultra.canais.email.html.includes('Onde atuar'), 'Ultra não deve receber a seção operacional exclusiva de Corporativo/Enterprise');
     assert.ok(corp.canais.email.html.includes('Onde atuar'), 'Corporativo deve receber a seção operacional por unidade');
     assert.ok(corp.canais.email.text.includes('ONDE ATUAR'));
     assert.ok(corp.canais.email.text.includes('RANKING DAS UNIDADES'));
@@ -115,7 +115,7 @@ describe('relatório profissional mensal', () => {
     assert.match(report.canais.email.html, /Radar estratégico/);
     assert.ok(
       !/Relatório executivo mensal para a diretoria|identificadas nos dados/i.test(report.canais.email.html),
-      'REI executive analysis must not appear as a standalone benefit in the client email',
+      'Enterprise executive analysis must not appear as a standalone benefit in the client email',
     );
   });
 
@@ -150,7 +150,7 @@ describe('relatório profissional mensal', () => {
     assert.ok(!report.canais.email.html.includes('0.0/5'));
   });
 
-  it('mantém o Trial sem os módulos premium do REI', async () => {
+  it('mantém o Trial sem os módulos premium do Enterprise', async () => {
     const base = { id: 'company-3', nome_empresa: 'Trial Teste' };
     const trial = await buildRelatorioProfissional(fakeDb(reviews), { ...base, plan: 'trial' }, '2026-09');
     const pro = await buildRelatorioProfissional(fakeDb(reviews), { ...base, plan: 'pro' }, '2026-09');

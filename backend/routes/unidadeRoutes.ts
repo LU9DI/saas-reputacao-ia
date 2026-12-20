@@ -1,5 +1,5 @@
 /**
- * CRUD simples de filiais/unidades (Corporativo, REI, trial).
+ * CRUD simples de filiais/unidades (Corporativo, Enterprise, trial).
  */
 import type { Express, Response } from 'express';
 import { findEmpresa, getDb } from '../lib/db.js';
@@ -18,7 +18,7 @@ export function mountUnidadeRoutes(app: Express) {
     if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
     if (!podeGerir(req, emp.id)) return res.status(403).json({ error: 'Sem permissão.' });
     if (!planPermiteUnidades(emp.plan)) {
-      return res.status(403).json({ permitido: false, plan: emp.plan, error: 'Multi-unidades disponível nos planos Corporativo, REI ou trial.' });
+      return res.status(403).json({ permitido: false, plan: emp.plan, error: 'Multi-unidades disponível nos planos Corporativo, Enterprise ou trial.' });
     }
     await ensureUnidadesSchema(getDb());
     const items = await listUnidades(emp.id);
@@ -29,7 +29,7 @@ export function mountUnidadeRoutes(app: Express) {
     const emp = await findEmpresa(String(req.params.ref));
     if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
     if (!podeGerir(req, emp.id)) return res.status(403).json({ error: 'Sem permissão. Faça login com a conta desta empresa.' });
-    if (!planPermiteUnidades(emp.plan)) return res.status(403).json({ error: 'Multi-unidades disponível nos planos Corporativo, REI ou trial.', plan: emp.plan });
+    if (!planPermiteUnidades(emp.plan)) return res.status(403).json({ error: 'Multi-unidades disponível nos planos Corporativo, Enterprise ou trial.', plan: emp.plan });
 
     const nome = String(req.body?.nome || '').trim();
     if (!nome || nome.length < 2) return res.status(400).json({ error: 'Informe o nome da unidade (mín. 2 caracteres).' });
@@ -54,7 +54,7 @@ export function mountUnidadeRoutes(app: Express) {
     const emp = await findEmpresa(String(req.params.ref));
     if (!emp) return res.status(404).json({ error: 'Empresa não encontrada.' });
     if (!podeGerir(req, emp.id)) return res.status(403).json({ error: 'Sem permissão.' });
-    if (!planPermiteUnidades(emp.plan)) return res.status(403).json({ error: 'Multi-unidades disponível nos planos Corporativo, REI ou trial.', plan: emp.plan });
+    if (!planPermiteUnidades(emp.plan)) return res.status(403).json({ error: 'Multi-unidades disponível nos planos Corporativo, Enterprise ou trial.', plan: emp.plan });
 
     const ok = await softDeleteUnidade(String(req.params.unidadeId), emp.id);
     if (!ok) return res.status(404).json({ error: 'Unidade não encontrada.' });
