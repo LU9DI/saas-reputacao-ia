@@ -52,7 +52,12 @@ async function pegar(url, init) {
 
 const locs = (xml) => [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'));
 const snapshot = JSON.parse(readFileSync(path.join(raiz, 'src/generated/indice-snapshot.json'), 'utf8'));
-const nomesShards = [['br', snapshot.urls.total-(snapshot.urls.eua??0)-(snapshot.urls.uk??0)-(snapshot.urls.fr??0)-(snapshot.urls.ie??0)-(snapshot.urls.sg??0)],['us',snapshot.urls.eua??0],['uk',snapshot.urls.uk??0],['fr',snapshot.urls.fr??0],['ie',snapshot.urls.ie??0],['sg',snapshot.urls.sg??0]].flatMap(([pais,total])=>Array.from({length:Math.ceil(total/10000)},(_,id)=>`${pais}-${id}`)); const shardsEsperados = nomesShards.length;
+// Só folhas segmentadas declaradas; shards por país duplicariam cada URL no GSC.
+const nomesShards = snapshot.urls.total <= 1000 ? ['hubs-core-0'] : [
+  'hubs-core-0',
+  ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / 10000)) }, (_, i) => `entities-tier1-${i}`),
+  ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / 10000)) }, (_, i) => `longtail-${i}`),
+]; const shardsEsperados = nomesShards.length;
 
 // 1) Índice central -----------------------------------------------------------
 console.log(`\n== Índice central (${BASE}/sitemap-index.xml)`);
@@ -66,6 +71,9 @@ if (indiceCentral.status !== 200) {
   if (!filhosCentral.includes(`${SITE}/sitemap.xml`)) fail('índice central não declara o leaf principal /sitemap.xml');
   for (const nome of nomesShards) {
     if (!filhosCentral.includes(`${SITE}/indice/sitemap/${nome}.xml`)) fail(`índice central não declara /indice/sitemap/${nome}.xml`);
+  }
+  if (filhosCentral.some((u) => /\/indice\/sitemap\/(br|us|uk|fr|ie|sg)-\d+\.xml$/.test(u))) {
+    fail('índice central declara shard por país junto das folhas segmentadas (URL duplicada no GSC)');
   }
   if (filhosCentral.some((u) => u.includes('/indice/sitemap-index.xml'))) {
     fail('índice central não deve referenciar índice aninhado (/indice/sitemap-index.xml)');

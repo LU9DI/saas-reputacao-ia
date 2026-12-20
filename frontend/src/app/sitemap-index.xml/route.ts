@@ -41,39 +41,33 @@ export const dynamic = 'force-static';
 // crescer além de 10.000 URLs por shard, o índice central precisa declarar o
 // novo /indice/sitemap/<n>.xml na mesma publicação.
 const POR_ARQUIVO = 10000;
-const urlsUS = snapshot.urls.eua ?? 0;
-const urlsUK = (snapshot.urls as { uk?: number; reinoUnido?: number }).uk ?? (snapshot.urls as { reinoUnido?: number }).reinoUnido ?? 0;
-// Países genéricos FR/IE/SG: a chave só existe no snapshot quando há dados.
-const urlsGenericos = (['fr', 'ie', 'sg'] as const).map(
-  (pais) => [pais, (snapshot.urls as Record<string, number | undefined>)[pais] ?? 0] as const,
-);
-const urlsBR = Math.max(
-  0,
-  snapshot.urls.total - urlsUS - urlsUK - urlsGenericos.reduce((t, [, total]) => t + total, 0),
-);
-const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK], ...urlsGenericos] as const).flatMap(([pais, total]) =>
-  Array.from({ length: Math.ceil(total / POR_ARQUIVO) }, (_, id) => `${pais}-${id}`),
-);
 // Folhas segmentadas de descoberta do Índice (hubs-core/entities-tier1/longtail):
-// partição exata das mesmas URLs dos shards por país, sem remover nenhuma deles.
+// partição exata de TODAS as URLs publicáveis, e o ÚNICO conjunto do Índice
+// listado aqui. Os shards por país (br-0..2 etc.) cobrem as mesmas URLs e
+// saíram da listagem em 20/12/2026: declarar os dois conjuntos fazia o GSC
+// contar cada URL duas vezes (158 mil viraram 317 mil). Os arquivos por país
+// continuam existindo e acessíveis direto, só não são declarados.
 // A contagem de folhas é derivada do total do snapshot (hubs-core fecha em 1.000,
 // tier1 é o top 12,5% das células); o índice do próprio Índice é a declaração
 // autoritativa gerada em runtime. Pós-poda lote 1 (20/12/2026) o snapshot só
-// conta BR (28.853): shards br-0..2 + hubs-core-0 + entities-tier1-0 +
-// longtail-0..2, sem shard estrangeiro.
-const folhasSegmentadas = [
-  'hubs-core-0',
-  ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
-  ...Array.from(
-    { length: Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / POR_ARQUIVO)) },
-    (_, i) => `longtail-${i}`,
-  ),
-];
+// conta BR (28.853): hubs-core-0 + entities-tier1-0 + longtail-0..2.
+// No estado final da poda (39 hubs, total <= 1.000) só hubs-core-0 existe:
+// declarar folha vazia geraria erro no GSC.
+const folhasSegmentadas =
+  snapshot.urls.total <= 1000
+    ? ['hubs-core-0']
+    : [
+        'hubs-core-0',
+        ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
+        ...Array.from(
+          { length: Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / POR_ARQUIVO)) },
+          (_, i) => `longtail-${i}`,
+        ),
+      ];
 const SITEMAPS = [
   `${base}/sitemap.xml`,
   // Lote A comercial: leaf segmentado p/ medição isolada no GSC (28d).
   `${base}/sitemap-comercial.xml`,
-  ...(nomesShards.length ? nomesShards : ['br-0']).map((nome) => `${base}/indice/sitemap/${nome}.xml`),
   ...folhasSegmentadas.map((nome) => `${base}/indice/sitemap/${nome}.xml`),
 ];
 
