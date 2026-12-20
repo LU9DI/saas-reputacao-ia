@@ -1,10 +1,12 @@
 // Contrato da poda do /indice/ (src/lib/poda.ts e espelhos).
 //
 // Lote 1 ATIVO: estrangeiras (129.883 URLs) fora do sitemap e 410.
-// Lote 2 DESLIGADO: mecanismo pronto, mas ativar sem a lista de exceções do
-// GSC apagaria as 184 páginas com clique (28d até 18/12/2026). Este teste
-// trava os dois estados: hoje folha BR continua publicada; com lote2 ligado
-// (opção de teste) só os ~138 hubs + exceções sobrevivem.
+// Lotes 2 e 3 DESLIGADOS, ativáveis em sequência em 7 dias (ajuste aprovado
+// em 20/12/2026): hubs finais 39, exceção só com backlink editorial
+// verificado — clique/impressão não preserva folha. Este teste trava os
+// estados: hoje folha BR continua publicada; com lotes 2+3 ligados (opção de
+// teste) só os 39 hubs + exceções sobrevivem e o sitemap do /indice/ fecha
+// em 39 URLs, abaixo do teto de 120.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -13,9 +15,8 @@ import { fileURLToPath } from 'node:url';
 import {
   PODA_LOTE1_ATIVA,
   PODA_LOTE2_ATIVA,
+  PODA_LOTE3_ATIVA,
   EXCECOES_PODA,
-  RANKINGS_UF_MANTIDOS,
-  MIN_MUNICIPIOS_RANKING_UF_MANTIDO,
   ehCaminhoPodado,
   ehShardSitemapPodado,
   loteDoCaminho,
@@ -27,10 +28,11 @@ import { lerEstadosUS } from './static-sitemaps.mjs';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ler = (rel) => readFileSync(path.join(raiz, rel), 'utf8');
 
-test('estado aprovado: lote 1 ativo, lote 2 desligado, exceções vazias aguardando GSC', () => {
+test('estado aprovado: lote 1 ativo, lotes 2 e 3 desligados, exceções vazias', () => {
   assert.equal(PODA_LOTE1_ATIVA, true);
-  assert.equal(PODA_LOTE2_ATIVA, false, 'lote 2 só liga com a lista explícita de exceções do GSC');
-  assert.deepEqual(EXCECOES_PODA, [], 'exceção não se inventa: vem do export do GSC');
+  assert.equal(PODA_LOTE2_ATIVA, false, 'lote 2 liga nos dias 3–4 da sequência de 7 dias');
+  assert.equal(PODA_LOTE3_ATIVA, false, 'lote 3 liga nos dias 5–7 da sequência de 7 dias');
+  assert.deepEqual(EXCECOES_PODA, [], 'exceção só com backlink editorial verificado; nenhuma inventada');
 });
 
 test('lote 1: estrangeira podada, hub BR mantido, desconhecido não vira 410', () => {
@@ -41,7 +43,7 @@ test('lote 1: estrangeira podada, hub BR mantido, desconhecido não vira 410', (
   for (const p of ['/', '/metodologia', '/rankings/ativos', '/rankings/aberturas', '/sp', '/go', '/rankings/ativos/supermercados', '/rankings/aberturas/restaurantes/2024']) {
     assert.equal(ehCaminhoPodado(p), false, p);
   }
-  // Folha BR continua publicada enquanto o lote 2 não liga (sinal no GSC).
+  // Folha BR continua publicada enquanto os lotes 2 e 3 não ligam.
   assert.equal(ehCaminhoPodado('/sp/santa-fe-do-sul/supermercados'), false);
   assert.equal(ehCaminhoPodado('/go/pirenopolis/supermercados'), false);
   assert.equal(ehCaminhoPodado('/sp/campinas'), false);
@@ -63,21 +65,30 @@ test('normalização: /indice, /md, .md e barra final caem na mesma regra', () =
   assert.equal(ehShardSitemapPodado('/sitemap/hubs-core-0.xml'), false);
 });
 
-test('exceção sempre vence a poda (página com sinal continua 200)', () => {
-  const opcoes = { lote2: true, excecoes: ['/sp/santa-fe-do-sul/supermercados', '/us/texas'] };
+test('exceção sempre vence a poda (só backlink verificado continua 200)', () => {
+  const opcoes = { lote2: true, lote3: true, excecoes: ['/sp/santa-fe-do-sul/supermercados', '/us/texas'] };
   assert.equal(ehCaminhoPodado('/sp/santa-fe-do-sul/supermercados', opcoes), false);
   assert.equal(ehCaminhoPodado('/us/texas', opcoes), false);
   assert.equal(ehCaminhoPodado('/md/sp/santa-fe-do-sul/supermercados.md', opcoes), false);
 });
 
-test('lote 2 (simulado): só hubs agregados BR sobrevivem, folha e ranking fraco caem', () => {
-  const opcoes = { lote2: true };
-  for (const p of ['/', '/metodologia', '/rankings/ativos', '/rankings/aberturas', '/sp', '/df', '/rankings/ativos/supermercados', '/rankings/aberturas/clinicas/2025', ...RANKINGS_UF_MANTIDOS]) {
-    assert.equal(ehCaminhoPodado(p, opcoes), false, `mantido: ${p}`);
+test('lotes 2 e 3 (simulados): só os 39 hubs sobrevivem, folha e ranking caem', () => {
+  const hubs = ['/', '/metodologia', '/rankings/ativos', '/sp', '/df', '/rankings/ativos/supermercados', '/rankings/ativos/oficinas'];
+  for (const p of hubs) {
+    assert.equal(ehCaminhoPodado(p, { lote2: true, lote3: true }), false, `mantido: ${p}`);
+    assert.equal(loteDoCaminho(p), 0, p);
   }
-  for (const p of ['/sp/campinas', '/sp/sao-paulo', '/go/pirenopolis/supermercados', '/rankings/ativos/supermercados/go', '/rankings/ativos/hoteis/ac']) {
-    assert.equal(ehCaminhoPodado(p, opcoes), true, `podado: ${p}`);
+  // Lote 2: município, ranking segmento×UF e rankings de aberturas.
+  for (const p of ['/sp/campinas', '/sp/sao-paulo', '/rankings/ativos/supermercados/go', '/rankings/ativos/hoteis/ac', '/rankings/aberturas', '/rankings/aberturas/clinicas/2025']) {
     assert.equal(loteDoCaminho(p), 2, p);
+    assert.equal(ehCaminhoPodado(p, { lote2: true }), true, `lote 2: ${p}`);
+    assert.equal(ehCaminhoPodado(p, { lote3: true }), false, `lote 3 sozinho não poda lote 2: ${p}`);
+  }
+  // Lote 3: folha município×segmento, inclusive a que tinha clique.
+  for (const p of ['/go/pirenopolis/supermercados', '/sp/santa-fe-do-sul/supermercados']) {
+    assert.equal(loteDoCaminho(p), 3, p);
+    assert.equal(ehCaminhoPodado(p, { lote3: true }), true, `lote 3: ${p}`);
+    assert.equal(ehCaminhoPodado(p, { lote2: true }), false, `lote 2 sozinho não poda lote 3: ${p}`);
   }
 });
 
@@ -129,33 +140,22 @@ test('sitemap contável pós-poda: 28.853 só BR, nenhuma estrangeira, nenhuma d
   assert.ok(publicados.every((p) => !/^\/(us|uk|fr|ie|sg)(\/|$)/.test(p)), 'sitemap sem estrangeira');
 });
 
-test('lote 2 manteria exatamente 138 hubs (4 base + 27 aberturas + 9 ativos + 71 UF + 27 UFs)', () => {
+test('poda completa manteria exatamente 39 hubs e sitemap do /indice/ ≤ 120', () => {
   const { meta, municipios, stats } = dadosBR();
   const br = caminhosIndexaveis({ meta, municipios, stats, rankings: { anosPublicados, calcularRanking, podePublicar } });
-  const mantidos = br.filter((p) => !ehCaminhoPodado(p, { lote2: true }));
-  assert.equal(mantidos.length, 138);
-  assert.equal(br.length - mantidos.length, 28715, 'folhas BR que o lote 2 removeria');
+  const lote2 = br.filter((p) => loteDoCaminho(p) === 2);
+  const lote3 = br.filter((p) => loteDoCaminho(p) === 3);
+  const mantidos = br.filter((p) => !ehCaminhoPodado(p, { lote2: true, lote3: true }));
+  assert.equal(lote2.length, 5248, 'lote 2: 5.012 municípios + 208 rankings UF + 28 aberturas');
+  assert.equal(lote3.length, 23566, 'lote 3: folhas município×segmento');
+  assert.equal(mantidos.length, 39, 'hubs finais: núcleo 12 + 27 UFs');
+  assert.ok(mantidos.length <= 120, 'sitemap limpo do /indice/ abaixo do teto de 120 URLs');
   const porTipo = {
-    base: mantidos.filter((p) => ['/', '/metodologia', '/rankings/ativos', '/rankings/aberturas'].includes(p)).length,
-    aberturas: mantidos.filter((p) => /^\/rankings\/aberturas\/[^/]+\/\d+$/.test(p)).length,
+    nucleo: mantidos.filter((p) => ['/', '/metodologia', '/rankings/ativos'].includes(p)).length,
     ativosSegmento: mantidos.filter((p) => /^\/rankings\/ativos\/[^/]+$/.test(p)).length,
-    ativosUF: mantidos.filter((p) => /^\/rankings\/ativos\/[^/]+\/[^/]+$/.test(p)).length,
     ufs: mantidos.filter((p) => /^\/[a-z]{2}$/.test(p)).length,
   };
-  assert.deepEqual(porTipo, { base: 4, aberturas: 27, ativosSegmento: 9, ativosUF: 71, ufs: 27 });
-});
-
-test('RANKINGS_UF_MANTIDOS = segmento×UF com >= 100 municípios publicados nos dados atuais', () => {
-  const { meta, stats } = dadosBR();
-  const esperado = [];
-  for (const seg of meta.segmentos) {
-    for (const uf of Object.keys(stats).sort()) {
-      const n = Object.values(stats[uf]).filter((porSeg) => (porSeg[seg.slug]?.a ?? 0) >= meta.minimoParaIndexar).length;
-      if (n >= MIN_MUNICIPIOS_RANKING_UF_MANTIDO) esperado.push(`/rankings/ativos/${seg.slug}/${uf.toLowerCase()}`);
-    }
-  }
-  assert.deepEqual([...RANKINGS_UF_MANTIDOS].sort(), esperado.sort(),
-    'nova competência: regenerar a lista em poda.ts/poda.mjs/Workers');
+  assert.deepEqual(porTipo, { nucleo: 3, ativosSegmento: 9, ufs: 27 });
 });
 
 test('espelhos sincronizados: poda.ts, poda.mjs e os dois Workers com a mesma regra', () => {
@@ -174,9 +174,9 @@ test('espelhos sincronizados: poda.ts, poda.mjs e os dois Workers com a mesma re
   for (const [nome, fonte] of Object.entries(arquivos)) {
     assert.equal(extrair(fonte, 'PODA_LOTE1_ATIVA'), 'true', nome);
     assert.equal(extrair(fonte, 'PODA_LOTE2_ATIVA'), 'false', nome);
+    assert.equal(extrair(fonte, 'PODA_LOTE3_ATIVA'), 'false', nome);
     assert.deepEqual(listas(fonte, 'EXCECOES_PODA'), [], nome);
     assert.deepEqual(listas(fonte, 'PAISES_PODADOS'), ['us', 'uk', 'fr', 'ie', 'sg'], nome);
-    assert.deepEqual(listas(fonte, 'RANKINGS_UF_MANTIDOS'), RANKINGS_UF_MANTIDOS, nome);
     assert.ok(fonte.includes('function ehCaminhoPodado'), nome);
     assert.ok(fonte.includes('function ehShardSitemapPodado'), nome);
   }

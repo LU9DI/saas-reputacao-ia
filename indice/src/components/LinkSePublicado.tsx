@@ -5,7 +5,7 @@ import { ehCaminhoPodado } from '@/lib/poda';
 /**
  * Link interno que vira texto puro quando o destino está podado (lib/poda).
  * Hub mantido nunca deve apontar para folha 410; o dado continua na tabela,
- * só some a âncora. Com o lote 2 desligado, comporta-se como um Link comum.
+ * só some a âncora. Com os lotes 2 e 3 desligados, comporta-se como um Link comum.
  */
 export function LinkSePublicado({
   href,

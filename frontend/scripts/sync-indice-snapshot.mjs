@@ -200,26 +200,34 @@ function contarUrlsPaisGenerico(codigo) {
 }
 
 // Poda do /indice/ (indice/src/lib/poda.ts): o snapshot conta URLs PUBLICADAS,
-// não URLs que os dados gerariam. Lote 1 ativo zera as estrangeiras; lote 2
-// (desligado, aguardando exceções do GSC) manteria só os hubs BR + exceções.
-const { PODA_LOTE1_ATIVA, PODA_LOTE2_ATIVA, EXCECOES_PODA, RANKINGS_UF_MANTIDOS, loteDoCaminho } =
+// não URLs que os dados gerariam. Lote 1 ativo zera as estrangeiras; lotes 2
+// e 3 (desligados) manteriam só os 39 hubs BR + exceções com backlink
+// editorial verificado (hoje nenhuma).
+const { PODA_LOTE1_ATIVA, PODA_LOTE2_ATIVA, PODA_LOTE3_ATIVA, EXCECOES_PODA, loteDoCaminho } =
   await import(new URL('../../indice/scripts/lib/poda.mjs', import.meta.url).href);
 
-const paginasBase = 4;
+// Base: /, /metodologia, /rankings/ativos e /rankings/aberturas (esta última
+// sai no lote 2).
+const paginasBase = PODA_LOTE2_ATIVA ? 3 : 4;
 const urlsEUA = PODA_LOTE1_ATIVA ? 0 : contarUrlsEUA();
 const urlsUK = PODA_LOTE1_ATIVA ? 0 : contarUrlsUK();
 const urlsGenericos = Object.fromEntries(
   ['fr', 'ie', 'sg'].map((codigo) => [codigo, PODA_LOTE1_ATIVA ? 0 : contarUrlsPaisGenerico(codigo)]),
 );
-// Lote 2: município/célula só sobrevivem como exceção; ranking UF, só os mantidos.
-const excecoesLote2 = EXCECOES_PODA.filter((c) => loteDoCaminho(c) === 2);
+// Lote 2: município e rankings UF/aberturas só sobrevivem como exceção.
+// Lote 3: célula município×segmento só sobrevive como exceção.
 const urlsMunicipios = PODA_LOTE2_ATIVA
-  ? excecoesLote2.filter((c) => c.split('/').filter(Boolean).length === 2).length
+  ? EXCECOES_PODA.filter((c) => loteDoCaminho(c) === 2 && c.split('/').filter(Boolean).length === 2).length
   : municipiosTodos.size;
-const urlsCelulas = PODA_LOTE2_ATIVA
-  ? excecoesLote2.filter((c) => c.split('/').filter(Boolean).length === 3).length
+const urlsCelulas = PODA_LOTE3_ATIVA
+  ? EXCECOES_PODA.filter((c) => loteDoCaminho(c) === 3).length
   : celulasComPagina;
-const urlsRankingsAtivosUF = PODA_LOTE2_ATIVA ? RANKINGS_UF_MANTIDOS.length : rankingsAtivosUF;
+const urlsRankingsAtivosUF = PODA_LOTE2_ATIVA
+  ? EXCECOES_PODA.filter((c) => c.startsWith('/rankings/ativos/') && c.split('/').filter(Boolean).length === 4).length
+  : rankingsAtivosUF;
+const urlsRankingsAberturas = PODA_LOTE2_ATIVA
+  ? EXCECOES_PODA.filter((c) => c.startsWith('/rankings/aberturas/')).length
+  : rankingsAberturas;
 const totalUrls =
   paginasBase +
   urlsEUA +
@@ -228,7 +236,7 @@ const totalUrls =
   ufsComPagina.size +
   urlsMunicipios +
   urlsCelulas +
-  rankingsAberturas +
+  urlsRankingsAberturas +
   rankingsAtivosSegmentos +
   urlsRankingsAtivosUF;
 
@@ -256,7 +264,7 @@ const snapshot = {
     ufs: ufsComPagina.size,
     municipios: urlsMunicipios,
     celulas: urlsCelulas,
-    rankingsAberturas,
+    rankingsAberturas: urlsRankingsAberturas,
     rankingsAtivosSegmentos,
     rankingsAtivosUF: urlsRankingsAtivosUF,
     eua: urlsEUA,

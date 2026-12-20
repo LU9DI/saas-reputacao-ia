@@ -1,34 +1,40 @@
 // Poda do /indice/ — configuração central, reversível, sem deletar dados.
 //
-// Decisão do usuário (20/12/2026): podar em lotes, mantendo só hubs agregados
-// brasileiros. Contexto medido: 158.736 URLs publicadas (BR 28.853, US 91.497,
-// UK 31.335, FR 5.323, IE 784, SG 944) e 127.337 URLs "detectada, mas não
-// indexada" no GSC — orçamento de rastreamento gasto em folha estrangeira e
-// município×segmento sem sinal.
+// Decisão do usuário (20/12/2026, ajuste aprovado após consulta ao Gemini):
+// poda completa em 3 lotes ativáveis em sequência por configuração, para
+// executar em 7 dias, mantendo só hubs agregados brasileiros ultra-enxutos.
+// Contexto medido: 158.736 URLs publicadas (BR 28.853, US 91.497, UK 31.335,
+// FR 5.323, IE 784, SG 944), 127.337 URLs "detectada, mas não indexada" no
+// GSC e colapso site-wide de impressões desde 15/12/2026, sem ação manual e
+// sem bloqueio técnico para o Googlebot — rebaixamento algorítmico do domínio
+// por conteúdo programático em escala. Em 28 dias o /indice/ somou 195
+// cliques sem conversão; clique/impressão NÃO é critério de exceção.
 //
-// LOTE 1 (ATIVO): tudo de /us, /uk, /fr, /ie e /sg (129.883 URLs) sai do
-// sitemap/export e responde 410. Os dados (data-us/, data-uk/, data-fr/,
-// data-ie/, data-sg/) ficam intactos no repo: reverter é desligar a flag.
+// HUBS FINAIS (39): núcleo de 12 (/, /metodologia, /rankings/ativos e os 9
+// rankings nacionais por segmento) + 27 páginas de UF, que são multissegmento
+// completas e ganharam bloco editorial ligando concorrência local a
+// reputação/nota no Google. Todo o resto do BR sai: 28.814 URLs.
 //
-// LOTE 2 (MECANISMO PRONTO, DESLIGADO): folhas BR município e
-// município×segmento + rankings de ativos por UF fracos responderiam 410,
-// mantendo ~138 hubs (/, /metodologia, /rankings/ativos, /rankings/aberturas,
-// 27 aberturas segmento×ano, 9 ativos por segmento, 71 ativos segmento×UF com
-// >= 100 municípios publicados e as 27 UFs; capitais ficam fora para não
-// estourar o teto de ~150 — a capital continua coberta pela página da UF e
-// pelos rankings, e pode voltar como exceção). NÃO ativar sem a lista
-// explícita de exceções do GSC: em 28 dias (21/11–18/12/2026) o /indice/
-// somou 195 cliques e 19.565 impressões (posição 9,7; 195 dos 197 cliques do
-// domínio), com 184 páginas com clique e pelo menos 1.000 com impressão — o
-// topo é página de supermercados por cidade. Ativar o lote 2 sem preservar
-// essas páginas apagaria justamente o que tem sinal. Critério aprovado para
-// exceção: clique, >= 50 impressões/90 dias ou backlink.
+// LOTE 1 (ATIVO, dias 1–2): estrangeiras /us /uk /fr /ie /sg, 129.883 URLs,
+// fora de sitemap/export e 410. Dados intactos no repo; reverter é desligar.
 //
-// EXCECOES_PODA está VAZIA de propósito: a lista completa das páginas com
-// sinal ainda não foi exportada do GSC. Não inventar exceção aqui.
+// LOTE 2 (DESLIGADO, dias 3–4): 5.248 URLs BR — páginas de município
+// (5.012), rankings ativos segmento×UF (208) e rankings de aberturas
+// (hub + 27 segmento×ano). Ativação: PODA_LOTE2_ATIVA = true nos 4 espelhos,
+// republicar sitemaps/fatias/Workers e purge de cache.
 //
-// Reversão de qualquer lote: desligar a flag abaixo (e republicar sitemaps/
-// fatias/proxy). Nenhum dado é apagado por esta poda.
+// LOTE 3 (DESLIGADO, dias 5–7): 23.566 folhas município×segmento, inclusive
+// as 184 com clique. Ativação: PODA_LOTE3_ATIVA = true nos 4 espelhos,
+// republicar sitemaps/fatias/Workers, purge e reenviar sitemap limpo no
+// GSC/Bing. Estado final: sitemap do /indice/ com 39 URLs (teto de 120).
+//
+// EXCECOES_PODA está VAZIA: exceção só com backlink externo editorial
+// legítimo verificado em GSC > Links e Bing Webmaster. Sem lista verificada,
+// nenhuma exceção é inventada. Exceção sempre vence a poda e responde 200.
+//
+// 410, sem noindex permanente, sem 301 em massa e sem bloquear podadas no
+// robots.txt (o Google precisa ler o 410). Reversão de qualquer lote:
+// desligar a flag e republicar. Nenhum dado é apagado por esta poda.
 //
 // Espelhos obrigatórios (mesma regra, unidades de deploy distintas; o teste
 // scripts/lib/poda.test.mjs trava a sincronia entre todos):
@@ -39,14 +45,15 @@
 
 export const PODA_LOTE1_ATIVA = true;
 export const PODA_LOTE2_ATIVA = false;
+export const PODA_LOTE3_ATIVA = false;
 
-/** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia aguardando export do GSC. */
+/** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia: só entra URL com backlink externo editorial legítimo verificado (GSC Links/Bing). */
 export const EXCECOES_PODA = [];
 
 /** Países do lote 1. */
 export const PAISES_PODADOS = ['us', 'uk', 'fr', 'ie', 'sg'];
 
-/** Slugs de UF do Brasil (página /<uf> é hub mantido; /<uf>/<município> é folha do lote 2). */
+/** Slugs de UF do Brasil (página /<uf> é hub mantido; /<uf>/<município> é lote 2; /<uf>/<município>/<segmento> é lote 3). */
 export const UFS_SLUGS = [
   'ac', 'al', 'ap', 'am', 'ba', 'ce', 'df', 'es', 'go', 'ma', 'mt', 'ms', 'mg',
   'pa', 'pb', 'pr', 'pe', 'pi', 'rj', 'rn', 'rs', 'ro', 'rr', 'sc', 'sp', 'se', 'to',
@@ -58,88 +65,6 @@ export const SEGMENTOS_BR = [
   'saloes-de-beleza', 'academias', 'farmacias', 'oficinas', 'supermercados',
 ];
 
-/**
- * Recorte estadual de ranking mantido no lote 2: só segmento×UF com pelo menos
- * 100 municípios publicados (71 dos 208 atuais). Com o limiar antigo (10)
- * seriam 208 e o total mantido passaria de 275 hubs, acima do teto de ~150.
- * A lista é explícita porque a regra precisa ser pura (proxy/Worker não leem
- * a base); poda.test.mjs recomputa a lista dos dados e falha se divergir —
- * numa nova competência, regenerar a lista é parte da publicação.
- */
-export const MIN_MUNICIPIOS_RANKING_UF_MANTIDO = 100;
-export const RANKINGS_UF_MANTIDOS = [
-  '/rankings/ativos/restaurantes/ba',
-  '/rankings/ativos/restaurantes/ce',
-  '/rankings/ativos/restaurantes/go',
-  '/rankings/ativos/restaurantes/ma',
-  '/rankings/ativos/restaurantes/mg',
-  '/rankings/ativos/restaurantes/mt',
-  '/rankings/ativos/restaurantes/pa',
-  '/rankings/ativos/restaurantes/pb',
-  '/rankings/ativos/restaurantes/pe',
-  '/rankings/ativos/restaurantes/pi',
-  '/rankings/ativos/restaurantes/pr',
-  '/rankings/ativos/restaurantes/rn',
-  '/rankings/ativos/restaurantes/rs',
-  '/rankings/ativos/restaurantes/sc',
-  '/rankings/ativos/restaurantes/sp',
-  '/rankings/ativos/hoteis/mg',
-  '/rankings/ativos/hoteis/sp',
-  '/rankings/ativos/clinicas/ba',
-  '/rankings/ativos/clinicas/go',
-  '/rankings/ativos/clinicas/mg',
-  '/rankings/ativos/clinicas/pr',
-  '/rankings/ativos/clinicas/rs',
-  '/rankings/ativos/clinicas/sc',
-  '/rankings/ativos/clinicas/sp',
-  '/rankings/ativos/profissionais-de-saude/ba',
-  '/rankings/ativos/profissionais-de-saude/go',
-  '/rankings/ativos/profissionais-de-saude/mg',
-  '/rankings/ativos/profissionais-de-saude/pr',
-  '/rankings/ativos/profissionais-de-saude/rs',
-  '/rankings/ativos/profissionais-de-saude/sc',
-  '/rankings/ativos/profissionais-de-saude/sp',
-  '/rankings/ativos/saloes-de-beleza/ba',
-  '/rankings/ativos/saloes-de-beleza/ce',
-  '/rankings/ativos/saloes-de-beleza/go',
-  '/rankings/ativos/saloes-de-beleza/mg',
-  '/rankings/ativos/saloes-de-beleza/mt',
-  '/rankings/ativos/saloes-de-beleza/pa',
-  '/rankings/ativos/saloes-de-beleza/pe',
-  '/rankings/ativos/saloes-de-beleza/pr',
-  '/rankings/ativos/saloes-de-beleza/rn',
-  '/rankings/ativos/saloes-de-beleza/rs',
-  '/rankings/ativos/saloes-de-beleza/sc',
-  '/rankings/ativos/saloes-de-beleza/sp',
-  '/rankings/ativos/academias/mg',
-  '/rankings/ativos/academias/rs',
-  '/rankings/ativos/academias/sp',
-  '/rankings/ativos/farmacias/ba',
-  '/rankings/ativos/farmacias/ce',
-  '/rankings/ativos/farmacias/go',
-  '/rankings/ativos/farmacias/ma',
-  '/rankings/ativos/farmacias/mg',
-  '/rankings/ativos/farmacias/pa',
-  '/rankings/ativos/farmacias/pe',
-  '/rankings/ativos/farmacias/pr',
-  '/rankings/ativos/farmacias/rs',
-  '/rankings/ativos/farmacias/sc',
-  '/rankings/ativos/farmacias/sp',
-  '/rankings/ativos/oficinas/ba',
-  '/rankings/ativos/oficinas/ce',
-  '/rankings/ativos/oficinas/go',
-  '/rankings/ativos/oficinas/mg',
-  '/rankings/ativos/oficinas/mt',
-  '/rankings/ativos/oficinas/pe',
-  '/rankings/ativos/oficinas/pr',
-  '/rankings/ativos/oficinas/rs',
-  '/rankings/ativos/oficinas/sc',
-  '/rankings/ativos/oficinas/sp',
-  '/rankings/ativos/supermercados/mg',
-  '/rankings/ativos/supermercados/pr',
-  '/rankings/ativos/supermercados/rs',
-  '/rankings/ativos/supermercados/sp',
-];
 
 
 /** Normaliza para o caminho relativo ao /indice, sem gêmea Markdown nem barra final. */
@@ -157,7 +82,8 @@ export function normalizarCaminhoPoda(caminho) {
 
 /**
  * Lote ao qual o caminho pertence pelo padrão, ignorando flags e exceções:
- * 1 = estrangeiro, 2 = folha BR, 0 = hub mantido ou caminho desconhecido
+ * 1 = estrangeiro, 2 = município/ranking BR, 3 = folha município×segmento,
+ * 0 = hub mantido ou caminho desconhecido
  * (desconhecido continua 404, não vira 410).
  */
 export function loteDoCaminho(caminho) {
@@ -166,28 +92,26 @@ export function loteDoCaminho(caminho) {
   if (partes.length === 0) return 0;
   if (PAISES_PODADOS.includes(partes[0])) return 1;
   if (partes[0] === 'rankings') {
-    if (
-      partes.length === 4 &&
-      partes[1] === 'ativos' &&
-      SEGMENTOS_BR.includes(partes[2]) &&
-      UFS_SLUGS.includes(partes[3]) &&
-      !RANKINGS_UF_MANTIDOS.includes(p)
-    ) {
-      return 2;
-    }
+    // Hubs mantidos: /rankings/ativos e /rankings/ativos/<segmento> (9).
+    if (partes[1] === 'ativos' && partes.length === 2) return 0;
+    if (partes[1] === 'ativos' && partes.length === 3 && SEGMENTOS_BR.includes(partes[2])) return 0;
+    // Lote 2: rankings segmento×UF e rankings de aberturas (hub + segmento×ano).
+    if (partes[1] === 'ativos' && partes.length === 4 && SEGMENTOS_BR.includes(partes[2]) && UFS_SLUGS.includes(partes[3])) return 2;
+    if (partes[1] === 'aberturas' && partes.length === 2) return 2;
+    if (partes[1] === 'aberturas' && partes.length === 4 && SEGMENTOS_BR.includes(partes[2]) && /^\d{4}$/.test(partes[3])) return 2;
     return 0;
   }
-  if (partes[0] === 'metodologia') return 0;
+  if (partes[0] === 'metodologia' && partes.length === 1) return 0;
   if (UFS_SLUGS.includes(partes[0])) {
     if (partes.length === 1) return 0;
     if (partes.length === 2) return 2;
-    if (partes.length === 3 && SEGMENTOS_BR.includes(partes[2])) return 2;
+    if (partes.length === 3 && SEGMENTOS_BR.includes(partes[2])) return 3;
     return 0;
   }
   return 0;
 }
 
-/** Exceção sempre vence a poda (página com sinal no GSC continua 200). */
+/** Exceção sempre vence a poda (só backlink editorial verificado; continua 200). */
 export function ehExcecaoPoda(caminho, excecoes = EXCECOES_PODA) {
   const p = normalizarCaminhoPoda(caminho);
   return excecoes.some((e) => normalizarCaminhoPoda(e) === p);
@@ -199,6 +123,7 @@ export function ehCaminhoPodado(caminho, opcoes = {}) {
   const lote = loteDoCaminho(caminho);
   if (lote === 1) return opcoes.lote1 ?? PODA_LOTE1_ATIVA;
   if (lote === 2) return opcoes.lote2 ?? PODA_LOTE2_ATIVA;
+  if (lote === 3) return opcoes.lote3 ?? PODA_LOTE3_ATIVA;
   return false;
 }
 

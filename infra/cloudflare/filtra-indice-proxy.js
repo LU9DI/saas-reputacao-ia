@@ -1,16 +1,18 @@
 // PODA:INICIO — espelho de indice/src/lib/poda.ts (lote 1 ativo: estrangeiras
-// 410; lote 2 desligado aguardando exceções do GSC). Não editar só aqui:
+// 410; lotes 2 e 3 desligados, hubs finais 39, exceção só com backlink
+// editorial verificado — ver src/lib/poda.ts). Não editar só aqui:
 // poda.test.mjs trava a sincronia entre app, scripts e Workers.
 const PODA_LOTE1_ATIVA = true;
 const PODA_LOTE2_ATIVA = false;
+const PODA_LOTE3_ATIVA = false;
 
-/** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia aguardando export do GSC. */
+/** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia: só entra URL com backlink externo editorial legítimo verificado (GSC Links/Bing). */
 const EXCECOES_PODA = [];
 
 /** Países do lote 1. */
 const PAISES_PODADOS = ['us', 'uk', 'fr', 'ie', 'sg'];
 
-/** Slugs de UF do Brasil (página /<uf> é hub mantido; /<uf>/<município> é folha do lote 2). */
+/** Slugs de UF do Brasil (página /<uf> é hub mantido; /<uf>/<município> é lote 2; /<uf>/<município>/<segmento> é lote 3). */
 const UFS_SLUGS = [
   'ac', 'al', 'ap', 'am',
   'ba', 'ce', 'df', 'es',
@@ -28,27 +30,6 @@ const SEGMENTOS_BR = [
   'supermercados',
 ];
 
-const MIN_MUNICIPIOS_RANKING_UF_MANTIDO = 100;
-const RANKINGS_UF_MANTIDOS = [
-  '/rankings/ativos/restaurantes/ba', '/rankings/ativos/restaurantes/ce', '/rankings/ativos/restaurantes/go', '/rankings/ativos/restaurantes/ma',
-  '/rankings/ativos/restaurantes/mg', '/rankings/ativos/restaurantes/mt', '/rankings/ativos/restaurantes/pa', '/rankings/ativos/restaurantes/pb',
-  '/rankings/ativos/restaurantes/pe', '/rankings/ativos/restaurantes/pi', '/rankings/ativos/restaurantes/pr', '/rankings/ativos/restaurantes/rn',
-  '/rankings/ativos/restaurantes/rs', '/rankings/ativos/restaurantes/sc', '/rankings/ativos/restaurantes/sp', '/rankings/ativos/hoteis/mg',
-  '/rankings/ativos/hoteis/sp', '/rankings/ativos/clinicas/ba', '/rankings/ativos/clinicas/go', '/rankings/ativos/clinicas/mg',
-  '/rankings/ativos/clinicas/pr', '/rankings/ativos/clinicas/rs', '/rankings/ativos/clinicas/sc', '/rankings/ativos/clinicas/sp',
-  '/rankings/ativos/profissionais-de-saude/ba', '/rankings/ativos/profissionais-de-saude/go', '/rankings/ativos/profissionais-de-saude/mg', '/rankings/ativos/profissionais-de-saude/pr',
-  '/rankings/ativos/profissionais-de-saude/rs', '/rankings/ativos/profissionais-de-saude/sc', '/rankings/ativos/profissionais-de-saude/sp', '/rankings/ativos/saloes-de-beleza/ba',
-  '/rankings/ativos/saloes-de-beleza/ce', '/rankings/ativos/saloes-de-beleza/go', '/rankings/ativos/saloes-de-beleza/mg', '/rankings/ativos/saloes-de-beleza/mt',
-  '/rankings/ativos/saloes-de-beleza/pa', '/rankings/ativos/saloes-de-beleza/pe', '/rankings/ativos/saloes-de-beleza/pr', '/rankings/ativos/saloes-de-beleza/rn',
-  '/rankings/ativos/saloes-de-beleza/rs', '/rankings/ativos/saloes-de-beleza/sc', '/rankings/ativos/saloes-de-beleza/sp', '/rankings/ativos/academias/mg',
-  '/rankings/ativos/academias/rs', '/rankings/ativos/academias/sp', '/rankings/ativos/farmacias/ba', '/rankings/ativos/farmacias/ce',
-  '/rankings/ativos/farmacias/go', '/rankings/ativos/farmacias/ma', '/rankings/ativos/farmacias/mg', '/rankings/ativos/farmacias/pa',
-  '/rankings/ativos/farmacias/pe', '/rankings/ativos/farmacias/pr', '/rankings/ativos/farmacias/rs', '/rankings/ativos/farmacias/sc',
-  '/rankings/ativos/farmacias/sp', '/rankings/ativos/oficinas/ba', '/rankings/ativos/oficinas/ce', '/rankings/ativos/oficinas/go',
-  '/rankings/ativos/oficinas/mg', '/rankings/ativos/oficinas/mt', '/rankings/ativos/oficinas/pe', '/rankings/ativos/oficinas/pr',
-  '/rankings/ativos/oficinas/rs', '/rankings/ativos/oficinas/sc', '/rankings/ativos/oficinas/sp', '/rankings/ativos/supermercados/mg',
-  '/rankings/ativos/supermercados/pr', '/rankings/ativos/supermercados/rs', '/rankings/ativos/supermercados/sp',
-];
 
 
 /** Normaliza para o caminho relativo ao /indice, sem gêmea Markdown nem barra final. */
@@ -66,7 +47,8 @@ function normalizarCaminhoPoda(caminho) {
 
 /**
  * Lote ao qual o caminho pertence pelo padrão, ignorando flags e exceções:
- * 1 = estrangeiro, 2 = folha BR, 0 = hub mantido ou caminho desconhecido
+ * 1 = estrangeiro, 2 = município/ranking BR, 3 = folha município×segmento,
+ * 0 = hub mantido ou caminho desconhecido
  * (desconhecido continua 404, não vira 410).
  */
 function loteDoCaminho(caminho) {
@@ -75,28 +57,26 @@ function loteDoCaminho(caminho) {
   if (partes.length === 0) return 0;
   if (PAISES_PODADOS.includes(partes[0])) return 1;
   if (partes[0] === 'rankings') {
-    if (
-      partes.length === 4 &&
-      partes[1] === 'ativos' &&
-      SEGMENTOS_BR.includes(partes[2]) &&
-      UFS_SLUGS.includes(partes[3]) &&
-      !RANKINGS_UF_MANTIDOS.includes(p)
-    ) {
-      return 2;
-    }
+    // Hubs mantidos: /rankings/ativos e /rankings/ativos/<segmento> (9).
+    if (partes[1] === 'ativos' && partes.length === 2) return 0;
+    if (partes[1] === 'ativos' && partes.length === 3 && SEGMENTOS_BR.includes(partes[2])) return 0;
+    // Lote 2: rankings segmento×UF e rankings de aberturas (hub + segmento×ano).
+    if (partes[1] === 'ativos' && partes.length === 4 && SEGMENTOS_BR.includes(partes[2]) && UFS_SLUGS.includes(partes[3])) return 2;
+    if (partes[1] === 'aberturas' && partes.length === 2) return 2;
+    if (partes[1] === 'aberturas' && partes.length === 4 && SEGMENTOS_BR.includes(partes[2]) && /^\d{4}$/.test(partes[3])) return 2;
     return 0;
   }
-  if (partes[0] === 'metodologia') return 0;
+  if (partes[0] === 'metodologia' && partes.length === 1) return 0;
   if (UFS_SLUGS.includes(partes[0])) {
     if (partes.length === 1) return 0;
     if (partes.length === 2) return 2;
-    if (partes.length === 3 && SEGMENTOS_BR.includes(partes[2])) return 2;
+    if (partes.length === 3 && SEGMENTOS_BR.includes(partes[2])) return 3;
     return 0;
   }
   return 0;
 }
 
-/** Exceção sempre vence a poda (página com sinal no GSC continua 200). */
+/** Exceção sempre vence a poda (só backlink editorial verificado; continua 200). */
 function ehExcecaoPoda(caminho, excecoes = EXCECOES_PODA) {
   const p = normalizarCaminhoPoda(caminho);
   return excecoes.some((e) => normalizarCaminhoPoda(e) === p);
@@ -108,6 +88,7 @@ function ehCaminhoPodado(caminho, opcoes = {}) {
   const lote = loteDoCaminho(caminho);
   if (lote === 1) return opcoes.lote1 ?? PODA_LOTE1_ATIVA;
   if (lote === 2) return opcoes.lote2 ?? PODA_LOTE2_ATIVA;
+  if (lote === 3) return opcoes.lote3 ?? PODA_LOTE3_ATIVA;
   return false;
 }
 
@@ -284,7 +265,7 @@ export default {
       return fetch(request);
     }
 
-    // Poda (lote 1 ativo, lote 2 desligado — ver indice/src/lib/poda.ts):
+    // Poda (lote 1 ativo, lotes 2 e 3 desligados — ver indice/src/lib/poda.ts):
     // 410 antes de cache/KV/origem, para nunca servir cópia velha de URL
     // podada nem acordar o Render por ela. Exceção do GSC passa direto.
     if (

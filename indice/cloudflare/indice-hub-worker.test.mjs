@@ -36,7 +36,7 @@ test('poda lote 1: estrangeira e shard estrangeiro respondem 410 sem tocar asset
   assert.equal(chamouAssets, false);
 });
 
-test('poda: hub BR e folha BR (lote 2 desligado) passam para os assets', async () => {
+test('poda: hub BR e folha BR (lotes 2 e 3 desligados) passam para os assets', async () => {
   const env = { ASSETS: { fetch: async () => new Response('ok', { status: 200 }) } };
   for (const path of ['/indice', '/indice/sp', '/indice/sp/campinas', '/indice/sp/santa-fe-do-sul/supermercados', '/indice/sitemap/br-0.xml']) {
     const res = await worker.fetch(req(path), env);

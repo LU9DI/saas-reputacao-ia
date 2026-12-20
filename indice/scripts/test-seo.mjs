@@ -816,7 +816,7 @@ const PAISES_DADOS = PAISES_GENERICOS.map((pais) => ({
   esperados: caminhosEsperadosPais(pais.codigo, pais.metodologia, carregarPais(pais.codigo)),
 }));
 // Poda (lib/poda): esperado é o publicado — lote 1 tira as estrangeiras do
-// sitemap; lote 2 desligado mantém as folhas BR com sinal no GSC.
+// sitemap; lotes 2 e 3 desligados mantêm as folhas BR até a ativação em sequência.
 const ESPERADOS = [
   ...ESPERADOS_BR,
   ...caminhosEsperadosUS(US_DADOS),

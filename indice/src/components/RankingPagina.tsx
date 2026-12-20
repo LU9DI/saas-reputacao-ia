@@ -102,8 +102,9 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
       </div>
 
       <p>
-        Este ranking é por estoque de estabelecimentos ativos. Para eventos de abertura por ano, veja os{' '}
-        <Link href="/rankings/aberturas">rankings de aberturas</Link>.
+        Este ranking é por estoque de estabelecimentos ativos.
+        {!ehCaminhoPodado('/rankings/aberturas') && <> Para eventos de abertura por ano, veja os{' '}
+        <Link href="/rankings/aberturas">rankings de aberturas</Link>.</>}
       </p>
 
       <h2>Navegue pelos hubs</h2>

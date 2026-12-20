@@ -240,6 +240,16 @@ export default async function Page({ params }: Props) {
         pode aparecer em vários segmentos.
       </p>
 
+      <h2>Concorrência local e reputação em {nome}</h2>
+      <p>
+        Com {n(totalPublicado)} estabelecimentos ativos nos segmentos acompanhados, quem atua em {nome} disputa
+        atenção com muitos concorrentes diretos no mesmo município e segmento. Nesse cenário, a nota e as
+        avaliações no Google pesam na escolha de quem procura: dois negócios parecidos são comparados pela
+        reputação visível antes do preço. Acompanhar feedback, responder avaliações e resolver insatisfações
+        antes que virem avaliação pública é o que separa quem aparece bem de quem só aparece. O Índice mede
+        quantos concorrentes existem; não mede reputação, nota nem qualidade do atendimento.
+      </p>
+
       <Faq itens={faq} />
 
       <FonteDados />

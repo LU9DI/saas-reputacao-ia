@@ -13,7 +13,7 @@
 // Escopo: só geração e validação. Nada aqui publica, apaga ou altera dados.
 //
 // Poda (lib/poda.mjs, espelho de src/lib/poda.ts): caminho podado não entra no
-// artefato. Lote 1 ativo => só BR; lote 2 desligado aguardando exceções do GSC.
+// artefato. Lote 1 ativo => só BR; lotes 2 e 3 desligados; hubs finais 39, exceção só com backlink verificado.
 
 import { ehCaminhoPodado } from './poda.mjs';
 

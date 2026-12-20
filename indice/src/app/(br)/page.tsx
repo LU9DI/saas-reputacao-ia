@@ -214,6 +214,7 @@ export default function Page() {
         ))}
       </ul>
 
+      {!ehCaminhoPodado('/rankings/aberturas') && (<>
       <h2>Rankings de aberturas por ano</h2>
       <p className="nota">
         Municípios com mais estabelecimentos abertos em cada ano completo, contados pela data de início de atividade na
@@ -234,6 +235,7 @@ export default function Page() {
           );
         })}
       </ul>
+      </>)}
 
       <h2>Como ler os números</h2>
       <ul>
