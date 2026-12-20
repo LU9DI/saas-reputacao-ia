@@ -1,9 +1,11 @@
 // Contrato da segmentação de descoberta (hubs-core/entities-tier1/longtail).
 // Recomputa a partição a partir dos dados publicados (mesma regra de
 // src/lib/caminhos.ts) e trava: faixas de tamanho, trava anti-página-fina
-// e âncoras descritivas nos templates de célula.
+// e âncoras descritivas nos templates de célula. Pós-poda lote 1
+// (20/12/2026) só o Brasil é publicado: 28.853 URLs = hubs-core 1.000 +
+// entities-tier1 2.946 + longtail 24.907.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -22,28 +24,7 @@ function celulasPorPais() {
       for (const reg of Object.values(porSeg)) if (reg.a >= meta.minimoParaIndexar) br.push(reg.a);
   }
   paises.br = br;
-  for (const [codigo, dir] of [['us', 'data-us'], ['uk', 'data-uk']]) {
-    if (!existsSync(path.join(raiz, dir, 'meta.json'))) continue;
-    const m = lerJson(`${dir}/meta.json`);
-    const lista = [];
-    for (const arq of readdirSync(path.join(raiz, dir, 'stats')).filter((f) => f.endsWith('.json'))) {
-      const stats = lerJson(`${dir}/stats/${arq}`);
-      for (const porSeg of Object.values(stats))
-        for (const reg of Object.values(porSeg))
-          if (typeof reg.e === 'number' && reg.e >= m.minimoParaIndexar) lista.push(reg.e);
-    }
-    paises[codigo] = lista;
-  }
-  for (const codigo of ['fr', 'ie', 'sg']) {
-    const dir = `data-${codigo}`;
-    if (!existsSync(path.join(raiz, dir, 'meta.json'))) continue;
-    const m = lerJson(`${dir}/meta.json`);
-    const lista = [];
-    for (const porSeg of Object.values(m.stats ?? {}))
-      for (const reg of Object.values(porSeg))
-        if (Number.isInteger(reg.e) && reg.e >= m.minimo) lista.push(reg.e);
-    paises[codigo] = lista;
-  }
+  // US/UK/FR/IE/SG podados no lote 1 (lib/poda): fora da segmentação.
   return paises;
 }
 
@@ -57,8 +38,8 @@ test('tier1 = top 12,5% das células por país, sem página fina (score >= 50)',
     tier1 += lista.slice(0, cota).filter((score) => score >= 50).length;
     finasSeguradas += lista.filter((score) => score < 50).length;
   }
-  assert.ok(tier1 >= 15000 && tier1 <= 25000, `entities-tier1=${tier1} fora de 15-25 mil`);
-  assert.ok(finasSeguradas > 50000, `finas seguradas=${finasSeguradas}`);
+  assert.ok(tier1 >= 2000 && tier1 <= 4000, `entities-tier1=${tier1} fora de 2-4 mil (só BR pós-poda)`);
+  assert.ok(finasSeguradas > 10000, `finas seguradas=${finasSeguradas}`);
 });
 
 test('runtime declara as três folhas sem remover shards por país', () => {

@@ -11,6 +11,13 @@
 // possa ser servido por um host estático (Pages/R2/KV) sem depender do Render.
 //
 // Escopo: só geração e validação. Nada aqui publica, apaga ou altera dados.
+//
+// Poda (lib/poda.mjs, espelho de src/lib/poda.ts): caminho podado não entra no
+// artefato. Lote 1 ativo => só BR; lote 2 desligado aguardando exceções do GSC.
+
+import { ehCaminhoPodado } from './poda.mjs';
+
+const semPodados = (caminhos) => caminhos.filter((c) => !ehCaminhoPodado(c));
 
 export const BASE = 'https://filtraai.com/indice';
 export const POR_ARQUIVO = 10_000;
@@ -108,7 +115,7 @@ export function caminhosIndexaveis({ meta, municipios, stats, rankings }) {
   for (const m of municipiosPublicados) caminhos.push(m.caminho);
   celulas.sort((a, b) => b.a - a.a || a.caminho.localeCompare(b.caminho));
   for (const c of celulas) caminhos.push(c.caminho);
-  return caminhos;
+  return semPodados(caminhos);
 }
 
 /** Divide os caminhos em shards de até `porArquivo` URLs, preservando a ordem. */
@@ -263,7 +270,7 @@ export function caminhosUS({ meta, counties, stats, estados }) {
       for (const seg of condado.segs) caminhos.push(`/us/${slug}/${condado.slug}/${seg.slug}`);
     }
   }
-  return caminhos;
+  return semPodados(caminhos);
 }
 
 /** Ordem das nações: espelha `Object.keys(NACOES_UK)` em src/lib/uk-nations.ts. */
@@ -300,7 +307,7 @@ export function caminhosUK({ meta, authorities, stats }) {
       for (const seg of a.segs) caminhos.push(`/uk/${nacao}/${a.slug}/${seg.slug}`);
     }
   }
-  return caminhos;
+  return semPodados(caminhos);
 }
 
 /**
@@ -329,5 +336,5 @@ export function caminhosPais(codigo, meta) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([slug]) => `/${codigo}/${slug}`);
   celulas.sort((a, b) => b.e - a.e || a.caminho.localeCompare(b.caminho));
-  return [`/${codigo}`, `/${codigo}/${METODOLOGIA_POR_PAIS[codigo]}`, ...regioes, ...celulas.map((c) => c.caminho)];
+  return semPodados([`/${codigo}`, `/${codigo}/${METODOLOGIA_POR_PAIS[codigo]}`, ...regioes, ...celulas.map((c) => c.caminho)]);
 }

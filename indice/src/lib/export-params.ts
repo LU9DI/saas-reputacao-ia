@@ -2,14 +2,15 @@ import { todosOsCaminhos } from './data';
 import { usCaminhos } from './us';
 import { ukCaminhos } from './uk';
 import { PAISES_GENERICOS, caminhosPais, configPais, type CodigoPaisGenerico } from './paises';
+import { ehCaminhoPodado } from './poda';
 
 /**
  * Parâmetros para o export estático (Cloudflare Static Assets).
  *
  * Sem INDICE_STATIC_EXPORT=1, retorna [] e o app segue como hoje no Render
  * (ISR sob demanda). Com a flag, enumera exatamente os caminhos publicáveis
- * do sitemap (Brasil, EUA, Reino Unido e FR/IE/SG), então nenhuma página abaixo do mínimo é gerada
- * e nenhuma URL do sitemap fica de fora.
+ * do sitemap (pós-poda, lib/poda: hoje só Brasil), então nenhuma página abaixo do mínimo é gerada,
+ * nenhuma URL do sitemap fica de fora e nenhuma podada vira asset estático.
  */
 export const EXPORT_ESTATICO = process.env.INDICE_STATIC_EXPORT === '1';
 
@@ -17,25 +18,25 @@ const partes = (caminho: string) => caminho.split('/').filter(Boolean);
 
 let cacheBR: string[][] | null = null;
 function caminhosBR(): string[][] {
-  cacheBR ??= todosOsCaminhos().map(partes);
+  cacheBR ??= todosOsCaminhos().filter((c) => !ehCaminhoPodado(c)).map(partes);
   return cacheBR;
 }
 
 let cacheUS: string[][] | null = null;
 function caminhosUS(): string[][] {
-  cacheUS ??= usCaminhos().map(partes);
+  cacheUS ??= usCaminhos().filter((c) => !ehCaminhoPodado(c)).map(partes);
   return cacheUS;
 }
 
 let cacheUK: string[][] | null = null;
 function caminhosUK(): string[][] {
-  cacheUK ??= ukCaminhos().map(partes);
+  cacheUK ??= ukCaminhos().filter((c) => !ehCaminhoPodado(c)).map(partes);
   return cacheUK;
 }
 
 const cachePais = new Map<CodigoPaisGenerico, string[][]>();
 function caminhosDoPais(codigo: CodigoPaisGenerico): string[][] {
-  if (!cachePais.has(codigo)) cachePais.set(codigo, caminhosPais(codigo).map(partes));
+  if (!cachePais.has(codigo)) cachePais.set(codigo, caminhosPais(codigo).filter((c) => !ehCaminhoPodado(c)).map(partes));
   return cachePais.get(codigo)!;
 }
 
@@ -148,7 +149,7 @@ export function paramsCelulaPais(codigo: CodigoPaisGenerico) {
  */
 export function paramsMarkdown() {
   if (!EXPORT_ESTATICO) return [];
-  const todos = [...caminhosBR(), ...caminhosUS()]; // UK/FR/IE/SG twins: Next stack overflows above ~150k params
+  const todos = [...caminhosBR(), ...caminhosUS()]; // pós-poda lote 1 só BR resta; UK/FR/IE/SG twins: Next stack overflows above ~150k params
   return todos.map((caminho) => ({
     caminho: caminho.length === 0 ? ['index.md'] : [...caminho.slice(0, -1), `${caminho.at(-1)}.md`],
   }));

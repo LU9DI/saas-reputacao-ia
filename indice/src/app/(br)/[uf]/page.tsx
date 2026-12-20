@@ -14,6 +14,8 @@ import { Definicao } from '@/components/Definicao';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
+import { LinkSePublicado } from '@/components/LinkSePublicado';
+import { ehCaminhoPodado } from '@/lib/poda';
 
 type Props = { params: Promise<{ uf: string }> };
 
@@ -178,7 +180,7 @@ export default async function Page({ params }: Props) {
             <h3>{seg.nome}</h3>
             <ul className="lista">
               {top.map(({ mun, a }) => (
-                <li key={mun.slug}><Link href={`/${uf}/${mun.slug}/${seg.slug}`}>{mun.nome}</Link><span>{n(a)} ativos</span></li>
+                <li key={mun.slug}><LinkSePublicado href={`/${uf}/${mun.slug}/${seg.slug}`}>{mun.nome}</LinkSePublicado><span>{n(a)} ativos</span></li>
               ))}
             </ul>
           </section>
@@ -193,7 +195,7 @@ export default async function Page({ params }: Props) {
             só é publicado quando há pelo menos {n(MIN_MUNICIPIOS_RANKING_UF)} municípios com página no segmento.
           </p>
           <ul className="lista">
-            {rankingsUF.map((seg) => (
+            {rankingsUF.filter((seg) => !ehCaminhoPodado(`/rankings/ativos/${seg.slug}/${uf}`)).map((seg) => (
               <li key={seg.slug}>
                 <Link href={`/rankings/ativos/${seg.slug}/${uf}`}>{seg.nome} em {nome}</Link>
                 <span>ranking do estado</span>
@@ -219,7 +221,7 @@ export default async function Page({ params }: Props) {
         <tbody>
           {municipios.map(({ mun, total, segmentos }) => (
             <tr key={mun.slug}>
-              <th scope="row"><Link href={`/${uf}/${mun.slug}`}>{mun.nome}</Link></th>
+              <th scope="row"><LinkSePublicado href={`/${uf}/${mun.slug}`}>{mun.nome}</LinkSePublicado></th>
               <td className="num">{n(total)}</td>
               <td className="num">{n(segmentos)}</td>
             </tr>

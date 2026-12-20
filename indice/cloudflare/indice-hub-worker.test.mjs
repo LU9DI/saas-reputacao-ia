@@ -24,3 +24,22 @@ test('excecao do ASSETS vira 503 controlado, nao 500 cru', async () => {
   assert.equal(res.status, 503);
   assert.equal(res.headers.get('Retry-After'), '60');
 });
+
+test('poda lote 1: estrangeira e shard estrangeiro respondem 410 sem tocar assets', async () => {
+  let chamouAssets = false;
+  const env = { ASSETS: { fetch: async () => { chamouAssets = true; return new Response('ok', { status: 200 }); } } };
+  for (const path of ['/indice/us', '/indice/us/texas', '/indice/uk/england', '/indice/fr', '/indice/md/us/texas.md', '/indice/sitemap/us-0.xml']) {
+    const res = await worker.fetch(req(path), env);
+    assert.equal(res.status, 410, path);
+    assert.equal(res.headers.get('X-Robots-Tag'), 'noindex', path);
+  }
+  assert.equal(chamouAssets, false);
+});
+
+test('poda: hub BR e folha BR (lote 2 desligado) passam para os assets', async () => {
+  const env = { ASSETS: { fetch: async () => new Response('ok', { status: 200 }) } };
+  for (const path of ['/indice', '/indice/sp', '/indice/sp/campinas', '/indice/sp/santa-fe-do-sul/supermercados', '/indice/sitemap/br-0.xml']) {
+    const res = await worker.fetch(req(path), env);
+    assert.equal(res.status, 200, path);
+  }
+});

@@ -22,6 +22,7 @@ import {
   lojaPais,
   type LojaPais,
 } from './paises';
+import { ehCaminhoPodado } from './poda';
 
 /**
  * Representações em texto para agentes (GEO/AEO).
@@ -112,6 +113,7 @@ function listaAtivos() {
 function listaPaisesGenericos(): string[] {
   const linhas: string[] = [];
   for (const codigo of PAISES_GENERICOS) {
+    if (ehCaminhoPodado(`/${codigo}`)) continue; // poda lote 1: não anunciar 410
     const loja = lojaPais(codigo);
     if (!loja) continue;
     linhas.push(
@@ -360,6 +362,7 @@ export function markdownDaPagina(caminho: string[]): Markdown | null {
   const comp = mesPorExtenso(meta.competencia);
   const partes = caminho.filter(Boolean);
   if (partes.some((p) => p !== p.toLowerCase())) return null;
+  if (ehCaminhoPodado(`/${partes.join('/')}`)) return null;
   if (partes.length && ehPaisGenerico(partes[0])) {
     const loja = lojaPais(partes[0]);
     return loja ? markdownPais(loja, partes) : null;
@@ -512,10 +515,12 @@ export function markdownDaPagina(caminho: string[]): Markdown | null {
         ),
         '',
         '## Municípios com página',
-        ...municipios.map(
-          (m) =>
-            `- ${m.mun.nome}: ${html(`/${partes[0]}/${m.mun.slug}`)} — ${n(m.total)} estabelecimentos em ${n(m.segmentos)} segmentos`,
-        ),
+        ...municipios.map((m) => {
+          const caminhoMun = `/${partes[0]}/${m.mun.slug}`;
+          return ehCaminhoPodado(caminhoMun)
+            ? `- ${m.mun.nome}: ${n(m.total)} estabelecimentos em ${n(m.segmentos)} segmentos`
+            : `- ${m.mun.nome}: ${html(caminhoMun)} — ${n(m.total)} estabelecimentos em ${n(m.segmentos)} segmentos`;
+        }),
         '',
         '## Limites',
         ...limites().map((l) => `- ${l}`),
@@ -544,10 +549,11 @@ export function markdownDaPagina(caminho: string[]): Markdown | null {
         '',
         '| Segmento | Ativos | Matrizes | Aberturas (12 meses) | Baixas (12 meses) |',
         '| --- | ---: | ---: | ---: | ---: |',
-        ...segs.map(
-          ({ seg, reg }) =>
-            `| ${seg.nome} (${html(`/${partes[0]}/${partes[1]}/${seg.slug}`)}) | ${n(reg.a)} | ${n(reg.m)} | ${n(reg.ab)} | ${n(reg.ba)} |`,
-        ),
+        ...segs.map(({ seg, reg }) => {
+          const caminhoCelula = `/${partes[0]}/${partes[1]}/${seg.slug}`;
+          const rotulo = ehCaminhoPodado(caminhoCelula) ? seg.nome : `${seg.nome} (${html(caminhoCelula)})`;
+          return `| ${rotulo} | ${n(reg.a)} | ${n(reg.m)} | ${n(reg.ab)} | ${n(reg.ba)} |`;
+        }),
         '',
         '## Limites',
         ...limites().map((l) => `- ${l}`),
@@ -583,9 +589,12 @@ export function markdownDaPagina(caminho: string[]): Markdown | null {
         `- Participação no segmento no Brasil: ${pct(reg.a, pagina.totalBR)}`,
         '',
         `## Outros segmentos em ${pagina.mun.nome}`,
-        ...pagina.outrosSegmentos.map(
-          ({ seg: s, reg: r }) => `- ${s.nome}: ${n(r.a)} ativos — ${html(`/${partes[0]}/${partes[1]}/${s.slug}`)}`,
-        ),
+        ...pagina.outrosSegmentos.map(({ seg: s, reg: r }) => {
+          const caminhoOutro = `/${partes[0]}/${partes[1]}/${s.slug}`;
+          return ehCaminhoPodado(caminhoOutro)
+            ? `- ${s.nome}: ${n(r.a)} ativos`
+            : `- ${s.nome}: ${n(r.a)} ativos — ${html(caminhoOutro)}`;
+        }),
         '',
         '## Limites',
         ...limites().map((l) => `- ${l}`),

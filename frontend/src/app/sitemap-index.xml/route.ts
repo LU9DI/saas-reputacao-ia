@@ -56,9 +56,11 @@ const nomesShards = ([['br', urlsBR], ['us', urlsUS], ['uk', urlsUK], ...urlsGen
 );
 // Folhas segmentadas de descoberta do Índice (hubs-core/entities-tier1/longtail):
 // partição exata das mesmas URLs dos shards por país, sem remover nenhuma deles.
-// A contagem de folhas é derivada do total do snapshot (hubs-core fecha em ~1.000,
-// tier1 é o top 12,5% das células); o índice do próprio Índice
-// do próprio Índice é a declaração autoritativa gerada em runtime.
+// A contagem de folhas é derivada do total do snapshot (hubs-core fecha em 1.000,
+// tier1 é o top 12,5% das células); o índice do próprio Índice é a declaração
+// autoritativa gerada em runtime. Pós-poda lote 1 (20/12/2026) o snapshot só
+// conta BR (28.853): shards br-0..2 + hubs-core-0 + entities-tier1-0 +
+// longtail-0..2, sem shard estrangeiro.
 const folhasSegmentadas = [
   'hubs-core-0',
   ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),

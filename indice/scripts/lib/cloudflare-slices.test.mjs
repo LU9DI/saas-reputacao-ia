@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chaveDoArquivo, empacotarFatias, rotasDaFatia, subdividirGrupos } from './cloudflare-slices.mjs';
+import { arquivoPodado, chaveDoArquivo, empacotarFatias, rotasDaFatia, subdividirGrupos } from './cloudflare-slices.mjs';
 
 test('classifica HTML e gêmea Markdown na mesma geografia', () => {
   assert.equal(chaveDoArquivo('indice/sp/sao-paulo/restaurantes.html'), 'br:sp');
@@ -93,4 +93,13 @@ test('subdivide grupo grande por localidade', () => {
   assert.equal(grupos.get('uk:england:london').length, 6);
   assert.equal(grupos.get('uk:england:manchester').length, 6);
   assert.equal(grupos.get('uk:england').length, 1);
+});
+
+test('poda lote 1: asset estrangeiro não entra em fatia; BR e hub ficam', () => {
+  for (const f of ['indice/us.html', 'indice/us/methodology.html', 'indice/uk/england.html', 'indice/fr.html', 'indice/md/us/texas.md', 'indice/sitemap/us-0.xml']) {
+    assert.equal(arquivoPodado(f), true, f);
+  }
+  for (const f of ['indice.html', 'indice/sp.html', 'indice/sp/campinas.html', 'indice/sp/santa-fe-do-sul/supermercados.html', 'indice/rankings/ativos.html', 'indice/sitemap/br-0.xml', 'indice/llms.txt', '404.html']) {
+    assert.equal(arquivoPodado(f), false, f);
+  }
 });

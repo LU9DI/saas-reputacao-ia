@@ -7,6 +7,7 @@ import { mesPorExtenso } from '@/lib/format';
 import { SiteHeader } from '@/components/SiteHeader';
 import { BrandMark } from '@/components/BrandMark';
 import { AnalyticsConsent } from '@/components/AnalyticsConsent';
+import { ehCaminhoPodado } from '@/lib/poda';
 
 export function generateMetadata(): Metadata {
   const meta = getMeta();
@@ -49,11 +50,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
               {/* Link recíproco com o hub dos EUA. Fica no rodapé porque aparece em
                   TODAS as páginas do Índice: é o caminho de descoberta que não
-                  depende do sitemap. O rótulo é o título real da página de destino. */}
-              <p>
-                Edição dos Estados Unidos:{' '}
-                <Link href="/us" hrefLang="en" lang="en">Filtra.AI US Index</Link> — contagens por condado do Census Bureau (County Business Patterns).
-              </p>
+                  depende do sitemap. O rótulo é o título real da página de destino.
+                  Com a poda lote 1 ativa, /us responde 410 e o bloco some. */}
+              {!ehCaminhoPodado('/us') && (
+                <p>
+                  Edição dos Estados Unidos:{' '}
+                  <Link href="/us" hrefLang="en" lang="en">Filtra.AI US Index</Link> — contagens por condado do Census Bureau (County Business Patterns).
+                </p>
+              )}
             </div>
           </div>
         </footer>
