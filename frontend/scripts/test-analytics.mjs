@@ -183,15 +183,37 @@ test('catálogo de eventos é coerente', () => {
     'report_generated',
     'contact',
     'cta_click',
+    'tool_use',
+    'view_planos',
+    'begin_trial',
+    'begin_checkout',
   ];
   for (const name of required) {
     assert.ok(name in GA4_EVENTS, `evento ${name} ausente do catálogo`);
   }
   assert.deepEqual(
     [...CONVERSION_EVENTS].sort(),
-    ['contact', 'generate_lead', 'purchase', 'report_generated', 'sign_up'].sort()
+    ['contact', 'generate_lead', 'purchase', 'report_generated', 'sign_up', 'tool_use'].sort()
   );
   // page_view e cta_click não são conversões.
   assert.equal(GA4_EVENTS.page_view.conversion, false);
   assert.equal(GA4_EVENTS.cta_click.conversion, false);
+  // Funil: tool_use é conversão secundária; view/begin são intenção.
+  assert.equal(GA4_EVENTS.tool_use.conversion, true);
+  assert.equal(GA4_EVENTS.view_planos.conversion, false);
+  assert.equal(GA4_EVENTS.begin_trial.conversion, false);
+  assert.equal(GA4_EVENTS.begin_checkout.conversion, false);
+});
+
+test('eventos do funil só aceitam parâmetros sem PII', () => {
+  assert.deepEqual(
+    sanitizeEventParams('tool_use', { tool: 'qr_generator', action: 'generate', link: 'https://g.page/r/x/review' }),
+    { tool: 'qr_generator', action: 'generate' }
+  );
+  assert.deepEqual(
+    sanitizeEventParams('begin_checkout', { plan: 'enterprise', value: 999.9, currency: 'BRL', method: 'mp', email: 'x@y.com' }),
+    { plan: 'enterprise', value: 999.9, currency: 'BRL', method: 'mp' }
+  );
+  assert.equal(isEventAllowedOnPath('begin_checkout', '/painel/planos'), true);
+  assert.equal(isEventAllowedOnPath('tool_use', '/painel/abc'), false);
 });

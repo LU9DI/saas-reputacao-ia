@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import QRCode from 'qrcode';
+import { trackEvent } from '../lib/analytics';
 
 function validUrl(value: string) {
   try {
@@ -33,6 +34,7 @@ export function QrGenerator() {
         color: { dark: '#000000', light: '#ffffff' },
       });
       setQr(dataUrl);
+      trackEvent('tool_use', { tool: 'qr_generator', action: 'generate' });
     } catch {
       setError('Não foi possível gerar o QR Code com esse link. Confira o endereço e tente de novo.');
       setQr('');
@@ -74,7 +76,7 @@ export function QrGenerator() {
           <div className="space-y-3 text-sm leading-6 text-zinc-300">
             <p>Pronto. Baixe a imagem em alta resolução e imprima para o balcão, a mesa, a embalagem ou a nota.</p>
             <p>Teste o código com o seu celular antes de imprimir em quantidade e confira se ele abre a tela de avaliação da empresa certa.</p>
-            <a href={qr} download="qr-code-avaliacao-google.png" className="inline-flex rounded-xl bg-white px-5 py-3 font-medium text-zinc-900 hover:bg-zinc-200">
+            <a href={qr} download="qr-code-avaliacao-google.png" onClick={() => trackEvent('tool_use', { tool: 'qr_generator', action: 'download' })} className="inline-flex rounded-xl bg-white px-5 py-3 font-medium text-zinc-900 hover:bg-zinc-200">
               Baixar QR Code em PNG
             </a>
           </div>

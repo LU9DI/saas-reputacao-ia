@@ -57,6 +57,8 @@ export const PRIVATE_PAGES_ALLOWED_EVENTS: readonly string[] = [
   'purchase',
   'report_generated',
   'cta_click',
+  'begin_trial',
+  'begin_checkout',
 ];
 
 export type Ga4ParamType = 'string' | 'number' | 'boolean';
@@ -120,6 +122,26 @@ export const GA4_EVENTS: Readonly<Record<string, Ga4EventSpec>> = {
     description: 'Clique em CTA de navegação. Não é conversão.',
     conversion: false,
     params: { cta: 'string', placement: 'string' },
+  },
+  tool_use: {
+    description: 'Uso concluído de ferramenta gratuita (gerar, baixar ou copiar resultado). Conversão secundária.',
+    conversion: true,
+    params: { tool: 'string', action: 'string' },
+  },
+  view_planos: {
+    description: 'Visualização da página/seção de planos. Não é conversão.',
+    conversion: false,
+    params: { source: 'string' },
+  },
+  begin_trial: {
+    description: 'Clique que inicia o cadastro do trial de 7 dias. Não é conversão (sign_up é).',
+    conversion: false,
+    params: { plan: 'string', placement: 'string' },
+  },
+  begin_checkout: {
+    description: 'Início do checkout de um plano, antes do pagamento. Não é conversão (purchase é).',
+    conversion: false,
+    params: { plan: 'string', value: 'number', currency: 'string', method: 'string' },
   },
 };
 

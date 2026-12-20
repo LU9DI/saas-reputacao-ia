@@ -54,10 +54,14 @@ override (útil para staging) e tem precedência quando é válido.
 | `purchase` | **sim** | `MpTransparentCheckout` / `PixCheckoutModal`: status `approved` do Mercado Pago | `plan`, `value`, `currency`, `method` |
 | `contact` | **sim** | Clique em `mailto:`, `tel:`, `wa.me`, `t.me` (delegação global) | `channel` |
 | `cta_click` | não | Clique em `[data-ga-cta]` (header, hero, footer, seção Dot) | `cta`, `placement` |
+| `tool_use` | **sim** | Ferramenta gratuita concluída: QR gerado/baixado, resultado da calculadora copiado, auditoria gerada | `tool`, `action` |
+| `view_planos` | não | Abertura de `/planos` ou clique para planos/`#planos` | `source` |
+| `begin_trial` | não | Clique para `/teste` (inicia cadastro do trial) | `plan`, `placement` |
+| `begin_checkout` | não | Confirmação de compra de plano, antes do pagamento | `plan`, `value`, `currency`, `method` |
 
 **Eventos-chave a marcar no GA4** (Administrador › Eventos › Eventos-chave
 ou "Marcar como conversão"): `sign_up`, `generate_lead`, `purchase`,
-`report_generated`, `contact`.
+`report_generated`, `contact`, `tool_use`. Funil semanal: sessões → `tool_use` → `view_planos` → `begin_trial` → `sign_up`, por canal.
 
 `purchase` **não** é disparado em `/pagamento-ok`: aquela rota apenas recebe o
 redirecionamento do Stripe e não confirma a cobrança no backend. Só contamos

@@ -5,10 +5,12 @@
 //
 // Uso:
 //   node scripts/submit-indexnow.mjs              # núcleo: home, metodologia e 27 UFs
-//   node scripts/submit-indexnow.mjs --all        # todas as URLs do sitemap, em lotes
+//   node scripts/submit-indexnow.mjs --all        # idem: massa podada nunca entra (allowlist)
 //   node scripts/submit-indexnow.mjs --dry-run    # lê o sitemap e mostra o plano, sem POST
 //
 // Rode depois do deploy, quando as URLs já respondem em produção.
+
+import { filterIndexNowUrls, isIndiceHubPath } from './lib/indexnow-urls.mjs';
 
 const host = 'filtraai.com';
 const key = 'a3d7f1c94b2e6a805d1f7c3b9e4a6d82';
@@ -51,10 +53,10 @@ for (const filho of filhos) {
 const unicas = [...new Set(urls)];
 if (!unicas.length) throw new Error('Nenhuma URL do Índice encontrada no sitemap.');
 
-// Núcleo: home, metodologia e uma URL por estado. O restante muda por dados,
-// não por conteúdo novo, e entra apenas com --all.
-const nucleo = unicas.filter((url) => /^https:\/\/filtraai\.com\/indice(?:\/metodologia|\/[a-z]{2})?$/.test(url));
-const alvo = todas ? unicas : nucleo;
+// Só os 39 hubs mantidos da poda (núcleo de 12 + 27 UFs). --all não libera
+// massa: folha município×segmento e estrangeira ficam fora por allowlist.
+void todas;
+const alvo = filterIndexNowUrls(unicas.filter((url) => isIndiceHubPath(new URL(url).pathname)));
 
 if (dryRun) {
   console.log(`IndexNow (dry-run): ${alvo.length} de ${unicas.length} URLs seriam enviadas em ${Math.ceil(alvo.length / LIMITE_POR_LOTE)} lote(s).`);
