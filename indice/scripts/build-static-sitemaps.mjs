@@ -120,17 +120,24 @@ const lastmodDe = (p) => {
 };
 // Folhas segmentadas de descoberta (hubs-core/entities-tier1/longtail): partição
 // exata gerada em runtime por src/lib/caminhos.ts e servida pela origem/cache do
-// Worker; o artefato estático declara as folhas no índice para o KV não publicar
-// um índice desatualizado sem elas. Contagem derivada do total, como no frontend.
-const folhasSegmentadas = [
-  'hubs-core-0',
-  ...Array.from({ length: Math.max(1, Math.ceil((caminhos.length * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
-  ...Array.from(
-    { length: Math.max(1, Math.ceil((caminhos.length - 1000 - Math.ceil(caminhos.length * 0.125)) / POR_ARQUIVO)) },
-    (_, i) => `longtail-${i}`,
-  ),
-];
-const xmlIndex = xmlSitemapIndex([...shards, ...folhasSegmentadas], meta.geradoEm);
+// Worker. Desde 20/12/2026 são o ÚNICO conjunto declarado no índice: os shards
+// por país cobrem as mesmas URLs e declarar os dois fazia o GSC contar cada
+// URL duas vezes. Os arquivos por país continuam gerados no artefato (acesso
+// direto e validação interna), só não são listados. Contagem derivada do
+// total, como no frontend; no estado final da poda (total <= 1.000) só
+// hubs-core-0 existe.
+const folhasSegmentadas =
+  caminhos.length <= 1000
+    ? ['hubs-core-0']
+    : [
+        'hubs-core-0',
+        ...Array.from({ length: Math.max(1, Math.ceil((caminhos.length * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
+        ...Array.from(
+          { length: Math.max(1, Math.ceil((caminhos.length - 1000 - Math.ceil(caminhos.length * 0.125)) / POR_ARQUIVO)) },
+          (_, i) => `longtail-${i}`,
+        ),
+      ];
+const xmlIndex = xmlSitemapIndex(folhasSegmentadas, meta.geradoEm);
 
 const erros = validarArtefato({ caminhos, shards, xmlIndex, porArquivo: POR_ARQUIVO, lastmodDe, folhasSegmentadas });
 

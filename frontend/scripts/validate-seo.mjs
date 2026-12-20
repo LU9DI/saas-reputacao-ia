@@ -60,13 +60,17 @@ check(
 check(
   centralIndex.includes('indice-snapshot.json') &&
     centralIndex.includes('snapshot.urls.total') &&
-    centralIndex.includes('nomesShards'),
-  'Central sitemap index must derive the Índice shard count from the generated snapshot',
+    centralIndex.includes('folhasSegmentadas'),
+  'Central sitemap index must derive the Índice leaf count from the generated snapshot',
 );
 check(
   centralIndex.includes('`${base}/sitemap.xml`') &&
     centralIndex.includes('`${base}/indice/sitemap/${nome}.xml`'),
-  'Central sitemap index must reference main leaf and country shards',
+  'Central sitemap index must reference main leaf and Índice discovery leaves',
+);
+check(
+  !/\$\{pais\}-\$\{id\}/.test(centralIndex) && !centralIndex.includes('nomesShards'),
+  'Central sitemap index must not list country shards alongside discovery leaves (duplicate URLs in GSC)',
 );
 check(
   !centralIndex.includes('/indice/sitemap-index.xml'),
