@@ -176,7 +176,12 @@ export default function Page() {
         <p>
           Avaliações ajudam pessoas a entender experiências de outros clientes e podem compor os sinais de proeminência
           considerados nos resultados locais. Elas não garantem posição. O trabalho operacional é acompanhar padrões,
-          responder com contexto e encaminhar causas recorrentes para quem pode corrigi-las.
+          responder com contexto e encaminhar causas recorrentes para quem pode corrigi-las. No ponto de contato físico,
+          um{' '}
+          <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">
+            gerador de QR Code de avaliação
+          </Link>{' '}
+          gratuito facilita o convite sem depender de memória da equipe.
         </p>
         <p>
           Para explicar a relação entre nota atual, volume de avaliações e metas matemáticas, use a{' '}
@@ -187,7 +192,7 @@ export default function Page() {
           Para aprofundar essa frente, consulte a <Link href="/avaliacoes-google" className="text-indigo-400 underline">gestão de avaliações Google</Link>,
           o <Link href="/blog/gestao-reputacao-online-guia" className="text-indigo-400 underline">guia prático de gestão de reputação online</Link> e a página de
           <Link href="/gestao-de-reputacao-online" className="text-indigo-400 underline"> software de gestão de reputação online</Link>.
-          Para um recorte local concreto, consulte os <Link href="/indice/sp/sao-paulo/restaurantes" className="text-indigo-400 underline">restaurantes ativos em São Paulo</Link> no Índice Filtra.AI.
+          Para um recorte local concreto, consulte o <Link href="/indice/sp" className="text-indigo-400 underline">panorama de estabelecimentos ativos em São Paulo</Link> no Índice Filtra.AI.
         </p>
 
         <H2>Como medir se o pacote está funcionando</H2>

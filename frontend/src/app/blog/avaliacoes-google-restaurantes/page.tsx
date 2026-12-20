@@ -37,11 +37,11 @@ export default function Page() {
         <IndiceData segmento="restaurantes" />
         <H2>Conecte feedback ao momento certo</H2>
         <p>
-          Um QR code pode facilitar o registro de feedback próximo da experiência. O importante é que o canal seja simples, rápido e explique o que acontece com a informação recebida.
+          Um QR code pode facilitar o registro de feedback próximo da experiência. O importante é que o canal seja simples, rápido e explique o que acontece com a informação recebida. Para montar o material, use o <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-300 underline">QR Code de avaliação na mesa ou no caixa</Link>, gerado gratuitamente a partir do link do Perfil da Empresa.
         </p>
         <H2>Leia temas, não apenas estrelas</H2>
         <p>
-          Duas avaliações com a mesma nota podem representar experiências completamente diferentes. Agrupe comentários por assuntos como atendimento, espera, comida, ambiente e preço percebido para encontrar oportunidades mais concretas.
+          Duas avaliações com a mesma nota podem representar experiências completamente diferentes. Agrupe comentários por assuntos como atendimento, espera, comida, ambiente e preço percebido para encontrar oportunidades mais concretas. Para entender quanto volume seria necessário para mover a média, a <Link href="/calculadora-nota-google" className="text-indigo-300 underline">calculadora de nota do Google</Link> faz a simulação.
         </p>
         <H2>Use críticas para melhorar a operação</H2>
         <p>

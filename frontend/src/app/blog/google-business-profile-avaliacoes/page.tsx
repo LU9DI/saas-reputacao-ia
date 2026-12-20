@@ -43,7 +43,11 @@ export default function Page() {
         </p>
         <H2>3. Crie um caminho de feedback antes da avaliação pública</H2>
         <p>
-          Um canal de feedback privado permite que o negócio conheça uma frustração enquanto ainda existe espaço para agir. Isso não substitui avaliações públicas honestas; serve para fechar o ciclo interno e aprender com o que aconteceu.
+          Um canal de feedback privado permite que o negócio conheça uma frustração enquanto ainda existe espaço para agir. Isso não substitui avaliações públicas honestas; serve para fechar o ciclo interno e aprender com o que aconteceu. O convite público deve ser o mesmo para todos: veja como{' '}
+          <Link href="/como-pedir-avaliacao-google-sem-review-gating" className="text-indigo-300 underline">
+            pedir avaliação do jeito certo, sem filtrar nota
+          </Link>
+          .
         </p>
         <H2>4. Acompanhe volume, recência e temas</H2>
         <p>

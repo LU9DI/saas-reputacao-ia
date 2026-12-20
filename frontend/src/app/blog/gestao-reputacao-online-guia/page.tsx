@@ -107,7 +107,7 @@ export default function BlogReputacaoOnlinePage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">2. Transforme avaliações em indicadores</h2>
-          <p>Acompanhe volume de avaliações, nota média, recência, distribuição por tema e quantidade de respostas. Para redes e franquias, compare também unidades e períodos.</p>
+          <p>Acompanhe volume de avaliações, nota média, recência, distribuição por tema e quantidade de respostas. Para redes e franquias, compare também unidades e períodos. Antes de definir uma meta de nota, vale <Link href="/calculadora-nota-google" className="text-indigo-400 underline">calcular quantas avaliações faltam para subir a nota</Link>.</p>
           <p>Na prática, uma boa gestão de reputação online conecta presença digital, reputação e conversão, em vez de tratar avaliações como um número isolado.</p>
           <p>Veja também o guia de <Link href="/avaliacoes-google" className="text-indigo-400 underline">gestão de avaliações Google</Link> e entenda como organizar esse fluxo.</p>
         </section>
@@ -121,7 +121,7 @@ export default function BlogReputacaoOnlinePage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">4. Crie um fluxo contínuo de feedback</h2>
-          <p>Depois de cada atendimento, facilite o envio de feedback com um <Link href="/blog/qr-code-balcao-reviews" className="text-indigo-400 underline">link ou QR Code</Link> e registre os sinais recebidos.</p>
+          <p>Depois de cada atendimento, facilite o envio de feedback com um <Link href="/blog/qr-code-balcao-reviews" className="text-indigo-400 underline">link ou QR Code</Link> e registre os sinais recebidos. Para montar o material do balcão, use o <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">gerador gratuito de QR Code de avaliação</Link>.</p>
           <p>O pedido deve buscar opinião autêntica, sem comprar avaliações, oferecer vantagem em troca de estrelas ou pressionar clientes a publicar uma nota específica.</p>
           <p>O objetivo é transformar a <Link href="/gestao-de-feedback" className="text-indigo-400 underline">voz do cliente</Link> em uma rotina de gestão.</p>
         </section>
@@ -135,7 +135,7 @@ export default function BlogReputacaoOnlinePage() {
           <h2 className="text-lg font-semibold text-zinc-100">6. Reputação também é SEO local</h2>
           <p>Para negócios locais, avaliações fazem parte do conjunto de sinais que o consumidor encontra antes de visitar ou comprar. Site, presença local e reputação devem trabalhar juntos.</p>
           <p>Leia o guia sobre <Link href="/blog/seo-local-avaliacoes-local-pack" className="text-indigo-400 underline">SEO local e avaliações no Local Pack</Link> para conectar reputação à estratégia de busca local.</p>
-          <p>Para comparar a presença do setor por município, consulte o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-400 underline">ranking nacional de restaurantes</Link> no Índice Filtra.AI.</p>
+          <p>Para comparar a presença do setor no país, consulte o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-400 underline">ranking nacional de restaurantes</Link> no Índice Filtra.AI.</p>
         </section>
 
         <section className="space-y-3">
@@ -169,7 +169,7 @@ export default function BlogReputacaoOnlinePage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">Serviços de gestão de reputação: o que avaliar antes de contratar</h2>
-          <p>Ao comparar fornecedores, prefira quem apresenta processo: como as avaliações serão acompanhadas, como os temas são classificados, com que frequência existe leitura do período e como o resultado será medido. Desconfie de promessas de posição garantida no Google ou de remoção garantida de comentários.</p>
+          <p>Ao <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-400 underline">comparar softwares de gestão de reputação</Link>, prefira quem apresenta processo: como as avaliações serão acompanhadas, como os temas são classificados, com que frequência existe leitura do período e como o resultado será medido. Desconfie de promessas de posição garantida no Google ou de remoção garantida de comentários.</p>
           <p>Para agências e prestadores de SEO local, o mesmo critério vale ao estruturar o serviço para clientes — veja <Link href="/blog/agencia-vender-gestao-reputacao" className="text-indigo-400 underline">como vender gestão de reputação</Link> e a página de <Link href="/agencias" className="text-indigo-400 underline">gestão de reputação para agências</Link>. Para diagnosticar o próprio negócio, comece pela <Link href="/auditoria-gratuita" className="text-indigo-400 underline">auditoria gratuita</Link>.</p>
         </section>
 

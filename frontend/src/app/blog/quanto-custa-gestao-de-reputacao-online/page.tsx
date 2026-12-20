@@ -187,7 +187,11 @@ export default function Page() {
         </div>
 
         <p>
-          Para comparar o processo antes de contratar, veja{' '}
+          Para comparar o processo antes de contratar, veja o{' '}
+          <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-300 underline">
+            comparativo de softwares de gestão de reputação
+          </Link>
+          , o guia sobre{' '}
           <Link href="/blog/como-escolher-software-de-gestao-de-reputacao" className="text-indigo-300 underline">
             como escolher um software de gestão de reputação
           </Link>{' '}
