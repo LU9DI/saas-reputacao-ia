@@ -87,7 +87,7 @@ export function normalizarCaminhoPoda(caminho: string): string {
  * 0 = hub mantido ou caminho desconhecido
  * (desconhecido continua 404, não vira 410).
  */
-export function loteDoCaminho(caminho: string): 0 | 1 | 2 {
+export function loteDoCaminho(caminho: string): 0 | 1 | 2 | 3 {
   const p = normalizarCaminhoPoda(caminho);
   const partes = p.split('/').filter(Boolean);
   if (partes.length === 0) return 0;

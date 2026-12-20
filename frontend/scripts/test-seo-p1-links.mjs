@@ -2,7 +2,8 @@
  * Testes da rodada P1 de links internos contextuais para o Índice Filtra.AI.
  *
  * Valida:
- * - Os 8 links autorizados (header, home, 4 artigos, PR #199 preservados).
+ * - Links contextuais autorizados (home, artigos, PR #199 preservados);
+ *   Índice fora do menu superior desde a poda de 20/12/2026 (rodapé segue).
  * - Correspondência entre texto-âncora e destino.
  * - Ausência de self-links nos artigos abrangidos.
  * - Ausência de links para páginas noindex ou de teste (/preview/teste, /teste).
@@ -25,10 +26,9 @@ function read(rel) {
   return readFileSync(join(ROOT, rel), 'utf8');
 }
 
-test('SeoPageHeader contém link para /indice', () => {
+test('SeoPageHeader não destaca o Índice no menu superior (poda 20/12/2026)', () => {
   const content = read('components/SeoPageHeader.tsx');
-  assert.ok(content.includes('href="/indice"'), 'header deve conter href="/indice"');
-  assert.ok(/>\s*Índice\s*</.test(content), 'header deve conter âncora "Índice"');
+  assert.ok(!content.includes('href="/indice"'), 'Índice saiu do menu superior; acesso segue pelo rodapé e links contextuais');
 });
 
 test('Homepage (preview) contém link contextual proeminente para o Índice', () => {
