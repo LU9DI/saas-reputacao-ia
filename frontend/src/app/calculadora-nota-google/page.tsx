@@ -55,6 +55,17 @@ const breadcrumbSchema = {
   ],
 };
 
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Calculadora de nota do Google',
+  url: canonical,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  provider: { '@id': 'https://filtraai.com/#organization' },
+};
+
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -70,6 +81,7 @@ export default function CalculadoraNotaGooglePage() {
     <main className="min-h-screen bg-black text-zinc-100">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(appSchema) }} />
       <div className="mx-auto max-w-4xl space-y-10 px-4 py-8 sm:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
           <Link href="/" className="hover:text-indigo-300">Início</Link>
@@ -133,9 +145,17 @@ export default function CalculadoraNotaGooglePage() {
           <p className="mt-2 leading-7 text-zinc-300">
             O objetivo não é perseguir estrelas a qualquer custo. Use feedback honesto para identificar problemas recorrentes, corrigir a experiência e facilitar que todos os clientes compartilhem sua opinião sem pressão.
           </p>
-          <Link href="/auditoria-gratuita" className="mt-4 inline-flex rounded-xl bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-500">
-            Fazer uma auditoria gratuita
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/auditoria-gratuita" className="inline-flex rounded-xl bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-500">
+              Fazer uma auditoria gratuita
+            </Link>
+            <Link href="/gerador-qr-code-avaliacao-google" className="inline-flex rounded-xl border border-zinc-700 px-4 py-3 font-medium text-zinc-100 hover:bg-zinc-900">
+              Gerar QR Code de avaliação grátis
+            </Link>
+            <Link href="/teste" className="inline-flex rounded-xl border border-zinc-700 px-4 py-3 font-medium text-zinc-100 hover:bg-zinc-900">
+              Testar a Filtra.AI por 7 dias
+            </Link>
+          </div>
         </aside>
       </div>
     </main>
