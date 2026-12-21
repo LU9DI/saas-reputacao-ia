@@ -18,6 +18,7 @@ import {
   PODA_LOTE3_ATIVA,
   EXCECOES_PODA,
   ehCaminhoPodado,
+  ehCaminhoSeraPodado,
   ehShardSitemapPodado,
   loteDoCaminho,
 } from './poda.mjs';
@@ -63,6 +64,20 @@ test('normalização: /indice, /md, .md e barra final caem na mesma regra', () =
   assert.equal(ehShardSitemapPodado('/indice/sitemap/uk-3.xml'), true);
   assert.equal(ehShardSitemapPodado('/sitemap/br-0.xml'), false);
   assert.equal(ehShardSitemapPodado('/sitemap/hubs-core-0.xml'), false);
+});
+
+test('hub não linka lote futuro: seraPodado cobre 1, 2 e 3 mesmo com flags desligadas', () => {
+  for (const p of ['/us', '/sp/campinas', '/rankings/ativos/supermercados/go', '/rankings/aberturas', '/rankings/aberturas/clinicas/2025', '/sp/santa-fe-do-sul/supermercados']) {
+    assert.equal(ehCaminhoSeraPodado(p), true, p);
+  }
+  for (const p of ['/', '/metodologia', '/rankings/ativos', '/rankings/ativos/supermercados', '/sp', '/nao-existe']) {
+    assert.equal(ehCaminhoSeraPodado(p), false, p);
+  }
+  // SeraPodado é só link interno: página de lote 2/3 continua publicada até ativar.
+  assert.equal(ehCaminhoPodado('/sp/campinas'), false);
+  assert.equal(ehCaminhoPodado('/sp/santa-fe-do-sul/supermercados'), false);
+  // Exceção verificada continua linkável.
+  assert.equal(ehCaminhoSeraPodado('/sp/campinas', ['/sp/campinas']), false);
 });
 
 test('exceção sempre vence a poda (só backlink verificado continua 200)', () => {
@@ -178,6 +193,7 @@ test('espelhos sincronizados: poda.ts, poda.mjs e os dois Workers com a mesma re
     assert.deepEqual(listas(fonte, 'EXCECOES_PODA'), [], nome);
     assert.deepEqual(listas(fonte, 'PAISES_PODADOS'), ['us', 'uk', 'fr', 'ie', 'sg'], nome);
     assert.ok(fonte.includes('function ehCaminhoPodado'), nome);
+    if (nome === 'src/lib/poda.ts' || nome === 'scripts/lib/poda.mjs') assert.ok(fonte.includes('function ehCaminhoSeraPodado'), nome);
     assert.ok(fonte.includes('function ehShardSitemapPodado'), nome);
   }
 });

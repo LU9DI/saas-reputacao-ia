@@ -5,7 +5,7 @@ import { n, mesPorExtenso, corta, dataCurta } from '@/lib/format';
 import { JsonLd, datasetDoRecorte, urlAbsoluta, OG_IMAGE } from '@/lib/seo';
 import { Citacao } from '@/components/Citacao';
 import { Cta } from '@/components/Cta';
-import { ehCaminhoPodado } from '@/lib/poda';
+import { ehCaminhoSeraPodado } from '@/lib/poda';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
@@ -44,7 +44,7 @@ export default function Page() {
     },
     {
       pergunta: 'Como o ranking é calculado?',
-      resposta: 'Cada município é ordenado pelo número de estabelecimentos com situação cadastral ativa e atividade principal no segmento. Matriz e filial contam separadamente. Só entram municípios com página publicada no Índice, ou seja, com pelo menos o mínimo de estabelecimentos ativos no segmento.',
+      resposta: 'Cada município é ordenado pelo número de estabelecimentos com situação cadastral ativa e atividade principal no segmento. Matriz e filial contam separadamente. Só entram municípios do recorte publicado do Índice, ou seja, com pelo menos o mínimo de estabelecimentos ativos no segmento.',
     },
     {
       pergunta: 'Por que nem todo estado tem ranking?',
@@ -85,7 +85,7 @@ export default function Page() {
       <div className="cards">
         <div className="card"><strong>{n(totalAtivos)}</strong><small>estabelecimentos ativos nos {segmentos.length} segmentos, no Brasil</small></div>
         <div className="card"><strong>{segmentos.length}</strong><small>segmentos com ranking nacional</small></div>
-        <div className="card"><strong>{n(totalMunicipios)}</strong><small>municípios com ao menos uma página de segmento</small></div>
+        <div className="card"><strong>{n(totalMunicipios)}</strong><small>municípios no recorte publicado</small></div>
       </div>
 
       <h2>Escolha um segmento</h2>
@@ -95,7 +95,7 @@ export default function Page() {
             <Link className="seg-card" href={`/rankings/ativos/${seg.slug}`}>
               <b>{seg.nome}</b>
               <span className="num-grande">{n(cobertura.total)}</span>
-              <span>estabelecimentos ativos no Brasil · {n(cobertura.municipiosComPagina)} municípios com página</span>
+              <span>estabelecimentos ativos no Brasil · {n(cobertura.municipiosComPagina)} municípios no recorte</span>
               <span className="ir">Ver ranking</span>
             </Link>
           </li>
@@ -106,13 +106,13 @@ export default function Page() {
       <div className="tabela">
         <table>
           <caption>
-            Segmentos acompanhados, estabelecimentos ativos no Brasil e municípios com página publicada, competência {comp}.
+            Segmentos acompanhados, estabelecimentos ativos no Brasil e municípios no recorte publicado, competência {comp}.
           </caption>
           <thead>
             <tr>
               <th scope="col">Segmento</th>
               <th scope="col" className="num">Ativos<small>Brasil</small></th>
-              <th scope="col" className="num">Municípios com página</th>
+              <th scope="col" className="num">Municípios no recorte</th>
               <th scope="col">Ranking</th>
             </tr>
           </thead>
@@ -138,7 +138,7 @@ export default function Page() {
       </div>
 
       <p>
-        {!ehCaminhoPodado('/rankings/aberturas') && <>Para eventos de abertura por ano, veja os <Link href="/rankings/aberturas">rankings de aberturas</Link>. </>}Para
+        {!ehCaminhoSeraPodado('/rankings/aberturas') && <>Para eventos de abertura por ano, veja os <Link href="/rankings/aberturas">rankings de aberturas</Link>. </>}Para
         entender como os dados são coletados e o que não é medido, leia a <Link href="/metodologia">metodologia</Link>.
       </p>
 

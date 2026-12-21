@@ -3,7 +3,6 @@ import { getMeta, getSegmentos, MIN_MUNICIPIOS_RANKING_UF, minimo, rankingDoSegm
 import { n, ord, pct } from '@/lib/format';
 import { JsonLd, datasetDoRecorte, urlAbsoluta } from '@/lib/seo';
 import { LIMITE_RANKING, type ModeloRanking } from '@/lib/ranking-textos';
-import { ufsComRankingsDoSegmento } from '@/lib/rankings';
 import { UFS } from '@/lib/ufs';
 import { Citacao } from './Citacao';
 import { Cta } from './Cta';
@@ -11,7 +10,7 @@ import { Faq } from './Faq';
 import { FonteDados } from './FonteDados';
 import { Migalhas } from './Migalhas';
 import { LinkSePublicado } from './LinkSePublicado';
-import { ehCaminhoPodado } from '@/lib/poda';
+import { ehCaminhoSeraPodado } from '@/lib/poda';
 
 const href = (l: LinhaRanking, seg: string) => `/${l.mun.uf.toLowerCase()}/${l.mun.slug}/${seg}`;
 
@@ -103,39 +102,18 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
 
       <p>
         Este ranking é por estoque de estabelecimentos ativos.
-        {!ehCaminhoPodado('/rankings/aberturas') && <> Para eventos de abertura por ano, veja os{' '}
+        {!ehCaminhoSeraPodado('/rankings/aberturas') && <> Para eventos de abertura por ano, veja os{' '}
         <Link href="/rankings/aberturas">rankings de aberturas</Link>.</>}
       </p>
 
-      <h2>Navegue pelos hubs</h2>
-      <ul className="lista">
-        {uf ? (
-          <li>
-            <Link href={`/${uf.toLowerCase()}`}>Todos os municípios de {UFS[uf]} no Índice</Link>
-            <span>hub estadual</span>
-          </li>
-        ) : null}
-        {m.porAtivos
-          .filter((l) => !ehCaminhoPodado(`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`))
-          .slice(0, 3)
-          .map((l) => (
-            <li key={`hub-${l.mun.uf}/${l.mun.slug}`}>
-              <Link href={`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`}>{l.mun.nome}</Link>
-              <span>hub municipal</span>
-            </li>
-          ))}
-      </ul>
-
-      {!uf ? (
+      {uf ? (
         <>
-          <h2>Rankings por estado</h2>
+          <h2>Navegue pelos hubs</h2>
           <ul className="lista">
-            {ufsComRankingsDoSegmento(seg.slug).filter((sigla) => !ehCaminhoPodado(`/rankings/ativos/${seg.slug}/${sigla.toLowerCase()}`)).map((sigla) => (
-              <li key={sigla}>
-                <Link href={`/rankings/ativos/${seg.slug}/${sigla.toLowerCase()}`}>{seg.nome} em {UFS[sigla]}</Link>
-                <span>ranking do estado</span>
-              </li>
-            ))}
+            <li>
+              <Link href={`/${uf.toLowerCase()}`}>Todos os municípios de {UFS[uf]} no Índice</Link>
+              <span>hub estadual</span>
+            </li>
           </ul>
         </>
       ) : null}
@@ -147,7 +125,7 @@ export function RankingPagina({ m, caminho }: { m: ModeloRanking; caminho: strin
         ) : null}
         {outros.map((s) => {
           // Só linka o ranking de UF do segmento alvo que existe (>= 10 municípios na UF).
-          const temRankingNaUF = uf ? rankingDoSegmento(s.slug, 'a').filter((l) => l.mun.uf === uf).length >= MIN_MUNICIPIOS_RANKING_UF && !ehCaminhoPodado(`/rankings/ativos/${s.slug}/${uf.toLowerCase()}`) : false;
+          const temRankingNaUF = uf ? rankingDoSegmento(s.slug, 'a').filter((l) => l.mun.uf === uf).length >= MIN_MUNICIPIOS_RANKING_UF && !ehCaminhoSeraPodado(`/rankings/ativos/${s.slug}/${uf.toLowerCase()}`) : false;
           if (temRankingNaUF && uf) {
             return (
               <li key={s.slug}>

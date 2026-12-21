@@ -22,7 +22,7 @@ import {
   lojaPais,
   type LojaPais,
 } from './paises';
-import { ehCaminhoPodado } from './poda';
+import { ehCaminhoPodado, ehCaminhoSeraPodado } from './poda';
 
 /**
  * Representações em texto para agentes (GEO/AEO).
@@ -53,7 +53,7 @@ function cabecalho(caminho: string) {
 function limites() {
   return [
     `O Índice cobre apenas os ${getSegmentos().length} segmentos acompanhados, definidos pela atividade econômica principal (CNAE).`,
-    `Só publica páginas para combinações município × segmento com pelo menos ${n(minimo())} estabelecimentos ativos. Abaixo disso a rota responde 404 e fica fora do sitemap.`,
+    `O recorte publicado só inclui combinações município × segmento com pelo menos ${n(minimo())} estabelecimentos ativos. Abaixo disso a rota responde 404 e fica fora do sitemap.`,
     'Conta estabelecimentos (matriz e filial separadamente), não empresas únicas.',
     'Não mede reputação, nota, faturamento, qualidade, participação de mercado nem o total de empresas brasileiras.',
     'Não inclui negócios informais, empresas sem CNPJ nem atividades que aparecem apenas como secundárias no cadastro.',
@@ -79,7 +79,7 @@ function tabelaSegmentos() {
     return `| ${seg.nome} | ${n(c.total)} | ${n(c.municipiosComPagina)} de ${n(c.municipiosNoSegmento)} | ${pct(c.totalNasPaginas, c.total)} |`;
   });
   return [
-    `| Segmento | Ativos no Brasil (${comp}) | Municípios com página | Cobertura nas páginas |`,
+    `| Segmento | Ativos no Brasil (${comp}) | Municípios no recorte | Cobertura no recorte |`,
     '| --- | ---: | ---: | ---: |',
     ...linhas,
   ].join('\n');
@@ -89,12 +89,14 @@ function listaEstados() {
   return ufsComDados()
     .map(
       (u) =>
-        `- ${u.nome} (${u.sigla}): ${html(`/${u.sigla.toLowerCase()}`)} — ${n(u.municipios)} municípios com página, ${n(u.estabelecimentos)} estabelecimentos nas páginas`,
+        `- ${u.nome} (${u.sigla}): ${html(`/${u.sigla.toLowerCase()}`)} — ${n(u.municipios)} municípios no recorte, ${n(u.estabelecimentos)} estabelecimentos no recorte`,
     )
     .join('\n');
 }
 
 function listaRankings() {
+  // Aberturas são lote 2 da poda: hub não anuncia destino que vai responder 410.
+  if (ehCaminhoSeraPodado('/rankings/aberturas')) return [];
   const linhas = getSegmentos().flatMap((s) => {
     const anos = anosPublicadosDoSegmento(s.slug);
     return anos.length
@@ -135,7 +137,7 @@ export function llmsIndex(): string {
     '',
     'O Índice Filtra.AI é uma publicação de dados abertos do Filtra.AI. Ele agrega estabelecimentos por situação cadastral, atividade econômica principal (CNAE) e município. Não mede reputação, faturamento ou qualidade e não é o total de empresas brasileiras.',
     '',
-    `Na competência ${comp}, os ${resumo.segmentos} segmentos somam ${n(resumo.ativosNosSegmentos)} estabelecimentos ativos em todos os municípios da base. As páginas publicadas cobrem ${n(resumo.ativosNasPaginas)} deles (${pct(resumo.ativosNasPaginas, resumo.ativosNosSegmentos)}) em ${n(resumo.municipiosComPagina)} municípios de ${resumo.ufs} estados.`,
+    `Na competência ${comp}, os ${resumo.segmentos} segmentos somam ${n(resumo.ativosNosSegmentos)} estabelecimentos ativos em todos os municípios da base. O recorte publicado nos hubs cobre ${n(resumo.ativosNasPaginas)} deles (${pct(resumo.ativosNasPaginas, resumo.ativosNosSegmentos)}) em ${n(resumo.municipiosComPagina)} municípios de ${resumo.ufs} estados.`,
     '',
     '## Páginas principais',
     `- Home do Índice: ${html('/')}`,
@@ -507,7 +509,7 @@ export function markdownDaPagina(caminho: string[]): Markdown | null {
         `${UFS[sigla]} tem ${n(totalPublicado)} estabelecimentos ativos nas páginas publicadas do Índice, em ${n(municipios.length)} municípios, na competência ${comp}. Isso cobre ${pct(totalPublicado, totalEstado)} dos ${n(totalEstado)} estabelecimentos dos segmentos acompanhados no estado.`,
         '',
         '## Cobertura por segmento',
-        '| Segmento | Ativos no estado | Municípios com página | Cobertura nas páginas |',
+        '| Segmento | Ativos no estado | Municípios no recorte | Cobertura no recorte |',
         '| --- | ---: | ---: | ---: |',
         ...coberturas.map(
           ({ seg, c }) =>

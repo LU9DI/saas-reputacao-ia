@@ -15,7 +15,7 @@ import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
 import { LinkSePublicado } from '@/components/LinkSePublicado';
-import { ehCaminhoPodado } from '@/lib/poda';
+import { ehCaminhoSeraPodado } from '@/lib/poda';
 
 type Props = { params: Promise<{ uf: string }> };
 
@@ -70,15 +70,15 @@ export default async function Page({ params }: Props) {
   const faq: ItemFaq[] = [
     {
       pergunta: `Quantos estabelecimentos ativos o Índice cobre em ${nome}?`,
-      resposta: `São ${n(totalPublicado)} estabelecimentos com CNPJ ativo nas páginas publicadas de ${nome}, em ${n(municipios.length)} municípios. Esse total cobre ${coberturaEstado} dos ${n(totalEstado)} estabelecimentos dos segmentos acompanhados em todos os municípios do estado na competência ${comp}.`,
+      resposta: `São ${n(totalPublicado)} estabelecimentos com CNPJ ativo no recorte publicado de ${nome}, em ${n(municipios.length)} municípios. Esse total cobre ${coberturaEstado} dos ${n(totalEstado)} estabelecimentos dos segmentos acompanhados em todos os municípios do estado na competência ${comp}.`,
     },
     {
       pergunta: `O total de ${nome} é o total de empresas do estado?`,
-      resposta: `Não. O Índice cobre apenas ${coberturas.length} segmentos definidos por atividade econômica principal (CNAE), conta estabelecimentos (matriz e filial separadamente) e só publica páginas para combinações com pelo menos ${n(meta.minimoParaIndexar)} estabelecimentos ativos. Empresas de outras atividades, negócios sem CNPJ e atividades secundárias ficam fora.`,
+      resposta: `Não. O Índice cobre apenas ${coberturas.length} segmentos definidos por atividade econômica principal (CNAE), conta estabelecimentos (matriz e filial separadamente) e o recorte publicado só inclui combinações com pelo menos ${n(meta.minimoParaIndexar)} estabelecimentos ativos. Empresas de outras atividades, negócios sem CNPJ e atividades secundárias ficam fora.`,
     },
     {
-      pergunta: `Quais municípios de ${nome} têm página no Índice?`,
-      resposta: `Os ${n(municipios.length)} municípios listados nesta página têm ao menos uma combinação município × segmento com ${n(meta.minimoParaIndexar)} ou mais estabelecimentos ativos. Municípios abaixo desse limite não recebem página, mas continuam incluídos nos totais estaduais e brasileiros do segmento.`,
+      pergunta: `Quais municípios de ${nome} entram no recorte do Índice?`,
+      resposta: `Os ${n(municipios.length)} municípios listados nesta página têm ao menos uma combinação município × segmento com ${n(meta.minimoParaIndexar)} ou mais estabelecimentos ativos. Municípios abaixo desse limite não entram no recorte, mas continuam incluídos nos totais estaduais e brasileiros do segmento.`,
     },
     {
       pergunta: 'De onde vêm os dados e qual é o período?',
@@ -89,14 +89,14 @@ export default async function Page({ params }: Props) {
   const dataset = datasetDoRecorte({
     url: urlAbsoluta(`/${uf}`),
     name: `Estabelecimentos ativos por segmento no estado de ${nome} (${sigla})`,
-    description: `Contagens de estabelecimentos com CNPJ ativo nos segmentos acompanhados pelo Índice em ${nome}, com totais do estado e das páginas publicadas.`,
+    description: `Contagens de estabelecimentos com CNPJ ativo nos segmentos acompanhados pelo Índice em ${nome}, com totais do estado e do recorte publicado.`,
     espacial: `${nome}, ${sigla}, Brasil`,
     meta,
     variaveis: [
-      { nome: 'Estabelecimentos ativos nas páginas publicadas', valor: totalPublicado, unidade: 'estabelecimentos' },
+      { nome: 'Estabelecimentos ativos no recorte publicado', valor: totalPublicado, unidade: 'estabelecimentos' },
       { nome: 'Estabelecimentos ativos nos segmentos em todo o estado', valor: totalEstado, unidade: 'estabelecimentos' },
-      { nome: 'Municípios com página publicada', valor: municipios.length, unidade: 'municípios' },
-      { nome: 'Segmentos com página publicada', valor: coberturas.length, unidade: 'segmentos' },
+      { nome: 'Municípios no recorte publicado', valor: municipios.length, unidade: 'municípios' },
+      { nome: 'Segmentos no recorte publicado', valor: coberturas.length, unidade: 'segmentos' },
     ],
   });
 
@@ -106,8 +106,8 @@ export default async function Page({ params }: Props) {
       <Migalhas indice caminhoAtual={`/${uf}`} itens={[{ nome: 'Índice', href: '/' }, { nome }]} />
       <h1>Estabelecimentos ativos por segmento no estado de {nome} ({sigla})</h1>
       <p className="lead">
-        O Índice acompanha {coberturas.length} segmentos em {n(municipios.length)} municípios de {nome} com página publicada.
-        São {n(totalPublicado)} estabelecimentos com CNPJ ativo nas páginas do estado, de {n(totalEstado)} nos segmentos
+        O Índice acompanha {coberturas.length} segmentos em {n(municipios.length)} municípios de {nome} no recorte publicado.
+        São {n(totalPublicado)} estabelecimentos com CNPJ ativo no recorte do estado, de {n(totalEstado)} nos segmentos
         acompanhados em todos os municípios da base ({coberturaEstado}). Competência {comp}, dados gerados em {dataCurta(meta.geradoEm)}.
       </p>
 
@@ -121,25 +121,25 @@ export default async function Page({ params }: Props) {
       </Definicao>
 
       <div className="cards">
-        <div className="card"><strong>{n(totalPublicado)}</strong><small>ativos nas páginas publicadas</small></div>
-        <div className="card"><strong>{n(municipios.length)}</strong><small>municípios com página</small></div>
-        <div className="card"><strong>{coberturas.length}</strong><small>segmentos com página</small></div>
+        <div className="card"><strong>{n(totalPublicado)}</strong><small>ativos no recorte publicado</small></div>
+        <div className="card"><strong>{n(municipios.length)}</strong><small>municípios no recorte</small></div>
+        <div className="card"><strong>{coberturas.length}</strong><small>segmentos no recorte</small></div>
         <div className="card"><strong>{coberturaEstado}</strong><small>dos ativos do estado nos segmentos</small></div>
       </div>
 
       <h2>Estabelecimentos ativos por segmento em {nome}</h2>
       <table>
         <caption>
-          Competência {comp}. “Ativos no estado” inclui todos os municípios da base; “ativos nas páginas” inclui apenas os
-          municípios com página publicada. A cobertura usa como denominador os ativos do segmento no estado.
+          Competência {comp}. “Ativos no estado” inclui todos os municípios da base; “ativos no recorte” inclui apenas os
+          municípios do recorte publicado. A cobertura usa como denominador os ativos do segmento no estado.
         </caption>
         <thead>
           <tr>
             <th scope="col">Segmento</th>
             <th scope="col" className="num">Ativos no estado<small>unidades</small></th>
             <th scope="col" className="num">Municípios no segmento<small>unidades</small></th>
-            <th scope="col" className="num">Municípios com página<small>unidades</small></th>
-            <th scope="col" className="num">Ativos nas páginas<small>unidades</small></th>
+            <th scope="col" className="num">Municípios no recorte<small>unidades</small></th>
+            <th scope="col" className="num">Ativos no recorte<small>unidades</small></th>
             <th scope="col" className="num">Cobertura<small>% do segmento</small></th>
           </tr>
         </thead>
@@ -167,8 +167,8 @@ export default async function Page({ params }: Props) {
         </tfoot>
       </table>
       <p className="nota">
-        As colunas de municípios não somam: um município pode ter página em mais de um segmento. O total do estado inclui
-        municípios sem página, que entram nos totais do segmento mas não geram página própria.
+        As colunas de municípios não somam: um município pode entrar no recorte em mais de um segmento. O total do estado inclui
+        municípios fora do recorte, que entram nos totais do segmento.
       </p>
 
       <h2>Maiores municípios por segmento em {nome}</h2>
@@ -192,10 +192,10 @@ export default async function Page({ params }: Props) {
           <h2>Rankings de {nome} por segmento</h2>
           <p className="nota">
             Municípios de {nome} com mais estabelecimentos ativos em cada segmento, competência {comp}. O ranking estadual
-            só é publicado quando há pelo menos {n(MIN_MUNICIPIOS_RANKING_UF)} municípios com página no segmento.
+            só entra no recorte quando há pelo menos {n(MIN_MUNICIPIOS_RANKING_UF)} municípios no segmento.
           </p>
           <ul className="lista">
-            {rankingsUF.filter((seg) => !ehCaminhoPodado(`/rankings/ativos/${seg.slug}/${uf}`)).map((seg) => (
+            {rankingsUF.filter((seg) => !ehCaminhoSeraPodado(`/rankings/ativos/${seg.slug}/${uf}`)).map((seg) => (
               <li key={seg.slug}>
                 <Link href={`/rankings/ativos/${seg.slug}/${uf}`}>{seg.nome} em {nome}</Link>
                 <span>ranking do estado</span>
@@ -205,17 +205,17 @@ export default async function Page({ params }: Props) {
         </>
       ) : null}
 
-      <h2>Todos os municípios de {nome} com página no Índice</h2>
+      <h2>Todos os municípios de {nome} no recorte do Índice</h2>
       <table>
         <caption>
-          Ativos somados apenas nos segmentos com página publicada em cada município. Competência {comp}. O rodapé soma a
-          coluna de ativos publicados no estado.
+          Ativos somados apenas nos segmentos do recorte publicado em cada município. Competência {comp}. O rodapé soma a
+          coluna de ativos do recorte no estado.
         </caption>
         <thead>
           <tr>
             <th scope="col">Município</th>
-            <th scope="col" className="num">Ativos nas páginas<small>unidades</small></th>
-            <th scope="col" className="num">Segmentos com página<small>unidades</small></th>
+            <th scope="col" className="num">Ativos no recorte<small>unidades</small></th>
+            <th scope="col" className="num">Segmentos no recorte<small>unidades</small></th>
           </tr>
         </thead>
         <tbody>
@@ -236,7 +236,7 @@ export default async function Page({ params }: Props) {
         </tfoot>
       </table>
       <p className="nota">
-        O total do rodapé soma os ativos das páginas publicadas; a coluna de segmentos não é somada porque o mesmo município
+        O total do rodapé soma os ativos do recorte publicado; a coluna de segmentos não é somada porque o mesmo município
         pode aparecer em vários segmentos.
       </p>
 

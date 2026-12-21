@@ -128,6 +128,19 @@ export function ehCaminhoPodado(caminho: string, opcoes: OpcoesPoda = {}): boole
   return false;
 }
 
+
+/**
+ * True se o caminho pertence a qualquer lote da poda (1, 2 ou 3), mesmo com a
+ * flag do lote ainda desligada. Só para link interno dos hubs mantidos: hub
+ * final não anuncia destino que vai responder 410 em 23/25/12. NÃO usar em
+ * sitemap/export/410 — a página continua publicada até o lote ativar.
+ * Exceção verificada continua linkável.
+ */
+export function ehCaminhoSeraPodado(caminho: string, excecoes: string[] = EXCECOES_PODA): boolean {
+  if (ehExcecaoPoda(caminho, excecoes)) return false;
+  return loteDoCaminho(caminho) > 0;
+}
+
 /** Shard de sitemap de país podado (us-0.xml etc.): também 410, não 404. */
 export function ehShardSitemapPodado(caminho: string, opcoes: OpcoesPoda = {}): boolean {
   const p = normalizarCaminhoPoda(caminho);
