@@ -871,7 +871,7 @@ try {
   check(
     'raiz distingue universo e cobertura',
     rootMeta.text.includes('Ativos no Brasil') &&
-      rootMeta.text.includes('Ativos nas páginas') &&
+      rootMeta.text.includes('Ativos no recorte') &&
       rootMeta.text.includes('Cobertura'),
   );
   check('raiz linka todos os estados com dados', rootMeta.text.includes('Escolha um estado'));
@@ -1026,7 +1026,7 @@ try {
     checkEqual('GET /indice/md/rankings/aberturas status', mdHub.final.status, 200);
     check('gêmea do hub de rankings é noindex', /noindex/i.test(mdHub.final.robotsHeader), mdHub.final.robotsHeader);
 
-    check('home descobre os rankings', rootHtml.includes('/rankings/aberturas'));
+    check('home não linka rankings de aberturas da poda (lote 2)', !rootHtml.includes('href="/indice/rankings/aberturas'));
     check('célula linka o ranking nacional de aberturas', celula.page.final.body.includes('/rankings/aberturas/'));
     check('hub de aberturas linka os rankings de ativos', hub.page.final.body.includes('/rankings/ativos'));
     check('ranking de aberturas linka os ativos do segmento', rk.page.final.body.includes('/rankings/ativos/'));
@@ -1055,7 +1055,7 @@ try {
       esperarFaq: false,
     });
     check('ranking de ativos tem tabela de ativos', /Mais estabelecimentos ativos/i.test(segAtivos.meta.text));
-    check('ranking de ativos linka as aberturas', segAtivos.page.final.body.includes('/rankings/aberturas'));
+    check('ranking de ativos não linka aberturas da poda (lote 2)', !segAtivos.page.final.body.includes('href="/indice/rankings/aberturas'));
     conferirCta('CTA do ranking de ativos', segAtivos.page.final.body);
   }
 
@@ -1095,9 +1095,8 @@ try {
     `${linksAtivosQuebrados} de ${linksAtivos} links`,
   );
 
-  // Descoberta interna dos rankings de UF: estar no sitemap não basta. Cada um
-  // precisa de link a partir do hub do estado e do ranking nacional do segmento;
-  // até 2026-11-10 os 208 rankings de UF só existiam no sitemap.
+  // Rankings de UF são lote 2 da poda (410 em 23/12/2026): hub mantido não
+  // pode linkar para eles, mesmo antes de o lote ativar.
   const ufRankingsAtivos = ativosPaths.filter((caminho) => caminho.split('/').length === 5);
   const linkadosPeloHubUF = new Set();
   for (const sigla of Object.keys(DADOS.stats)) {
@@ -1110,8 +1109,8 @@ try {
   }
   const semLinkDoHub = ufRankingsAtivos.filter((caminho) => !linkadosPeloHubUF.has(caminho));
   check(
-    'todo ranking de UF é linkado pelo hub do estado',
-    semLinkDoHub.length === 0,
+    'nenhum ranking de UF é linkado pelo hub do estado (poda lote 2)',
+    semLinkDoHub.length === ufRankingsAtivos.length,
     `${semLinkDoHub.length} de ${ufRankingsAtivos.length}: ${semLinkDoHub.slice(0, 5).join(', ')}`,
   );
 
@@ -1123,8 +1122,8 @@ try {
   }
   const semLinkDoNacional = ufRankingsAtivos.filter((caminho) => !linkadosPeloNacional.has(caminho));
   check(
-    'todo ranking de UF é linkado pelo ranking nacional do segmento',
-    semLinkDoNacional.length === 0,
+    'nenhum ranking de UF é linkado pelo ranking nacional (poda lote 2)',
+    semLinkDoNacional.length === ufRankingsAtivos.length,
     `${semLinkDoNacional.length} de ${ufRankingsAtivos.length}: ${semLinkDoNacional.slice(0, 5).join(', ')}`,
   );
 
