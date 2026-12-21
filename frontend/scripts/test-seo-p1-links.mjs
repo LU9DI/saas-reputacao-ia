@@ -199,8 +199,8 @@ test('Destinos /indice existem nos hrefs dos arquivos alterados', () => {
     '/indice/rankings/ativos/hoteis',
     '/indice/rankings/ativos/clinicas',
     '/indice/rankings/ativos/restaurantes',
-    '/indice/sp/sao-paulo/restaurantes',
-    '/indice/rankings/ativos/restaurantes/rj',
+    '/indice/sp',
+    '/indice/rj',
   ];
   let total = 0;
   for (const dest of expected) {
@@ -275,8 +275,8 @@ test('Todo href /indice dos arquivos alterados resolve para uma rota do app do Ã
 test('Links contextuais adicionais para o Ãndice continuam presentes', () => {
   const esperados = [
     ['blog/gestao-reputacao-online-guia/page.tsx', 'href="/indice/rankings/ativos/restaurantes"'],
-    ['blog/como-responder-avaliacoes-negativas/page.tsx', 'href="/indice/rankings/ativos/restaurantes/rj"'],
-    ['blog/seo-local-avaliacoes-local-pack/page.tsx', 'href="/indice/sp/sao-paulo/restaurantes"'],
+    ['blog/como-responder-avaliacoes-negativas/page.tsx', 'href="/indice/rj"'],
+    ['blog/seo-local-avaliacoes-local-pack/page.tsx', 'href="/indice/sp"'],
     ['blog/como-conseguir-avaliacoes-google/page.tsx', 'href="/indice"'],
     ['blog/clinica-checklist-avaliacoes-google/page.tsx', 'href="/indice/rankings/ativos/clinicas"'],
   ];

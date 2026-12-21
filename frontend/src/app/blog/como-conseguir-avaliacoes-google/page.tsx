@@ -70,7 +70,11 @@ export default function BlogAvaliacoesGooglePage() {
           <p>
             QR no balcão, link curto no WhatsApp ou no comprovante. Quanto menos toques até a tela de
             avaliação, mais simples fica compartilhar uma experiência. Não é necessário criar uma rota que
-            force uma nota específica.
+            force uma nota específica. Um{' '}
+            <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">
+              QR Code de avaliação para o balcão
+            </Link>{' '}
+            pode ser gerado gratuitamente a partir do link do Perfil da Empresa.
           </p>
         </section>
 
@@ -88,7 +92,11 @@ export default function BlogAvaliacoesGooglePage() {
           <p>
             Uma rotina estável facilita acompanhar a percepção atual dos clientes. Em vez de um pico de pedidos
             seguido de silêncio, mantenha um processo contínuo de convites honestos, respostas e melhorias na
-            operação.
+            operação. Para dimensionar a meta, você pode{' '}
+            <Link href="/calculadora-nota-google" className="text-indigo-400 underline">
+              simular o impacto de novas avaliações na nota
+            </Link>
+            .
           </p>
         </section>
 

@@ -27,7 +27,7 @@ test('reputation guide links contextually to the national restaurant ranking', (
 });
 
 test('local SEO guide links to the São Paulo restaurant cell', () => {
-  assert.match(localSeo, /href="\/indice\/sp\/sao-paulo\/restaurantes"[^>]*>restaurantes ativos em São Paulo<\/Link>/);
+  assert.match(localSeo, /href="\/indice\/sp"[^>]*>panorama de estabelecimentos ativos em São Paulo<\/Link>/);
 });
 
 test('QR Code guide preserves the feedback link and adds the national ranking', () => {
@@ -41,7 +41,7 @@ test('franchise guide links to the general Index, without claiming a nonexistent
 });
 
 test('negative-review guide links to the Rio de Janeiro state ranking', () => {
-  assert.match(negative, /href="\/indice\/rankings\/ativos\/restaurantes\/rj"[^>]*>ranking de restaurantes do Rio de Janeiro<\/Link>/);
+  assert.match(negative, /href="\/indice\/rj"[^>]*>panorama de estabelecimentos ativos no Rio de Janeiro<\/Link>/);
 });
 
 test('the four internal links delivered by PR #199 remain present', () => {

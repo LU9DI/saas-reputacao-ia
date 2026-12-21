@@ -41,12 +41,20 @@ export default function Page() {
       <H2>Onde colocar</H2>
       <p>
         Mesa, cardápio, totem de fila, embalagem de delivery ou mensagem após o atendimento. Um único QR bem
-        posicionado vale mais que cinco CTAs escondidos.
+        posicionado vale mais que cinco CTAs escondidos. Para começar, você pode{' '}
+        <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">
+          gerar o QR Code de avaliação grátis
+        </Link>{' '}
+        a partir do link do seu Perfil da Empresa.
       </p>
       <H2>O que a equipe diz</H2>
       <p>
         Frase curta: “Se puder compartilhar sua experiência, ajuda muito.” Evite pressionar por uma nota
-        específica ou oferecer vantagem em troca de avaliação. O objetivo é facilitar uma opinião genuína.
+        específica ou oferecer vantagem em troca de avaliação. O objetivo é facilitar uma opinião genuína e{' '}
+        <Link href="/como-pedir-avaliacao-google-sem-review-gating" className="text-indigo-400 underline">
+          pedir avaliação sem review gating
+        </Link>
+        , com o mesmo convite para todo cliente.
       </p>
       <H2>O que acontece depois do toque</H2>
       <p>
@@ -55,7 +63,7 @@ export default function Page() {
         pode deixar feedback privado para acompanhamento.
       </p>
       <p>
-        Para explorar o contexto do setor, veja também o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-400 underline">ranking nacional de restaurantes</Link> por município.
+        Para explorar o contexto do setor, veja também o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-400 underline">ranking nacional de restaurantes</Link>.
       </p>
       <H2>Piloto de 7 dias</H2>
       <p>
