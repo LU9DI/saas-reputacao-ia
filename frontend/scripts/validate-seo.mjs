@@ -583,8 +583,8 @@ check(
 // frontend/scripts/audit-indexing.mjs). Aqui só garantimos que o índice central
 // é anunciado; o leaf é aceito como compatibilidade enquanto o workflow exigir.
 check(
-  robotsSitemapBlock.includes('`${base}/indice/sitemap-index.xml`'),
-  'robots.txt must keep advertising the Índice sitemap index (separate app)',
+  !robotsSitemapBlock.includes('`${base}/indice/sitemap-index.xml`'),
+  'robots.txt must not redeclare the Índice sitemap index (central index already lists its leaves)',
 );
 
 // --- Lote A comercial: 10 URLs em sitemap segmentado -----------------------
@@ -605,8 +605,8 @@ check(
   'Central sitemap index must reference the Batch A commercial leaf',
 );
 check(
-  robotsSitemapBlock.includes('`${base}/sitemap-comercial.xml`'),
-  'robots.txt must advertise the Batch A commercial sitemap',
+  !robotsSitemapBlock.includes('`${base}/sitemap-comercial.xml`'),
+  'robots.txt must not redeclare the Batch A commercial sitemap (central index already lists it)',
 );
 for (const path of batchAPaths) {
   check(staticRoutes.has(path), `Batch A route has no static page: ${path}`);

@@ -2,7 +2,8 @@
 
 /**
  * Ponte React → GA4. Monta uma única vez no layout raiz:
- * - carrega a tag só depois do consentimento;
+ * - carrega a tag em toda rota pública com Consent Mode negado por padrão;
+ *   cookies/conversões só após aceite;
  * - registra `page_view` em cada mudança de rota do App Router (SPA);
  * - captura `contact` e `cta_click` por delegação de eventos, sem alterar
  *   cada link individualmente.
@@ -27,7 +28,6 @@ export function GoogleAnalytics() {
   // Mudança de rota (inclui a primeira carga): um page_view por rota pública.
   useEffect(() => {
     if (!pathname) return;
-    if (readConsent() !== 'granted') return;
     if (!isPageViewPath(pathname)) return;
     void loadAnalytics();
     trackPageView(pathname);
@@ -38,9 +38,10 @@ export function GoogleAnalytics() {
   useEffect(() => {
     if (!isAnalyticsConfigured()) return;
     const onConsent = () => {
-      if (readConsent() !== 'granted') return;
       void loadAnalytics();
-      if (pathname) trackPageView(pathname);
+      if (readConsent() !== 'granted') return;
+      // Sem reenviar page_view: o ping agregado da rota já saiu; o aceite
+      // passa a valer para os próximos eventos e rotas com cookie.
       if (pathname === '/planos') trackEvent('view_planos', { source: 'planos_page' });
     };
     window.addEventListener(CONSENT_CHANGE_EVENT, onConsent);

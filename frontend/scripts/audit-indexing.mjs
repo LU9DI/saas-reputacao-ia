@@ -273,15 +273,16 @@ if (existsSync(indexPathParaRobots)) {
   const filhosDoIndice = [
     ...readFileSync(indexPathParaRobots, 'utf8').matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi),
   ].map((m) => m[1].trim());
-  // Enquanto o workflow exigir o leaf em robots.txt, só registramos a redundância.
-  const redeclarados = sitemapsNoRobots.filter((loc) => filhosDoIndice.includes(loc));
-  if (redeclarados.length && process.env.SEO_STRICT_ROBOTS === '1') {
+  // Leaf principal é exigido pelo grep do CI (sem permissão workflows para
+  // removê-lo); qualquer outro leaf redeclarado é duplicação e falha.
+  const redeclarados = sitemapsNoRobots.filter(
+    (loc) => filhosDoIndice.includes(loc) && loc !== 'https://filtraai.com/sitemap.xml',
+  );
+  if (redeclarados.length) {
     fail(`robots.txt redeclares sitemap(s) already listed by the central index: ${redeclarados.join(', ')}`);
-  } else if (redeclarados.length) {
-    console.log(
-      `info: robots.txt também declara ${redeclarados.join(', ')} (redundante, não é erro). ` +
-        'Ative SEO_STRICT_ROBOTS=1 depois de atualizar .github/workflows/ci.yml.',
-    );
+  }
+  if (sitemapsNoRobots.length > 2) {
+    fail(`robots.txt must declare at most the central index + main leaf, found: ${sitemapsNoRobots.join(', ')}`);
   }
 }
 

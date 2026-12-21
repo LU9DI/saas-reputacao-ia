@@ -4,7 +4,9 @@
  * Runtime de analytics do Filtra.AI.
  *
  * Desenho (ver `docs/ANALYTICS_GA4.md`):
- * - a tag `gtag.js` só é carregada depois de consentimento explícito;
+ * - Consent Mode avançado: a tag carrega em toda rota pública com
+ *   `analytics_storage: denied` por padrão (ping agregado sem cookie, sem
+ *   identificador); cookies e eventos de conversão só após aceite explícito;
  * - o carregamento é idempotente (flag global + promise única), então não há
  *   tag duplicada mesmo com navegação SPA ou remontagem de componente;
  * - `page_view` é enviado manualmente (`send_page_view: false`), uma vez por
@@ -118,9 +120,10 @@ function currentPath(): string {
 }
 
 /**
- * Carrega `gtag.js` uma única vez. Consent Mode v2 fica com
- * `analytics_storage: granted` porque o carregamento já é pós-consentimento;
- * `ad_*` permanece negado — não fazemos publicidade.
+ * Carrega `gtag.js` uma única vez, em toda rota pública. Consent Mode v2:
+ * `analytics_storage` começa `denied` (ping sem cookie para modelagem
+ * agregada de aquisição) e só vira `granted` com aceite salvo; `ad_*`
+ * permanece negado — não fazemos publicidade.
  */
 export function loadAnalytics(): Promise<boolean> {
   const w = win();
@@ -135,12 +138,13 @@ export function loadAnalytics(): Promise<boolean> {
     // createGtagShim em analyticsPolicy.ts.
     w.gtag = createGtagShim(w.dataLayer) as GtagFn;
   }
+  const granted = readConsent() === 'granted';
   if (w.__filtraGaLoaded) {
-    w.gtag?.('consent', 'update', { analytics_storage: 'granted' });
+    w.gtag?.('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
     return Promise.resolve(true);
   }
   if (w.__filtraGaLoading) {
-    w.gtag?.('consent', 'update', { analytics_storage: 'granted' });
+    w.gtag?.('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
     return w.__filtraGaLoading;
   }
 
@@ -151,7 +155,7 @@ export function loadAnalytics(): Promise<boolean> {
       ad_personalization: 'denied',
       analytics_storage: 'denied',
     });
-    w.gtag?.('consent', 'update', { analytics_storage: 'granted' });
+    if (granted) w.gtag?.('consent', 'update', { analytics_storage: 'granted' });
     w.gtag?.('js', new Date());
     const debug = debugEnabled();
     w.gtag?.('config', MEASUREMENT_ID, {
@@ -187,10 +191,15 @@ function canSend(): boolean {
   return isAnalyticsConfigured() && isEnvironmentTrackable() && readConsent() === 'granted';
 }
 
+/** page_view agregado (ping sem cookie) não exige aceite; conversão exige. */
+function canSendPageView(): boolean {
+  return isAnalyticsConfigured() && isEnvironmentTrackable();
+}
+
 /** `page_view` manual, com dedupe por rota (janela curta: cobre StrictMode/remontagem). */
 export function trackPageView(path?: string): void {
   const w = win();
-  if (!w || !canSend()) return;
+  if (!w || !canSendPageView()) return;
   const route = normalizePath(path || currentPath());
   if (!isPageViewPath(route)) return;
   const location = canonicalPageLocation(w.location.origin, route);

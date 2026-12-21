@@ -600,7 +600,7 @@ test('gera robots.txt de emergência quando não há origem nem cache', async ()
   assert.match(corpo, /User-agent: OAI-SearchBot/);
   assert.match(corpo, /Sitemap: https:\/\/filtraai\.com\/sitemap-index\.xml/);
   assert.match(corpo, /Sitemap: https:\/\/filtraai\.com\/sitemap\.xml/);
-  assert.match(corpo, /Sitemap: https:\/\/filtraai\.com\/indice\/sitemap-index\.xml/);
+  assert.doesNotMatch(corpo, /Sitemap: https:\/\/filtraai\.com\/indice\/sitemap-index\.xml/);
 });
 
 // --- Paridade com a fonte do robots.txt -------------------------------------
@@ -628,7 +628,6 @@ test('fallback mantém o leaf porque o workflow de CI ainda o exige', () => {
   // automatizado não tem permissão `workflows` para atualizar o workflow. Até lá,
   // a paridade com frontend/src/app/robots.ts (teste acima) é o contrato.
   assert.ok(sitemapsDoWorker.includes('Sitemap: https://filtraai.com/sitemap-index.xml'));
-  assert.ok(sitemapsDoWorker.includes('Sitemap: https://filtraai.com/indice/sitemap-index.xml'));
   assert.ok(sitemapsDoWorker.includes('Sitemap: https://filtraai.com/sitemap.xml'));
 });
 
