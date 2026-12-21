@@ -56,7 +56,9 @@ test('GSC 404 samples from 06/12/2026 have a 301 to a real equivalent', () => {
     '/es/pedir-estrela-vs-filtrar': '/es/pedir-estrellas-vs-filtrar',
     '/en/como-funciona': '/en/how-it-works',
     '/zh/como-funciona': '/zh/how-it-works',
-    '/blog/como-conseguir-mais-avaliacoes-google': '/blog/como-conseguir-avaliacoes-google',
+    '/blog/como-conseguir-mais-avaliacoes-google': '/como-melhorar-avaliacoes-google',
+    // Consolidação anti-canibalização 21/12/2026.
+    '/blog/como-conseguir-avaliacoes-google': '/como-melhorar-avaliacoes-google',
     '/mg/visconde-do-rio-branco/restaurantes': '/indice/mg/visconde-do-rio-branco/restaurantes',
     '/pr/iguaracu': '/indice/pr/iguaracu',
     // GSC 15/12/2026: legado filtros + sitemaps filhos obsoletos na raiz.

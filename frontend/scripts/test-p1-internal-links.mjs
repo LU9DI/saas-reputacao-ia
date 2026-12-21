@@ -22,8 +22,10 @@ test('homepage contextual links include the national restaurant ranking', () => 
   assert.match(home, /\['\/indice\/rankings\/ativos\/restaurantes','Ranking nacional de restaurantes'/);
 });
 
-test('reputation guide links contextually to the national restaurant ranking', () => {
-  assert.match(guide, /href="\/indice\/rankings\/ativos\/restaurantes"[^>]*>ranking nacional de restaurantes<\/Link>/);
+test('reputation guide links to the consolidated reviews page and QR tool, not to pruned rankings', () => {
+  assert.match(guide, /href="\/como-melhorar-avaliacoes-google"/);
+  assert.match(guide, /href="\/gerador-qr-code-avaliacao-google"/);
+  assert.ok(!guide.includes('/indice/rankings/'), 'guia não deve linkar para ranking do Índice em poda');
 });
 
 test('local SEO guide links to the São Paulo restaurant cell', () => {

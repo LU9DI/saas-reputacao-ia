@@ -20,7 +20,7 @@ const LAST_MODIFIED: Record<string, string> = {
   '/sobre': '2026-12-20',
   '/contato': '2026-12-20',
   '/avaliacoes-google': '2026-12-15',
-  '/como-melhorar-avaliacoes-google': '2026-12-15',
+  '/como-melhorar-avaliacoes-google': '2026-12-21',
   '/gestao-de-feedback': '2026-12-15',
   '/analise-de-avaliacoes-com-ia': '2026-12-15',
   '/monitoramento-reputacao-online': '2026-12-15',
@@ -34,15 +34,14 @@ const LAST_MODIFIED: Record<string, string> = {
   '/clinicas': '2026-12-15',
   '/saloes': '2026-12-15',
   '/franquias': '2026-12-15',
-  '/blog/gestao-reputacao-online-guia': '2026-10-20',
-  '/blog/seo-local-avaliacoes-local-pack': '2026-10-20',
+  '/blog/gestao-reputacao-online-guia': '2026-12-21',
+  '/blog/seo-local-avaliacoes-local-pack': '2026-12-21',
   '/blog/como-responder-avaliacoes-negativas': '2026-10-19',
   '/blog/quanto-custa-gestao-de-reputacao-online': '2026-10-27',
   '/blog/panorama-estabelecimentos-ativos-brasil-2026': '2026-12-09',
   '/planos': '2026-12-20',
   '/comparativo-software-gestao-reputacao': '2026-12-20',
   '/blog/como-escolher-software-de-gestao-de-reputacao': '2026-12-10',
-  '/blog/como-conseguir-avaliacoes-google': '2026-10-19',
   '/blog/agencia-vender-gestao-reputacao': '2026-10-19',
   '/blog/avaliacoes-google-restaurantes': '2026-10-27',
   '/blog/google-business-profile-avaliacoes': '2026-10-19',
@@ -122,7 +121,6 @@ const SEO_FAMILIES: Record<string, Record<Lang, string>> = {
   '/como-funciona': { 'pt-BR':'/como-funciona', en:'/en/how-it-works', es:'/es/como-funciona', zh:'/zh/how-it-works' },
   '/parceiros': { 'pt-BR':'/parceiros', en:'/en/partners', es:'/es/socios', zh:'/zh/partners' },
   '/pedir-estrela-vs-filtrar': { 'pt-BR':'/pedir-estrela-vs-filtrar', en:'/en/ask-for-stars-vs-filtering', es:'/es/pedir-estrellas-vs-filtrar', zh:'/zh/request-stars-vs-filter' },
-  '/blog/como-conseguir-avaliacoes-google': { 'pt-BR':'/blog/como-conseguir-avaliacoes-google', en:'/en/blog/get-google-reviews', es:'/es/blog/conseguir-resenas-google', zh:'/zh/blog/google-reviews-guide' },
   '/blog/gestao-reputacao-online-guia': { 'pt-BR':'/blog/gestao-reputacao-online-guia', en:'/en/blog/online-reputation-management-guide', es:'/es/blog/guia-gestion-reputacion-online', zh:'/zh/blog/online-reputation-management-guide' },
   '/blog/feedback-cliente-para-reputacao': { 'pt-BR':'/blog/feedback-cliente-para-reputacao', en:'/en/blog/customer-feedback-reputation', es:'/es/blog/feedback-clientes-reputacion', zh:'/zh/blog/customer-feedback-reputation' },
   '/blog/seo-local-avaliacoes-local-pack': { 'pt-BR':'/blog/seo-local-avaliacoes-local-pack', en:'/en/blog/local-seo-google-reviews', es:'/es/blog/seo-local-resenas-google', zh:'/zh/blog/local-seo-google-reviews' },
@@ -132,6 +130,9 @@ const SEO_FAMILIES: Record<string, Record<Lang, string>> = {
 
 const TRANSLATED_BLOG_FAMILIES = [
   { en: '/en/blog/ai-review-analysis-guide', es: '/es/blog/analisis-resenas-ia', zh: '/zh/blog/ai-review-analysis-guide' },
+  // Artigo PT consolidado em /como-melhorar-avaliacoes-google (301 em 21/12/2026);
+  // en/es seguem como cluster próprio, sem pt-BR apontando para redirect.
+  { en: '/en/blog/get-google-reviews', es: '/es/blog/conseguir-resenas-google', zh: '/zh/blog/google-reviews-guide' },
 ] as const;
 
 const canonicalPaths = [
@@ -255,6 +256,8 @@ function entry(path: string): MetadataRoute.Sitemap[number] {
 const translatedBlogPaths = [
   '/en/blog/ai-review-analysis-guide',
   '/es/blog/analisis-resenas-ia',
+  '/en/blog/get-google-reviews',
+  '/es/blog/conseguir-resenas-google',
 ];
 
 // Corte do ZH: as páginas continuam acessíveis, mas com noindex e fora do sitemap.

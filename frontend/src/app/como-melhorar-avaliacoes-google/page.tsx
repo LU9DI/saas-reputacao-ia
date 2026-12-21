@@ -32,6 +32,9 @@ export default function Page() {
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Estruture uma rotina contínua.' },
         { href: '/blog/whatsapp-pedir-estrela-vs-filtrar-qr', title: 'WhatsApp ou QR Code para pedir avaliações', description: 'Compare canais e escolha o que reduz fricção sem pressionar o cliente.' },
         { href: '/blog/qr-code-balcao-reviews', title: 'QR Code no balcão', description: 'Veja como colocar o convite no ponto de contato da experiência.' },
+        { href: '/gerador-qr-code-avaliacao-google', title: 'Gerador gratuito de QR Code de avaliação', description: 'Cole o link do Perfil da Empresa e baixe o QR para balcão, mesa ou caixa, sem cadastro.' },
+        { href: '/calculadora-nota-google', title: 'Calculadora de nota do Google', description: 'Simule quantas avaliações novas uma meta de nota exigiria, sem confundir simulação com promessa.' },
+        { href: '/blog/gestao-reputacao-online-guia', title: 'Guia de gestão de reputação online', description: 'Processo completo: regras do Google, fluxo pós-atendimento, indicadores e plano de 30 dias.' },
       ]}
       sections={[
         {
@@ -46,6 +49,10 @@ export default function Page() {
         { heading: 'Peça a todos, sem selecionar pela nota', body: 'O convite deve alcançar clientes reais de forma ampla, não apenas quem demonstrou satisfação. Selecionar clientes pela nota esperada distorce a amostra e pode contrariar as políticas das plataformas. Se a empresa quer tratar um problema, ofereça um canal privado sem impedir que o cliente publique sua opinião.' },
         { heading: 'O que evitar no convite', body: 'Evite comprar avaliações, criar perfis falsos, oferecer brindes ou descontos em troca de nota, pressionar durante o atendimento e prometer benefícios para quem avaliar. Também vale evitar mensagens genéricas em massa: um convite claro, no momento certo, tende a gerar comentários mais úteis.' },
         { heading: 'Como medir se a rotina funcionou', body: 'Acompanhe volume novo de avaliações, proporção de avaliações respondidas, temas recorrentes e evolução da percepção em períodos comparáveis. A nota média isolada pode esconder mudanças: um tema crítico pode cair sem que a média se mova muito. Registre as ações e observe as avaliações seguintes.' },
+        { heading: 'Checklist da primeira semana', body: 'Coloque QR ou link em um ponto de contato real (mesa, recepção, caixa ou WhatsApp), use um convite para opiniões honestas sem pedir nota específica, defina quem lê o feedback e as avaliações públicas e escolha uma melhoria de processo a partir dos temas recorrentes. Constância semanal vale mais do que um pico de pedidos seguido de silêncio.' },
+        { heading: 'Separe público de privado sem selecionar por nota', body: 'Nem todo feedback precisa ser publicado no Google. Um canal próprio permite que o cliente fale direto com a empresa, enquanto quem desejar segue para a avaliação pública. O que não pode acontecer é o desenho conhecido como review gating: mandar para o Google só quem deu nota alta numa pesquisa interna e esconder quem deu nota baixa num formulário privado. Isso distorce a amostra, contraria as políticas do Google e coloca as avaliações do perfil em risco. O convite público é o mesmo para todos; o canal privado é um caminho a mais de resolução, nunca uma barreira.' },
+        { heading: 'Responda o que já está público', body: 'Avaliações antigas ainda merecem resposta curta, específica e profissional. Responder mostra para quem está pesquisando que a empresa acompanha o que os clientes publicam e continua disponível para resolver problemas. Resposta não é resolução: registre o tema, encaminhe para o responsável e acompanhe se ele volta a aparecer.' },
+        { heading: 'O que a Filtra.AI faz — e o que ainda não faz', body: 'A Filtra.AI coleta feedback por link e QR Code, classifica temas com IA e, nos planos que incluem a resposta da IA, gera um rascunho de resposta para a equipe revisar. Hoje esse rascunho ainda é colado manualmente no WhatsApp pela equipe: não há envio automático. O plano Inicial não inclui a resposta da IA, embora tenha outras funcionalidades de IA. Nenhum plano promete nota, posição no Google ou remoção de avaliações.' },
       ]}
       faq={[
         {
@@ -59,6 +66,14 @@ export default function Page() {
         {
           question: 'Quantas avaliações devo tentar conseguir por mês?',
           answer: 'Não existe um número universal. O volume depende da quantidade de clientes, da capacidade de atendimento e da experiência oferecida. Uma cadência consistente e sustentável é mais útil do que picos artificiais.',
+        },
+        {
+          question: 'Como melhorar avaliações no Google sem filtrar clientes?',
+          answer: 'Melhore a experiência, convide todos os clientes reais pelo mesmo caminho simples (link ou QR Code), responda o que já está público e trate os temas recorrentes na operação. Não selecione quem recebe o convite pela nota esperada: isso é review gating e contraria as políticas do Google.',
+        },
+        {
+          question: 'A Filtra.AI envia a resposta automaticamente no WhatsApp?',
+          answer: 'Ainda não. Nos planos que incluem a resposta da IA, ela gera um rascunho que a equipe revisa e cola manualmente no WhatsApp. O plano Inicial não inclui a resposta da IA.',
         },
       ]}
     />

@@ -235,7 +235,7 @@ const pluginDemo = read('public/plugin-demo.html');
 
 check(blogSchemaLib.includes("'@type': 'BlogPosting'") && blogSchemaLib.includes("'@type': 'BreadcrumbList'") && blogSchemaLib.includes('image: OG_IMAGE_URL'), 'Shared blog schema must emit BlogPosting + BreadcrumbList with a real social image');
 check(blogSchemaComponent.includes('buildBlogPosting') && blogSchemaComponent.includes('buildBreadcrumbList'), 'BlogSchema component must render both BlogPosting and BreadcrumbList');
-check(localSeoArticle.includes('<BlogSchema') && localSeoArticle.includes('canonical={canonical}') && localSeoArticle.includes('datePublished="2026-09-23"') && localSeoArticle.includes('dateModified="2026-10-20"'), 'Local SEO article must expose BlogPosting + BreadcrumbList via BlogSchema with canonical and real dates');
+check(localSeoArticle.includes('<BlogSchema') && localSeoArticle.includes('canonical={canonical}') && localSeoArticle.includes('datePublished="2026-09-23"') && localSeoArticle.includes('dateModified="2026-12-21"'), 'Local SEO article must expose BlogPosting + BreadcrumbList via BlogSchema with canonical and real dates');
 check(localSeoArticle.includes('headline="Pacotes de SEO local: o que incluir para gerar crescimento"'), 'Local SEO BlogPosting headline must match the visible H1');
 check(localSeoArticle.includes("title: 'Pacotes de SEO local: preço, escopo e o que incluir'") && localSeoArticle.includes("card: 'summary_large_image'") && localSeoArticle.includes('images: [OG_IMAGE_META.url]'), 'Local SEO article must define article-specific Twitter metadata instead of inheriting generic site metadata');
 check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: processo e indicadores'") && reputationGuide.includes("card: 'summary_large_image'") && reputationGuide.includes('images: [OG_IMAGE_META.url]'), 'Reputation guide must define article-specific Twitter metadata instead of inheriting generic site metadata');
@@ -262,9 +262,9 @@ check(localSeoArticle.includes('href="/calculadora-nota-google"'), 'Local SEO ar
 check(localSeoArticle.includes('const faqs = [') && localSeoArticle.includes('mainEntity: faqs.map'), 'Local SEO FAQ schema must be generated from the same FAQ data as the visible page');
 check(localSeoArticle.includes('Pacote básico, recorrente ou multiunidade?') && localSeoArticle.includes('Como precificar pacotes de SEO local'), 'Local SEO article must cover package scope and pricing decisions');
 check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: guia prático 2026'"), 'Reputation guide must target the informational how-to intent');
-check(reputationGuide.includes('dateModified="2026-10-20"'), 'Reputation guide BlogPosting schema must use the actual content update date');
-check(sitemap.includes("'/blog/seo-local-avaliacoes-local-pack': '2026-10-20'"), 'Sitemap lastModified must reflect the local SEO article update');
-check(sitemap.includes("'/gestao-de-reputacao-online': '2026-12-15'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-10-20'"), 'Sitemap dates must align with the updated reputation pages');
+check(reputationGuide.includes('dateModified="2026-12-21"'), 'Reputation guide BlogPosting schema must use the actual content update date');
+check(sitemap.includes("'/blog/seo-local-avaliacoes-local-pack': '2026-12-21'"), 'Sitemap lastModified must reflect the local SEO article update');
+check(sitemap.includes("'/gestao-de-reputacao-online': '2026-12-15'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-12-21'"), 'Sitemap dates must align with the updated reputation pages');
 check(sitemap.includes("'/blog': '2026-10-22'"), 'Sitemap must reflect the blog hub metadata update');
 const sitemapLastModified = sitemap.match(/const LAST_MODIFIED[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? '';
 const sitemapLastModifiedKeys = [...sitemapLastModified.matchAll(/^  '([^']+)':/gm)].map((match) => match[1]);
