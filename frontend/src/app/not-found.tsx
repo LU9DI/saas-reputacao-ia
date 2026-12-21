@@ -4,7 +4,7 @@ import { BrandMark } from './components/BrandMark';
 
 export const metadata: Metadata = {
   title: 'Página não encontrada | Filtra.AI',
-  robots: { index: false, follow: true },
+  robots: { index: false },
 };
 
 const links = [
