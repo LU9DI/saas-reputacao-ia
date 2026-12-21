@@ -27,6 +27,8 @@ export default function Page() {
         dateModified="2026-10-27"
       />
       <BlogArticle
+        datePublished="2026-10-05"
+        dateModified="2026-10-27"
         kicker="Clínicas · reputação local"
         title="Reputação online para clínicas: guia prático de avaliações e feedback"
         lead="Na saúde, reputação não termina na nota do Google. Ela começa na experiência do paciente e continua na forma como a clínica aprende com cada sinal."

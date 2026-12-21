@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BrandMark } from '../../components/BrandMark';
 import { BlogBreadcrumb } from '../../components/BlogBreadcrumb';
 import { BlogSchema } from '../../components/BlogSchema';
+import { ArticleByline } from '../../components/ArticleByline';
 import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 
 const canonical = 'https://filtraai.com/blog/como-responder-avaliacoes-negativas';
@@ -56,6 +57,7 @@ export default function BlogComoResponderAvaliacaoNegativaPage() {
             <BlogBreadcrumb title="Como responder avaliações negativas: guia para empresas" />
             <p className="text-xs uppercase tracking-wider text-zinc-500">Guia · Avaliações</p>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">Como responder avaliações negativas: guia para empresas</h1>
+          <ArticleByline datePublished="2026-09-30" dateModified="2026-10-19" />
             <p className="text-zinc-400">Uma crítica pública não precisa virar uma discussão pública. O objetivo da resposta é atender o caso, demonstrar responsabilidade e aprender com o padrão por trás da reclamação.</p>
           </div>
 

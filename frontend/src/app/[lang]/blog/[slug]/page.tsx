@@ -6,6 +6,7 @@ import { BrandMark } from '../../../components/BrandMark';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { serpTitle } from '../../../lib/seoTitle';
 import { OG_IMAGE_META, buildTwitter } from '../../../lib/socialMetadata';
+import { FOUNDER } from '../../../lib/founder';
 
 type Lang='en'|'es'|'zh';
 type Section={heading:string;body:string;bullets?:string[]};
@@ -231,7 +232,7 @@ export default async function LocalizedBlogPage({params}:{params:Promise<{lang:s
     description:found.item.description,
     url:articleUrl,
     mainEntityOfPage:articleUrl,
-    author:{'@type':'Organization',name:'Filtra.AI',url:base},
+    author:FOUNDER,
     publisher:{'@type':'Organization',name:'Filtra.AI',url:base},
     datePublished:'2026-10-05',
     dateModified:'2026-10-05',

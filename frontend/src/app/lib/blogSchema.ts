@@ -1,4 +1,5 @@
 import { OG_IMAGE_URL } from './socialMetadata';
+import { FOUNDER } from './founder';
 
 export { OG_IMAGE_META, buildTwitter } from './socialMetadata';
 
@@ -30,7 +31,7 @@ export function buildBlogPosting({
     datePublished,
     dateModified,
     inLanguage: 'pt-BR',
-    author: { '@type': 'Organization', name: 'Filtra.AI', url: SITE_URL },
+    author: FOUNDER,
     publisher: {
       '@type': 'Organization',
       name: 'Filtra.AI',

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BrandMark } from '../../components/BrandMark';
 import { BlogBreadcrumb } from '../../components/BlogBreadcrumb';
 import { BlogSchema } from '../../components/BlogSchema';
+import { ArticleByline } from '../../components/ArticleByline';
 import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function BlogAvaliacoesGooglePage() {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">
             Como conseguir mais avaliações no Google (sem parecer spam)
           </h1>
+          <ArticleByline datePublished="2026-09-23" dateModified="2026-10-19" />
           <p className="text-xs text-zinc-500">Conteúdo da <Link href="/filtra-ai" className="text-indigo-400 underline">Filtra.AI</Link>, plataforma brasileira de gestão de reputação online, avaliações Google e feedback de clientes com IA.</p>
           <p className="text-zinc-400">
             Volume importa — mas o jeito de pedir importa mais. Este guia é para donos de restaurante,

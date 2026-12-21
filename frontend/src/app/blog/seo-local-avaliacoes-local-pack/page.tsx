@@ -90,6 +90,8 @@ export default function Page() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-20"
         kicker="SEO local para empresas e agências"
         title="Pacotes de SEO local: o que incluir para gerar crescimento"
         lead="Um pacote de SEO local bem definido conecta presença no Google, site, conteúdo, avaliações e acompanhamento. Este guia ajuda a montar o escopo, comparar níveis de serviço e explicar o valor sem prometer rankings."

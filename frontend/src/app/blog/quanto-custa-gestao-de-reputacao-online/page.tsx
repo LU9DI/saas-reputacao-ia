@@ -72,6 +72,8 @@ export default function Page() {
         }}
       />
       <BlogArticle
+        datePublished="2026-10-27"
+        dateModified="2026-10-27"
         kicker="Compras · reputação"
         title={h1}
         lead="Resposta direta: não existe preço único para gestão de reputação online. O custo varia com escopo, volume de avaliações e feedback, número de unidades, frequência de análise e suporte. Uma proposta séria separa a entrega recorrente da promessa de resultado — nota, posição no Google e prazo não devem ser vendidos como garantia."

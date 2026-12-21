@@ -60,6 +60,8 @@ export default function Page() {
         dateModified="2026-10-19"
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-19"
       kicker="Segmento · Clínicas"
       title="Clínicas: checklist de avaliações Google"
       lead="Paciente pesquisa nota antes de agendar. Um fluxo estruturado de feedback ajuda a clínica a identificar problemas, responder avaliações e transformar experiência em melhoria operacional."

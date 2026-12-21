@@ -34,6 +34,8 @@ export default function Page() {
         dateModified="2026-10-22"
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-22"
       kicker="SEO local · 2026"
       title="Como manter avaliações recentes no Google Maps em 2026"
       lead="Ter avaliações antigas sem novas interações dificulta acompanhar a percepção atual dos clientes. O objetivo é criar uma rotina consistente e autêntica."

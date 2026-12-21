@@ -72,6 +72,8 @@ export default function Page() {
         }}
       />
       <BlogArticle
+        datePublished="2026-10-27"
+        dateModified="2026-12-10"
         kicker="Compras · software"
         title={h1}
         lead="Resposta direta: escolha pelo processo que o software permite operar, não pela promessa de nota. Os critérios que mais mudam o resultado são canais cobertos, qualidade da classificação, fluxo de resposta com revisão humana, relatórios por unidade, controle de acesso, exportação de dados, suporte e limites claros sobre o que a ferramenta não faz."

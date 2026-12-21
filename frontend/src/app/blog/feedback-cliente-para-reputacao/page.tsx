@@ -26,6 +26,8 @@ export default function Page() {
         dateModified="2026-10-05"
       />
       <BlogArticle
+        datePublished="2026-10-05"
+        dateModified="2026-10-05"
         kicker="Feedback · reputação"
         title="Feedback do cliente para reputação: como fechar o ciclo"
         lead="Coletar opinião não é o fim do processo. O valor aparece quando a informação vira prioridade, ação e aprendizado."

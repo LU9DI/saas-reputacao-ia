@@ -34,6 +34,8 @@ export default function Page() {
         dateModified="2026-10-07"
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-07"
       kicker="Implementação"
       title="QR Code no balcão para avaliações Google: guia prático"
       lead="O melhor convite para avaliação é fácil de encontrar, aparece perto da experiência e deixa o cliente decidir o que quer publicar."

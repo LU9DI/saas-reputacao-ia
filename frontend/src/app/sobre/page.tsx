@@ -2,6 +2,7 @@ import { serializeJsonLd } from '../lib/safeJsonLd';
 import type { Metadata } from 'next';
 import { SeoLanding } from '../components/SeoLanding';
 import { OG_IMAGE_META } from '../lib/socialMetadata';
+import { CONTACT_EMAIL, FOUNDER } from '../lib/founder';
 
 const url = 'https://filtraai.com/sobre';
 const title = 'Sobre o Filtra.AI: quem somos e de onde vêm os dados';
@@ -40,8 +41,12 @@ const sections = [
     body: 'Só publicamos um recorte quando ele tem ao menos 10 estabelecimentos, para evitar páginas com pouca informação. O Índice mostra a competência dos dados em cada página, e a metodologia explica o que a contagem inclui e o que ela não mede.',
   },
   {
+    heading: 'Quem fundou',
+    body: 'A Filtra.AI foi fundada por Lucas Bessa de Araujo, responsável pelo produto e pelo conteúdo publicado neste site.',
+  },
+  {
     heading: 'Como pedir uma correção',
-    body: 'Se encontrar um número que não bate com a fonte, ou um conteúdo que precise de ajuste, fale com a equipe pela página de suporte. Informe a URL e o que está diferente; conferimos na fonte e atualizamos a página.',
+    body: `Se encontrar um número que não bate com a fonte, ou um conteúdo que precise de ajuste, escreva para ${CONTACT_EMAIL} ou fale com a equipe pela página de contato. Informe a URL e o que está diferente; conferimos na fonte e atualizamos a página.`,
   },
 ];
 
@@ -58,6 +63,8 @@ const profilePage = {
     name: 'Filtra.AI',
     url: 'https://filtraai.com',
     description,
+    email: CONTACT_EMAIL,
+    founder: FOUNDER,
   },
 };
 
@@ -72,7 +79,8 @@ export default function Page() {
         contextLinks={[
           { href: '/metodologia', title: 'Metodologia do Filtra.AI', description: 'Como os dados são analisados e quais são os limites.' },
           { href: '/indice/metodologia', title: 'Metodologia do Índice', description: 'Fonte, competência e cálculo das contagens.' },
-          { href: '/suporte', title: 'Suporte', description: 'Fale com a equipe e peça uma correção.' },
+          { href: '/contato', title: 'Contato', description: 'E-mail corporativo para falar com a equipe.' },
+          { href: '/suporte', title: 'Suporte', description: 'Ajuda com conta, avaliações e cobrança.' },
           { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece com um diagnóstico.' },
         ]}
         sections={sections}
