@@ -129,7 +129,9 @@ const nextConfig = {
       { source: '/zh/marketing-de-reputacao', destination: '/zh/online-reputation-management', statusCode: 301 },
       { source: '/zh/blog/como-pedir-avaliacao-google', destination: '/zh/blog/google-reviews-guide', statusCode: 301 },
       { source: '/zh/blog/como-responder-avaliacoes-negativas', destination: '/blog/como-responder-avaliacoes-negativas', statusCode: 301 },
-      { source: '/blog/como-conseguir-mais-avaliacoes-google', destination: '/blog/como-conseguir-avaliacoes-google', statusCode: 301 },
+      { source: '/blog/como-conseguir-mais-avaliacoes-google', destination: '/como-melhorar-avaliacoes-google', statusCode: 301 },
+      // Consolidação anti-canibalização 21/12/2026: artigo PT fundido na página canônica.
+      { source: '/blog/como-conseguir-avaliacoes-google', destination: '/como-melhorar-avaliacoes-google', statusCode: 301 },
       { source: '/ac', destination: '/indice/ac', statusCode: 301 },
       { source: '/ac/:cidade', destination: '/indice/ac/:cidade', statusCode: 301 },
       { source: '/ac/:cidade/:segmento', destination: '/indice/ac/:cidade/:segmento', statusCode: 301 },

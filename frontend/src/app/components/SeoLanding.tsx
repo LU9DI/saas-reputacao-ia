@@ -39,7 +39,7 @@ const CONTEXT_LINKS_BY_PATH: Record<string, ContextLink[]> = {
     { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Conecte avaliações a monitoramento e melhoria contínua.' },
     { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Encontre padrões em grandes volumes de comentários.' },
     { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Transforme opiniões em informação acionável.' },
-    { href: '/blog/como-conseguir-avaliacoes-google', title: 'Como conseguir avaliações Google', description: 'Aprenda práticas para facilitar avaliações genuínas.' },
+    { href: '/gerador-qr-code-avaliacao-google', title: 'Gerador gratuito de QR Code de avaliação', description: 'Cole o link do Perfil da Empresa e baixe o QR para o balcão, sem cadastro.' },
     { href: '/calculadora-nota-google', title: 'Calculadora de nota do Google', description: 'Estime quantas avaliações seriam necessárias para atingir uma nota desejada.' },
   ],
   '/analise-de-avaliacoes-com-ia': [
@@ -64,7 +64,7 @@ const CONTEXT_LINKS_BY_PATH: Record<string, ContextLink[]> = {
     { href: '/gestao-de-feedback', title: 'Feedback de clientes', description: 'Use feedback para descobrir pontos de atrito.' },
     { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Conecte experiência, avaliação e gestão.' },
     { href: '/analise-de-avaliacoes-com-ia', title: 'Análise de avaliações com IA', description: 'Identifique temas recorrentes com IA.' },
-    { href: '/blog/como-conseguir-avaliacoes-google', title: 'Guia de avaliações Google', description: 'Aprofunde as práticas para gerar avaliações genuínas.' },
+    { href: '/blog/gestao-reputacao-online-guia', title: 'Guia de gestão de reputação online', description: 'Regras do Google, fluxo pós-atendimento e indicadores em um processo só.' },
   ],
   '/monitoramento-reputacao-online': [
     { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Transforme monitoramento em processo de gestão.' },

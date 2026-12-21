@@ -15,7 +15,6 @@ type Article={slug:string;title:string;description:string;kicker:string;lead:str
 const base='https://filtraai.com';
 
 const families=[
-  {pt:'/blog/como-conseguir-avaliacoes-google',en:'/en/blog/get-google-reviews',es:'/es/blog/conseguir-resenas-google',zh:'/zh/blog/google-reviews-guide'},
   {pt:'/blog/gestao-reputacao-online-guia',en:'/en/blog/online-reputation-management-guide',es:'/es/blog/guia-gestion-reputacion-online',zh:'/zh/blog/online-reputation-management-guide'},
   {pt:'/blog/feedback-cliente-para-reputacao',en:'/en/blog/customer-feedback-reputation',es:'/es/blog/feedback-clientes-reputacion',zh:'/zh/blog/customer-feedback-reputation'},
   {pt:'/blog/seo-local-avaliacoes-local-pack',en:'/en/blog/local-seo-google-reviews',es:'/es/blog/seo-local-resenas-google',zh:'/zh/blog/local-seo-google-reviews'},
@@ -24,6 +23,8 @@ const families=[
 
 const translatedFamilies = [
   { en: '/en/blog/ai-review-analysis-guide', es: '/es/blog/analisis-resenas-ia', zh: '/zh/blog/ai-review-analysis-guide' },
+  // Artigo PT consolidado em /como-melhorar-avaliacoes-google (301 em 21/12/2026).
+  { en: '/en/blog/get-google-reviews', es: '/es/blog/conseguir-resenas-google', zh: '/zh/blog/google-reviews-guide' },
 ] as const;
 
 const articles:Record<Lang,Article[]>={

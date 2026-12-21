@@ -274,7 +274,8 @@ test('Todo href /indice dos arquivos alterados resolve para uma rota do app do Ã
 
 test('Links contextuais adicionais para o Ãndice continuam presentes', () => {
   const esperados = [
-    ['blog/gestao-reputacao-online-guia/page.tsx', 'href="/indice/rankings/ativos/restaurantes"'],
+    ['blog/gestao-reputacao-online-guia/page.tsx', 'href="/como-melhorar-avaliacoes-google"'],
+    ['blog/gestao-reputacao-online-guia/page.tsx', 'href="/gerador-qr-code-avaliacao-google"'],
     ['blog/como-responder-avaliacoes-negativas/page.tsx', 'href="/indice/rj"'],
     ['blog/seo-local-avaliacoes-local-pack/page.tsx', 'href="/indice/sp"'],
     ['blog/como-conseguir-avaliacoes-google/page.tsx', 'href="/indice"'],

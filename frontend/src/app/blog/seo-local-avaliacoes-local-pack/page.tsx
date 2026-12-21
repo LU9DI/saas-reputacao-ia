@@ -63,6 +63,21 @@ const faqs = [
     answer:
       'Não. Posições variam conforme a consulta, a localização e outros sinais. O contrato deve definir atividades e métricas acompanháveis, sem garantir uma posição específica.',
   },
+  {
+    question: 'Preciso de um pacote de SEO ou uma ferramenta resolve?',
+    answer:
+      'Depende do gargalo. Um pacote de SEO cobre diagnóstico, site, conteúdo e Perfil da Empresa com trabalho recorrente de uma agência ou consultor. Uma ferramenta como a Filtra.AI cobre a frente de feedback e avaliações: coleta por link e QR Code, classificação de temas com IA e leitura periódica, a partir de R$ 69,90/mês com 7 dias de teste. As duas frentes podem coexistir; nenhuma substitui a outra por completo.',
+  },
+  {
+    question: 'A Filtra.AI substitui uma agência de SEO local?',
+    answer:
+      'Não. A Filtra.AI não faz o site, o conteúdo nem a gestão completa do Perfil da Empresa. Ela organiza feedback e avaliações para a empresa ou a agência agir sobre os temas recorrentes. Nos planos que incluem a resposta da IA, o rascunho ainda é colado manualmente no WhatsApp pela equipe; o plano Inicial não inclui a resposta da IA.',
+  },
+  {
+    question: 'Vale pagar pacote de SEO sem acompanhar avaliações?',
+    answer:
+      'Avaliações fazem parte do que o cliente lê antes de visitar ou comprar. Um pacote que ignora volume, recência, temas e respostas das avaliações deixa de fora um sinal central da busca local. Peça essa frente explicitamente no escopo, com entregável verificável.',
+  },
 ];
 
 const faqSchema = {
@@ -83,7 +98,7 @@ export default function Page() {
         description="Monte pacotes de SEO local com escopo claro: Perfil da Empresa no Google, site, avaliações, conteúdo, entregáveis, métricas e critérios de preço."
         canonical={canonical}
         datePublished="2026-09-23"
-        dateModified="2026-10-20"
+        dateModified="2026-12-21"
       />
       <script
         type="application/ld+json"
@@ -91,7 +106,7 @@ export default function Page() {
       />
       <BlogArticle
         datePublished="2026-09-23"
-        dateModified="2026-10-20"
+        dateModified="2026-12-21"
         kicker="SEO local para empresas e agências"
         title="Pacotes de SEO local: o que incluir para gerar crescimento"
         lead="Um pacote de SEO local bem definido conecta presença no Google, site, conteúdo, avaliações e acompanhamento. Este guia ajuda a montar o escopo, comparar níveis de serviço e explicar o valor sem prometer rankings."
@@ -207,6 +222,46 @@ export default function Page() {
           Posição média isolada não explica tudo: a consulta pode mudar, a localização influencia resultados locais e
           o volume inicial pode ser pequeno. Registre alterações de conteúdo e técnicas para interpretar a evolução,
           sem atribuir automaticamente qualquer oscilação a uma única ação.
+        </p>
+
+        <H2>Pacote de SEO: o que comparar antes de assinar</H2>
+        <p>
+          Quem procura um pacote de SEO geralmente quer uma coisa simples: ser encontrado por quem está perto e
+          pronto para comprar. Antes de assinar, compare propostas pelo escopo verificável, não pela promessa.
+          Pergunte o que entra no diagnóstico, quantas páginas e unidades estão cobertas, qual é a frequência de
+          revisão do Perfil da Empresa, como as avaliações serão acompanhadas e qual relatório você recebe — e
+          que decisão ele ajuda a tomar.
+        </p>
+        <p>
+          Sinais de alerta: garantia de primeira posição, garantia de nota no Google, volume de avaliações
+          prometido, relatório só com posição média e nenhum registro de ações concluídas. Posição varia por
+          consulta e localização; o que dá para contratar com honestidade é trabalho definido, cadência e
+          medição comparável entre períodos.
+        </p>
+
+        <H2>Provas reais para testar antes de contratar</H2>
+        <p>
+          Parte da frente de reputação dá para validar sem contrato. Gere o QR Code do balcão com o{' '}
+          <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">
+            gerador gratuito de QR Code de avaliação
+          </Link>
+          , simule metas com a{' '}
+          <Link href="/calculadora-nota-google" className="text-indigo-400 underline">calculadora de nota do Google</Link>{' '}
+          e faça a{' '}
+          <Link href="/auditoria-gratuita" className="text-indigo-400 underline">auditoria gratuita</Link>{' '}
+          para enxergar os temas que já aparecem nas avaliações. Se fizer sentido seguir, os{' '}
+          <Link href="/planos" className="text-indigo-400 underline">planos da Filtra.AI</Link> começam em
+          R$ 69,90/mês por 100 feedbacks, com 7 dias de teste e custo por feedback publicado em cada plano —
+          compare também no{' '}
+          <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-400 underline">
+            comparativo de softwares de gestão de reputação
+          </Link>
+          .
+        </p>
+        <p>
+          Com transparência sobre o limite atual: nos planos que incluem a resposta da IA, ela gera um rascunho
+          que a equipe revisa e ainda cola manualmente no WhatsApp, sem envio automático. O plano Inicial não
+          inclui a resposta da IA. Ferramenta boa é a que declara o que faz e o que ainda não faz.
         </p>
 
         <H2>Checklist antes de apresentar a proposta</H2>

@@ -68,7 +68,7 @@ O Índice publica contagens mensais de estabelecimentos com CNPJ ativo por munic
 - O que é o Filtra.AI? Plataforma brasileira que organiza avaliações, feedback e sinais de reputação e usa IA como apoio à análise. Fonte: https://filtraai.com/filtra-ai
 - Como gerenciar avaliações Google? Acompanhe novas avaliações, responda com contexto, classifique temas recorrentes e corrija a causa antes de buscar mais volume. Fonte: https://filtraai.com/avaliacoes-google
 - Como responder a uma avaliação negativa? Reconheça o ponto, evite expor dados pessoais, ofereça canal privado quando fizer sentido e registre a correção. Fonte: https://filtraai.com/blog/como-responder-avaliacoes-negativas
-- Como conseguir mais avaliações? Peça de forma neutra e acessível a todos os clientes, sem recompensa e sem selecionar quem está satisfeito. Fonte: https://filtraai.com/blog/como-conseguir-avaliacoes-google
+- Como conseguir mais avaliações? Peça de forma neutra e acessível a todos os clientes, sem recompensa e sem selecionar quem está satisfeito. Fonte: https://filtraai.com/como-melhorar-avaliacoes-google
 - O que é review gating? É convidar para a avaliação pública apenas clientes satisfeitos; contraria as diretrizes do Google. Fonte: https://filtraai.com/glossario
 - Como a IA analisa avaliações? Classifica sentimento, agrupa temas e resume recorrências; a decisão final é humana. Fonte: https://filtraai.com/analise-de-avaliacoes-com-ia
 - O Filtra.AI mede reputação com nota própria? Não. Ele organiza sinais de avaliações e feedback; não cria nota de reputação nem garante ranking. Fonte: https://filtraai.com/metodologia
