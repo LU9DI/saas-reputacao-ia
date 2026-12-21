@@ -22,6 +22,7 @@ const graph = {
         'https://www.crunchbase.com/organization/filtra-ai',
         'https://www.producthunt.com/products/filtra-ai',
         'https://www.stork.ai/en/filtra-ai',
+        'https://www.goodfirms.co/software/filtra-ai',
       ],
       knowsAbout: ['atendimento no WhatsApp', 'agente de IA para WhatsApp', 'gestão de reputação online', 'avaliações Google', 'feedback de clientes', 'SEO local'],
     },
