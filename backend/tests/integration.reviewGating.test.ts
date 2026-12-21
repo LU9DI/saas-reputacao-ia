@@ -45,6 +45,7 @@ after(() => {
 describe('anti-review-gating (backend)', () => {
   it('retorna o mesmo google_review_url para notas 1-5', async () => {
     const urls: Array<string | null | undefined> = [];
+    const recuperacao: boolean[] = [];
     for (let rating = 1; rating <= 5; rating++) {
       const result = await criarReview({
         name: `Cliente ${rating}`,
@@ -55,7 +56,10 @@ describe('anti-review-gating (backend)', () => {
         ip: `10.0.0.${rating}`,
       });
       urls.push(result.google_review_url);
+      recuperacao.push(result.recuperacao_whatsapp);
+      assert.equal('destino' in result, false, 'sem destino por nota');
     }
     assert.deepEqual(urls, [GOOGLE_URL, GOOGLE_URL, GOOGLE_URL, GOOGLE_URL, GOOGLE_URL]);
+    assert.deepEqual(recuperacao, [true, true, true, false, false]);
   });
 });
