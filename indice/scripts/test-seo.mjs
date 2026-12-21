@@ -1384,7 +1384,7 @@ try {
   check('llms.txt delimita o que não mede', /não mede reputação/i.test(llms.final.body));
   check('llms.txt não promete indexação', /não promete indexação/i.test(llms.final.body));
   check('llms.txt lista as gêmeas em Markdown', llms.final.body.includes(`${CANONICAL_BASE}/md`));
-  check('llms.txt lista os rankings de aberturas', llms.final.body.includes(`${CANONICAL_BASE}/rankings/aberturas`));
+  check('llms.txt não anuncia rankings de aberturas da poda (lote 2)', !llms.final.body.includes(`${CANONICAL_BASE}/rankings/aberturas`));
   check(
     'llms.txt não anuncia país podado',
     !['/us', '/uk', '/fr', '/ie', '/sg'].some((pais) => llms.final.body.includes(`${CANONICAL_BASE}${pais}`)),
