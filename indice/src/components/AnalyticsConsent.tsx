@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const ID = 'G-DCY9RH8NPJ';
-const KEY = 'filtra_indice_consent_v1';
+// Mesma chave do site principal: aceite/recusa vale para todo o domínio.
+const KEY = 'filtra_consent_v1';
+const LEGACY_KEY = 'filtra_indice_consent_v1';
 type Consent = 'granted' | 'denied' | null;
 
 declare global {
@@ -24,22 +26,21 @@ export function AnalyticsConsent() {
   const lastPath = useRef('');
 
   useEffect(() => {
-    const saved = localStorage.getItem(KEY);
-    if (saved === 'granted' || saved === 'denied') setConsent(saved);
-    else setOpen(true);
+    const saved = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
+    if (saved === 'granted' || saved === 'denied') {
+      localStorage.setItem(KEY, saved);
+      setConsent(saved);
+    } else setOpen(true);
   }, []);
 
   useEffect(() => {
-    if (consent === null) return;
-    localStorage.setItem(KEY, consent);
-    if (consent === 'denied') {
-      if (initialized.current && window.gtag) window.gtag('consent', 'update', {
+    if (consent !== null) localStorage.setItem(KEY, consent);
+    if (consent === 'denied' && initialized.current && window.gtag) {
+      window.gtag('consent', 'update', {
         analytics_storage: 'denied', ad_storage: 'denied',
         ad_user_data: 'denied', ad_personalization: 'denied',
       });
       lastConsent.current = 'denied';
-      lastPath.current = '';
-      return;
     }
     initGtag();
     if (!initialized.current) {
@@ -56,7 +57,7 @@ export function AnalyticsConsent() {
       document.head.appendChild(script);
       initialized.current = true;
     }
-    if (lastConsent.current !== 'granted') {
+    if (consent === 'granted' && lastConsent.current !== 'granted') {
       window.gtag!('consent', 'update', {
         analytics_storage: 'granted', ad_storage: 'denied',
         ad_user_data: 'denied', ad_personalization: 'denied',
@@ -96,7 +97,7 @@ export function AnalyticsConsent() {
             <div className="min-w-0">
               <p className="text-sm font-semibold tracking-tight">Sua privacidade, suas escolhas</p>
               <p id="indice-cookie-description" className="mt-1 max-w-xl text-xs leading-5 text-zinc-600 sm:text-[13px]">
-                O Google Analytics ajuda a entender o uso do Índice. Ele só será ativado se você aceitar.
+                Sem aceite, só contamos visitas de forma agregada e sem cookie. Se aceitar, o Google Analytics usa cookies para entender o uso do Índice.
                 Saiba mais na <a href="https://filtraai.com/privacidade" className="font-medium text-zinc-800 underline underline-offset-2 hover:text-black">Política de Privacidade</a>.
               </p>
             </div>

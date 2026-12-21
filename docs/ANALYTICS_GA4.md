@@ -39,8 +39,11 @@ override (útil para staging) e tem precedência quando é válido.
 
 ## 2. Consentimento e privacidade
 
-- A tag **não** é carregada antes de consentimento explícito. Não há `gtag.js`
-  no HTML inicial: ele é injetado por `loadAnalytics()` somente após o aceite.
+- Consent Mode avançado (21/12/2026): a tag carrega em toda rota pública
+  com `analytics_storage: denied` por padrão — ping agregado sem cookie e sem
+  identificador, para o GA4 modelar aquisição (inclusive orgânica). Cookies,
+  identificadores e eventos de conversão só após aceite explícito. Mesma chave
+  de consentimento (`filtra_consent_v1`) no site principal e no `/indice`.
 ## 3. Eventos instrumentados
 
 | Evento | Conversão? | Disparado em | Parâmetros |

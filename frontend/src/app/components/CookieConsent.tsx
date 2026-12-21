@@ -5,7 +5,8 @@
  *
  * Só aparece quando existe Measurement ID configurado — sem GA4 não há cookie
  * de analytics para consentir. A decisão fica em `localStorage`
- * (`filtra_consent_v1`); enquanto não houver decisão, nenhuma tag é carregada.
+ * (`filtra_consent_v1`, mesma chave do /indice); sem aceite, só ping
+ * agregado sem cookie (Consent Mode negado), nenhum cookie de medição.
  * Pode ser reaberto pela Política de Privacidade (`openConsentPreferences`).
  */
 
@@ -23,28 +24,28 @@ import {
 const COPY = {
   pt: {
     title: 'Cookies de medição',
-    text: 'O Google Analytics 4 usa cookies e identificadores do navegador para medir visitas e interações de forma estatística. Não usamos esses dados para anúncios personalizados. Você escolhe.',
+    text: 'Sem aceite, só contamos visitas de forma agregada e sem cookie. Se aceitar, o Google Analytics 4 usa cookies para medir visitas e interações de forma estatística. Não usamos esses dados para anúncios personalizados. Você escolhe.',
     accept: 'Aceitar',
     deny: 'Recusar',
     more: 'Política de Privacidade',
   },
   en: {
     title: 'Measurement cookies',
-    text: 'Google Analytics 4 uses cookies and browser identifiers to measure visits and interactions statistically. We do not use these data for personalized ads. It is your choice.',
+    text: 'Without consent we only count visits in aggregate, with no cookie. If you accept, Google Analytics 4 uses cookies to measure visits and interactions statistically. We do not use these data for personalized ads. It is your choice.',
     accept: 'Accept',
     deny: 'Decline',
     more: 'Privacy Policy',
   },
   es: {
     title: 'Cookies de medición',
-    text: 'Google Analytics 4 utiliza cookies e identificadores del navegador para medir visitas e interacciones con fines estadísticos. No usamos estos datos para anuncios personalizados. Tú decides.',
+    text: 'Sin consentimiento solo contamos visitas de forma agregada y sin cookie. Si aceptas, Google Analytics 4 usa cookies para medir visitas e interacciones con fines estadísticos. No usamos estos datos para anuncios personalizados. Tú decides.',
     accept: 'Aceptar',
     deny: 'Rechazar',
     more: 'Política de Privacidad',
   },
   zh: {
     title: '分析 Cookie',
-    text: 'Google Analytics 4 使用 Cookie 和浏览器标识符进行访问与交互统计。我们不会将这些数据用于个性化广告。由您决定。',
+    text: '未经同意时，我们仅以无 Cookie 的汇总方式统计访问。接受后，Google Analytics 4 将使用 Cookie 进行访问与交互统计。我们不会将这些数据用于个性化广告。由您决定。',
     accept: '接受',
     deny: '拒绝',
     more: '隐私政策',

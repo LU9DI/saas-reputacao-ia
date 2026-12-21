@@ -217,3 +217,20 @@ test('eventos do funil só aceitam parâmetros sem PII', () => {
   assert.equal(isEventAllowedOnPath('begin_checkout', '/painel/planos'), true);
   assert.equal(isEventAllowedOnPath('tool_use', '/painel/abc'), false);
 });
+
+test('Consent Mode avançado e robots: tag em todo template público, sitemap único', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const analytics = read('../src/app/lib/analytics.ts');
+  const indice = read('../../indice/src/components/AnalyticsConsent.tsx');
+  const robots = read('../src/app/robots.ts');
+  // page_view agregado não exige aceite; evento de conversão continua exigindo.
+  assert.match(analytics, /canSendPageView/);
+  assert.match(analytics, /readConsent\(\) === 'granted'/);
+  // Mesma chave de consentimento no site principal e no /indice.
+  assert.match(analytics, /filtra_consent_v1/);
+  assert.match(indice, /const KEY = 'filtra_consent_v1'/);
+  // robots declara só o índice central, sem redeclarar leaves.
+  assert.match(robots, /sitemap-index\.xml/);
+  assert.doesNotMatch(robots, /sitemap-comercial\.xml|indice\/sitemap-index/);
+});
