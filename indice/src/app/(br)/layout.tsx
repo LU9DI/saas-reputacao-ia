@@ -7,7 +7,7 @@ import { mesPorExtenso } from '@/lib/format';
 import { SiteHeader } from '@/components/SiteHeader';
 import { BrandMark } from '@/components/BrandMark';
 import { AnalyticsConsent } from '@/components/AnalyticsConsent';
-import { ehCaminhoPodado } from '@/lib/poda';
+import { ehCaminhoSeraPodado } from '@/lib/poda';
 
 export function generateMetadata(): Metadata {
   const meta = getMeta();
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   TODAS as páginas do Índice: é o caminho de descoberta que não
                   depende do sitemap. O rótulo é o título real da página de destino.
                   Com a poda lote 1 ativa, /us responde 410 e o bloco some. */}
-              {!ehCaminhoPodado('/us') && (
+              {!ehCaminhoSeraPodado('/us') && (
                 <p>
                   Edição dos Estados Unidos:{' '}
                   <Link href="/us" hrefLang="en" lang="en">Filtra.AI US Index</Link> — contagens por condado do Census Bureau (County Business Patterns).

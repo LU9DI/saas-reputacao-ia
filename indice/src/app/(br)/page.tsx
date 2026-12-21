@@ -11,10 +11,7 @@ import { Definicao } from '@/components/Definicao';
 import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
-import { temDadosUS } from '@/lib/us';
-import { temDadosUK } from '@/lib/uk';
-import { temDadosPais } from '@/lib/paises';
-import { ehCaminhoPodado } from '@/lib/poda';
+import { ehCaminhoSeraPodado } from '@/lib/poda';
 import { LinkSePublicado } from '@/components/LinkSePublicado';
 
 export const revalidate = 86400;
@@ -60,11 +57,11 @@ export default function Page() {
     },
     {
       pergunta: 'Quantos estabelecimentos ativos o Índice cobre?',
-      resposta: `Na competência ${comp}, os ${resumo.segmentos} segmentos somam ${n(resumo.ativosNosSegmentos)} estabelecimentos com CNPJ ativo em todos os municípios da base. As páginas publicadas cobrem ${n(resumo.ativosNasPaginas)} deles (${coberturaGeral}), em ${n(resumo.municipiosComPagina)} municípios.`,
+      resposta: `Na competência ${comp}, os ${resumo.segmentos} segmentos somam ${n(resumo.ativosNosSegmentos)} estabelecimentos com CNPJ ativo em todos os municípios da base. O recorte publicado nos hubs cobre ${n(resumo.ativosNasPaginas)} deles (${coberturaGeral}), em ${n(resumo.municipiosComPagina)} municípios.`,
     },
     {
       pergunta: 'Os números são o total de empresas brasileiras?',
-      resposta: `Não. O Índice cobre apenas ${resumo.segmentos} segmentos definidos por atividade econômica principal (CNAE) e só publica páginas para combinações com pelo menos ${n(meta.minimoParaIndexar)} estabelecimentos ativos. Atividades fora desses segmentos, negócios sem CNPJ e empresas com a atividade apenas como secundária não entram na contagem.`,
+      resposta: `Não. O Índice cobre apenas ${resumo.segmentos} segmentos definidos por atividade econômica principal (CNAE) e o recorte publicado só inclui combinações município × segmento com pelo menos ${n(meta.minimoParaIndexar)} estabelecimentos ativos. Atividades fora desses segmentos, negócios sem CNPJ e empresas com a atividade apenas como secundária não entram na contagem.`,
     },
     {
       pergunta: 'De onde vêm os dados e qual é a competência?',
@@ -87,7 +84,7 @@ export default function Page() {
       <h1>Estabelecimentos ativos por município e segmento no Brasil</h1>
       <p className="lead">
         O Índice Filtra.AI reúne contagens mensais de estabelecimentos com CNPJ ativo nos {resumo.segmentos} segmentos acompanhados,
-        por estado e município: {n(resumo.ativosNosSegmentos)} estabelecimentos ativos em todos os municípios da base, com {n(resumo.municipiosComPagina)} municípios com página publicada. Fonte: cadastro aberto da Receita Federal, competência {comp}, dados gerados em {dataCurta(meta.geradoEm)}.
+        por estado e município: {n(resumo.ativosNosSegmentos)} estabelecimentos ativos em todos os municípios da base, com {n(resumo.municipiosComPagina)} municípios no recorte publicado. Fonte: cadastro aberto da Receita Federal, competência {comp}, dados gerados em {dataCurta(meta.geradoEm)}.
       </p>
 
       <Definicao termo="O que é o Índice Filtra.AI?">
@@ -100,37 +97,24 @@ export default function Page() {
 
       <div className="cards">
         <div className="card"><strong>{n(resumo.ativosNosSegmentos)}</strong><small>estabelecimentos ativos nos {resumo.segmentos} segmentos (Brasil)</small></div>
-        <div className="card"><strong>{n(resumo.municipiosComPagina)}</strong><small>municípios com página publicada</small></div>
+        <div className="card"><strong>{n(resumo.municipiosComPagina)}</strong><small>municípios no recorte publicado</small></div>
         <div className="card"><strong>{resumo.ufs}</strong><small>estados com dados</small></div>
-        <div className="card"><strong>{coberturaGeral}</strong><small>dos ativos está em municípios com página</small></div>
+        <div className="card"><strong>{coberturaGeral}</strong><small>dos ativos está no recorte publicado</small></div>
       </div>
-
-      <h2>Índice por país</h2>
-      <p className="nota">
-        Cada país tem hub próprio, com fonte oficial, idioma e metodologia locais. Esta página é o hub do Brasil.
-      </p>
-      <ul className="grade">
-        <li><Link href="/" hrefLang="pt-BR" lang="pt-BR">Brasil<small>Receita Federal · português</small></Link></li>
-        {temDadosUS() && !ehCaminhoPodado('/us') && <li><Link href="/us" hrefLang="en-US" lang="en-US">United States<small>U.S. Census Bureau · English</small></Link></li>}
-        {temDadosUK() && !ehCaminhoPodado('/uk') && <li><Link href="/uk" hrefLang="en-GB" lang="en-GB">United Kingdom<small>ONS · English</small></Link></li>}
-        {temDadosPais('fr') && !ehCaminhoPodado('/fr') && <li><Link href="/fr" hrefLang="fr-FR" lang="fr-FR">France<small>INSEE SIRENE · français</small></Link></li>}
-        {temDadosPais('ie') && !ehCaminhoPodado('/ie') && <li><Link href="/ie" hrefLang="en-IE" lang="en-IE">Ireland<small>CRO · English</small></Link></li>}
-        {temDadosPais('sg') && !ehCaminhoPodado('/sg') && <li><Link href="/sg" hrefLang="en-SG" lang="en-SG">Singapore<small>ACRA · English</small></Link></li>}
-      </ul>
 
       <h2>O que o Índice cobre</h2>
       <table>
         <caption>
           Estabelecimentos ativos por segmento, competência {comp}. “Ativos no Brasil” inclui todos os municípios da base;
-          “ativos nas páginas” inclui só os municípios com página publicada. A cobertura usa como denominador os ativos do
+          “ativos no recorte” inclui só os municípios do recorte publicado. A cobertura usa como denominador os ativos do
           segmento no Brasil.
         </caption>
         <thead>
           <tr>
             <th scope="col">Segmento</th>
             <th scope="col" className="num">Ativos no Brasil<small>unidades</small></th>
-            <th scope="col" className="num">Municípios com página<small>unidades</small></th>
-            <th scope="col" className="num">Ativos nas páginas<small>unidades</small></th>
+            <th scope="col" className="num">Municípios no recorte<small>unidades</small></th>
+            <th scope="col" className="num">Ativos no recorte<small>unidades</small></th>
             <th scope="col" className="num">Cobertura<small>% do segmento</small></th>
           </tr>
         </thead>
@@ -159,8 +143,8 @@ export default function Page() {
         </tfoot>
       </table>
       <p className="nota">
-        A coluna de municípios soma páginas por segmento; o total do rodapé conta municípios distintos, pois um município pode
-        ter página em mais de um segmento. Páginas só são publicadas a partir de {n(meta.minimoParaIndexar)} estabelecimentos
+        A coluna de municípios soma o recorte por segmento; o total do rodapé conta municípios distintos, pois um município pode
+        entrar no recorte em mais de um segmento. O recorte só inclui combinações a partir de {n(meta.minimoParaIndexar)} estabelecimentos
         ativos na combinação município × segmento.
       </p>
 
@@ -168,15 +152,15 @@ export default function Page() {
       <ul className="grade">
         {ufs.map((u) => (
           <li key={u.sigla}>
-            <Link href={`/${u.sigla.toLowerCase()}`}>{u.nome}<small>{n(u.municipios)} municípios com página</small></Link>
+            <Link href={`/${u.sigla.toLowerCase()}`}>{u.nome}<small>{n(u.municipios)} municípios no recorte</small></Link>
           </li>
         ))}
       </ul>
 
       <h2>Maiores municípios por segmento</h2>
       <p className="nota">
-        Posição entre os municípios com ao menos um estabelecimento ativo do segmento na base. Cada página de município e
-        segmento mostra a posição e a participação no estado e no Brasil.
+        Posição entre os municípios com ao menos um estabelecimento ativo do segmento na base. Os rankings nacionais
+        mostram a lista completa por segmento.
       </p>
       {segmentos.map((seg) => {
         const top = topMunicipios(seg.slug, 5);
@@ -214,7 +198,7 @@ export default function Page() {
         ))}
       </ul>
 
-      {!ehCaminhoPodado('/rankings/aberturas') && (<>
+      {!ehCaminhoSeraPodado('/rankings/aberturas') && (<>
       <h2>Rankings de aberturas por ano</h2>
       <p className="nota">
         Municípios com mais estabelecimentos abertos em cada ano completo, contados pela data de início de atividade na

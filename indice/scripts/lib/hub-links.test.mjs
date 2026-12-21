@@ -5,7 +5,7 @@
 // apontando para `/us`. Desde a poda lote 1 (20/12/2026, lib/poda) o contrato
 // inverteu para as estrangeiras: /us responde 410, então nenhum hub mantido
 // pode anunciar link para rota podada — o link cruzado só volta se a poda for
-// revertida (guard `!ehCaminhoPodado('/us')` nos templates).
+// revertida (guard `!ehCaminhoSeraPodado('/us')` nos templates).
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -65,7 +65,7 @@ test('poda lote 1: hub brasileiro não anuncia /us sem o guard da poda', () => {
   for (const arquivo of [HEADER_BR, LAYOUT_BR]) {
     const fonte = ler(arquivo);
     assert.ok(
-      fonte.includes("!ehCaminhoPodado('/us')"),
+      fonte.includes("!ehCaminhoSeraPodado('/us')"),
       `${arquivo}: link para /us só pode renderizar com a poda revertida`,
     );
   }

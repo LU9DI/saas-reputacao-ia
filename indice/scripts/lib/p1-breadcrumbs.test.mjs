@@ -89,16 +89,17 @@ test('páginas dos EUA e do UK usam o rótulo acessível em inglês', () => {
   }
 });
 
-test('ranking anuncia o hub estadual e os hubs municipais do recorte', () => {
+test('ranking anuncia o hub estadual e não linka hub municipal da poda', () => {
   const componente = ler('src/components/RankingPagina.tsx');
   assert.ok(componente.includes('caminhoAtual={caminho}'), 'ranking deve informar o caminho canônico');
   assert.ok(
     componente.includes('href={`/${uf.toLowerCase()}`}'),
     'ranking estadual deve linkar o hub do estado',
   );
+  // Hub municipal é lote 2 da poda (410 em 23/12): ranking mantido não linka.
   assert.ok(
-    componente.includes('href={`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`}'),
-    'ranking deve linkar os hubs municipais listados',
+    !componente.includes('href={`/${l.mun.uf.toLowerCase()}/${l.mun.slug}`}'),
+    'ranking não deve linkar hubs municipais da poda',
   );
 });
 
