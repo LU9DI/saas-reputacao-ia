@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BrandMark } from '../../components/BrandMark';
 import { BlogBreadcrumb } from '../../components/BlogBreadcrumb';
 import { BlogSchema } from '../../components/BlogSchema';
+import { ArticleByline } from '../../components/ArticleByline';
 import { OG_IMAGE_META } from '../../lib/socialMetadata';
 
 const canonical = 'https://filtraai.com/blog/gestao-reputacao-online-guia';
@@ -82,6 +83,7 @@ export default function BlogReputacaoOnlinePage() {
           <BlogBreadcrumb title="Gestão de reputação online passo a passo: guia prático" />
           <p className="text-xs uppercase tracking-wider text-zinc-500">Guia · Gestão de reputação online</p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">Gestão de reputação online passo a passo</h1>
+          <ArticleByline datePublished="2026-09-30" dateModified="2026-10-20" />
           <p className="text-zinc-400">Este guia mostra, passo a passo, como montar uma rotina de reputação: o que acompanhar, quem deve agir, quais indicadores revisar e como verificar se as mudanças resolveram os problemas relatados.</p>
         </div>
 

@@ -26,6 +26,8 @@ export default function Page() {
         dateModified="2026-10-05"
       />
       <BlogArticle
+        datePublished="2026-10-05"
+        dateModified="2026-10-05"
         kicker="Google Business Profile · SEO local"
         title="Google Business Profile e avaliações: como criar uma rotina que funciona"
         lead="Uma estratégia de avaliações não deveria depender de lembrar de pedir uma review depois de cada atendimento. O resultado melhora quando o processo vira rotina."

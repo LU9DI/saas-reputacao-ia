@@ -34,6 +34,8 @@ export default function Page() {
         dateModified="2026-10-22"
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-22"
       kicker="Operação"
       title="Review 1★: o que fazer nas primeiras 24 horas"
       lead="Pânico não resolve. Processo sim. Use as primeiras horas para entender o fato e demonstrar cuidado — em público ou no privado."

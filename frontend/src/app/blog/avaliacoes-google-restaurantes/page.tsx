@@ -27,6 +27,8 @@ export default function Page() {
         dateModified="2026-10-27"
       />
       <BlogArticle
+        datePublished="2026-10-05"
+        dateModified="2026-10-27"
         kicker="Restaurantes · Google Reviews"
         title="Avaliações Google para restaurantes: rotina prática de feedback"
         lead="Restaurante tem contato com o cliente em vários pontos da jornada. A estratégia de avaliações funciona melhor quando esses pontos viram uma rotina simples."

@@ -3,16 +3,21 @@ import IndiceLinks from './IndiceLinks';
 import { BrandMark } from './BrandMark';
 import { BlogBreadcrumb } from './BlogBreadcrumb';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ArticleByline } from './ArticleByline';
 
 export function BlogArticle({
   kicker,
   title,
   lead,
+  datePublished,
+  dateModified,
   children,
 }: {
   kicker: string;
   title: string;
   lead: string;
+  datePublished?: string;
+  dateModified?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -31,6 +36,9 @@ export function BlogArticle({
           <BlogBreadcrumb title={title} />
           <p className="text-xs uppercase tracking-wider text-zinc-500">{kicker}</p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">{title}</h1>
+          {datePublished && dateModified ? (
+            <ArticleByline datePublished={datePublished} dateModified={dateModified} />
+          ) : null}
           <p className="text-zinc-400">{lead}</p>
         </div>
         {children}

@@ -25,6 +25,8 @@ export default function Page() {
         dateModified="2026-10-19"
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-19"
       kicker="B2B · Agências"
       title="Agência: como vender gestão de reputação como serviço recorrente"
       lead="Cliente de SEO local já paga por presença no Google. Reputação operacional transforma avaliações e feedback em uma rotina que aparece todo mês na reunião."

@@ -34,6 +34,8 @@ export default function Page() {
         dateModified="2026-10-22"
       />
       <BlogArticle
+        datePublished="2026-09-23"
+        dateModified="2026-10-22"
       kicker="Comparação"
       title="WhatsApp ou QR Code para pedir avaliações Google"
       lead="Os dois canais podem coexistir. O ponto é facilitar uma avaliação genuína e transformar feedback em aprendizado para a operação."
