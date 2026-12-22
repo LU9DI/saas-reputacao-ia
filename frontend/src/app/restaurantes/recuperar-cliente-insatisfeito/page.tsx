@@ -30,6 +30,9 @@ const faq = [
   { question: 'O Dot apaga ou esconde avaliação negativa?', answer: 'Não. Ninguém apaga avaliação legítima do Google, e o Filtra não importa nem monitora automaticamente avaliações públicas. O trabalho é resolver o problema antes e responder com respeito depois.' },
   { question: 'Como funciona o retorno em 24 horas?', answer: 'É opcional e está desligado por padrão. Só liga com consentimento explícito do cliente que deixou o número e não chamou a empresa, usando template aprovado na Meta e linguagem natural, com opt-out respeitado.' },
   { question: 'Serve para delivery também?', answer: 'Sim. Atraso, item faltando e embalagem são pendências típicas do delivery e entram no mesmo fluxo, com dono e retorno ao cliente.' },
+  { question: 'O que fazer quando o cliente reclama do pedido errado pelo WhatsApp do restaurante?', answer: 'Responda rápido, reconheça o problema e resolva o concreto: refazer o item, corrigir a conta ou combinar a solução com o cliente. No Filtra, a reclamação vira pendência com dono e retorno acompanhado no painel, em vez de se perder na lista de conversas do aparelho.' },
+  { question: 'Como recuperar um cliente insatisfeito sem esconder a avaliação negativa dele no Google?', answer: 'Resolvendo o problema, não a nota. O cliente recebe o mesmo convite de avaliação que todos e, junto, um caminho direto de resolução no WhatsApp. Esconder o convite de quem deu nota baixa é review gating e o Google proíbe; a avaliação pública continua sendo escolha do cliente.' },
+  { question: 'Posso chamar o cliente insatisfeito no WhatsApp no dia seguinte para resolver o problema?', answer: 'Só com consentimento explícito de quem deixou o número para esse contato, pelo canal oficial e com opt-out respeitado. Esse retorno proativo é opcional e vem desligado por padrão; sem consentimento, quem inicia a conversa é o cliente.' },
 ];
 
 export default function RestaurantesRecuperarClientePage() {
