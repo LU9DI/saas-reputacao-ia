@@ -25,15 +25,18 @@ test.describe('GA4 instrumentation', () => {
     await page.route('**/google-analytics.com/**', (route) => route.fulfill({ status: 204, body: '' }));
   });
 
-  test('nenhuma requisição ao Google antes do consentimento', async ({ page }) => {
+  test('antes do consentimento só ping agregado com Consent Mode negado', async ({ page }) => {
     const googleRequests = trackGoogleRequests(page);
 
     await page.goto('/');
     await expect(page.getByRole('dialog', { name: /Cookies de medição/i })).toBeVisible();
     await page.waitForTimeout(1200);
 
-    expect(googleRequests()).toEqual([]);
-    expect(await page.evaluate(() => typeof (window as { gtag?: unknown }).gtag)).toBe('undefined');
+    // Consent Mode avançado (#354): tag carrega negada, sem cookie de medição.
+    const cookies = await page.context().cookies();
+    expect(cookies.filter((c) => c.name.startsWith('_ga'))).toEqual([]);
+    const updates = await consentUpdates(page);
+    expect(updates.filter((u) => (u as {analytics_storage?:string}).analytics_storage === 'granted')).toEqual([]);
   });
 
   test('consentimento carrega gtag.js uma única vez e uma page_view por rota', async ({ page }) => {
@@ -68,14 +71,15 @@ test.describe('GA4 instrumentation', () => {
     expect(JSON.stringify(config)).toContain('false');
   });
 
-  test('recusar mantém a medição desligada', async ({ page }) => {
+  test('recusar mantém Consent Mode negado sem cookie', async ({ page }) => {
     const googleRequests = trackGoogleRequests(page);
 
     await page.goto('/');
     await page.getByRole('button', { name: /^Recusar$/ }).click();
     await page.waitForTimeout(1200);
 
-    expect(googleRequests()).toEqual([]);
+    const cookies = await page.context().cookies();
+    expect(cookies.filter((c) => c.name.startsWith('_ga'))).toEqual([]);
     expect(await page.evaluate(() => window.localStorage.getItem('filtra_consent_v1'))).toBe(
       'denied'
     );
@@ -89,7 +93,8 @@ test.describe('GA4 instrumentation', () => {
     await expect.poll(async () => (await consentUpdates(page)).length).toBeGreaterThan(0);
     expect((await consentUpdates(page)).at(-1)).toEqual({ analytics_storage: 'granted' });
 
-    await page.goto('/privacidade');
+    await page.getByRole('link', { name: /Privacidade/i }).first().click();
+    await page.waitForURL(/\/privacidade$/);
     await page.getByRole('button', { name: /Preferências de cookies/i }).click();
     await page.getByRole('button', { name: /^Recusar$/ }).click();
     await expect.poll(async () => (await consentUpdates(page)).at(-1)).toEqual({
