@@ -93,7 +93,8 @@ test.describe('GA4 instrumentation', () => {
     await expect.poll(async () => (await consentUpdates(page)).length).toBeGreaterThan(0);
     expect((await consentUpdates(page)).at(-1)).toEqual({ analytics_storage: 'granted' });
 
-    await page.goto('/privacidade');
+    await page.getByRole('link', { name: /Privacidade/i }).first().click();
+    await page.waitForURL(/\/privacidade$/);
     await page.getByRole('button', { name: /Preferências de cookies/i }).click();
     await page.getByRole('button', { name: /^Recusar$/ }).click();
     await expect.poll(async () => (await consentUpdates(page)).at(-1)).toEqual({
