@@ -14,12 +14,9 @@ const negative = read('src/app/blog/como-responder-avaliacoes-negativas/page.tsx
 const franchises = read('src/app/blog/reputacao-franquias-multilocal/page.tsx');
 const oneStar = read('src/app/blog/review-1-estrela-primeiras-24-horas/page.tsx');
 
-test('homepage navigation exposes the Filtra.AI Index', () => {
-  assert.match(home, /<Link href="\/indice"[^>]*>(\{c\.mock\.index\}|Índice de empresas)<\/Link>/);
-});
-
-test('homepage contextual links include the national restaurant ranking', () => {
-  assert.match(home, /\['\/indice\/rankings\/ativos\/restaurantes','Ranking nacional de restaurantes'/);
+test('homepage sem links para o Índice (decisão Lucas 22/12/2026)', () => {
+  assert.ok(!home.includes('href="/indice'), 'home não linka /indice');
+  assert.ok(!home.includes("['/indice"), 'cards da home não linkam /indice');
 });
 
 test('reputation guide links to the consolidated reviews page and QR tool, not to pruned rankings', () => {
