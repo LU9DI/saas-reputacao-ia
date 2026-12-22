@@ -42,6 +42,7 @@ export default function ApiOficialVsQrPage() {
       lead="Resposta direta: para atender cliente de forma estável, a API oficial do WhatsApp é o caminho seguro — é o canal que a Meta autoriza para empresas. Automação por QR code não oficial simula um celular conectado e pode ter o número bloqueado. O Filtra Dot trabalha só na API oficial."
       breadcrumbHref="/api-oficial-whatsapp-vs-qr-code"
       contextLinks={[
+        { href: '/gerador-qr-code-avaliacao-google', title: 'QR Code de avaliação é outra coisa: gere o seu grátis', description: 'Não confunda QR de avaliação com QR de conexão do WhatsApp.' },
         { href: '/atendente-whatsapp', title: 'Atendente de IA no WhatsApp', description: 'O Dot no canal oficial, em todos os planos.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },
         { href: '/atendimento-whatsapp-controle-humano', title: 'Controle humano e escalação', description: 'Autonomia escolhida por você, com sua equipe no controle.' },

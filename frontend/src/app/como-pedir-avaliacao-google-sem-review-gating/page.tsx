@@ -42,6 +42,7 @@ export default function SemReviewGatingPage() {
       lead="Resposta direta: peça avaliação no Google a todos os clientes, do mesmo jeito, sem perguntar a nota antes e sem oferecer benefício em troca. Selecionar quem recebe o convite pela satisfação esperada é review gating, proibido pelo Google — o caminho conforme é convite neutro mais recuperação do problema em paralelo."
       breadcrumbHref="/como-pedir-avaliacao-google-sem-review-gating"
       contextLinks={[
+        { href: '/gerador-qr-code-avaliacao-google', title: 'Gerador gratuito de QR Code para avaliação no Google', description: 'O convite neutro e igual para todos, pronto para o balcão.' },
         { href: '/avaliacoes-google', title: 'Avaliações no Google', description: 'Convite igual para todos os clientes, sem filtrar por nota.' },
         { href: '/pedir-estrela-vs-filtrar', title: 'Pedir estrela ou filtrar?', description: 'Por que convite igual e recuperação é o caminho conforme.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

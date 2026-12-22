@@ -42,6 +42,7 @@ export default function SaloesAtendimentoWhatsappPage() {
       lead="Resposta direta: o Filtra Dot atende no WhatsApp oficial do salão, responde dúvidas de serviço, preço e profissional, registra pedidos de horário e remarcação como pendências e chama sua equipe para confirmar. Todo cliente recebe o mesmo convite para avaliar no Google, igual para todos."
       breadcrumbHref="/saloes/atendimento-whatsapp"
       contextLinks={[
+        { href: '/gerador-qr-code-avaliacao-google', title: 'Gerador gratuito de QR para avaliação do salão', description: 'QR no espelho e no balcão, convite igual para todas as clientes.' },
         { href: '/saloes', title: 'Filtra.AI para salões de beleza', description: 'A página-mãe da vertical: reputação e retorno de clientes.' },
         { href: '/atendente-whatsapp', title: 'Atendente de IA no WhatsApp', description: 'O que o Dot faz em qualquer empresa, em linguagem simples.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

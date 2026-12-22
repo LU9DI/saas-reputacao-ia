@@ -42,6 +42,7 @@ export default function RestaurantesAtendimentoWhatsappPage() {
       lead="Resposta direta: o Filtra Dot atende no WhatsApp oficial do restaurante, responde dúvidas de cardápio e horário, registra pendências da mesa ou do delivery e chama sua equipe quando o caso pede uma pessoa. No fim, todo cliente recebe o mesmo convite para avaliar no Google, igual para todos."
       breadcrumbHref="/restaurantes/atendimento-whatsapp"
       contextLinks={[
+        { href: '/gerador-qr-code-avaliacao-google', title: 'QR Code gratuito para pedir avaliação no Google', description: 'Gere o código do balcão e convide todos os clientes do mesmo jeito.' },
         { href: '/restaurantes', title: 'Filtra.AI para restaurantes', description: 'A página-mãe da vertical: reputação, QR na mesa e feedback do salão.' },
         { href: '/atendente-whatsapp', title: 'Atendente de IA no WhatsApp', description: 'O que o Dot faz em qualquer empresa, em linguagem simples.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

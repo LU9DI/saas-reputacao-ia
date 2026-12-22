@@ -40,3 +40,14 @@ test('perguntas do FAQ não se repetem entre as comerciais', () => {
     }
   }
 });
+
+test('cada comercial linka uma ferramenta gratuita com âncora própria', () => {
+  const anchors = new Set();
+  for (const page of PAGES) {
+    const source = readFileSync(join(process.cwd(), 'src/app', page, 'page.tsx'), 'utf8');
+    const tool = source.match(/href: '\/(gerador-qr-code-avaliacao-google|calculadora-nota-google|auditoria-gratuita)', title: '([^']+)'/);
+    assert.ok(tool, `${page}: sem link para ferramenta gratuita`);
+    assert.ok(!anchors.has(tool[2]), `âncora repetida: ${tool[2]}`);
+    anchors.add(tool[2]);
+  }
+});

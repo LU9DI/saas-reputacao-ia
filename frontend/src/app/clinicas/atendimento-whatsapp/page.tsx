@@ -42,6 +42,7 @@ export default function ClinicasAtendimentoWhatsappPage() {
       lead="Resposta direta: o Filtra Dot atende no WhatsApp oficial da clínica, responde dúvidas de convênio, horário, endereço e preparo, registra pendências e chama sua recepção quando o caso pede uma pessoa. Ele não faz diagnóstico. Todo paciente recebe o mesmo convite para avaliar no Google, igual para todos."
       breadcrumbHref="/clinicas/atendimento-whatsapp"
       contextLinks={[
+        { href: '/auditoria-gratuita', title: 'Auditoria gratuita de avaliações da clínica', description: 'Diagnóstico inicial de reputação antes de automatizar o atendimento.' },
         { href: '/clinicas', title: 'Filtra.AI para clínicas', description: 'A página-mãe da vertical: reputação e feedback de pacientes.' },
         { href: '/atendente-whatsapp', title: 'Atendente de IA no WhatsApp', description: 'O que o Dot faz em qualquer empresa, em linguagem simples.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },
