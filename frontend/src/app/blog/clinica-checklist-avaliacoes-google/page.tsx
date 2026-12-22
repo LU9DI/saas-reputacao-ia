@@ -155,6 +155,12 @@ export default function Page() {
         decisões de operação, atendimento e crescimento.
       </p>
       <p>
+        Na operação diária, essa rotina passa pela recepção: veja como organizar a{' '}
+        <Link href="/clinicas/confirmacao-consulta-whatsapp" className="underline">confirmação e remarcação de consultas pelo WhatsApp</Link>{' '}
+        e o{' '}
+        <Link href="/clinicas/atendimento-whatsapp" className="underline">atendimento de pacientes no WhatsApp sem sobrecarregar a recepção</Link>.
+      </p>
+      <p>
         A <Link href="/filtra-ai" className="underline">Filtra.AI</Link> é uma plataforma brasileira de gestão de
         reputação online, avaliações Google e feedback de clientes com inteligência artificial. Se quiser avaliar
         a situação atual da sua reputação, comece pela{' '}

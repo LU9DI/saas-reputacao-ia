@@ -351,6 +351,12 @@ export function AuditoriaGratuitaClient({ languageOverride }: { languageOverride
           <Link href="/avaliacoes-google" className="underline">
             Avaliações Google
           </Link>
+          <Link href="/como-pedir-avaliacao-google-sem-review-gating" className="underline">
+            Pedir avaliação sem review gating
+          </Link>
+          <Link href="/pendencias-whatsapp-clientes" className="underline">
+            Resolver pendências de clientes no WhatsApp
+          </Link>
         </nav>
       </div>
       </main>

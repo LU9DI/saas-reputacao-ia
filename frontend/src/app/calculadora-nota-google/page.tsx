@@ -126,6 +126,9 @@ export default function CalculadoraNotaGooglePage() {
             Para transformar avaliações em uma rotina de gestão, conheça a <Link href="/avaliacoes-google" className="text-indigo-300 underline">gestão de avaliações Google</Link>, o guia sobre <Link href="/como-melhorar-avaliacoes-google" className="text-indigo-300 underline">como melhorar avaliações Google</Link> e as práticas de <Link href="/gestao-de-reputacao-online" className="text-indigo-300 underline">gestão de reputação online</Link>.
           </p>
           <p className="leading-7 text-zinc-300">
+            Volume novo só vem de convite consistente e igual para todos: veja <Link href="/como-pedir-avaliacao-google-sem-review-gating" className="text-indigo-300 underline">como convidar todos os clientes a avaliar sem filtrar nota</Link> e, para o segmento de beleza, a rotina de <Link href="/saloes/pedir-avaliacao-google" className="text-indigo-300 underline">pedir avaliação no Google em salões</Link>.
+          </p>
+          <p className="leading-7 text-zinc-300">
             Para planejar uma estratégia local mais ampla, consulte também o <Link href="/blog/seo-local-avaliacoes-local-pack" className="text-indigo-300 underline">guia de pacotes de SEO local</Link>, que explica como combinar presença local, avaliações, conteúdo e métricas sem prometer posições específicas.
           </p>
         </section>
