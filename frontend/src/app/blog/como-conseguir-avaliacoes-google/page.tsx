@@ -65,6 +65,15 @@ export default function BlogAvaliacoesGooglePage() {
             entrega no prazo ou serviço encerrado. A proximidade reduz atrito e aumenta a chance de o cliente
             registrar uma opinião ainda fresca.
           </p>
+          <p>
+            Em salões, esse momento funciona melhor quando ninguém precisa parar o atendimento para
+            responder mensagem: o{' '}
+            <Link href="/saloes/atendimento-whatsapp" className="text-indigo-400 underline">
+              atendimento de clientes do salão no WhatsApp
+            </Link>{' '}
+            cobre dúvidas de serviço e preço e registra pedidos de horário como pendências, separado do
+            convite de avaliação, que continua igual para todas.
+          </p>
         </section>
 
         <section className="space-y-3">
