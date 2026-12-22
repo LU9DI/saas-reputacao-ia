@@ -30,6 +30,9 @@ const faq = [
   { question: 'A mensagem de ausência do WhatsApp não basta?', answer: 'Ela avisa, mas não responde nem registra. O cliente continua sem saber o preço, o prazo ou se o problema dele foi anotado — e procura outra empresa.' },
   { question: 'O Dot responde de madrugada com que informações?', answer: 'Com as que você aprovou: horário, endereço, serviços, preços e orientações frequentes. O que ele não sabe vira pendência para sua equipe, com o contexto da conversa.' },
   { question: 'Quanto custa atender fora do horário?', answer: 'O Dot está em todos os planos, de R$ 69,90 a R$ 999,90 por mês, com quotas de 500 a 11.000 mensagens no WhatsApp. Não há taxa separada por horário.' },
+  { question: 'O que acontece com as mensagens de clientes que chegam no WhatsApp fora do horário comercial?', answer: 'Com o Dot, elas são respondidas com as informações aprovadas pela sua empresa e o que pede ação vira pendência registrada para a equipe. Sem isso, a mensagem espera até a manhã seguinte — e o cliente, muitas vezes, já chamou outra empresa.' },
+  { question: 'Preciso contratar alguém para responder o WhatsApp da empresa durante a noite e nos fins de semana?', answer: 'Não para o atendimento inicial. O Dot responde o simples fora do horário e registra o resto com o contexto da conversa para sua equipe retomar. Plantão humano continua sendo opção para urgências reais, não requisito para não deixar cliente sem resposta.' },
+  { question: 'Mensagem automática de ausência do WhatsApp Business resolve o atendimento fora do horário?', answer: 'Ela só avisa que você está fora: não responde preço, prazo nem registra o problema do cliente. Atendimento fora do horário de verdade responde o que dá para responder e transforma o restante em pendência acompanhável, em vez de conversa esquecida.' },
 ];
 
 export default function ForaDoHorarioPage() {

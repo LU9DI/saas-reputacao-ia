@@ -30,6 +30,9 @@ const faq = [
   { question: 'Funciona para salão pequeno, de uma profissional só?', answer: 'Sim. É para quem atende e responde ao mesmo tempo: o Dot responde o repetitivo na hora e só chama você quando o caso precisa de uma pessoa.' },
   { question: 'Cliente que não gostou do resultado recebe o convite?', answer: 'Recebe o mesmo convite que todas, junto com o caminho de resolução no WhatsApp. Esconder o convite de quem avaliou mal é review gating e o Google proíbe.' },
   { question: 'Quanto custa para um salão?', answer: 'Os planos vão de R$ 69,90 a R$ 999,90 por mês, com Dot em todos e 7 dias de teste. O que muda é o volume de mensagens e avaliações.' },
+  { question: 'Como responder clientes do salão no WhatsApp enquanto estou atendendo outra cliente?', answer: 'O Dot responde o repetitivo na hora — serviços, preços informados por você, endereço e horário — e registra pedidos de horário como pendências. Você confirma na agenda quando terminar o atendimento, sem deixar a cliente esperando e sem interromper quem está na cadeira.' },
+  { question: 'Vale a pena usar atendimento automático no WhatsApp em um salão de uma profissional só?', answer: 'É justamente para esse caso: quem atende e responde ao mesmo tempo perde cliente quando a mensagem fica sem resposta. O Dot cobre a conversa repetitiva e só chama você quando o caso precisa de uma pessoa; o teste de 7 dias mostra se funciona no seu volume.' },
+  { question: 'Como pedir avaliação no Google para clientes do salão sem selecionar quem elogiou o resultado?', answer: 'Ofereça o mesmo convite a todas, por QR no balcão ou link, tenha a cliente elogiado ou reclamado. Quem não gostou do resultado ganha, em paralelo, o caminho de resolução no WhatsApp. Selecionar o convite pela satisfação esperada é review gating, proibido pelo Google.' },
 ];
 
 export default function SaloesAtendimentoWhatsappPage() {

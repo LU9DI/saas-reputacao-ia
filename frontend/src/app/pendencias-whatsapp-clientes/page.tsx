@@ -30,6 +30,9 @@ const faq = [
   { question: 'O Dot resolve tudo sozinho?', answer: 'Não, e nem deve. Ele resolve o simples, registra o resto e chama sua equipe no caso difícil, no nível de autonomia que você escolher.' },
   { question: 'Cliente que pediu para não receber mensagem é respeitado?', answer: 'Sim. Opt-out e pedido de atendimento humano são honrados, e o contato proativo só existe com consentimento explícito, desligado por padrão.' },
   { question: 'Quanto custa organizar as pendências?', answer: 'Os planos vão de R$ 69,90 a R$ 999,90 por mês, com Dot em todos e 7 dias de teste. O que muda é o volume de mensagens e avaliações.' },
+  { question: 'Como não esquecer nenhuma conversa de cliente que ficou pendente no WhatsApp da empresa?', answer: 'Transformando conversa em pendência: cada caso que pede ação ganha dono, estado e retorno acompanhado no painel, em vez de depender da memória de quem viu a mensagem. É isso que o Filtra faz com as conversas que chegam pelo WhatsApp oficial.' },
+  { question: 'Qual a diferença entre organizar pendências no WhatsApp e usar o aplicativo comum da empresa?', answer: 'No aplicativo comum, a conversa mora num aparelho e some na lista quando chegam mensagens novas. Com pendências organizadas, o que pede ação fica visível para a equipe, com responsável e histórico, e ninguém precisa caçar a conversa para saber o que falta resolver.' },
+  { question: 'Como saber quais problemas de clientes mais se repetem nas conversas do WhatsApp?', answer: 'Com as pendências registradas e classificadas por tema, o painel mostra os assuntos recorrentes — espera, entrega, cobrança, qualidade — em vez de impressões soltas. Você enxerga onde o processo quebra e corrige a causa, não só o caso individual.' },
 ];
 
 export default function PendenciasWhatsappPage() {

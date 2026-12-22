@@ -30,6 +30,9 @@ const faq = [
   { question: 'Na API oficial posso mandar mensagem para qualquer pessoa?', answer: 'Não. Fora da janela de 24 horas da última mensagem do cliente, só com template aprovado e consentimento. É a regra que mantém o canal livre de spam.' },
   { question: 'Preciso trocar de número para usar a API oficial?', answer: 'A migração do número para a plataforma oficial segue o processo da Meta e pode exigir verificações. Vale planejar a troca em vez de descobrir o bloqueio no meio da operação.' },
   { question: 'Quanto custa o Dot na API oficial?', answer: 'Os planos vão de R$ 69,90 a R$ 999,90 por mês, com Dot em todos, 7 dias de teste e quotas de 500 a 11.000 mensagens no WhatsApp.' },
+  { question: 'Quais são os riscos de automatizar o WhatsApp da empresa por QR code não oficial?', answer: 'Os termos do WhatsApp não autorizam automação não oficial, e o número pode ser restringido ou banido sem aviso, no meio da operação. Para empresa que depende do canal para vender e atender, perder o número custa mais que a economia da gambiarra.' },
+  { question: 'Como funciona a janela de vinte e quatro horas na API oficial do WhatsApp?', answer: 'Depois da última mensagem do cliente, abre-se uma janela de 24 horas para responder livremente. Fora dela, a empresa só envia template aprovado na Meta e para quem consentiu em receber contato. É a regra que mantém o canal oficial livre de spam.' },
+  { question: 'Preciso trocar o número da empresa para usar a API oficial do WhatsApp?', answer: 'A migração do número para a plataforma oficial segue o processo da Meta e pode exigir verificações da empresa. Vale planejar a troca com antecedência, em vez de descobrir um bloqueio do número atual no meio do atendimento aos clientes.' },
 ];
 
 export default function ApiOficialVsQrPage() {

@@ -30,6 +30,9 @@ const faq = [
   { question: 'Oferecer desconto para quem avaliar é permitido?', answer: 'Não. Benefício em troca de avaliação — ou de avaliação positiva — viola as regras do Google, mesmo que o desconto seja pequeno.' },
   { question: 'E se o cliente já deu nota baixa no meu formulário?', answer: 'Ele recebe o mesmo convite que todos e, em paralelo, o caminho de resolução do problema. Retirar o convite por causa da nota é exatamente o gating proibido.' },
   { question: 'O Filtra importa ou monitora avaliações do Google?', answer: 'Não importa nem monitora automaticamente avaliações públicas. A plataforma organiza o feedback enviado à empresa e o fluxo de convite neutro com recuperação.' },
+  { question: 'Como pedir avaliação no Google para todos os clientes sem fazer review gating?', answer: 'Oferecendo o mesmo convite a todos, do mesmo jeito — QR no balcão, link no comprovante ou no pós-atendimento — sem depender da nota ou da satisfação esperada. Quem teve problema recebe, em paralelo, o caminho de resolução; o convite nunca é o filtro.' },
+  { question: 'Posso ouvir o cliente em um formulário privado antes de oferecer o convite do Google?', answer: 'Pode, desde que o convite do Google seja oferecido a todos, igual, sem depender da resposta privada. Se quem avalia mal no formulário deixa de receber o convite, o formulário virou filtro — e isso é review gating, proibido pelo Google.' },
+  { question: 'O que acontece se a empresa selecionar só clientes satisfeitos para pedir avaliação no Google?', answer: 'Isso é review gating: viola as políticas do Google e pode custar as avaliações do perfil da empresa. Além do risco, a nota inflada perde credibilidade. O caminho seguro é convite igual para todos e resolução de verdade para quem teve problema.' },
 ];
 
 export default function SemReviewGatingPage() {

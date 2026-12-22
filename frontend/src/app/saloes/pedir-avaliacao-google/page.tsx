@@ -30,6 +30,9 @@ const faq = [
   { question: 'O convite vai pelo WhatsApp?', answer: 'Não. O convite é neutro e igual para todas por QR no balcão ou link; o WhatsApp fica exclusivamente para recuperação e resolução de pendências de quem teve problema.' },
   { question: 'Posso oferecer desconto para quem avaliar?', answer: 'Não condicione benefício à avaliação. Incentivo em troca de nota viola as regras do Google e pode custar as avaliações do perfil.' },
   { question: 'O Filtra importa as avaliações do Google?', answer: 'Não importa nem monitora automaticamente avaliações públicas. A plataforma organiza o feedback que as clientes enviam à empresa e o fluxo de convite neutro.' },
+  { question: 'Qual é o melhor momento para pedir avaliação no Google para a cliente do salão?', answer: 'Logo depois do atendimento, quando a experiência está fresca: QR no balcão, link no comprovante ou convite igual para todas ao final do serviço. O momento importa menos que a regra: o convite é o mesmo para quem elogiou e para quem reclamou.' },
+  { question: 'Posso pedir avaliação no Google pelo WhatsApp para as clientes do meu salão?', answer: 'No fluxo do Filtra, não: o convite de avaliação é neutro e igual para todas por QR ou link, e o WhatsApp fica exclusivamente para recuperação e resolução de pendências de quem teve problema. Misturar convite e conversa de resolução confunde o cliente e o processo.' },
+  { question: 'O que fazer quando a cliente avalia mal o salão no Google depois do atendimento?', answer: 'Responda publicamente com respeito, sem discutir detalhes pessoais, e ofereça o caminho de resolução. Se ela deixou contato e consentiu, trate a pendência no WhatsApp até resolver. Avaliação legítima não se apaga nem se compra: resolve-se o problema que gerou a nota.' },
 ];
 
 export default function SaloesPedirAvaliacaoGooglePage() {

@@ -30,6 +30,9 @@ const faq = [
   { question: 'Posso mandar lembrete para todos os pacientes?', answer: 'Só para quem consentiu em receber mensagens da clínica, pelo canal oficial e com template aprovado quando estiver fora da janela de 24 horas. Disparo sem consentimento arrisca o bloqueio do número.' },
   { question: 'Isso reduz as faltas em quanto?', answer: 'Não inventamos métrica. Confirmação e remarcação fácil atacam as causas mais comuns de falta — esquecimento e imprevisto — e você mede o efeito na sua própria agenda durante o teste.' },
   { question: 'O paciente que faltou recebe convite de avaliação?', answer: 'Todo paciente recebe o mesmo convite para avaliar no Google, sem seleção por comportamento ou nota. Isso mantém o fluxo dentro das regras do Google.' },
+  { question: 'Como confirmar consultas pelo WhatsApp sem ocupar a recepção da clínica o dia inteiro?', answer: 'O Dot recebe a confirmação ou o pedido de remarcação do paciente, registra como pendência e chama sua recepção, que confirma na agenda da clínica. A equipe para de caçar respostas na lista de conversas e trabalha só com o que pede ação.' },
+  { question: 'Posso enviar lembrete de consulta pelo WhatsApp para todos os pacientes da clínica?', answer: 'Só para quem consentiu em receber mensagens da clínica, pelo canal oficial. Fora da janela de 24 horas da última mensagem do paciente, o envio exige template aprovado na Meta. Disparo sem consentimento arrisca a restrição do número e irrita quem não pediu contato.' },
+  { question: 'O que fazer quando o paciente confirma a consulta mas falta mesmo assim?', answer: 'Registre a falta e entenda o motivo antes de qualquer cobrança: imprevisto, esquecimento e dificuldade de remarcar são causas diferentes. Com confirmação e remarcação fácil pelo WhatsApp, o paciente que não pode ir avisa antes e o horário pode ser reaproveitado.' },
 ];
 
 export default function ClinicasConfirmacaoConsultaPage() {

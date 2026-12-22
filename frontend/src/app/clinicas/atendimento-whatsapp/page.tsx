@@ -30,6 +30,9 @@ const faq = [
   { question: 'Ele responde dúvida sobre sintoma ou exame?', answer: 'Não faz diagnóstico nem interpreta resultado. Dúvida clínica vai para um profissional da sua equipe; o Dot cuida das informações administrativas aprovadas por você.' },
   { question: 'Paciente insatisfeito também recebe o convite do Google?', answer: 'Recebe o mesmo convite que todos. Junto, tem o caminho de resolução no WhatsApp. Esconder o convite de quem avaliou mal é review gating e o Google proíbe.' },
   { question: 'Quanto custa para uma clínica pequena?', answer: 'Os planos vão de R$ 69,90 a R$ 999,90 por mês, com Dot em todos e 7 dias de teste. O que muda é o volume de mensagens e avaliações.' },
+  { question: 'Como organizar o atendimento de pacientes no WhatsApp sem sobrecarregar a recepção da clínica?', answer: 'O Dot responde as informações administrativas aprovadas por você — horário, endereço, convênios atendidos e orientações frequentes — e registra pedidos de agendamento e remarcação como pendências. A recepção confirma na agenda e entra só nos casos que precisam de uma pessoa.' },
+  { question: 'O atendimento automático no WhatsApp pode responder dúvidas sobre sintomas e resultados de exames?', answer: 'Não deve. O Dot não faz diagnóstico nem interpreta resultado: dúvida clínica é encaminhada a um profissional da sua equipe. A automação cuida do administrativo, com as informações que a clínica aprovou, e o cuidado com o paciente continua humano.' },
+  { question: 'Como pedir avaliação no Google para pacientes da clínica sem selecionar só os satisfeitos?', answer: 'Com o mesmo convite para todos, por QR na recepção ou link, sem depender da experiência relatada. Quem teve problema recebe também o caminho de resolução no WhatsApp. Selecionar quem é convidado pela satisfação esperada é review gating, proibido pelo Google.' },
 ];
 
 export default function ClinicasAtendimentoWhatsappPage() {
