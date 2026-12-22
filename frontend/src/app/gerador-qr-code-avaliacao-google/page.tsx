@@ -124,6 +124,9 @@ export default function GeradorQrCodePage() {
             O QR Code deve ser oferecido a todos os clientes, não só a quem demonstrou satisfação, e sem desconto ou benefício em troca de nota positiva. Filtrar quem avalia é review gating: distorce a nota, viola as políticas do Google e pode custar as avaliações do perfil. O caminho honesto é facilitar o acesso e corrigir o que os clientes apontam.
           </p>
           <p className="leading-7 text-zinc-300">
+            Em salões, esse convite igual para todos entra na <Link href="/saloes/pedir-avaliacao-google" className="text-indigo-300 underline">rotina de avaliação de salões no balcão</Link>; já reclamações e casos abertos se resolvem pelo canal de <Link href="/pendencias-whatsapp-clientes" className="text-indigo-300 underline">pendências de clientes no WhatsApp</Link>, separado do convite de avaliação.
+          </p>
+          <p className="leading-7 text-zinc-300">
             Quer saber quantas avaliações faltam para a sua meta de nota? Use a <Link href="/calculadora-nota-google" className="text-indigo-300 underline">calculadora de nota do Google</Link>. E para organizar o feedback antes de ele virar avaliação pública, conheça a <Link href="/gestao-de-feedback" className="text-indigo-300 underline">gestão de feedback</Link> e os <Link href="/planos" className="text-indigo-300 underline">planos da Filtra.AI</Link>.
           </p>
         </section>

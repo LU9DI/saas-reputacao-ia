@@ -54,6 +54,9 @@ export default function Page() {
           Redes de clínicas precisam de visão por localização. Compare volume de feedback, temas recorrentes e mudanças ao longo do tempo. Assim fica mais fácil identificar uma unidade fora do padrão e descobrir boas práticas que podem ser replicadas.
         </p>
         <p>
+          Dois pontos dessa rotina merecem processo próprio: a <Link href="/clinicas/confirmacao-consulta-whatsapp" className="text-indigo-300 underline">confirmação de consultas pelo WhatsApp para clínicas</Link> e o <Link href="/clinicas/atendimento-whatsapp" className="text-indigo-300 underline">atendimento no WhatsApp pensado para clínicas</Link>, para dúvidas de convênio, horário e preparo não dependerem só do telefone da recepção.
+        </p>
+        <p>
           Veja também o <Link href="/clinicas" className="text-indigo-300 underline">guia de reputação para clínicas</Link>, <Link href="/monitoramento-reputacao-online" className="text-indigo-300 underline">monitoramento de reputação online</Link>, a <Link href="/auditoria-gratuita" className="text-indigo-300 underline">auditoria gratuita</Link> e o <Link href="/indice/rankings/ativos/clinicas" className="text-indigo-300 underline">ranking nacional de clínicas no Índice Filtra.AI</Link>.
         </p>
       </BlogArticle>

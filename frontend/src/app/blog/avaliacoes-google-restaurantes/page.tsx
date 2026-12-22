@@ -54,6 +54,9 @@ export default function Page() {
           Não dependa de uma campanha isolada. O objetivo é estabelecer uma rotina contínua, medir o que está chegando e revisar os temas mais importantes com a equipe.
         </p>
         <p>
+          Quando uma experiência sai do esperado, o passo seguinte é <Link href="/restaurantes/recuperar-cliente-insatisfeito" className="text-indigo-300 underline">recuperar o cliente insatisfeito do restaurante</Link> resolvendo a pendência, e manter o <Link href="/restaurantes/atendimento-whatsapp" className="text-indigo-300 underline">atendimento de clientes do restaurante no WhatsApp</Link> organizado para reservas e dúvidas do dia a dia.
+        </p>
+        <p>
           Veja <Link href="/restaurantes" className="text-indigo-300 underline">gestão de reputação para restaurantes</Link>, <Link href="/pedir-estrela-vs-filtrar" className="text-indigo-300 underline">pedir estrelas vs. feedback</Link>, <Link href="/auditoria-gratuita" className="text-indigo-300 underline">auditoria gratuita</Link> e o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-300 underline">ranking nacional de restaurantes no Índice Filtra.AI</Link>.
         </p>
       </BlogArticle>
