@@ -200,11 +200,11 @@ const llmsFull = read('public/llms-full.txt');
 // rastreamento para as páginas do /indice). Ver components/IndiceLinks.tsx.
 const indiceLinks = read('src/app/components/IndiceLinks.tsx');
 check(
-  indiceLinks.includes('href="/indice"') &&
-    indiceLinks.includes('href="/indice/rankings/ativos"') &&
-    // Poda lote 1 (20/12/2026): /indice/us responde 410, não pode ser linkado.
-    !indiceLinks.includes('href="/indice/us"'),
-  'IndiceLinks must link to the Brazilian Índice and its active rankings, never to the pruned US index',
+  // Decisao Lucas 22/12/2026: navegacao global sem /indice (poda + Render instavel).
+  !indiceLinks.includes('href="/indice') &&
+    indiceLinks.includes('href="/gerador-qr-code-avaliacao-google"') &&
+    indiceLinks.includes('href="/auditoria-gratuita"'),
+  'IndiceLinks (rodape global) must link tools, never /indice',
 );
 check(homePage.includes('<IndiceLinks'), 'Home footer must include IndiceLinks');
 check(seoLandingComponent.includes('<IndiceLinks'), 'SeoLanding must include IndiceLinks');

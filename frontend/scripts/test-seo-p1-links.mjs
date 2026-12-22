@@ -31,18 +31,10 @@ test('SeoPageHeader não destaca o Índice no menu superior (poda 20/12/2026)', 
   assert.ok(!content.includes('href="/indice"'), 'Índice saiu do menu superior; acesso segue pelo rodapé e links contextuais');
 });
 
-test('Homepage (preview) contém link contextual proeminente para o Índice', () => {
+test('Homepage (preview) sem link para o Índice (decisão Lucas 22/12/2026)', () => {
   const content = read('preview/page.tsx');
-  assert.ok(content.includes('href="/indice"'), 'home deve conter link direto para /indice');
-  assert.ok(
-    content.includes('Explorar o Índice de empresas') ||
-      content.includes('Explore the business index'),
-    'home deve exibir uma âncora contextual para explorar o Índice no corpo do hero'
-  );
-  assert.ok(
-    content.includes('href="/indice/rankings/ativos"'),
-    'home deve manter o link para o ranking nacional'
-  );
+  assert.ok(!content.includes('href="/indice'), 'home não linka /indice: poda decidida e serviço instável');
+  assert.ok(content.includes('href="/auditoria-gratuita"'), 'hero aponta para auditoria gratuita');
 });
 
 test('Artigo hoteis contém link para /indice/rankings/ativos/hoteis', () => {
@@ -194,8 +186,6 @@ const CHANGED_FILES = [
 
 test('Destinos /indice existem nos hrefs dos arquivos alterados', () => {
   const expected = [
-    '/indice',
-    '/indice/rankings/ativos',
     '/indice/rankings/ativos/hoteis',
     '/indice/rankings/ativos/clinicas',
     '/indice/rankings/ativos/restaurantes',
