@@ -94,6 +94,19 @@ const DEFAULT_CONTEXT_LINKS: ContextLink[] = [
   { href: '/blog/seo-local-avaliacoes-local-pack', title: 'SEO local e avaliações', description: 'Entenda como presença local, avaliações e reputação trabalham juntas.' },
 ];
 
+const COMERCIAL_LOTE_A = new Set([
+  '/restaurantes/atendimento-whatsapp',
+  '/restaurantes/recuperar-cliente-insatisfeito',
+  '/clinicas/atendimento-whatsapp',
+  '/clinicas/confirmacao-consulta-whatsapp',
+  '/saloes/atendimento-whatsapp',
+  '/saloes/pedir-avaliacao-google',
+  '/atendimento-whatsapp-fora-do-horario',
+  '/pendencias-whatsapp-clientes',
+  '/api-oficial-whatsapp-vs-qr-code',
+  '/como-pedir-avaliacao-google-sem-review-gating',
+]);
+
 export function SeoLanding({
   h1,
   lead,
@@ -178,6 +191,21 @@ export function SeoLanding({
 
         {afterSections}
 
+        {breadcrumbHref && COMERCIAL_LOTE_A.has(breadcrumbHref) && (
+          <section className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+            <h2 className="text-lg font-semibold text-zinc-100">Quanto custa e como começar</h2>
+            <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-zinc-300">
+              <li>Comece o teste gratuito de 7 dias, sem cartão, e conecte o WhatsApp oficial da empresa.</li>
+              <li>O Filtra Dot organiza pendências e conversas de clientes para resolução, com a equipe no controle.</li>
+              <li>Convide todos os clientes a avaliar no Google por QR Code ou link, igual para qualquer nota, sem review gating.</li>
+            </ol>
+            <p className="text-sm leading-relaxed text-zinc-300">
+              Os planos mensais começam em R$ 69,90 no Inicial e vão até R$ 999,90 no Enterprise, conforme o volume de feedbacks. Veja valores, limites e opções anuais na{' '}
+              <Link href="/planos" data-ga-cta="view_plans" data-ga-placement={breadcrumbHref} className="text-indigo-300 underline underline-offset-4 hover:text-indigo-200">página de planos e preços</Link>.
+            </p>
+          </section>
+        )}
+
         {faq && faq.length > 0 && (
           <section className="space-y-3">
             <script
@@ -232,7 +260,7 @@ export function SeoLanding({
         </section>
 
         <div className="pt-4">
-          <Link href={ctaHref} className="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white">
+          <Link href={ctaHref} data-ga-cta="trial_start" data-ga-placement={breadcrumbHref || 'seo_landing'} className="inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white">
             {ctaLabel || UI.cta}
           </Link>
         </div>
