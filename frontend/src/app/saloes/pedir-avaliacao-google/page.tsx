@@ -42,6 +42,7 @@ export default function SaloesPedirAvaliacaoGooglePage() {
       lead="Resposta direta: peça avaliação no Google a todas as clientes do salão, do mesmo jeito — QR no balcão ou link, fora do WhatsApp — sem desconto em troca de nota e sem selecionar quem está satisfeita. Selecionar é review gating, proibido pelo Google."
       breadcrumbHref="/saloes/pedir-avaliacao-google"
       contextLinks={[
+        { href: '/gerador-qr-code-avaliacao-google', title: 'Crie agora o QR Code de avaliação do seu salão', description: 'Ferramenta gratuita, sem cadastro, pronta para imprimir.' },
         { href: '/saloes/atendimento-whatsapp', title: 'Atendimento no WhatsApp do salão', description: 'Serviço, preço e remarcação sem parar o atendimento.' },
         { href: '/avaliacoes-google', title: 'Avaliações no Google', description: 'Convite igual para todos os clientes, sem filtrar por nota.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

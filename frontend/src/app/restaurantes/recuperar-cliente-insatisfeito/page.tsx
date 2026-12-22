@@ -42,6 +42,7 @@ export default function RestaurantesRecuperarClientePage() {
       lead="Resposta direta: cliente insatisfeito com pedido errado, atraso ou atendimento se recupera resolvendo o problema rápido, no WhatsApp oficial — não escondendo a avaliação. O Dot registra a pendência, chama sua equipe e todo cliente recebe o mesmo convite para avaliar no Google, igual para todos."
       breadcrumbHref="/restaurantes/recuperar-cliente-insatisfeito"
       contextLinks={[
+        { href: '/auditoria-gratuita', title: 'Auditoria gratuita da reputação do restaurante', description: 'Veja onde as avaliações e pendências estão pesando hoje.' },
         { href: '/restaurantes', title: 'Filtra.AI para restaurantes', description: 'Reputação, QR na mesa e feedback do salão e do delivery.' },
         { href: '/recuperar-cliente-insatisfeito-whatsapp', title: 'Recuperar cliente insatisfeito no WhatsApp', description: 'O fluxo geral de recuperação, para qualquer empresa.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

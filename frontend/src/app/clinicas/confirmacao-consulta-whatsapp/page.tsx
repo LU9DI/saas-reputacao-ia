@@ -42,6 +42,7 @@ export default function ClinicasConfirmacaoConsultaPage() {
       lead="Resposta direta: a confirmação de consulta pelo WhatsApp funciona quando o paciente consentiu em receber mensagens e a clínica usa o canal oficial, com template aprovado fora da janela de 24 horas. O Dot registra confirmações e pedidos de remarcação como pendências para a recepção confirmar na agenda."
       breadcrumbHref="/clinicas/confirmacao-consulta-whatsapp"
       contextLinks={[
+        { href: '/calculadora-nota-google', title: 'Calculadora: quantas avaliações faltam para a nota subir?', description: 'Estime o volume de avaliações novas para a média desejada.' },
         { href: '/clinicas', title: 'Filtra.AI para clínicas', description: 'Reputação e feedback de pacientes na página-mãe da vertical.' },
         { href: '/atendimento-whatsapp-controle-humano', title: 'Controle humano e escalação', description: 'Você escolhe a autonomia; sua equipe entra no caso difícil.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

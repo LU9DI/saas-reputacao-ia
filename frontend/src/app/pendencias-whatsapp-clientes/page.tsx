@@ -42,6 +42,7 @@ export default function PendenciasWhatsappPage() {
       lead="Resposta direta: pendência esquecida no WhatsApp é cliente esperando resposta que nunca vem. No Filtra.AI, cada conversa que pede ação vira uma pendência com dono e acompanhamento no painel, e o Dot chama sua equipe quando o caso precisa de uma pessoa."
       breadcrumbHref="/pendencias-whatsapp-clientes"
       contextLinks={[
+        { href: '/calculadora-nota-google', title: 'Quantas avaliações novas a sua nota precisa?', description: 'Calculadora gratuita para planejar a recuperação da média.' },
         { href: '/gestao-de-reputacao-online', title: 'Gestão de reputação online', description: 'Atendimento, feedback e reputação no mesmo fluxo.' },
         { href: '/como-funciona', title: 'Como funciona', description: 'O fluxo completo, do primeiro contato ao convite de avaliação.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },

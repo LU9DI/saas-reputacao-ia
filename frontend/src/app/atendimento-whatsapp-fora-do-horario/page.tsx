@@ -42,6 +42,7 @@ export default function ForaDoHorarioPage() {
       lead="Resposta direta: fora do horário, o cliente não precisa ficar sem resposta até o dia seguinte. Fora do horário comercial, o Filtra Dot responde o simples no WhatsApp oficial, registra a pendência para a equipe tratar no próximo período de atendimento e escala o caso urgente conforme a configuração da empresa — sem prometer atendimento humano 24 horas. Todo cliente recebe o mesmo convite para avaliar no Google, igual para todos."
       breadcrumbHref="/atendimento-whatsapp-fora-do-horario"
       contextLinks={[
+        { href: '/auditoria-gratuita', title: 'Auditoria gratuita do atendimento e da reputação', description: 'Descubra quantas conversas e avaliações ficam sem resposta.' },
         { href: '/atendente-whatsapp', title: 'Atendente de IA no WhatsApp', description: 'O que o Dot faz em qualquer empresa, em linguagem simples.' },
         { href: '/planos', title: 'Planos e preços', description: 'Dot no WhatsApp em todos os planos, de R$ 69,90 a R$ 999,90/mês, com 7 dias de teste.' },
         { href: '/pendencias-whatsapp-clientes', title: 'Pendências de clientes no WhatsApp', description: 'Nenhuma conversa esquecida: dono, prazo e escalação.' },
