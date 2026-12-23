@@ -145,7 +145,7 @@ export default function Page() {
       />
       <BlogArticle
         datePublished="2026-10-27"
-        dateModified="2026-12-09"
+        dateModified="2026-12-23"
         kicker="Dados · CNPJ"
         title={h1}
         lead={`Resposta direta: o Índice Filtra.AI contabiliza ${n(snapshot.todos.ativos)} estabelecimentos com CNPJ ativo nos 9 segmentos acompanhados, em ${n(snapshot.todos.municipiosComPagina)} municípios com página publicada, na competência ${competencia}. São contagens diretas do cadastro aberto da Receita Federal — não estimativas e não o total de empresas do país.`}
@@ -184,6 +184,23 @@ export default function Page() {
           <li>Unidade: estabelecimento, não empresa única.</li>
           <li>Publicação: páginas apenas para combinações com {n(snapshot.minimoParaIndexar)} ou mais estabelecimentos ativos no segmento.</li>
         </ul>
+
+        <H2>Gráfico: participação por segmento</H2>
+        <div className="space-y-2" role="img" aria-label="Gráfico de barras da participação de cada segmento no total">
+          {segmentos.map(([slug, dados]) => (
+            <div key={slug} className="grid grid-cols-[9rem_1fr_4rem] items-center gap-2 text-xs">
+              <span className="text-zinc-400">{dados.nome}</span>
+              <span className="h-3 rounded bg-zinc-900"><span className="block h-3 rounded bg-indigo-500" style={{ width: pct(dados.ativos, snapshot.todos.ativos) }} /></span>
+              <span className="text-right tabular-nums text-zinc-300">{pct(dados.ativos, snapshot.todos.ativos)}</span>
+            </div>
+          ))}
+        </div>
+        <p>
+          <a href="/panorama-estabelecimentos-ativos-brasil-2026.csv" download className="text-indigo-300 underline">
+            Baixar os dados em CSV
+          </a>{' '}
+          para citar e conferir os números.
+        </p>
 
         <H2>Estabelecimentos ativos por segmento</H2>
         <div className="overflow-x-auto">
