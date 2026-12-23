@@ -267,6 +267,10 @@ const snapshot = {
     rankingsAberturas: urlsRankingsAberturas,
     rankingsAtivosSegmentos,
     rankingsAtivosUF: urlsRankingsAtivosUF,
+    // hubs-core da segmentação: com lote 2 ativo só os 39 hubs estruturais
+    // (base 3 + 27 UFs + 9 rankings nacionais); sem lote 2, hubs locais
+    // completam até o alvo de 1.000. O sitemap raiz usa isto p/ contar shards.
+    hubsCore: PODA_LOTE2_ATIVA ? paginasBase + ufsComPagina.size + rankingsAtivosSegmentos : Math.min(1000, totalUrls),
     eua: urlsEUA,
     uk: urlsUK,
     // FR/IE/SG explícitos mesmo zerados pela poda: 0 publicado != sem dados.

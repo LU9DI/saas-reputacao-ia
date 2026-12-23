@@ -17,6 +17,7 @@ import { Faq, type ItemFaq } from '@/components/Faq';
 import { FonteDados } from '@/components/FonteDados';
 import { Migalhas } from '@/components/Migalhas';
 import { VerticalDoSegmento } from '@/components/VerticalComercial';
+import { ehCaminhoSeraPodado } from '@/lib/poda';
 
 type Props = { params: Promise<{ uf: string; municipio: string; segmento: string }> };
 
@@ -221,7 +222,7 @@ export default async function Page({ params }: Props) {
             {anoParcial ? `o ano de ${anoParcial} é parcial` : `o último ano com aberturas registradas é ${Math.max(...anos)}`}.
             Não é o estoque ativo.
           </p>
-          {ultimoAnoRanking !== null && (
+          {ultimoAnoRanking !== null && !ehCaminhoSeraPodado(`/rankings/aberturas/${seg.slug}/${ultimoAnoRanking}`) && (
             <p className="nota">
               Veja o <Link href={`/rankings/aberturas/${seg.slug}/${ultimoAnoRanking}`}>ranking nacional de aberturas de {seg.curto} em {ultimoAnoRanking}</Link> por município.
             </p>
@@ -246,7 +247,7 @@ export default async function Page({ params }: Props) {
           <Link href={`/rankings/ativos/${seg.slug}`}>Ranking nacional de {seg.nome}</Link>
           <span>Brasil</span>
         </li>
-        {rankingsAtivosDaUF(sigla).some((item) => item.slug === seg.slug) ? (
+        {rankingsAtivosDaUF(sigla).some((item) => item.slug === seg.slug) && !ehCaminhoSeraPodado(`/rankings/ativos/${seg.slug}/${uf}`) ? (
           <li>
             <Link href={`/rankings/ativos/${seg.slug}/${uf}`}>Ranking de {seg.nome} em {t.nomeUF}</Link>
             <span>estado</span>

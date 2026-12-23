@@ -1201,7 +1201,7 @@ try {
   const folhasSegmentadasEsperadas =
     1 +
     Math.max(1, Math.ceil((SNAPSHOT_FRONTEND.urls.total * 0.125) / 10000)) +
-    Math.max(1, Math.ceil((SNAPSHOT_FRONTEND.urls.total - 1000 - Math.ceil(SNAPSHOT_FRONTEND.urls.total * 0.125)) / 10000));
+    Math.max(1, Math.ceil((SNAPSHOT_FRONTEND.urls.total - (SNAPSHOT_FRONTEND.urls.hubsCore ?? 1000) - Math.ceil(SNAPSHOT_FRONTEND.urls.total * 0.125)) / 10000));
   check(
     'sitemap index declara só as folhas segmentadas',
     filhos.length === folhasSegmentadasEsperadas,
@@ -1271,7 +1271,7 @@ try {
   check('nenhum filho é shard por país', locsPorCamada.pais.length === 0, `${locsPorCamada.pais.length} URLs fora das folhas`);
   check('sitemap sem URL duplicada entre os filhos', conjuntoLocs.size === todasAsLocs.length, `${todasAsLocs.length} locs, ${conjuntoLocs.size} únicas`);
   check('folhas segmentadas não têm duplicatas', new Set(locsPorCamada.segmentada).size === locsPorCamada.segmentada.length, `${locsPorCamada.segmentada.length} URLs`);
-  check('hubs-core entre 500 e 2.000 URLs', locsPorSegmento['hubs-core'].length >= 500 && locsPorSegmento['hubs-core'].length <= 2000, `${locsPorSegmento['hubs-core'].length}`);
+  check('hubs-core = 39 hubs estruturais (lote 2 ativo)', locsPorSegmento['hubs-core'].length === 39, `${locsPorSegmento['hubs-core'].length}`);
   check('entities-tier1 entre 2 e 4 mil URLs (só BR pós-poda)', locsPorSegmento['entities-tier1'].length >= 2000 && locsPorSegmento['entities-tier1'].length <= 4000, `${locsPorSegmento['entities-tier1'].length}`);
   check(
     'partição reconciliada: hubs-core + entities-tier1 + longtail = total do snapshot',
