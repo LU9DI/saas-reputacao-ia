@@ -18,7 +18,7 @@
 // LOTE 1 (ATIVO, dias 1–2): estrangeiras /us /uk /fr /ie /sg, 129.883 URLs,
 // fora de sitemap/export e 410. Dados intactos no repo; reverter é desligar.
 //
-// LOTE 2 (DESLIGADO, dias 3–4): 5.248 URLs BR — páginas de município
+// LOTE 2 (ATIVO desde 23/12/2026, dias 3–4): 5.248 URLs BR — páginas de município
 // (5.012), rankings ativos segmento×UF (208) e rankings de aberturas
 // (hub + 27 segmento×ano). Ativação: PODA_LOTE2_ATIVA = true nos 4 espelhos,
 // republicar sitemaps/fatias/Workers e purge de cache.
@@ -44,7 +44,7 @@
 //   - infra/cloudflare/filtra-indice-proxy.js  (410 antes de cache/KV)
 
 export const PODA_LOTE1_ATIVA = true;
-export const PODA_LOTE2_ATIVA = false;
+export const PODA_LOTE2_ATIVA = true;
 export const PODA_LOTE3_ATIVA = false;
 
 /** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia: só entra URL com backlink externo editorial legítimo verificado (GSC Links/Bing). */

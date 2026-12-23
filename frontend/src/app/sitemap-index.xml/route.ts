@@ -47,10 +47,11 @@ const POR_ARQUIVO = 10000;
 // saíram da listagem em 20/12/2026: declarar os dois conjuntos fazia o GSC
 // contar cada URL duas vezes (158 mil viraram 317 mil). Os arquivos por país
 // continuam existindo e acessíveis direto, só não são declarados.
-// A contagem de folhas é derivada do total do snapshot (hubs-core fecha em 1.000,
-// tier1 é o top 12,5% das células); o índice do próprio Índice é a declaração
-// autoritativa gerada em runtime. Pós-poda lote 1 (20/12/2026) o snapshot só
-// conta BR (28.853): hubs-core-0 + entities-tier1-0 + longtail-0..2.
+// A contagem de folhas é derivada do snapshot (hubsCore: 1.000 pré-lote 2,
+// 39 hubs estruturais com lote 2 ativo desde 23/12/2026; tier1 é o top 12,5%
+// das células); o índice do próprio Índice é a declaração autoritativa
+// gerada em runtime. Pós-lotes 1+2 o snapshot conta 23.605 BR:
+// hubs-core-0 + entities-tier1-0 + longtail-0..2.
 // No estado final da poda (39 hubs, total <= 1.000) só hubs-core-0 existe:
 // declarar folha vazia geraria erro no GSC.
 const folhasSegmentadas =
@@ -60,7 +61,7 @@ const folhasSegmentadas =
         'hubs-core-0',
         ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
         ...Array.from(
-          { length: Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / POR_ARQUIVO)) },
+          { length: Math.max(1, Math.ceil((snapshot.urls.total - (snapshot.urls.hubsCore ?? 1000) - Math.ceil(snapshot.urls.total * 0.125)) / POR_ARQUIVO)) },
           (_, i) => `longtail-${i}`,
         ),
       ];

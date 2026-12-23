@@ -127,7 +127,7 @@ test("caches public HTML pages for 24 hours to let the Render origin go idle", a
       });
     },
   }, async () => {
-    const url = "https://filtraai.com/indice/go/goiania";
+    const url = "https://filtraai.com/indice/go/goiania/supermercados";
     const first = await worker.fetch(new Request(url));
     assert.equal(first.status, 200);
     assert.equal(first.headers.get("x-indice-cache"), "refreshed");
@@ -144,7 +144,7 @@ test("caches public HTML pages for 24 hours to let the Render origin go idle", a
 
 test("serves a last-known-good public page when Render is unavailable", async () => {
   const cache = makeCache();
-  const key = "https://filtraai.com/indice/go/goiania";
+  const key = "https://filtraai.com/indice/go/goiania/supermercados";
   await cache.put(new Request(key), new Response("<html>cached page</html>", {
     status: 200,
     headers: {
@@ -184,11 +184,11 @@ test("does not cache public pages with query strings, cookies, or authorization"
       });
     },
   }, async () => {
-    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania?preview=1"));
-    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania", {
+    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania/supermercados?preview=1"));
+    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania/supermercados", {
       headers: { cookie: "session=test" },
     }));
-    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania", {
+    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania/supermercados", {
       headers: { authorization: "Bearer test" },
     }));
     assert.equal(calls, 3);
@@ -208,7 +208,7 @@ test("does not cache page responses marked private or no-store", async () => {
       },
     }),
   }, async () => {
-    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania"));
+    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania/supermercados"));
     assert.equal(cache.entries.size, 0);
   });
 });
@@ -230,8 +230,8 @@ test("does not cache public pages marked no-cache or Vary star", async () => {
       });
     },
   }, async () => {
-    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania"));
-    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania"));
+    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania/supermercados"));
+    await worker.fetch(new Request("https://filtraai.com/indice/go/goiania/supermercados"));
     assert.equal(calls, 2);
     assert.equal(cache.entries.size, 0);
   });
@@ -407,7 +407,7 @@ test("poda lote 1: estrangeira responde 410 antes de cache, KV e origem", async 
   });
 });
 
-test("poda: folha BR com sinal (lote 2 desligado) não é bloqueada pelo proxy", async () => {
+test("poda: folha BR município×segmento (lote 3 desligado) não é bloqueada pelo proxy", async () => {
   const cache = makeCache();
   await withGlobals({ cache, fetchImpl: async () => new Response("<html>ok</html>", {
     status: 200,
