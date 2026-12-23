@@ -816,7 +816,8 @@ const PAISES_DADOS = PAISES_GENERICOS.map((pais) => ({
   esperados: caminhosEsperadosPais(pais.codigo, pais.metodologia, carregarPais(pais.codigo)),
 }));
 // Poda (lib/poda): esperado é o publicado — lote 1 tira as estrangeiras do
-// sitemap; lotes 2 e 3 desligados mantêm as folhas BR até a ativação em sequência.
+// sitemap; lote 2 ativo (23/12/2026) tira município/aberturas/ranking UF;
+// lote 3 desligado mantém as folhas município×segmento até 25/12.
 const ESPERADOS = [
   ...ESPERADOS_BR,
   ...caminhosEsperadosUS(US_DADOS),
@@ -911,13 +912,8 @@ try {
   check('estado lista todos os municípios com página', /Todos os municípios/.test(estado.meta.text));
   check('estado explica que o total não é o total de empresas', /não é o total de empresas|Não\. O Índice cobre apenas/i.test(estado.meta.text));
 
-  const municipio = await conferirPagina(
-    `município ${AMOSTRAS.municipioNome}`,
-    `/${AMOSTRAS.uf.toLowerCase()}/${AMOSTRAS.municipio}`,
-    { minTabelas: 1 },
-  );
-  check('município detalha matrizes, aberturas e baixas', ['Matrizes', 'Abertos em 12 meses', 'Baixas em 12 meses'].every((rotulo) => municipio.meta.text.includes(rotulo)));
-  check('município explica denominador e não-saldo', /denominador/i.test(municipio.meta.text) && /não é um saldo|não formam um saldo/i.test(municipio.meta.text));
+  const municipioPodado = await request(`${BASE_PATH}/${AMOSTRAS.uf.toLowerCase()}/${AMOSTRAS.municipio}`);
+  checkEqual('poda lote 2: município responde 410', municipioPodado.final.status, 410);
 
   const caminhoCelula = `/${AMOSTRAS.uf.toLowerCase()}/${AMOSTRAS.celula.municipio}/${AMOSTRAS.celula.segmento}`;
   const celula = await conferirPagina(`célula ${AMOSTRAS.celula.segmento}`, caminhoCelula, { minTabelas: 2 });
@@ -938,8 +934,8 @@ try {
   const rankingAtivosUF = `${BASE_PATH}/rankings/ativos/${AMOSTRAS.celula.segmento}/${AMOSTRAS.uf.toLowerCase()}`;
   if (municipiosComRankingUF >= 10) {
     check(
-      'célula linka o ranking estadual de ativos quando a rota existe',
-      celula.page.final.body.includes(`href="${rankingAtivosUF}"`),
+      'célula não linka ranking estadual de ativos podado (lote 2)',
+      !celula.page.final.body.includes(`href="${rankingAtivosUF}"`),
       rankingAtivosUF,
     );
   } else {
@@ -959,77 +955,17 @@ try {
     check('segunda célula amostrada é coerente', outra.meta.h1s[0].includes('estabelecimentos ativos'));
   }
 
-  // Rankings de aberturas por ano.
+  // Rankings de aberturas: lote 2 ativo, hub/ranking/gêmeas respondem 410.
   const rankingAmostra = escolherRankingAmostra(DADOS);
   check('amostra de ranking existe', Boolean(rankingAmostra), 'nenhum segmento com ranking publicável');
   if (rankingAmostra) {
-    const { segmento, ano, ranking, porChave } = rankingAmostra;
-    const caminhoRanking = `/rankings/aberturas/${segmento.slug}/${ano}`;
-    const numero = (x) => x.toLocaleString('pt-BR');
-    const rk = await conferirPagina(`ranking ${segmento.slug} ${ano}`, caminhoRanking, {
-      minTabelas: 2,
-      esperarFaq: false,
-      temporal: `${ano}-01/${ano}-12`,
-    });
-
-    const lider = ranking.ordenado[0];
-    const nomeLider = porChave.get(`${lider.uf}/${lider.municipio}`) ?? lider.municipio;
-    const lead = rk.page.final.body.match(/<p class="lead">([\s\S]*?)<\/p>/i)?.[1] ?? '';
-    const leadTexto = decodeEntities(lead.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-    check('ranking abre com o resultado principal calculado', leadTexto.includes(`${nomeLider} (${lider.uf})`), leadTexto);
-    check(
-      'resposta direta usa números consistentes com os dados',
-      leadTexto.includes(numero(lider.v)) && leadTexto.includes(numero(ranking.total)) && leadTexto.includes(String(ano)),
-      leadTexto,
-    );
-    check(
-      'resposta direta cita competência e data de referência',
-      leadTexto.includes(dataCurta(META.geradoEm)) && leadTexto.includes(META.competencia),
-      leadTexto,
-    );
-    check('tabela do top 10 lista o líder calculado', rk.meta.text.includes(nomeLider));
-    check('ranking separa abertura de estoque ativo', /não é o estoque ativo|não é saldo líquido/i.test(rk.meta.text));
-    conferirCta(`CTA do ranking ${segmento.slug} ${ano}`, rk.page.final.body);
-
-    const anoCompetencia = META.competencia.slice(0, 4);
-    if (Number(anoCompetencia) > ano) {
-      const parcial = await request(`${BASE_PATH}/rankings/aberturas/${segmento.slug}/${anoCompetencia}`);
-      checkEqual(`ranking do ano parcial ${anoCompetencia} responde 404`, parcial.final.status, 404);
-      check(
-        'ranking do ano parcial não está no sitemap',
-        !CONJUNTO_ESPERADO.has(canonicalPath(`/rankings/aberturas/${segmento.slug}/${anoCompetencia}`)),
-      );
+    const { segmento, ano } = rankingAmostra;
+    for (const caminho of [`/rankings/aberturas/${segmento.slug}/${ano}`, '/rankings/aberturas', `/md/rankings/aberturas/${segmento.slug}/${ano}`, '/md/rankings/aberturas']) {
+      const pagina = await request(`${BASE_PATH}${caminho}`);
+      checkEqual(`poda lote 2: GET ${caminho} responde 410`, pagina.final.status, 410);
     }
-    const segInvalido = await request(`${BASE_PATH}/rankings/aberturas/nao-existe/${ano}`);
-    checkEqual('ranking de segmento inválido responde 404', segInvalido.final.status, 404);
-    check(
-      'ranking de segmento inválido não está no sitemap',
-      !CONJUNTO_ESPERADO.has(canonicalPath(`/rankings/aberturas/nao-existe/${ano}`)),
-    );
-
-    const mdRanking = await request(`${BASE_PATH}/md${caminhoRanking}`);
-    checkEqual('GET /indice/md/ranking status', mdRanking.final.status, 200);
-    check(
-      'gêmea do ranking aponta a fonte canônica',
-      mdRanking.final.body.startsWith(`> Fonte canônica: ${canonicalPath(caminhoRanking)} `),
-      mdRanking.final.body.slice(0, 120),
-    );
-    check('gêmea do ranking é noindex', /noindex/i.test(mdRanking.final.robotsHeader), mdRanking.final.robotsHeader);
-    check('gêmea do ranking traz a resposta direta', mdRanking.final.body.includes(numero(lider.v)));
-
-    const hub = await conferirPagina('hub de rankings', '/rankings/aberturas', { minTabelas: 1, tfoot: false, denominador: false, esperarFaq: false });
-    check('hub lista o ranking amostrado', hub.page.final.body.includes(caminhoRanking));
-    check('hub explica anos fechados e parciais', /fechado/i.test(hub.meta.text) && /parcial/i.test(hub.meta.text));
-    conferirCta('CTA do hub de rankings', hub.page.final.body);
-
-    const mdHub = await request(`${BASE_PATH}/md/rankings/aberturas`);
-    checkEqual('GET /indice/md/rankings/aberturas status', mdHub.final.status, 200);
-    check('gêmea do hub de rankings é noindex', /noindex/i.test(mdHub.final.robotsHeader), mdHub.final.robotsHeader);
-
     check('home não linka rankings de aberturas da poda (lote 2)', !rootHtml.includes('href="/indice/rankings/aberturas'));
-    check('célula linka o ranking nacional de aberturas', celula.page.final.body.includes('/rankings/aberturas/'));
-    check('hub de aberturas linka os rankings de ativos', hub.page.final.body.includes('/rankings/ativos'));
-    check('ranking de aberturas linka os ativos do segmento', rk.page.final.body.includes('/rankings/ativos/'));
+    check('célula não linka ranking de aberturas podado (lote 2)', !celula.page.final.body.includes('/rankings/aberturas/'));
   }
 
   // Rankings de ativos: hub, nacional por segmento e recorte por UF.
@@ -1367,9 +1303,9 @@ try {
     caminhoCelula,
   );
   check(
-    'sitemap inclui o estado e o município amostrados',
+    'sitemap inclui o estado amostrado e exclui o município podado (lote 2)',
     conjuntoLocs.has(canonicalPath(`/${AMOSTRAS.uf.toLowerCase()}`)) &&
-      conjuntoLocs.has(canonicalPath(`/${AMOSTRAS.uf.toLowerCase()}/${AMOSTRAS.municipio}`)),
+      !conjuntoLocs.has(canonicalPath(`/${AMOSTRAS.uf.toLowerCase()}/${AMOSTRAS.municipio}`)),
   );
 
   // GEO/AEO: arquivos para agentes e gêmeas em Markdown.
