@@ -18,11 +18,11 @@
 // rotas/fatias geo estrangeiras (e as BR, quando os lotes 2 e 3 ativarem).
 
 // PODA:INICIO — espelho de indice/src/lib/poda.ts (lote 1 ativo: estrangeiras
-// 410; lotes 2 e 3 desligados, hubs finais 39, exceção só com backlink
+// 410; lote 2 ativo desde 23/12/2026, lote 3 desligado, hubs finais 39, exceção só com backlink
 // editorial verificado — ver src/lib/poda.ts). Não editar só aqui:
 // poda.test.mjs trava a sincronia entre app, scripts e Workers.
 const PODA_LOTE1_ATIVA = true;
-const PODA_LOTE2_ATIVA = false;
+const PODA_LOTE2_ATIVA = true;
 const PODA_LOTE3_ATIVA = false;
 
 /** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia: só entra URL com backlink externo editorial legítimo verificado (GSC Links/Bing). */

@@ -63,12 +63,14 @@ const municipios = [
 
 const caminhos = caminhosIndexaveis({ meta, municipios, stats, rankings: rankingsFake });
 
-test('inclui base, UF, município e célula publicável', () => {
-  for (const caminho of ['/', '/metodologia', '/rankings/aberturas', '/rankings/ativos', '/sp', '/sp/sao-paulo']) {
+test('inclui base, UF e célula publicável; município/aberturas fora (lote 2 ativo)', () => {
+  for (const caminho of ['/', '/metodologia', '/rankings/ativos', '/sp']) {
     assert.ok(caminhos.includes(caminho), `faltou ${caminho}`);
   }
   assert.ok(caminhos.includes('/sp/sao-paulo/restaurantes'), 'célula com 42 ativos deve entrar');
   assert.ok(caminhos.includes('/sp/campinas/restaurantes'), 'célula com 15 ativos deve entrar');
+  assert.ok(!caminhos.includes('/sp/sao-paulo'), 'município é lote 2 podado');
+  assert.ok(!caminhos.includes('/rankings/aberturas'), 'aberturas é lote 2 podado');
 });
 
 test('exclui UF, município e célula abaixo do mínimo', () => {
@@ -76,9 +78,8 @@ test('exclui UF, município e célula abaixo do mínimo', () => {
   assert.ok(!caminhos.includes('/sp/sao-paulo/hoteis'), 'célula com 3 ativos não deve entrar');
 });
 
-test('ordena por prioridade: hubs, município maior e célula maior primeiro', () => {
+test('ordena por prioridade: hubs e célula maior primeiro', () => {
   assert.ok(caminhos.indexOf('/rankings/ativos/restaurantes') < caminhos.indexOf('/sp'));
-  assert.ok(caminhos.indexOf('/sp/sao-paulo') < caminhos.indexOf('/sp/campinas'));
   assert.ok(
     caminhos.indexOf('/sp/sao-paulo/restaurantes') < caminhos.indexOf('/sp/campinas/restaurantes'),
     'célula com 42 ativos vem antes da célula com 15',
@@ -278,11 +279,11 @@ test('dados reais: total do artefato bate com o snapshot do site principal', () 
   assert.equal(realUK.length, snapshot.urls.uk, 'URLs do Reino Unido devem bater com o snapshot');
   assert.equal(new Set(real).size, real.length);
   // Poda lote 1 (20/12/2026): dados estrangeiros intactos no repo, mas nenhuma
-  // URL estrangeira é publicada — o artefato é só BR (28.853).
+  // URL estrangeira/lote 2 é publicada — o artefato é só BR pós-lotes 1+2 (23.605).
   assert.deepEqual(realUS, [], 'poda lote 1: nenhuma rota /us no artefato');
   assert.deepEqual(realUK, [], 'poda lote 1: nenhuma rota /uk no artefato');
   for (const codigo of PAISES_GENERICOS) {
     assert.deepEqual(realGenericos[codigo], [], `poda lote 1: nenhuma rota /${codigo} no artefato`);
   }
-  assert.equal(real.length, 28853, 'total publicado pós-poda lote 1');
+  assert.equal(real.length, 23605, 'total publicado pós-poda lotes 1+2 (28.853-5.248)');
 });

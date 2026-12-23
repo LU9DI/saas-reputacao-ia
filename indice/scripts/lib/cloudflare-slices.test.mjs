@@ -95,11 +95,11 @@ test('subdivide grupo grande por localidade', () => {
   assert.equal(grupos.get('uk:england').length, 1);
 });
 
-test('poda lote 1: asset estrangeiro não entra em fatia; BR e hub ficam', () => {
-  for (const f of ['indice/us.html', 'indice/us/methodology.html', 'indice/uk/england.html', 'indice/fr.html', 'indice/md/us/texas.md', 'indice/sitemap/us-0.xml']) {
+test('poda lotes 1+2: asset estrangeiro/município não entra em fatia; hub e folha lote 3 ficam', () => {
+  for (const f of ['indice/us.html', 'indice/us/methodology.html', 'indice/uk/england.html', 'indice/fr.html', 'indice/md/us/texas.md', 'indice/sitemap/us-0.xml', 'indice/rankings/aberturas.html']) {
     assert.equal(arquivoPodado(f), true, f);
   }
-  for (const f of ['indice.html', 'indice/sp.html', 'indice/sp/campinas.html', 'indice/sp/santa-fe-do-sul/supermercados.html', 'indice/rankings/ativos.html', 'indice/sitemap/br-0.xml', 'indice/llms.txt', '404.html']) {
+  for (const f of ['indice.html', 'indice/sp.html', 'indice/sp/santa-fe-do-sul/supermercados.html', 'indice/rankings/ativos.html', 'indice/sitemap/br-0.xml', 'indice/llms.txt', '404.html']) {
     assert.equal(arquivoPodado(f), false, f);
   }
 });
