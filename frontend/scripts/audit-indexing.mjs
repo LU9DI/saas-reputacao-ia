@@ -339,7 +339,7 @@ if (!existsSync(centralIndexPath)) {
   const countryShards = locs.filter((loc) => /\/indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml$/.test(loc));
   const expectedLeaves = snapshot.urls.total <= 1000 ? 1
     : 1 + Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / 10000))
-      + Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / 10000));
+      + Math.max(1, Math.ceil((snapshot.urls.total - (snapshot.urls.hubsCore ?? 1000) - Math.ceil(snapshot.urls.total * 0.125)) / 10000));
   const indiceLeaves = locs.filter((loc) => /\/indice\/sitemap\/(?:hubs-core|entities-tier1|longtail)-\d+\.xml$/.test(loc));
 
   if (!locs.includes('https://filtraai.com/sitemap.xml')) {

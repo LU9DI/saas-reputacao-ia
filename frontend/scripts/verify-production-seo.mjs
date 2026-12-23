@@ -56,7 +56,7 @@ const snapshot = JSON.parse(readFileSync(path.join(raiz, 'src/generated/indice-s
 const nomesShards = snapshot.urls.total <= 1000 ? ['hubs-core-0'] : [
   'hubs-core-0',
   ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / 10000)) }, (_, i) => `entities-tier1-${i}`),
-  ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total - 1000 - Math.ceil(snapshot.urls.total * 0.125)) / 10000)) }, (_, i) => `longtail-${i}`),
+  ...Array.from({ length: Math.max(1, Math.ceil((snapshot.urls.total - (snapshot.urls.hubsCore ?? 1000) - Math.ceil(snapshot.urls.total * 0.125)) / 10000)) }, (_, i) => `longtail-${i}`),
 ]; const shardsEsperados = nomesShards.length;
 
 // 1) Índice central -----------------------------------------------------------
