@@ -7,7 +7,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/google-business-profile-avaliacoes';
 
 export const metadata: Metadata = {
-  title: 'Google Business Profile e avaliações: como criar uma rotina que funciona',
+  title: 'Perfil da Empresa no Google: rotina de avaliações',
   description:
     'Como organizar uma rotina de avaliações no Google Business Profile sem depender de pedidos aleatórios: momento, canal, feedback e acompanhamento.',
   alternates: { canonical },
@@ -19,7 +19,7 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Google Business Profile e avaliações: como criar uma rotina que funciona"
+        headline="Perfil da Empresa no Google: rotina de avaliações"
         description="Como organizar uma rotina de avaliações no Google Business Profile com feedback e acompanhamento."
         canonical={canonical}
         datePublished="2026-10-05"
@@ -29,7 +29,7 @@ export default function Page() {
         datePublished="2026-10-05"
         dateModified="2026-10-05"
         kicker="Google Business Profile · SEO local"
-        title="Google Business Profile e avaliações: como criar uma rotina que funciona"
+        title="Perfil da Empresa no Google: rotina de avaliações"
         lead="Uma estratégia de avaliações não deveria depender de lembrar de pedir uma review depois de cada atendimento. O resultado melhora quando o processo vira rotina."
       >
         <p>

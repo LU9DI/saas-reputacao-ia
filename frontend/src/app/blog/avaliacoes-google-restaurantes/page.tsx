@@ -8,7 +8,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/avaliacoes-google-restaurantes';
 
 export const metadata: Metadata = {
-  title: 'Avaliações Google para restaurantes: rotina prática de feedback',
+  title: 'Avaliações Google para restaurantes: rotina prática',
   description:
     'Como restaurantes podem organizar feedback, analisar avaliações Google e transformar reclamações recorrentes em melhorias de serviço.',
   alternates: { canonical },
@@ -20,7 +20,7 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Avaliações Google para restaurantes: rotina prática de feedback"
+        headline="Avaliações Google para restaurantes: rotina prática"
         description="Como restaurantes podem organizar feedback e analisar avaliações Google."
         canonical={canonical}
         datePublished="2026-10-05"
@@ -30,7 +30,7 @@ export default function Page() {
         datePublished="2026-10-05"
         dateModified="2026-10-27"
         kicker="Restaurantes · Google Reviews"
-        title="Avaliações Google para restaurantes: rotina prática de feedback"
+        title="Avaliações Google para restaurantes: rotina prática"
         lead="Restaurante tem contato com o cliente em vários pontos da jornada. A estratégia de avaliações funciona melhor quando esses pontos viram uma rotina simples."
       >
         <p>

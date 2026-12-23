@@ -7,7 +7,7 @@ import { serializeJsonLd } from '../../lib/safeJsonLd';
 
 const canonical = 'https://filtraai.com/blog/quanto-custa-gestao-de-reputacao-online';
 const title = 'Quanto custa gestão de reputação online?';
-const h1 = 'Quanto custa gestão de reputação online? O que define o preço';
+const h1 = 'Quanto custa gestão de reputação online?';
 const description =
   'Entenda o que compõe o custo da gestão de reputação online, o que comparar em uma proposta e por que não existe preço único. Veja também os planos do Filtra.AI.';
 

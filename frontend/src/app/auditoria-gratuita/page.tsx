@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Auditoria gratuita de avaliações e reputação online | Filtra.AI',
+    title: 'Auditoria gratuita de avaliações e reputação',
     description:
       'Analise avaliações da sua empresa e descubra padrões, riscos e oportunidades de melhoria com a Filtra.AI.',
     url: 'https://filtraai.com/auditoria-gratuita',

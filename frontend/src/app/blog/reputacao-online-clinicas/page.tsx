@@ -8,7 +8,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/reputacao-online-clinicas';
 
 export const metadata: Metadata = {
-  title: 'Reputação online para clínicas: guia prático de avaliações e feedback',
+  title: 'Reputação online para clínicas: guia prático',
   description:
     'Como clínicas podem transformar avaliações de pacientes e feedback privado em uma rotina de melhoria de experiência e reputação local.',
   alternates: { canonical },
@@ -20,7 +20,7 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Reputação online para clínicas: guia prático de avaliações e feedback"
+        headline="Reputação online para clínicas: guia prático"
         description="Como clínicas podem transformar avaliações de pacientes e feedback privado em melhoria de experiência."
         canonical={canonical}
         datePublished="2026-10-05"
@@ -30,7 +30,7 @@ export default function Page() {
         datePublished="2026-10-05"
         dateModified="2026-10-27"
         kicker="Clínicas · reputação local"
-        title="Reputação online para clínicas: guia prático de avaliações e feedback"
+        title="Reputação online para clínicas: guia prático"
         lead="Na saúde, reputação não termina na nota do Google. Ela começa na experiência do paciente e continua na forma como a clínica aprende com cada sinal."
       >
         <p>

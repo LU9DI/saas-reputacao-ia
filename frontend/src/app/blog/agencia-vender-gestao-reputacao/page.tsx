@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Agência: como vender gestão de reputação como serviço recorrente"
+        headline="Agência: gestão de reputação como serviço recorrente"
         description="Como vender gestão de reputação para clientes de SEO local: avaliações Google, monitoramento, relatórios e melhoria contínua como serviço recorrente."
         canonical="https://filtraai.com/blog/agencia-vender-gestao-reputacao"
         datePublished="2026-09-23"
@@ -28,7 +28,7 @@ export default function Page() {
         datePublished="2026-09-23"
         dateModified="2026-10-19"
       kicker="B2B · Agências"
-      title="Agência: como vender gestão de reputação como serviço recorrente"
+      title="Agência: gestão de reputação como serviço recorrente"
       lead="Cliente de SEO local já paga por presença no Google. Reputação operacional transforma avaliações e feedback em uma rotina que aparece todo mês na reunião."
     >
       <H2>Como vender gestão de reputação online para clientes de SEO local</H2>

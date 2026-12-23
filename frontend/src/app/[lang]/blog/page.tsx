@@ -22,8 +22,8 @@ const content:Record<Lang,{title:string;description:string;heading:string;intro:
       {slug:'online-reputation-management-guide',title:'Online Reputation Management: A Practical Guide',description:'Build a repeatable process around reviews, feedback, analysis and action.'},
       {slug:'ai-review-analysis-guide',title:'AI Review Analysis: How to Turn Comments into Decisions',description:'Use AI to find recurring themes and prioritize operational action.'},
       {slug:'customer-feedback-reputation',title:'Customer Feedback and Reputation: How to Close the Loop',description:'Turn customer feedback into priorities, operational action and measurable learning.'},
-      {slug:'agency-reputation-management',title:'Agency Reputation Management: How to Build a Recurring Local SEO Service',description:'A practical guide for SEO agencies offering reputation management as a recurring local SEO service.'},
-      {slug:'local-seo-google-reviews',title:'Local SEO and Google Reviews: What Businesses Should Monitor',description:'Connect local SEO, customer experience and reviews in one routine.'}
+      {slug:'agency-reputation-management',title:'Agency Reputation: Recurring Local SEO Service',description:'A practical guide for SEO agencies offering reputation management as a recurring local SEO service.'},
+      {slug:'local-seo-google-reviews',title:'Local SEO and Google Reviews: What to Monitor',description:'Connect local SEO, customer experience and reviews in one routine.'}
     ],
     cta:'Start your 7-day free trial'
   },
@@ -35,10 +35,10 @@ const content:Record<Lang,{title:string;description:string;heading:string;intro:
     articles:[
       {slug:'conseguir-resenas-google',title:'Cómo conseguir más reseñas genuinas en Google',description:'Cómo facilitar reseñas honestas sin seleccionar clientes por valoración.'},
       {slug:'guia-gestion-reputacion-online',title:'Gestión de reputación online: guía práctica',description:'Crea un proceso repetible de reseñas, feedback, análisis y acción.'},
-      {slug:'analisis-resenas-ia',title:'Análisis de reseñas con IA: de los comentarios a las decisiones',description:'Usa IA para detectar temas recurrentes y priorizar acciones.'},
+      {slug:'analisis-resenas-ia',title:'Análisis de reseñas con IA: comentarios a decisiones',description:'Usa IA para detectar temas recurrentes y priorizar acciones.'},
       {slug:'feedback-clientes-reputacion',title:'Feedback de clientes y reputación: cómo cerrar el ciclo',description:'Convierte el feedback de clientes en prioridades, acciones y aprendizaje medible.'},
-      {slug:'agencia-gestion-reputacion',title:'Gestión de reputación para agencias: cómo crear un servicio recurrente de SEO local',description:'Guía práctica para agencias SEO que ofrecen gestión de reputación como servicio recurrente.'},
-      {slug:'seo-local-resenas-google',title:'SEO local y reseñas de Google: qué debe monitorizar una empresa',description:'Conecta SEO local, experiencia del cliente y reputación.'}
+      {slug:'agencia-gestion-reputacion',title:'Reputación para agencias: servicio recurrente SEO local',description:'Guía práctica para agencias SEO que ofrecen gestión de reputación como servicio recurrente.'},
+      {slug:'seo-local-resenas-google',title:'SEO local y reseñas de Google: qué monitorizar',description:'Conecta SEO local, experiencia del cliente y reputación.'}
     ],
     cta:'Comenzar prueba gratuita de 7 días'
   },

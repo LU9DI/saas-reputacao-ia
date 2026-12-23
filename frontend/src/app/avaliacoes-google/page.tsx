@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Avaliações Google e feedback: entenda e organize a reputação',
+    title: 'Avaliações Google: entenda e organize a reputação',
     description: 'Entenda o papel das avaliações Google e organize o feedback privado da sua empresa com IA.',
     url: 'https://filtraai.com/avaliacoes-google',
     siteName: 'Filtra.AI',

@@ -238,7 +238,7 @@ check(blogSchemaComponent.includes('buildBlogPosting') && blogSchemaComponent.in
 check(localSeoArticle.includes('<BlogSchema') && localSeoArticle.includes('canonical={canonical}') && localSeoArticle.includes('datePublished="2026-09-23"') && localSeoArticle.includes('dateModified="2026-12-21"'), 'Local SEO article must expose BlogPosting + BreadcrumbList via BlogSchema with canonical and real dates');
 check(localSeoArticle.includes('headline="Pacotes de SEO local: o que incluir para gerar crescimento"'), 'Local SEO BlogPosting headline must match the visible H1');
 check(localSeoArticle.includes("title: 'Pacotes de SEO local: preço, escopo e o que incluir'") && localSeoArticle.includes("card: 'summary_large_image'") && localSeoArticle.includes('images: [OG_IMAGE_META.url]'), 'Local SEO article must define article-specific Twitter metadata instead of inheriting generic site metadata');
-check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: processo e indicadores'") && reputationGuide.includes("card: 'summary_large_image'") && reputationGuide.includes('images: [OG_IMAGE_META.url]'), 'Reputation guide must define article-specific Twitter metadata instead of inheriting generic site metadata');
+check(reputationGuide.includes("title: 'Gestão de reputação online: processo e indicadores'") && reputationGuide.includes("card: 'summary_large_image'") && reputationGuide.includes('images: [OG_IMAGE_META.url]'), 'Reputation guide must define article-specific Twitter metadata instead of inheriting generic site metadata');
 const socialMetadataPages = [
   ['Blog hub', blogIndex],
   ['Rating calculator', ratingCalculator],

@@ -5,7 +5,7 @@ import { BlogSchema } from '../../components/BlogSchema';
 import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 
 export const metadata: Metadata = {
-  title: 'WhatsApp ou QR Code para pedir avaliações Google: comparativo',
+  title: 'WhatsApp ou código QR para avaliações Google',
   description:
     'Compare WhatsApp e QR Code para convidar clientes a deixar avaliações honestas, organizar feedback e acompanhar a reputação sem pressão por nota.',
   alternates: { canonical: '/blog/whatsapp-pedir-estrela-vs-filtrar-qr' },

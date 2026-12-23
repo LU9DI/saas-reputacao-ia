@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     'Aprenda como fazer gestão de reputação online com um processo prático, indicadores, checklist e um plano de 30 dias para transformar avaliações em melhorias.',
   alternates: { canonical, languages: { 'pt-BR': canonical, en: 'https://filtraai.com/en/blog/online-reputation-management-guide', es: 'https://filtraai.com/es/blog/guia-gestion-reputacion-online', 'x-default': canonical } },
   openGraph: {
-    title: 'Como fazer gestão de reputação online: processo e indicadores',
+    title: 'Gestão de reputação online: processo e indicadores',
     description:
       'Como gerir a reputação da empresa com avaliações, feedback, respostas e indicadores de melhoria.',
     url: canonical,
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Como fazer gestão de reputação online: processo e indicadores',
+    title: 'Gestão de reputação online: processo e indicadores',
     description:
       'Como gerir a reputação da empresa com avaliações, feedback, respostas e indicadores de melhoria.',
     images: [OG_IMAGE_META.url],
