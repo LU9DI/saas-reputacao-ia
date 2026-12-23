@@ -21,6 +21,7 @@ import { mkdirSync, readFileSync, readdirSync, existsSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { anosPublicados, calcularRanking, podePublicar } from './lib/rankings.mjs';
+import { PODA_LOTE2_ATIVA } from './lib/poda.mjs';
 import { validarDestino } from './lib/output-dir.mjs';
 import {
   caminhosIndexaveis,
@@ -133,7 +134,7 @@ const folhasSegmentadas =
         'hubs-core-0',
         ...Array.from({ length: Math.max(1, Math.ceil((caminhos.length * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),
         ...Array.from(
-          { length: Math.max(1, Math.ceil((caminhos.length - 1000 - Math.ceil(caminhos.length * 0.125)) / POR_ARQUIVO)) },
+          { length: Math.max(1, Math.ceil((caminhos.length - (PODA_LOTE2_ATIVA ? 39 : 1000) - Math.ceil(caminhos.length * 0.125)) / POR_ARQUIVO)) },
           (_, i) => `longtail-${i}`,
         ),
       ];
