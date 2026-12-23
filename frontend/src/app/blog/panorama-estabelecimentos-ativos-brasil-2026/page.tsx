@@ -144,6 +144,8 @@ export default function Page() {
         }}
       />
       <BlogArticle
+        datePublished="2026-10-27"
+        dateModified="2026-12-23"
         kicker="Dados · CNPJ"
         title={h1}
         lead={`Resposta direta: o Índice Filtra.AI contabiliza ${n(snapshot.todos.ativos)} estabelecimentos com CNPJ ativo nos 9 segmentos acompanhados, em ${n(snapshot.todos.municipiosComPagina)} municípios com página publicada, na competência ${competencia}. São contagens diretas do cadastro aberto da Receita Federal — não estimativas e não o total de empresas do país.`}
