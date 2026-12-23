@@ -26,6 +26,8 @@ export default function Page() {
         dateModified="2026-10-05"
       />
       <BlogArticle
+        datePublished="2026-10-05"
+        dateModified="2026-10-05"
         kicker="Franquias · multilocal"
         title="Reputação para franquias: comparar unidades"
         lead="Uma rede pode ter dezenas de boas operações e ainda carregar diferenças fortes entre unidades. A gestão começa quando essas diferenças ficam visíveis."

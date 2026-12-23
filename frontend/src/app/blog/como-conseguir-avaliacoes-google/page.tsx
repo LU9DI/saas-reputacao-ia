@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BrandMark } from '../../components/BrandMark';
 import { BlogBreadcrumb } from '../../components/BlogBreadcrumb';
 import { BlogSchema } from '../../components/BlogSchema';
+import { ArticleByline } from '../../components/ArticleByline';
 import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function BlogAvaliacoesGooglePage() {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">
             Como conseguir avaliações no Google sem spam
           </h1>
+          <ArticleByline datePublished="2026-09-23" dateModified="2026-10-19" />
           <p className="text-xs text-zinc-500">Conteúdo da <Link href="/filtra-ai" className="text-indigo-400 underline">Filtra.AI</Link>, plataforma brasileira de gestão de reputação online, avaliações Google e feedback de clientes com IA.</p>
           <p className="text-zinc-400">
             Volume importa — mas o jeito de pedir importa mais. Este guia é para donos de restaurante,
@@ -63,6 +65,15 @@ export default function BlogAvaliacoesGooglePage() {
             entrega no prazo ou serviço encerrado. A proximidade reduz atrito e aumenta a chance de o cliente
             registrar uma opinião ainda fresca.
           </p>
+          <p>
+            Em salões, esse momento funciona melhor quando ninguém precisa parar o atendimento para
+            responder mensagem: o{' '}
+            <Link href="/saloes/atendimento-whatsapp" className="text-indigo-400 underline">
+              atendimento de clientes do salão no WhatsApp
+            </Link>{' '}
+            cobre dúvidas de serviço e preço e registra pedidos de horário como pendências, separado do
+            convite de avaliação, que continua igual para todas.
+          </p>
         </section>
 
         <section className="space-y-3">
@@ -70,7 +81,11 @@ export default function BlogAvaliacoesGooglePage() {
           <p>
             QR no balcão, link curto no WhatsApp ou no comprovante. Quanto menos toques até a tela de
             avaliação, mais simples fica compartilhar uma experiência. Não é necessário criar uma rota que
-            force uma nota específica.
+            force uma nota específica. Um{' '}
+            <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">
+              QR Code de avaliação para o balcão
+            </Link>{' '}
+            pode ser gerado gratuitamente a partir do link do Perfil da Empresa.
           </p>
         </section>
 
@@ -88,7 +103,11 @@ export default function BlogAvaliacoesGooglePage() {
           <p>
             Uma rotina estável facilita acompanhar a percepção atual dos clientes. Em vez de um pico de pedidos
             seguido de silêncio, mantenha um processo contínuo de convites honestos, respostas e melhorias na
-            operação.
+            operação. Para dimensionar a meta, você pode{' '}
+            <Link href="/calculadora-nota-google" className="text-indigo-400 underline">
+              simular o impacto de novas avaliações na nota
+            </Link>
+            .
           </p>
         </section>
 

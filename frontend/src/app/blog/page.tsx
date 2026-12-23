@@ -40,7 +40,7 @@ const posts = [
   { href: '/calculadora-nota-google', title: 'Calculadora de nota do Google: quantas avaliações faltam?', intent: 'Ferramenta gratuita' },
   { href: '/blog/gestao-reputacao-online-guia', title: 'Como fazer gestão de reputação online: guia prático', intent: 'Guia · Reputação' },
   { href: '/blog/como-responder-avaliacoes-negativas', title: 'Como responder avaliações negativas: guia para empresas', intent: 'Guia · Avaliações' },
-  { href: '/blog/como-conseguir-avaliacoes-google', title: 'Como conseguir avaliações no Google sem spam', intent: 'Guia prático' },
+  { href: '/como-melhorar-avaliacoes-google', title: 'Como melhorar avaliações no Google sem filtrar clientes', intent: 'Guia prático' },
   { href: '/blog/velocity-reviews-google-maps-2026', title: 'Como manter avaliações recentes no Google Maps em 2026', intent: 'Tendência / SEO local' },
   { href: '/blog/review-1-estrela-primeiras-24-horas', title: 'Review 1★: o que fazer nas primeiras 24 horas', intent: 'Operação' },
   { href: '/blog/qr-code-balcao-reviews', title: 'QR Code no balcão para avaliações Google: guia prático', intent: 'Implementação' },

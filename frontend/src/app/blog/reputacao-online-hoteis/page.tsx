@@ -27,6 +27,8 @@ export default function Page() {
         dateModified="2026-10-27"
       />
       <BlogArticle
+        datePublished="2026-10-05"
+        dateModified="2026-10-27"
         kicker="Hotéis · experiência do hóspede"
         title="Reputação online para hotéis: avaliações de hóspedes"
         lead="A avaliação do hóspede é um resumo público da experiência. O trabalho do hotel é transformar esse resumo em informação útil para a operação."

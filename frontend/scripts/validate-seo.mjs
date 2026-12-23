@@ -60,13 +60,17 @@ check(
 check(
   centralIndex.includes('indice-snapshot.json') &&
     centralIndex.includes('snapshot.urls.total') &&
-    centralIndex.includes('nomesShards'),
-  'Central sitemap index must derive the Índice shard count from the generated snapshot',
+    centralIndex.includes('folhasSegmentadas'),
+  'Central sitemap index must derive the Índice leaf count from the generated snapshot',
 );
 check(
   centralIndex.includes('`${base}/sitemap.xml`') &&
     centralIndex.includes('`${base}/indice/sitemap/${nome}.xml`'),
-  'Central sitemap index must reference main leaf and country shards',
+  'Central sitemap index must reference main leaf and Índice discovery leaves',
+);
+check(
+  !/\$\{pais\}-\$\{id\}/.test(centralIndex) && !centralIndex.includes('nomesShards'),
+  'Central sitemap index must not list country shards alongside discovery leaves (duplicate URLs in GSC)',
 );
 check(
   !centralIndex.includes('/indice/sitemap-index.xml'),
@@ -196,11 +200,11 @@ const llmsFull = read('public/llms-full.txt');
 // rastreamento para as páginas do /indice). Ver components/IndiceLinks.tsx.
 const indiceLinks = read('src/app/components/IndiceLinks.tsx');
 check(
-  indiceLinks.includes('href="/indice"') &&
-    indiceLinks.includes('href="/indice/rankings/ativos"') &&
-    indiceLinks.includes('href="/indice/us"') &&
-    indiceLinks.includes('hrefLang="en"'),
-  'IndiceLinks must link to the Brazilian Índice, its active rankings and the English US Business Index',
+  // Decisao Lucas 22/12/2026: navegacao global sem /indice (poda + Render instavel).
+  !indiceLinks.includes('href="/indice') &&
+    indiceLinks.includes('href="/gerador-qr-code-avaliacao-google"') &&
+    indiceLinks.includes('href="/auditoria-gratuita"'),
+  'IndiceLinks (rodape global) must link tools, never /indice',
 );
 check(homePage.includes('<IndiceLinks'), 'Home footer must include IndiceLinks');
 check(seoLandingComponent.includes('<IndiceLinks'), 'SeoLanding must include IndiceLinks');
@@ -231,7 +235,7 @@ const pluginDemo = read('public/plugin-demo.html');
 
 check(blogSchemaLib.includes("'@type': 'BlogPosting'") && blogSchemaLib.includes("'@type': 'BreadcrumbList'") && blogSchemaLib.includes('image: OG_IMAGE_URL'), 'Shared blog schema must emit BlogPosting + BreadcrumbList with a real social image');
 check(blogSchemaComponent.includes('buildBlogPosting') && blogSchemaComponent.includes('buildBreadcrumbList'), 'BlogSchema component must render both BlogPosting and BreadcrumbList');
-check(localSeoArticle.includes('<BlogSchema') && localSeoArticle.includes('canonical={canonical}') && localSeoArticle.includes('datePublished="2026-09-23"') && localSeoArticle.includes('dateModified="2026-10-20"'), 'Local SEO article must expose BlogPosting + BreadcrumbList via BlogSchema with canonical and real dates');
+check(localSeoArticle.includes('<BlogSchema') && localSeoArticle.includes('canonical={canonical}') && localSeoArticle.includes('datePublished="2026-09-23"') && localSeoArticle.includes('dateModified="2026-12-21"'), 'Local SEO article must expose BlogPosting + BreadcrumbList via BlogSchema with canonical and real dates');
 check(localSeoArticle.includes('headline="Pacotes de SEO local: o que incluir para gerar crescimento"'), 'Local SEO BlogPosting headline must match the visible H1');
 check(localSeoArticle.includes("title: 'Pacotes de SEO local: preço, escopo e o que incluir'") && localSeoArticle.includes("card: 'summary_large_image'") && localSeoArticle.includes('images: [OG_IMAGE_META.url]'), 'Local SEO article must define article-specific Twitter metadata instead of inheriting generic site metadata');
 check(reputationGuide.includes("title: 'Gestão de reputação online: processo e indicadores'") && reputationGuide.includes("card: 'summary_large_image'") && reputationGuide.includes('images: [OG_IMAGE_META.url]'), 'Reputation guide must define article-specific Twitter metadata instead of inheriting generic site metadata');
@@ -258,9 +262,9 @@ check(localSeoArticle.includes('href="/calculadora-nota-google"'), 'Local SEO ar
 check(localSeoArticle.includes('const faqs = [') && localSeoArticle.includes('mainEntity: faqs.map'), 'Local SEO FAQ schema must be generated from the same FAQ data as the visible page');
 check(localSeoArticle.includes('Pacote básico, recorrente ou multiunidade?') && localSeoArticle.includes('Como precificar pacotes de SEO local'), 'Local SEO article must cover package scope and pricing decisions');
 check(reputationGuide.includes("title: 'Como fazer gestão de reputação online: guia prático 2026'"), 'Reputation guide must target the informational how-to intent');
-check(reputationGuide.includes('dateModified="2026-10-20"'), 'Reputation guide BlogPosting schema must use the actual content update date');
-check(sitemap.includes("'/blog/seo-local-avaliacoes-local-pack': '2026-10-20'"), 'Sitemap lastModified must reflect the local SEO article update');
-check(sitemap.includes("'/gestao-de-reputacao-online': '2026-12-15'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-10-20'"), 'Sitemap dates must align with the updated reputation pages');
+check(reputationGuide.includes('dateModified="2026-12-21"'), 'Reputation guide BlogPosting schema must use the actual content update date');
+check(sitemap.includes("'/blog/seo-local-avaliacoes-local-pack': '2026-12-21'"), 'Sitemap lastModified must reflect the local SEO article update');
+check(sitemap.includes("'/gestao-de-reputacao-online': '2026-12-15'") && sitemap.includes("'/blog/gestao-reputacao-online-guia': '2026-12-21'"), 'Sitemap dates must align with the updated reputation pages');
 check(sitemap.includes("'/blog': '2026-10-22'"), 'Sitemap must reflect the blog hub metadata update');
 const sitemapLastModified = sitemap.match(/const LAST_MODIFIED[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? '';
 const sitemapLastModifiedKeys = [...sitemapLastModified.matchAll(/^  '([^']+)':/gm)].map((match) => match[1]);
@@ -579,8 +583,8 @@ check(
 // frontend/scripts/audit-indexing.mjs). Aqui só garantimos que o índice central
 // é anunciado; o leaf é aceito como compatibilidade enquanto o workflow exigir.
 check(
-  robotsSitemapBlock.includes('`${base}/indice/sitemap-index.xml`'),
-  'robots.txt must keep advertising the Índice sitemap index (separate app)',
+  !robotsSitemapBlock.includes('`${base}/indice/sitemap-index.xml`'),
+  'robots.txt must not redeclare the Índice sitemap index (central index already lists its leaves)',
 );
 
 // --- Lote A comercial: 10 URLs em sitemap segmentado -----------------------
@@ -601,8 +605,8 @@ check(
   'Central sitemap index must reference the Batch A commercial leaf',
 );
 check(
-  robotsSitemapBlock.includes('`${base}/sitemap-comercial.xml`'),
-  'robots.txt must advertise the Batch A commercial sitemap',
+  !robotsSitemapBlock.includes('`${base}/sitemap-comercial.xml`'),
+  'robots.txt must not redeclare the Batch A commercial sitemap (central index already lists it)',
 );
 for (const path of batchAPaths) {
   check(staticRoutes.has(path), `Batch A route has no static page: ${path}`);

@@ -72,6 +72,8 @@ export default function Page() {
         }}
       />
       <BlogArticle
+        datePublished="2026-10-27"
+        dateModified="2026-10-27"
         kicker="Compras · reputação"
         title={h1}
         lead="Resposta direta: não existe preço único para gestão de reputação online. O custo varia com escopo, volume de avaliações e feedback, número de unidades, frequência de análise e suporte. Uma proposta séria separa a entrega recorrente da promessa de resultado — nota, posição no Google e prazo não devem ser vendidos como garantia."
@@ -187,7 +189,11 @@ export default function Page() {
         </div>
 
         <p>
-          Para comparar o processo antes de contratar, veja{' '}
+          Para comparar o processo antes de contratar, veja o{' '}
+          <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-300 underline">
+            comparativo de softwares de gestão de reputação
+          </Link>
+          , o guia sobre{' '}
           <Link href="/blog/como-escolher-software-de-gestao-de-reputacao" className="text-indigo-300 underline">
             como escolher um software de gestão de reputação
           </Link>{' '}
