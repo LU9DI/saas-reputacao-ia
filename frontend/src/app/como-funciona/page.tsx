@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://filtraai.com/como-funciona',
-    title: 'Como funciona o Filtra.AI | Gestão de reputação e avaliações',
+    title: 'Como funciona o Filtra.AI',
     description: 'Veja como o Filtra.AI organiza avaliações, feedback e reputação em um fluxo com IA e teste gratuito de 7 dias.',
     images: [OG_IMAGE_META],
   },
@@ -103,7 +103,7 @@ export default function ComoFuncionaPage() {
         },
         {
           heading: '6. Trial de 7 dias',
-          body: 'Teste sem cartão de crédito. Depois escolha um plano (Inicial, Pro, Ultra, Corporativo ou Enterprise). Cancele quando quiser; o acesso vale até o fim do período pago.',
+          body: 'Teste sem cartão de crédito. Depois escolha um plano (Inicial, Pro, Ultra, Corporativo ou Rei). Cancele quando quiser; o acesso vale até o fim do período pago.',
         },
       ]}
       faq={[

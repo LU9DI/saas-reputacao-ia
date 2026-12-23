@@ -7,7 +7,7 @@ import { serializeJsonLd } from '../../lib/safeJsonLd';
 
 const canonical = 'https://filtraai.com/blog/quanto-custa-gestao-de-reputacao-online';
 const title = 'Quanto custa gestão de reputação online?';
-const h1 = 'Quanto custa gestão de reputação online? O que define o preço';
+const h1 = 'Quanto custa gestão de reputação online?';
 const description =
   'Entenda o que compõe o custo da gestão de reputação online, o que comparar em uma proposta e por que não existe preço único. Veja também os planos do Filtra.AI.';
 
@@ -72,8 +72,6 @@ export default function Page() {
         }}
       />
       <BlogArticle
-        datePublished="2026-10-27"
-        dateModified="2026-10-27"
         kicker="Compras · reputação"
         title={h1}
         lead="Resposta direta: não existe preço único para gestão de reputação online. O custo varia com escopo, volume de avaliações e feedback, número de unidades, frequência de análise e suporte. Uma proposta séria separa a entrega recorrente da promessa de resultado — nota, posição no Google e prazo não devem ser vendidos como garantia."
@@ -189,11 +187,7 @@ export default function Page() {
         </div>
 
         <p>
-          Para comparar o processo antes de contratar, veja o{' '}
-          <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-300 underline">
-            comparativo de softwares de gestão de reputação
-          </Link>
-          , o guia sobre{' '}
+          Para comparar o processo antes de contratar, veja{' '}
           <Link href="/blog/como-escolher-software-de-gestao-de-reputacao" className="text-indigo-300 underline">
             como escolher um software de gestão de reputação
           </Link>{' '}

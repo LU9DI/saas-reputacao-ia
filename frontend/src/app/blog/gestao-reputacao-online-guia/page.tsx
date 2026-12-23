@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { BrandMark } from '../../components/BrandMark';
 import { BlogBreadcrumb } from '../../components/BlogBreadcrumb';
 import { BlogSchema } from '../../components/BlogSchema';
-import { ArticleByline } from '../../components/ArticleByline';
 import { OG_IMAGE_META } from '../../lib/socialMetadata';
 
 const canonical = 'https://filtraai.com/blog/gestao-reputacao-online-guia';
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
     'Aprenda como fazer gestão de reputação online com um processo prático, indicadores, checklist e um plano de 30 dias para transformar avaliações em melhorias.',
   alternates: { canonical, languages: { 'pt-BR': canonical, en: 'https://filtraai.com/en/blog/online-reputation-management-guide', es: 'https://filtraai.com/es/blog/guia-gestion-reputacion-online', 'x-default': canonical } },
   openGraph: {
-    title: 'Como fazer gestão de reputação online: processo e indicadores',
+    title: 'Gestão de reputação online: processo e indicadores',
     description:
       'Como gerir a reputação da empresa com avaliações, feedback, respostas e indicadores de melhoria.',
     url: canonical,
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Como fazer gestão de reputação online: processo e indicadores',
+    title: 'Gestão de reputação online: processo e indicadores',
     description:
       'Como gerir a reputação da empresa com avaliações, feedback, respostas e indicadores de melhoria.',
     images: [OG_IMAGE_META.url],
@@ -60,21 +59,6 @@ const faqSchema = {
       name: 'Qual é a diferença entre gestão de reputação e um software de reputação?',
       acceptedAnswer: { '@type': 'Answer', text: 'Gestão de reputação é o processo de monitorar sinais, responder, corrigir causas e medir resultados. Um software ajuda a organizar dados, identificar padrões e acompanhar esse processo; ele não substitui as decisões e melhorias da equipe.' },
     },
-    {
-      '@type': 'Question',
-      name: 'O que é review gating e por que evitar?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Review gating é direcionar para a avaliação pública só quem demonstrou satisfação e desviar quem está insatisfeito para um formulário privado. Isso distorce a amostra, contraria as políticas do Google e coloca as avaliações do perfil em risco. O convite público deve ser o mesmo para todos os clientes reais.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'Posso pedir avaliação no WhatsApp?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Pode, com convite neutro, no momento certo e sem pedir nota específica, sem oferecer benefício em troca e sem selecionar clientes pela satisfação esperada. Quem não quiser avaliar simplesmente não avalia.' },
-    },
-    {
-      '@type': 'Question',
-      name: 'A Filtra.AI responde automaticamente no WhatsApp?',
-      acceptedAnswer: { '@type': 'Answer', text: 'Ainda não. Nos planos que incluem a resposta da IA, ela gera um rascunho que a equipe revisa e cola manualmente no WhatsApp. O plano Inicial não inclui a resposta da IA.' },
-    },
   ],
 };
 
@@ -85,7 +69,7 @@ export default function BlogReputacaoOnlinePage() {
       description="Como gerir a reputação da empresa com avaliações, feedback, respostas e indicadores de melhoria."
       canonical={canonical}
       datePublished="2026-09-30"
-      dateModified="2026-12-21"
+      dateModified="2026-10-20"
     />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }} />
     <div className="min-h-screen bg-black text-zinc-100 font-sans">
@@ -98,7 +82,6 @@ export default function BlogReputacaoOnlinePage() {
           <BlogBreadcrumb title="Gestão de reputação online passo a passo: guia prático" />
           <p className="text-xs uppercase tracking-wider text-zinc-500">Guia · Gestão de reputação online</p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">Gestão de reputação online passo a passo</h1>
-          <ArticleByline datePublished="2026-09-30" dateModified="2026-12-21" />
           <p className="text-zinc-400">Este guia mostra, passo a passo, como montar uma rotina de reputação: o que acompanhar, quem deve agir, quais indicadores revisar e como verificar se as mudanças resolveram os problemas relatados.</p>
         </div>
 
@@ -124,7 +107,7 @@ export default function BlogReputacaoOnlinePage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">2. Transforme avaliações em indicadores</h2>
-          <p>Acompanhe volume de avaliações, nota média, recência, distribuição por tema e quantidade de respostas. Para redes e franquias, compare também unidades e períodos. Antes de definir uma meta de nota, vale <Link href="/calculadora-nota-google" className="text-indigo-400 underline">calcular quantas avaliações faltam para subir a nota</Link>.</p>
+          <p>Acompanhe volume de avaliações, nota média, recência, distribuição por tema e quantidade de respostas. Para redes e franquias, compare também unidades e períodos.</p>
           <p>Na prática, uma boa gestão de reputação online conecta presença digital, reputação e conversão, em vez de tratar avaliações como um número isolado.</p>
           <p>Veja também o guia de <Link href="/avaliacoes-google" className="text-indigo-400 underline">gestão de avaliações Google</Link> e entenda como organizar esse fluxo.</p>
         </section>
@@ -138,7 +121,7 @@ export default function BlogReputacaoOnlinePage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">4. Crie um fluxo contínuo de feedback</h2>
-          <p>Depois de cada atendimento, facilite o envio de feedback com um <Link href="/blog/qr-code-balcao-reviews" className="text-indigo-400 underline">link ou QR Code</Link> e registre os sinais recebidos. Para montar o material do balcão, use o <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">gerador gratuito de QR Code de avaliação</Link>.</p>
+          <p>Depois de cada atendimento, facilite o envio de feedback com um <Link href="/blog/qr-code-balcao-reviews" className="text-indigo-400 underline">link ou QR Code</Link> e registre os sinais recebidos.</p>
           <p>O pedido deve buscar opinião autêntica, sem comprar avaliações, oferecer vantagem em troca de estrelas ou pressionar clientes a publicar uma nota específica.</p>
           <p>O objetivo é transformar a <Link href="/gestao-de-feedback" className="text-indigo-400 underline">voz do cliente</Link> em uma rotina de gestão.</p>
         </section>
@@ -152,6 +135,7 @@ export default function BlogReputacaoOnlinePage() {
           <h2 className="text-lg font-semibold text-zinc-100">6. Reputação também é SEO local</h2>
           <p>Para negócios locais, avaliações fazem parte do conjunto de sinais que o consumidor encontra antes de visitar ou comprar. Site, presença local e reputação devem trabalhar juntos.</p>
           <p>Leia o guia sobre <Link href="/blog/seo-local-avaliacoes-local-pack" className="text-indigo-400 underline">SEO local e avaliações no Local Pack</Link> para conectar reputação à estratégia de busca local.</p>
+          <p>Para comparar a presença do setor por município, consulte o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-400 underline">ranking nacional de restaurantes</Link> no Índice Filtra.AI.</p>
         </section>
 
         <section className="space-y-3">
@@ -185,47 +169,8 @@ export default function BlogReputacaoOnlinePage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-zinc-100">Serviços de gestão de reputação: o que avaliar antes de contratar</h2>
-          <p>Ao <Link href="/comparativo-software-gestao-reputacao" className="text-indigo-400 underline">comparar softwares de gestão de reputação</Link>, prefira quem apresenta processo: como as avaliações serão acompanhadas, como os temas são classificados, com que frequência existe leitura do período e como o resultado será medido. Desconfie de promessas de posição garantida no Google ou de remoção garantida de comentários.</p>
+          <p>Ao comparar fornecedores, prefira quem apresenta processo: como as avaliações serão acompanhadas, como os temas são classificados, com que frequência existe leitura do período e como o resultado será medido. Desconfie de promessas de posição garantida no Google ou de remoção garantida de comentários.</p>
           <p>Para agências e prestadores de SEO local, o mesmo critério vale ao estruturar o serviço para clientes — veja <Link href="/blog/agencia-vender-gestao-reputacao" className="text-indigo-400 underline">como vender gestão de reputação</Link> e a página de <Link href="/agencias" className="text-indigo-400 underline">gestão de reputação para agências</Link>. Para diagnosticar o próprio negócio, comece pela <Link href="/auditoria-gratuita" className="text-indigo-400 underline">auditoria gratuita</Link>.</p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Regras do Google para pedir avaliações</h2>
-          <p>O Google espera avaliações genuínas, de clientes reais, sem manipulação. Na prática, isso significa: não comprar avaliações, não criar perfis falsos, não oferecer desconto, brinde ou qualquer benefício em troca de avaliação ou de nota específica, não pressionar o cliente durante o atendimento e não selecionar quem recebe o convite pela satisfação esperada. Pedir, pode — e deve ser um convite simples, neutro e igual para todos, no momento em que a experiência ainda está fresca.</p>
-          <p>Também não prometa o que não controla: nenhuma empresa ou software garante nota média, posição no Google ou remoção de avaliações negativas. Quem promete isso está vendendo risco, não reputação.</p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Review gating: o atalho que coloca o perfil em risco</h2>
-          <p>Review gating é o desenho em que a empresa pergunta a nota numa pesquisa interna e só manda o link de avaliação do Google para quem deu nota alta; quem deu nota baixa cai num formulário privado e nunca recebe o convite público. Parece proteção, mas é distorção de amostra: a nota pública deixa de representar a experiência real.</p>
-          <p>Além de contrariar as políticas do Google, o risco é prático: avaliações podem ser removidas em massa e a empresa perde justamente o ativo que tentou proteger. O desenho correto é o inverso: todo cliente recebe o mesmo convite para avaliar, e quem está insatisfeito ganha também um canal privado de resolução — sem barreira para publicar a opinião honesta. Veja a página de <Link href="/como-melhorar-avaliacoes-google" className="text-indigo-400 underline">como melhorar avaliações no Google sem filtrar clientes</Link>.</p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Fluxo pós-atendimento que funciona no Brasil</h2>
-          <ol className="list-decimal pl-5 space-y-2">
-            <li><strong>No ponto de contato:</strong> QR Code no balcão, mesa ou caixa, gerado a partir do link do Perfil da Empresa. Use o <Link href="/gerador-qr-code-avaliacao-google" className="text-indigo-400 underline">gerador gratuito de QR Code de avaliação</Link>, sem cadastro.</li>
-            <li><strong>Logo após a experiência:</strong> convite curto pelo canal que o cliente já usa, geralmente o WhatsApp, sem pedir nota específica e sem insistir se não houver resposta.</li>
-            <li><strong>Leitura e classificação:</strong> alguém responsável lê feedback e avaliações públicas, classifica temas (espera, atendimento, preço, qualidade) e separa caso isolado de padrão.</li>
-            <li><strong>Resposta pública:</strong> resposta curta e específica para o que já está no Google, levando detalhes sensíveis para o canal privado.</li>
-            <li><strong>Correção e revisão:</strong> tema recorrente vira ação com responsável e prazo; no ciclo seguinte, confira se ele diminuiu nas avaliações novas.</li>
-          </ol>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Roteiros de WhatsApp para pedir avaliação sem pressionar</h2>
-          <p>Modelos curtos, neutros e adaptáveis ao seu atendimento. Troque os colchetes pelos dados reais da empresa e nunca condicione benefício à avaliação:</p>
-          <ul className="list-disc pl-5 space-y-2">
-            <li><strong>Após o atendimento:</strong> “Olá, [nome], obrigado por vir à [empresa] hoje. Se puder, conte como foi sua experiência neste link: [link]. Sua opinião honesta ajuda a gente a melhorar.”</li>
-            <li><strong>Após a entrega ou serviço concluído:</strong> “Oi, [nome], seu pedido foi concluído. Como foi para você? Se quiser deixar uma avaliação no Google, o link é este: [link].”</li>
-            <li><strong>Quando algo deu errado:</strong> “Olá, [nome], sentimos muito pelo problema com [tema]. Queremos resolver: pode nos contar aqui o que aconteceu? E, se quiser registrar sua experiência no Google, o link continua aberto para você: [link].”</li>
-          </ul>
-          <p>Repare no que os roteiros não fazem: não pedem cinco estrelas, não oferecem desconto, não escondem o link de quem reclamou e não insistem com lembretes repetidos.</p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Onde a Filtra.AI entra — e onde ainda não entra</h2>
-          <p>A Filtra.AI coleta feedback por link e QR Code, classifica temas com IA e organiza a leitura para a equipe decidir. Nos planos que incluem a resposta da IA, ela gera um rascunho de resposta que a equipe revisa e, hoje, ainda cola manualmente no WhatsApp: não há envio automático. O plano Inicial, a partir de R$ 69,90/mês, não inclui a resposta da IA, embora tenha outras funcionalidades de IA. Compare escopo e preço por feedback na página de <Link href="/planos" className="text-indigo-400 underline">planos</Link> e teste por 7 dias antes de decidir.</p>
         </section>
 
         <section className="space-y-3">
@@ -289,18 +234,6 @@ export default function BlogReputacaoOnlinePage() {
             <div className="space-y-1">
               <p className="font-medium text-zinc-100">Qual é a diferença entre gestão de reputação e um software de reputação?</p>
               <p>Gestão de reputação é o processo de monitorar sinais, responder, corrigir causas e medir resultados. Um software ajuda a organizar dados, identificar padrões e acompanhar esse processo; ele não substitui as decisões e melhorias da equipe.</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-medium text-zinc-100">O que é review gating e por que evitar?</p>
-              <p>Review gating é direcionar para a avaliação pública só quem demonstrou satisfação e desviar quem está insatisfeito para um formulário privado. Isso distorce a amostra, contraria as políticas do Google e coloca as avaliações do perfil em risco. O convite público deve ser o mesmo para todos os clientes reais.</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-medium text-zinc-100">Posso pedir avaliação no WhatsApp?</p>
-              <p>Pode, com convite neutro, no momento certo e sem pedir nota específica, sem oferecer benefício em troca e sem selecionar clientes pela satisfação esperada. Quem não quiser avaliar simplesmente não avalia.</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-medium text-zinc-100">A Filtra.AI responde automaticamente no WhatsApp?</p>
-              <p>Ainda não. Nos planos que incluem a resposta da IA, ela gera um rascunho que a equipe revisa e cola manualmente no WhatsApp. O plano Inicial não inclui a resposta da IA.</p>
             </div>
           </div>
         </section>

@@ -7,7 +7,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/reputacao-franquias-multilocal';
 
 export const metadata: Metadata = {
-  title: 'Reputação para franquias multilocal: como comparar unidades',
+  title: 'Reputação para franquias: comparar unidades',
   description:
     'Como redes de franquias podem organizar avaliações por unidade, encontrar padrões e transformar diferenças locais em ação.',
   alternates: { canonical },
@@ -19,17 +19,15 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Reputação para franquias multilocal: como comparar unidades"
+        headline="Reputação para franquias: comparar unidades"
         description="Como redes de franquias podem organizar avaliações por unidade e encontrar padrões."
         canonical={canonical}
         datePublished="2026-10-05"
         dateModified="2026-10-05"
       />
       <BlogArticle
-        datePublished="2026-10-05"
-        dateModified="2026-10-05"
         kicker="Franquias · multilocal"
-        title="Reputação para franquias multilocal: como comparar unidades"
+        title="Reputação para franquias: comparar unidades"
         lead="Uma rede pode ter dezenas de boas operações e ainda carregar diferenças fortes entre unidades. A gestão começa quando essas diferenças ficam visíveis."
       >
         <p>

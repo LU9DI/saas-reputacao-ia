@@ -18,13 +18,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://filtraai.com/associacoes',
-    title: 'Gestão de reputação para associações e federações | Filtra.AI',
+    title: 'Gestão de reputação para associações',
     description: 'Organize feedback, avaliações e sinais de reputação de associados, empresas e unidades em um fluxo centralizado com o Filtra.AI.',
     images: [OG_IMAGE_META],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Gestão de reputação para associações e federações | Filtra.AI',
+    title: 'Gestão de reputação para associações',
     description: 'Organize feedback, avaliações e sinais de reputação de associados, empresas e unidades com o Filtra.AI.',
     images: [OG_IMAGE_META.url],
   },

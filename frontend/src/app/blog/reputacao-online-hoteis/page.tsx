@@ -8,7 +8,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/reputacao-online-hoteis';
 
 export const metadata: Metadata = {
-  title: 'Reputação online para hotéis: como aprender com avaliações de hóspedes',
+  title: 'Reputação online para hotéis: avaliações de hóspedes',
   description:
     'Como hotéis podem analisar avaliações de hóspedes, identificar padrões de experiência e transformar feedback em prioridades operacionais.',
   alternates: { canonical },
@@ -20,17 +20,15 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Reputação online para hotéis: como aprender com avaliações de hóspedes"
+        headline="Reputação online para hotéis: avaliações de hóspedes"
         description="Como hotéis podem analisar avaliações e transformar feedback em prioridades operacionais."
         canonical={canonical}
         datePublished="2026-10-05"
         dateModified="2026-10-27"
       />
       <BlogArticle
-        datePublished="2026-10-05"
-        dateModified="2026-10-27"
         kicker="Hotéis · experiência do hóspede"
-        title="Reputação online para hotéis: como aprender com avaliações de hóspedes"
+        title="Reputação online para hotéis: avaliações de hóspedes"
         lead="A avaliação do hóspede é um resumo público da experiência. O trabalho do hotel é transformar esse resumo em informação útil para a operação."
       >
         <p>

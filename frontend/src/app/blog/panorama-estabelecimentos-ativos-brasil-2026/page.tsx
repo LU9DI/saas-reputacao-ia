@@ -8,7 +8,7 @@ import snapshot from '../../../generated/indice-snapshot.json';
 
 const canonical = 'https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026';
 const title = 'Panorama dos estabelecimentos ativos no Brasil (2026)';
-const h1 = 'Panorama dos estabelecimentos ativos no Brasil (2026): 9 segmentos em números';
+const h1 = 'Estabelecimentos ativos no Brasil 2026: 9 segmentos';
 const description =
   'Quantos restaurantes, hotéis e clínicas têm CNPJ ativo no Brasil? Panorama do Índice Filtra.AI por segmento e estado, com fonte, competência e metodologia.';
 

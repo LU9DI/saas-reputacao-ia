@@ -7,7 +7,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/google-business-profile-avaliacoes';
 
 export const metadata: Metadata = {
-  title: 'Google Business Profile e avaliações: como criar uma rotina que funciona',
+  title: 'Perfil da Empresa no Google: rotina de avaliações',
   description:
     'Como organizar uma rotina de avaliações no Google Business Profile sem depender de pedidos aleatórios: momento, canal, feedback e acompanhamento.',
   alternates: { canonical },
@@ -19,17 +19,15 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Google Business Profile e avaliações: como criar uma rotina que funciona"
+        headline="Perfil da Empresa no Google: rotina de avaliações"
         description="Como organizar uma rotina de avaliações no Google Business Profile com feedback e acompanhamento."
         canonical={canonical}
         datePublished="2026-10-05"
         dateModified="2026-10-05"
       />
       <BlogArticle
-        datePublished="2026-10-05"
-        dateModified="2026-10-05"
         kicker="Google Business Profile · SEO local"
-        title="Google Business Profile e avaliações: como criar uma rotina que funciona"
+        title="Perfil da Empresa no Google: rotina de avaliações"
         lead="Uma estratégia de avaliações não deveria depender de lembrar de pedir uma review depois de cada atendimento. O resultado melhora quando o processo vira rotina."
       >
         <p>
@@ -45,11 +43,7 @@ export default function Page() {
         </p>
         <H2>3. Crie um caminho de feedback antes da avaliação pública</H2>
         <p>
-          Um canal de feedback privado permite que o negócio conheça uma frustração enquanto ainda existe espaço para agir. Isso não substitui avaliações públicas honestas; serve para fechar o ciclo interno e aprender com o que aconteceu. O convite público deve ser o mesmo para todos: veja como{' '}
-          <Link href="/como-pedir-avaliacao-google-sem-review-gating" className="text-indigo-300 underline">
-            pedir avaliação do jeito certo, sem filtrar nota
-          </Link>
-          .
+          Um canal de feedback privado permite que o negócio conheça uma frustração enquanto ainda existe espaço para agir. Isso não substitui avaliações públicas honestas; serve para fechar o ciclo interno e aprender com o que aconteceu.
         </p>
         <H2>4. Acompanhe volume, recência e temas</H2>
         <p>

@@ -8,7 +8,7 @@ import { OG_IMAGE_META, buildTwitter } from '../../lib/blogSchema';
 const canonical = 'https://filtraai.com/blog/reputacao-online-clinicas';
 
 export const metadata: Metadata = {
-  title: 'Reputação online para clínicas: guia prático de avaliações e feedback',
+  title: 'Reputação online para clínicas: guia prático',
   description:
     'Como clínicas podem transformar avaliações de pacientes e feedback privado em uma rotina de melhoria de experiência e reputação local.',
   alternates: { canonical },
@@ -20,17 +20,15 @@ export default function Page() {
   return (
     <>
       <BlogSchema
-        headline="Reputação online para clínicas: guia prático de avaliações e feedback"
+        headline="Reputação online para clínicas: guia prático"
         description="Como clínicas podem transformar avaliações de pacientes e feedback privado em melhoria de experiência."
         canonical={canonical}
         datePublished="2026-10-05"
         dateModified="2026-10-27"
       />
       <BlogArticle
-        datePublished="2026-10-05"
-        dateModified="2026-10-27"
         kicker="Clínicas · reputação local"
-        title="Reputação online para clínicas: guia prático de avaliações e feedback"
+        title="Reputação online para clínicas: guia prático"
         lead="Na saúde, reputação não termina na nota do Google. Ela começa na experiência do paciente e continua na forma como a clínica aprende com cada sinal."
       >
         <p>
@@ -52,9 +50,6 @@ export default function Page() {
         <H2>Crie uma rotina por unidade</H2>
         <p>
           Redes de clínicas precisam de visão por localização. Compare volume de feedback, temas recorrentes e mudanças ao longo do tempo. Assim fica mais fácil identificar uma unidade fora do padrão e descobrir boas práticas que podem ser replicadas.
-        </p>
-        <p>
-          Dois pontos dessa rotina merecem processo próprio: a <Link href="/clinicas/confirmacao-consulta-whatsapp" className="text-indigo-300 underline">confirmação de consultas pelo WhatsApp para clínicas</Link> e o <Link href="/clinicas/atendimento-whatsapp" className="text-indigo-300 underline">atendimento no WhatsApp pensado para clínicas</Link>, para dúvidas de convênio, horário e preparo não dependerem só do telefone da recepção.
         </p>
         <p>
           Veja também o <Link href="/clinicas" className="text-indigo-300 underline">guia de reputação para clínicas</Link>, <Link href="/monitoramento-reputacao-online" className="text-indigo-300 underline">monitoramento de reputação online</Link>, a <Link href="/auditoria-gratuita" className="text-indigo-300 underline">auditoria gratuita</Link> e o <Link href="/indice/rankings/ativos/clinicas" className="text-indigo-300 underline">ranking nacional de clínicas no Índice Filtra.AI</Link>.
