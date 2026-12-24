@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "@paypal/react-paypal-js": "^10.4.0",
-    "axios": "^1.21.0",
+    "axios": "^1.23.0",
     "lucide-react": "^1.38.0",
     "next": "16.4.6",
     "nodemailer": "^10.0.0",
@@ -24,7 +24,7 @@
     "cross-env": "^7.0.3",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.2",
-    "node-html-parser": "^9.0.5",
+    "node-html-parser": "^9.0.23",
     "postcss": "^8.5.28",
     "tailwindcss": "^4.3.3",
     "turndown": "^7.2.4",
@@ -60,7 +60,6 @@
     "minimatch": "^11.0.10",
     "css-what": "^8.1.0",
     "semver@^6.0.0": "^6.3.2",
-    "semver@^7.0.0": "^7.8.6",
-    "domutils": "^4.1.0"
+    "semver@^7.0.0": "^7.8.6"
   }
 }
