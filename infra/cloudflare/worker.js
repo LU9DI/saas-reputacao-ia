@@ -6,7 +6,7 @@ const STATE_KEY = 'active_origin';
  */
 const STICKY_WINDOW_MS = 6 * 60 * 60 * 1000;
 const STICKY_JITTER_RATIO = 0.15;
-const PUBLIC_HTML_CACHE_TTL_SECONDS = 3600;
+const PUBLIC_HTML_CACHE_TTL_SECONDS = 86400; // 24h: cota Workers Free 100k/dia (23/12/2026)
 const RETRYABLE = new Set([402, 429, 500, 502, 503, 504, 521, 522, 523, 524]);
 const WEBHOOK_PATH = '/_failover/vercel';
 const STATIC_ORIGIN = 'https://filtra-ai-frontend.filtra-ai.workers.dev';
@@ -362,7 +362,7 @@ function applyPublicHtmlCachePolicy(request, response, headers) {
   if (!isPublicHtmlCacheCandidate(request, response)) return;
   headers.set(
     'cache-control',
-    `public, max-age=0, s-maxage=${PUBLIC_HTML_CACHE_TTL_SECONDS}, stale-while-revalidate=600`,
+    `public, max-age=0, s-maxage=${PUBLIC_HTML_CACHE_TTL_SECONDS}, stale-while-revalidate=86400`,
   );
   headers.delete('cdn-cache-control');
   headers.delete('cloudflare-cdn-cache-control');
@@ -383,7 +383,7 @@ function cacheResponse(request, response, ctx) {
     const cached = response.clone();
     const headers = new Headers(cached.headers);
     applyPublicHtmlCachePolicy(request, cached, headers);
-    headers.set('cache-control', `public, max-age=${PUBLIC_HTML_CACHE_TTL_SECONDS}, stale-while-revalidate=600`);
+    headers.set('cache-control', `public, max-age=${PUBLIC_HTML_CACHE_TTL_SECONDS}, stale-while-revalidate=86400`);
 
     await caches.default.put(request, new Response(cached.body, {
       status: cached.status,
