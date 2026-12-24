@@ -277,7 +277,7 @@ export default {
         headers: {
           "content-type": "text/plain; charset=utf-8",
           "x-robots-tag": "noindex",
-          "cache-control": "public, max-age=3600, s-maxage=86400",
+          "cache-control": "public, max-age=3600, s-maxage=604800",
           "x-indice-proxy": "poda-410",
         },
       });
@@ -364,7 +364,7 @@ export default {
           status: 200,
           headers: {
             "content-type": "application/xml; charset=utf-8",
-            "cache-control": "public, max-age=3600, s-maxage=86400",
+            "cache-control": "public, max-age=3600, s-maxage=604800",
             "x-indice-proxy": "kv-static",
             "x-indice-cache": "kv",
           },
@@ -384,11 +384,22 @@ export default {
     const cached = isCacheable ? await readCache(cache, cacheKey) : null;
     const freshFor = isSitemap ? FRESH_CACHE_MS : PAGE_FRESH_CACHE_MS;
 
-    if (cached && cacheAgeMs(cached) <= freshFor) {
+    if (cached && (cached.status === 404 || cached.status === 410) && cacheAgeMs(cached) <= STALE_CACHE_SECONDS * 1000) {
+      const hit = withHeaders(cached.clone(), {
+        "cache-control": "public, max-age=86400, s-maxage=604800",
+        "x-indice-proxy": "negative-cache",
+        "x-indice-cache": "hit",
+      });
+      return request.method === "HEAD"
+        ? new Response(null, { status: hit.status, headers: hit.headers })
+        : hit;
+    }
+
+    if (cached && cached.status === 200 && cacheAgeMs(cached) <= freshFor) {
       const hit = withHeaders(cached.clone(), {
         "cache-control": isSitemap
-          ? "public, max-age=3600, s-maxage=86400"
-          : "public, max-age=60, s-maxage=86400",
+          ? "public, max-age=3600, s-maxage=604800"
+          : "public, max-age=3600, s-maxage=604800",
         "x-indice-proxy": "render-cache",
         "x-indice-cache": "hit",
         "x-indice-upstream-status": "200",
@@ -407,8 +418,8 @@ export default {
       if (cached) {
         const stale = withHeaders(cached.clone(), {
           "cache-control": isSitemap
-            ? "public, max-age=3600, s-maxage=86400"
-            : "public, max-age=60, s-maxage=86400",
+            ? "public, max-age=3600, s-maxage=604800"
+            : "public, max-age=3600, s-maxage=604800",
           "x-indice-proxy": "frozen-cache",
           "x-indice-cache": "stale",
           "x-indice-upstream-status": "frozen",
@@ -441,7 +452,7 @@ export default {
           const responseHeaders = new Headers(upstream.headers);
           responseHeaders.set("x-indice-proxy", "render-origin");
           responseHeaders.set("x-indice-upstream-status", String(upstream.status));
-          responseHeaders.set("cache-control", "public, max-age=3600, s-maxage=86400");
+          responseHeaders.set("cache-control", "public, max-age=3600, s-maxage=604800");
           responseHeaders.delete("content-length");
           responseHeaders.delete("content-encoding");
           const response = new Response(request.method === "HEAD" ? null : upstream.body, {
@@ -494,8 +505,8 @@ export default {
       // Clone before transferring the upstream body into the outgoing Response.
       const pageToCache = canCachePage ? upstream.clone() : null;
       responseHeaders.set("cache-control", isSitemap
-        ? "public, max-age=3600, s-maxage=86400"
-        : canCachePage ? "public, max-age=60, s-maxage=86400"
+        ? "public, max-age=3600, s-maxage=604800"
+        : canCachePage ? "public, max-age=3600, s-maxage=604800"
           : isPublicPage ? (upstream.headers.get("cache-control") || "no-store")
             : "public, max-age=60, s-maxage=60");
       if (isSitemap && request.method === "GET") responseHeaders.set("x-indice-cache", "refreshed");
@@ -526,11 +537,21 @@ export default {
       });
     }
 
+    if (upstream && isPublicPage && request.method === "GET" && (upstream.status === 404 || upstream.status === 410) && cache) {
+      try {
+        await cache.put(cacheKey, withHeaders(upstream.clone(), {
+          "cache-control": `public, max-age=${STALE_CACHE_SECONDS}`,
+          "x-indice-cached-at": String(Date.now()),
+        }));
+      } catch {}
+    }
+
     if (upstream) {
       const responseHeaders = new Headers(upstream.headers);
       responseHeaders.set("x-indice-proxy", "render-origin");
       responseHeaders.set("x-indice-upstream-status", String(upstream.status));
-      responseHeaders.set("cache-control", "no-store");
+      responseHeaders.set("cache-control", (upstream.status === 404 || upstream.status === 410)
+        ? "public, max-age=86400, s-maxage=604800" : "no-store");
       responseHeaders.delete("content-length");
       responseHeaders.delete("content-encoding");
       return new Response(request.method === "HEAD" ? null : upstream.body, {

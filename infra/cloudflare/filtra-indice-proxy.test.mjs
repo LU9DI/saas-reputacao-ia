@@ -131,7 +131,7 @@ test("caches public HTML pages for 24 hours to let the Render origin go idle", a
     const first = await worker.fetch(new Request(url));
     assert.equal(first.status, 200);
     assert.equal(first.headers.get("x-indice-cache"), "refreshed");
-    assert.equal(first.headers.get("cache-control"), "public, max-age=60, s-maxage=86400");
+    assert.equal(first.headers.get("cache-control"), "public, max-age=3600, s-maxage=604800");
     assert.match(await first.text(), /Índice/);
 
     const second = await worker.fetch(new Request(url));
@@ -418,5 +418,22 @@ test("poda: folha BR município×segmento (lote 3 desligado) não é bloqueada p
       {},
     );
     assert.equal(res.status, 200);
+  });
+});
+
+test("410 da poda entra em cache negativo e nao bate na origem de novo", async () => {
+  const cache = makeCache();
+  let calls = 0;
+  await withGlobals({
+    cache,
+    fetchImpl: async () => { calls += 1; return new Response("gone", { status: 410, headers: { "content-type": "text/html" } }); },
+  }, async () => {
+    const first = await worker.fetch(new Request("https://filtraai.com/indice/sp/cidade/supermercados"));
+    assert.equal(first.status, 410);
+    assert.match(first.headers.get("cache-control") || "", /s-maxage=604800/);
+    const second = await worker.fetch(new Request("https://filtraai.com/indice/sp/cidade/supermercados"));
+    assert.equal(second.status, 410);
+    assert.equal(second.headers.get("x-indice-proxy"), "negative-cache");
+    assert.equal(calls, 1);
   });
 });
