@@ -40,20 +40,20 @@
     ]
   },
   "urls": {
-    "base": 3,
-    "ufs": 27,
+    "base": 0,
+    "ufs": 0,
     "municipios": 0,
-    "celulas": 23566,
+    "celulas": 0,
     "rankingsAberturas": 0,
-    "rankingsAtivosSegmentos": 9,
+    "rankingsAtivosSegmentos": 0,
     "rankingsAtivosUF": 0,
-    "hubsCore": 39,
+    "hubsCore": 0,
     "eua": 0,
     "uk": 0,
     "fr": 0,
     "ie": 0,
     "sg": 0,
-    "total": 23605
+    "total": 0
   },
   "segmentos": {
     "restaurantes": {

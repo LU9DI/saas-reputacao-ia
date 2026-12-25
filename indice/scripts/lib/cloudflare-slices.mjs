@@ -138,6 +138,7 @@ export function headersDaFatia() {
  */
 export function arquivoPodado(relativo) {
   const partes = relativo.split('/').filter(Boolean);
+  if (partes[0] === 'indice.html' || partes[0] === 'indice.txt') return ehCaminhoPodado('/');
   if (partes[0] !== 'indice') return false;
   const caminho = `/${partes.slice(1).join('/')}`.replace(/\.(html|txt)$/, '');
   return ehCaminhoPodado(caminho) || ehShardSitemapPodado(caminho);

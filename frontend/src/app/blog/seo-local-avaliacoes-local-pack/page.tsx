@@ -209,7 +209,7 @@ export default function Page() {
           Para aprofundar essa frente, consulte a <Link href="/avaliacoes-google" className="text-indigo-400 underline">gestão de avaliações Google</Link>,
           o <Link href="/blog/gestao-reputacao-online-guia" className="text-indigo-400 underline">guia prático de gestão de reputação online</Link> e a página de
           <Link href="/gestao-de-reputacao-online" className="text-indigo-400 underline"> software de gestão de reputação online</Link>.
-          Para um recorte local concreto, consulte o <Link href="/indice/sp" className="text-indigo-400 underline">panorama de estabelecimentos ativos em São Paulo</Link> no Índice Filtra.AI.
+          Para um recorte local concreto, consulte o <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="text-indigo-400 underline">panorama de estabelecimentos ativos em São Paulo</Link> no Índice Filtra.AI.
         </p>
 
         <H2>Como medir se o pacote está funcionando</H2>

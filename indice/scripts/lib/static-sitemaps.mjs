@@ -17,7 +17,7 @@
 
 import { ehCaminhoPodado } from './poda.mjs';
 
-const semPodados = (caminhos) => caminhos.filter((c) => !ehCaminhoPodado(c));
+const semPodados = (caminhos, opcoesPoda) => caminhos.filter((c) => !ehCaminhoPodado(c, opcoesPoda));
 
 export const BASE = 'https://filtraai.com/indice';
 export const POR_ARQUIVO = 10_000;
@@ -53,7 +53,7 @@ const caminho = (p) => (p === '/' ? BASE : `${BASE}${p}`);
  * ativos, do maior para o menor. Os primeiros shards concentram as páginas
  * fortes; células finas ficam no fim.
  */
-export function caminhosIndexaveis({ meta, municipios, stats, rankings }) {
+export function caminhosIndexaveis({ meta, municipios, stats, rankings, opcoesPoda }) {
   const minimo = meta.minimoParaIndexar;
   const nomeDoMunicipio = new Map(municipios.map((m) => [`${m.uf}/${m.slug}`, m.nome]));
   const caminhos = ['/', '/metodologia', '/rankings/aberturas', '/rankings/ativos'];
@@ -115,7 +115,7 @@ export function caminhosIndexaveis({ meta, municipios, stats, rankings }) {
   for (const m of municipiosPublicados) caminhos.push(m.caminho);
   celulas.sort((a, b) => b.a - a.a || a.caminho.localeCompare(b.caminho));
   for (const c of celulas) caminhos.push(c.caminho);
-  return semPodados(caminhos);
+  return semPodados(caminhos, opcoesPoda);
 }
 
 /** Divide os caminhos em shards de até `porArquivo` URLs, preservando a ordem. */
@@ -191,7 +191,7 @@ export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_A
   const totalShards = Number((xmlIndex.match(/<sitemap>/g) ?? []).length);
   // Com folhas segmentadas, elas são o único conjunto declarado: os shards por
   // país cobrem as mesmas URLs e listá-los duplicaria a contagem no GSC.
-  const declaradosEsperados = folhasSegmentadas.length ? folhasSegmentadas.length : shards.length;
+  const declaradosEsperados = caminhos.length === 0 ? 0 : folhasSegmentadas.length ? folhasSegmentadas.length : shards.length; // remoção total: índice vazio
   if (totalShards !== declaradosEsperados)
     erros.push(`índice declara ${totalShards} shards, esperado ${declaradosEsperados} (${folhasSegmentadas.length ? 'só folhas segmentadas' : 'shards do artefato'})`);
   for (const nome of folhasSegmentadas) {
@@ -222,12 +222,12 @@ export function validarArtefato({ caminhos, shards, xmlIndex, porArquivo = POR_A
     if (shard.length > porArquivo) erros.push(`shard ${nome} tem ${shard.length} URLs (limite ${porArquivo})`);
     if (shard.length > LIMITE_GOOGLE_POR_ARQUIVO) erros.push(`shard ${nome} excede 50.000 URLs do Google`);
     if (pais && shard.some((url) => paisDoCaminho(url) !== pais)) erros.push(`shard ${nome} mistura países/idiomas`);
-    if (shard.length === 0) erros.push(`shard ${nome} está vazio`);
+    if (shard.length === 0 && caminhos.length > 0) erros.push(`shard ${nome} está vazio`);
     const xml = xmlUrlset(shard, lastmodDe);
     if (Buffer.byteLength(xml) > 50 * 1024 * 1024) erros.push(`shard ${nome} excede 50 MB`);
     const ocorrencias = (xml.match(/<loc>/g) ?? []).length;
     if (ocorrencias !== shard.length) erros.push(`shard ${nome}: ${ocorrencias} <loc> para ${shard.length} URLs`);
-    if (!folhasSegmentadas.length && !xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`))
+    if (caminhos.length > 0 && !folhasSegmentadas.length && !xmlIndex.includes(`${BASE}/sitemap/${nome}.xml`))
       erros.push(`índice não declara o shard ${nome}`);
   }
   return erros;
@@ -248,7 +248,7 @@ export function lerEstadosUS(fonteTs) {
  * `/us`, `/us/methodology`, um por estado com condado publicável, um por condado
  * e um por célula condado x segmento com `e >= minimoParaIndexar`.
  */
-export function caminhosUS({ meta, counties, stats, estados }) {
+export function caminhosUS({ meta, counties, stats, estados, opcoesPoda }) {
   if (!meta || !counties?.length || !estados) return [];
   const minimo = meta.minimoParaIndexar;
   const nomePorChave = new Map(counties.map((c) => [`${c.state}/${c.slug}`, c.nome]));
@@ -281,7 +281,7 @@ export function caminhosUS({ meta, counties, stats, estados }) {
       for (const seg of condado.segs) caminhos.push(`/us/${slug}/${condado.slug}/${seg.slug}`);
     }
   }
-  return semPodados(caminhos);
+  return semPodados(caminhos, opcoesPoda);
 }
 
 /** Ordem das nações: espelha `Object.keys(NACOES_UK)` em src/lib/uk-nations.ts. */
@@ -292,7 +292,7 @@ export const NACOES_UK_ORDEM = ['england', 'scotland', 'wales', 'northern-irelan
  * `/uk`, `/uk/methodology`, uma por nação com autoridade publicável, uma por autoridade
  * e uma por célula autoridade x categoria com `e >= minimoParaIndexar`.
  */
-export function caminhosUK({ meta, authorities, stats }) {
+export function caminhosUK({ meta, authorities, stats, opcoesPoda }) {
   if (!meta || !authorities?.length) return [];
   const minimo = meta.minimoParaIndexar;
   const nomePorChave = new Map(authorities.map((a) => [`${a.nation}/${a.slug}`, a.nome]));
@@ -318,7 +318,7 @@ export function caminhosUK({ meta, authorities, stats }) {
       for (const seg of a.segs) caminhos.push(`/uk/${nacao}/${a.slug}/${seg.slug}`);
     }
   }
-  return semPodados(caminhos);
+  return semPodados(caminhos, opcoesPoda);
 }
 
 /**
@@ -327,7 +327,7 @@ export function caminhosUK({ meta, authorities, stats }) {
  * regiões por total publicado e células região x segmento por contagem,
  * só com região/segmento conhecidos e `e >= minimo`.
  */
-export function caminhosPais(codigo, meta) {
+export function caminhosPais(codigo, meta, opcoesPoda) {
   if (!PAISES_GENERICOS.includes(codigo) || !meta?.segmentos?.length || !meta?.regioes?.length) return [];
   const minimo = meta.minimo ?? meta.minimoParaIndexar ?? 1;
   const regioesConhecidas = new Set(meta.regioes.map((r) => r.slug));
@@ -347,5 +347,5 @@ export function caminhosPais(codigo, meta) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([slug]) => `/${codigo}/${slug}`);
   celulas.sort((a, b) => b.e - a.e || a.caminho.localeCompare(b.caminho));
-  return semPodados([`/${codigo}`, `/${codigo}/${METODOLOGIA_POR_PAIS[codigo]}`, ...regioes, ...celulas.map((c) => c.caminho)]);
+  return semPodados([`/${codigo}`, `/${codigo}/${METODOLOGIA_POR_PAIS[codigo]}`, ...regioes, ...celulas.map((c) => c.caminho)], opcoesPoda);
 }

@@ -121,11 +121,11 @@ export function IndiceDataIntl({ locale, segmento }: { locale: Locale; segmento:
           {snapshot.fonte.nome}
         </a>
         . {competencia}, {copy.generated} {gerado}.{' '}
-        <Link href="/indice/metodologia" className="underline hover:text-zinc-300">
+        <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="underline hover:text-zinc-300">
           {copy.methodology}
         </Link>{' '}
         ·{' '}
-        <Link href="/indice" className="underline hover:text-zinc-300">
+        <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="underline hover:text-zinc-300">
           {copy.breakdown}
         </Link>
         . {copy.limits}

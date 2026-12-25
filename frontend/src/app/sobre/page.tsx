@@ -78,7 +78,7 @@ export default function Page() {
         breadcrumbHref="/sobre"
         contextLinks={[
           { href: '/metodologia', title: 'Metodologia do Filtra.AI', description: 'Como os dados são analisados e quais são os limites.' },
-          { href: '/indice/metodologia', title: 'Metodologia do Índice', description: 'Fonte, competência e cálculo das contagens.' },
+          { href: '/blog/panorama-estabelecimentos-ativos-brasil-2026', title: 'Metodologia do Índice', description: 'Fonte, competência e cálculo das contagens.' },
           { href: '/contato', title: 'Contato', description: 'E-mail corporativo para falar com a equipe.' },
           { href: '/suporte', title: 'Suporte', description: 'Ajuda com conta, avaliações e cobrança.' },
           { href: '/auditoria-gratuita', title: 'Auditoria gratuita', description: 'Comece com um diagnóstico.' },

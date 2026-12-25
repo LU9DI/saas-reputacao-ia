@@ -26,21 +26,22 @@ test('reputation guide links to the consolidated reviews page and QR tool, not t
 });
 
 test('local SEO guide links to the São Paulo restaurant cell', () => {
-  assert.match(localSeo, /href="\/indice\/sp"[^>]*>panorama de estabelecimentos ativos em São Paulo<\/Link>/);
+  assert.match(localSeo, /href="\/blog\/panorama-estabelecimentos-ativos-brasil-2026"[^>]*>panorama de estabelecimentos ativos em São Paulo<\/Link>/);
 });
 
 test('QR Code guide preserves the feedback link and adds the national ranking', () => {
   assert.match(qr, /href="\/gestao-de-feedback"[^>]*>registrar feedback<\/Link>/);
-  assert.match(qr, /href="\/indice\/rankings\/ativos\/restaurantes"[^>]*>ranking nacional de restaurantes<\/Link>/);
+  assert.match(qr, /href="\/blog\/panorama-estabelecimentos-ativos-brasil-2026"[^>]*>ranking nacional de restaurantes<\/Link>/);
 });
 
 test('franchise guide links to the general Index, without claiming a nonexistent ranking', () => {
-  assert.ok(franchises.includes('href="/indice"'), 'artigo de franquias deve apontar ao Índice geral');
+  assert.ok(franchises.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'), 'artigo de franquias deve apontar ao panorama');
+  assert.ok(!franchises.includes('href="/indice'), 'sem link para Índice removido');
   assert.ok(!franchises.includes('/indice/rankings/ativos/franquias'), 'não deve apontar para ranking inexistente');
 });
 
 test('negative-review guide links to the Rio de Janeiro state ranking', () => {
-  assert.match(negative, /href="\/indice\/rj"[^>]*>panorama de estabelecimentos ativos no Rio de Janeiro<\/Link>/);
+  assert.match(negative, /href="\/blog\/panorama-estabelecimentos-ativos-brasil-2026"[^>]*>panorama de estabelecimentos ativos no Rio de Janeiro<\/Link>/);
 });
 
 test('the four internal links delivered by PR #199 remain present', () => {

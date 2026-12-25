@@ -337,7 +337,8 @@ if (!existsSync(centralIndexPath)) {
   // Só folhas segmentadas do Índice: shards por país cobrem as mesmas URLs e
   // listá-los duplicava a contagem no GSC (20/12/2026).
   const countryShards = locs.filter((loc) => /\/indice\/sitemap\/(?:br|us|uk|fr|ie|sg)-\d+\.xml$/.test(loc));
-  const expectedLeaves = snapshot.urls.total <= 1000 ? 1
+  const expectedLeaves = snapshot.urls.total === 0 ? 0 // remoção total 25/12/2026
+    : snapshot.urls.total <= 1000 ? 1
     : 1 + Math.max(1, Math.ceil((snapshot.urls.total * 0.125) / 10000))
       + Math.max(1, Math.ceil((snapshot.urls.total - (snapshot.urls.hubsCore ?? 1000) - Math.ceil(snapshot.urls.total * 0.125)) / 10000));
   const indiceLeaves = locs.filter((loc) => /\/indice\/sitemap\/(?:hubs-core|entities-tier1|longtail)-\d+\.xml$/.test(loc));
@@ -355,9 +356,11 @@ if (!existsSync(centralIndexPath)) {
     fail('central sitemap index must list only core, commercial batch and discovery segments');
   }
   // Folhas segmentadas de descoberta (hubs-core/entities-tier1/longtail).
-  for (const segmento of ['hubs-core', 'entities-tier1', 'longtail']) {
-    if (!locs.some((loc) => new RegExp(`/indice/sitemap/${segmento}-\\d+\\.xml$`).test(loc))) {
-      fail(`central sitemap index must list discovery segment ${segmento}`);
+  if (snapshot.urls.total > 0) {
+    for (const segmento of ['hubs-core', 'entities-tier1', 'longtail']) {
+      if (!locs.some((loc) => new RegExp(`/indice/sitemap/${segmento}-\\d+\\.xml$`).test(loc))) {
+        fail(`central sitemap index must list discovery segment ${segmento}`);
+      }
     }
   }
 }

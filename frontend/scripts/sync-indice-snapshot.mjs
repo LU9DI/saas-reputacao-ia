@@ -203,7 +203,7 @@ function contarUrlsPaisGenerico(codigo) {
 // não URLs que os dados gerariam. Lote 1 ativo zera as estrangeiras; lotes 2
 // e 3 (desligados) manteriam só os 39 hubs BR + exceções com backlink
 // editorial verificado (hoje nenhuma).
-const { PODA_LOTE1_ATIVA, PODA_LOTE2_ATIVA, PODA_LOTE3_ATIVA, EXCECOES_PODA, loteDoCaminho } =
+const { PODA_LOTE1_ATIVA, PODA_LOTE2_ATIVA, PODA_LOTE3_ATIVA, PODA_TOTAL_ATIVA, EXCECOES_PODA, loteDoCaminho } =
   await import(new URL('../../indice/scripts/lib/poda.mjs', import.meta.url).href);
 
 // Base: /, /metodologia, /rankings/ativos e /rankings/aberturas (esta última
@@ -240,6 +240,10 @@ const totalUrls =
   rankingsAtivosSegmentos +
   urlsRankingsAtivosUF;
 
+// Remoção total (25/12/2026): nenhuma URL do Índice publicada (exceções: nenhuma).
+const urlsPublicadas = PODA_TOTAL_ATIVA
+  ? { base: 0, ufs: 0, municipios: 0, celulas: 0, rankingsAberturas: 0, rankingsAtivosSegmentos: 0, rankingsAtivosUF: 0, hubsCore: 0, eua: 0, uk: 0, fr: 0, ie: 0, sg: 0, total: 0 }
+  : null;
 const snapshot = {
   competencia: meta.competencia,
   geradoEm: meta.geradoEm,
@@ -259,7 +263,7 @@ const snapshot = {
   // URLs indexáveis publicadas em https://filtraai.com/indice — a mesma conta de
   // indice/src/lib/data.ts#todosOsCaminhos. O sitemap central usa `total` para
   // decidir quantos shards /indice/sitemap/<n>.xml existem.
-  urls: {
+  urls: urlsPublicadas ?? {
     base: paginasBase,
     ufs: ufsComPagina.size,
     municipios: urlsMunicipios,
@@ -267,13 +271,9 @@ const snapshot = {
     rankingsAberturas: urlsRankingsAberturas,
     rankingsAtivosSegmentos,
     rankingsAtivosUF: urlsRankingsAtivosUF,
-    // hubs-core da segmentação: com lote 2 ativo só os 39 hubs estruturais
-    // (base 3 + 27 UFs + 9 rankings nacionais); sem lote 2, hubs locais
-    // completam até o alvo de 1.000. O sitemap raiz usa isto p/ contar shards.
     hubsCore: PODA_LOTE2_ATIVA ? paginasBase + ufsComPagina.size + rankingsAtivosSegmentos : Math.min(1000, totalUrls),
     eua: urlsEUA,
     uk: urlsUK,
-    // FR/IE/SG explícitos mesmo zerados pela poda: 0 publicado != sem dados.
     ...urlsGenericos,
     total: totalUrls,
   },

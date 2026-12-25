@@ -44,7 +44,7 @@ check(
   robots.includes("const base = 'https://filtraai.com'") &&
     robots.includes('sitemap:') &&
     robots.includes('`${base}/sitemap-index.xml`'),
-  'robots.txt must advertise the central sitemap index, which references the main sitemap and all Índice shards',
+  'robots.txt must advertise the central sitemap index (produto; Índice removido 25/12/2026)',
 );
 check(!sitemap.includes("'/indice'") && !sitemap.includes('"/indice"'), 'Main sitemap must not list URLs hosted by the separate Índice app');
 
@@ -57,16 +57,15 @@ check(
     !centralIndex.includes('urlset xmlns='),
   'Central sitemap index must be a <sitemapindex>, not a <urlset>',
 );
+// Remoção total do Índice (25/12/2026): central só declara produto.
 check(
-  centralIndex.includes('indice-snapshot.json') &&
-    centralIndex.includes('snapshot.urls.total') &&
-    centralIndex.includes('folhasSegmentadas'),
-  'Central sitemap index must derive the Índice leaf count from the generated snapshot',
+  !centralIndex.includes('indice-snapshot.json') &&
+    !centralIndex.includes('indice/sitemap/${'),
+  'Central sitemap index must not declare any Índice leaf (remoção total 25/12/2026)',
 );
 check(
-  centralIndex.includes('`${base}/sitemap.xml`') &&
-    centralIndex.includes('`${base}/indice/sitemap/${nome}.xml`'),
-  'Central sitemap index must reference main leaf and Índice discovery leaves',
+  centralIndex.includes('`${base}/sitemap.xml`'),
+  'Central sitemap index must reference main leaf',
 );
 check(
   !/\$\{pais\}-\$\{id\}/.test(centralIndex) && !centralIndex.includes('nomesShards'),
@@ -100,7 +99,7 @@ check(
   indiceUrls.total === somaUrls,
   `Índice snapshot urls.total must equal base + ufs + municípios + células + rankings (${indiceUrls.total} != ${somaUrls})`,
 );
-check(indiceUrls.total > 0, 'Índice snapshot urls.total must be positive');
+check(indiceUrls.total === 0, 'Índice snapshot urls.total must be 0 after remoção total (25/12/2026)');
 const indiceShards = [indiceUrls.total-(indiceUrls.eua??0)-(indiceUrls.uk??0)-(indiceUrls.fr??0)-(indiceUrls.ie??0)-(indiceUrls.sg??0), indiceUrls.eua??0, indiceUrls.uk??0, indiceUrls.fr??0, indiceUrls.ie??0, indiceUrls.sg??0].reduce((t,n)=>t+(n?Math.ceil(n/10000):0),0)||1;
 check(indiceShards >= 1, `Índice snapshot must declare at least one shard for ${indiceUrls.total} URLs`);
 
@@ -210,14 +209,15 @@ check(homePage.includes('<IndiceLinks'), 'Home footer must include IndiceLinks')
 check(seoLandingComponent.includes('<IndiceLinks'), 'SeoLanding must include IndiceLinks');
 check(read('src/app/components/BlogArticle.tsx').includes('<IndiceLinks'), 'BlogArticle must include IndiceLinks');
 check(
-  llms.includes('https://filtraai.com/indice') && llms.includes('https://filtraai.com/indice/metodologia'),
-  'llms.txt must list the Índice and its methodology',
+  !llms.includes('https://filtraai.com/indice') &&
+    llms.includes('https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026'),
+  'llms.txt must not list the removed Índice; panorama study stays',
 );
 check(
-  llmsFull.includes('https://filtraai.com/indice') &&
+  !llmsFull.includes('https://filtraai.com/indice') &&
     llmsFull.includes('https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros/cnpj') &&
-    llmsFull.includes('https://filtraai.com/indice/metodologia'),
-  'llms-full.txt must describe the Índice with its official source and methodology',
+    llmsFull.includes('https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026'),
+  'llms-full.txt must describe the panorama study with its official source, no Índice links',
 );
 check(
   /não mede reputação/i.test(llms) && /não é o total de empresas brasileiras/i.test(llms),

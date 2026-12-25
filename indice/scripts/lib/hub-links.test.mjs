@@ -84,17 +84,13 @@ test('o rótulo de cada link cruzado está marcado com o idioma de destino', () 
   assert.match(ler(LAYOUT_US), /href="\/"\s+hrefLang="pt-BR"\s+lang="pt-BR"/);
 });
 
-test('nenhum link literal dos layouts BR aponta para rota não publicada ou podada', () => {
-  const publicadas = rotasPublicadas();
-  const quebrados = [];
+test('remoção total: nenhuma rota publicada e todo href do layout responde 410', () => {
+  assert.equal(rotasPublicadas().size, 0, 'remoção total 25/12/2026: sitemap do Índice vazio');
   for (const origem of [HEADER_BR, LAYOUT_BR]) {
     for (const href of hrefsDe(ler(origem))) {
-      // /us existe no fonte atrás do guard da poda; renderizado, seria 410.
-      if (href === '/us' && ehCaminhoPodado('/us')) continue;
-      if (!publicadas.has(href) || ehCaminhoPodado(href)) quebrados.push(`${origem} -> ${href}`);
+      assert.equal(ehCaminhoPodado(href), true, `${origem} -> ${href} deve responder 410`);
     }
   }
-  assert.deepEqual(quebrados, [], 'todos os hrefs literais renderizados devem existir no sitemap publicado');
 });
 
 test('os links cruzados não criam URLs novas nem duplicadas', () => {
@@ -102,7 +98,7 @@ test('os links cruzados não criam URLs novas nem duplicadas', () => {
   // sendo exatamente o que o gerador de sitemap emite (sem alias novo como
   // /estados-unidos, sem barra final, sem sobreposição BR/EUA).
   const { br, us } = conjuntosPublicados();
-  assert.ok(br.has('/'));
+  assert.equal(br.size, 0, 'remoção total: nenhuma rota BR publicada');
   assert.deepEqual([...us], [], 'poda lote 1: nenhuma rota dos EUA publicada');
   assert.ok(!br.has('/estados-unidos'));
   assert.ok(![...br].some((p) => p !== '/' && p.endsWith('/')));

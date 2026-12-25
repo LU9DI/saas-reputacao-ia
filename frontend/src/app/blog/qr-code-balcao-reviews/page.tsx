@@ -65,7 +65,7 @@ export default function Page() {
         pode deixar feedback privado para acompanhamento.
       </p>
       <p>
-        Para explorar o contexto do setor, veja também o <Link href="/indice/rankings/ativos/restaurantes" className="text-indigo-400 underline">ranking nacional de restaurantes</Link>.
+        Para explorar o contexto do setor, veja também o <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="text-indigo-400 underline">ranking nacional de restaurantes</Link>.
       </p>
       <H2>Piloto de 7 dias</H2>
       <p>

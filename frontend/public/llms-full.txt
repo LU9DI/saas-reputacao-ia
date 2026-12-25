@@ -40,19 +40,14 @@ Não presumir integrações, automações ou garantias de resultado que não est
 - Privacidade: https://filtraai.com/privacidade
 - Termos: https://filtraai.com/termos
 
-## Índice Filtra.AI (base pública de CNPJ)
-O Índice é uma publicação separada do produto, servida em https://filtraai.com/indice. Ele deriva contagens agregadas do cadastro aberto de CNPJ da Receita Federal e não contém dados pessoais, sócios, endereços ou contatos.
+## Estudo de estabelecimentos ativos (base pública de CNPJ)
+O panorama deriva contagens agregadas do cadastro aberto de CNPJ da Receita Federal e não contém dados pessoais, sócios, endereços ou contatos: https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026
 
-- Índice: https://filtraai.com/indice
-- Metodologia: https://filtraai.com/indice/metodologia
-- Sitemap do Índice: https://filtraai.com/indice/sitemap-index.xml
-- Índice para agentes (llms.txt): https://filtraai.com/indice/llms.txt
-- Referência completa do Índice: https://filtraai.com/indice/llms-full.txt
 - Fonte primária: https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/dados-abertos/cadastros/cnpj
 
 O que é medido: estabelecimentos com situação cadastral ativa, classificados pela atividade econômica principal (CNAE) e agregados por município e segmento. Matriz e filial são contadas separadamente. Aberturas e baixas usam a janela de 12 meses fechada antes da competência.
 
-O que não é medido: reputação, nota, faturamento, qualidade do atendimento, participação de mercado e o total de empresas brasileiras. A base cobre apenas os segmentos acompanhados e só publica páginas para combinações com pelo menos 10 estabelecimentos ativos; combinações abaixo disso respondem 404 e ficam fora do sitemap.
+O que não é medido: reputação, nota, faturamento, qualidade do atendimento, participação de mercado e o total de empresas brasileiras. A base cobre apenas os segmentos acompanhados e só publica páginas para combinações com pelo menos 10 estabelecimentos ativos; combinações abaixo disso ficam fora do recorte.
 
 Atualização: a ingestão é mensal e a página informa a competência e a data real de geração. Não há atualização em tempo real; o dado pode ficar alguns dias atrás da publicação da Receita.
 

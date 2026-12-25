@@ -162,7 +162,7 @@ export default function BlogAvaliacoesGooglePage() {
         </p>
         <p>
           Para consultar dados públicos de estabelecimentos ativos por município e segmento, explore o{' '}
-          <Link href="/indice" prefetch={false} className="text-indigo-400 underline">Índice Filtra.AI</Link>.
+          <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" prefetch={false} className="text-indigo-400 underline">Índice Filtra.AI</Link>.
         </p>
 
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-3">
