@@ -89,11 +89,11 @@ export function IndiceData({ segmento }: { segmento?: SegmentoSlug }) {
           {snapshot.fonte.nome}
         </a>
         . Competência {competencia}, base gerada em {dataCurta(snapshot.geradoEm)}.{' '}
-        <Link href="/indice/metodologia" className="underline hover:text-zinc-300">
+        <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="underline hover:text-zinc-300">
           Metodologia do Índice
         </Link>{' '}
         e{' '}
-        <Link href="/indice" className="underline hover:text-zinc-300">
+        <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="underline hover:text-zinc-300">
           recortes por estado e município
         </Link>
         . O Índice mede estabelecimentos com situação cadastral ativa e não mede reputação, nota,

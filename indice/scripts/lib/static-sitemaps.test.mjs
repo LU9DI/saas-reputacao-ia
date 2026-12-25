@@ -61,7 +61,7 @@ const municipios = [
   { uf: 'SP', slug: 'campinas', nome: 'Campinas', ibge: 3509502 },
 ];
 
-const caminhos = caminhosIndexaveis({ meta, municipios, stats, rankings: rankingsFake });
+const caminhos = caminhosIndexaveis({ meta, municipios, stats, rankings: rankingsFake, opcoesPoda: { total: false } }); // sintético: regra de publicação sem a remoção total
 
 test('inclui base, UF e célula publicável; município/aberturas fora (lote 2 ativo)', () => {
   for (const caminho of ['/', '/metodologia', '/rankings/ativos', '/sp']) {
@@ -272,8 +272,8 @@ test('dados reais: total do artefato bate com o snapshot do site principal', () 
   for (const codigo of PAISES_GENERICOS) {
     assert.equal(realGenericos[codigo].length, snapshot.urls[codigo] ?? 0, `URLs de ${codigo} devem bater com o snapshot`);
   }
-  assert.equal(shards.length, Math.ceil(real.length / POR_ARQUIVO), 'quantidade de shards deve acompanhar o total real');
-  assert.ok(shards.every((shard) => shard.length > 0 && shard.length <= POR_ARQUIVO), 'cada shard deve ser não vazio e respeitar o limite');
+  assert.equal(shards.length, real.length ? Math.ceil(real.length / POR_ARQUIVO) : 1, 'quantidade de shards deve acompanhar o total real');
+  assert.ok(shards.every((shard) => shard.length <= POR_ARQUIVO), 'cada shard deve respeitar o limite');
   assert.equal(shards.reduce((total, shard) => total + shard.length, 0), real.length, 'soma dos shards deve bater com o total');
   assert.equal(realUS.length, snapshot.urls.eua, 'URLs dos EUA devem bater com o snapshot');
   assert.equal(realUK.length, snapshot.urls.uk, 'URLs do Reino Unido devem bater com o snapshot');
@@ -285,5 +285,5 @@ test('dados reais: total do artefato bate com o snapshot do site principal', () 
   for (const codigo of PAISES_GENERICOS) {
     assert.deepEqual(realGenericos[codigo], [], `poda lote 1: nenhuma rota /${codigo} no artefato`);
   }
-  assert.equal(real.length, 23605, 'total publicado pós-poda lotes 1+2 (28.853-5.248)');
+  assert.equal(real.length, 0, 'remoção total 25/12/2026: nenhuma URL do Índice publicada');
 });

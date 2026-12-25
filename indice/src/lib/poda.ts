@@ -23,6 +23,12 @@
 // (hub + 27 segmento×ano). Ativação: PODA_LOTE2_ATIVA = true nos 4 espelhos,
 // republicar sitemaps/fatias/Workers e purge de cache.
 //
+// REMOÇÃO TOTAL (ATIVA desde 25/12/2026, decisão Lucas: tirar o Índice do
+// GSC): PODA_TOTAL_ATIVA = true nos 4 espelhos; todo /indice/* responde 410
+// (hubs incluídos), fora de sitemap central/robots/llms e sem link interno.
+// Sem disallow no robots: o Google precisa ler o 410 para desindexar.
+// Dados intactos; reverter é desligar a flag e republicar.
+//
 // LOTE 3 (DESLIGADO, dias 5–7): 23.566 folhas município×segmento, inclusive
 // as 184 com clique. Ativação: PODA_LOTE3_ATIVA = true nos 4 espelhos,
 // republicar sitemaps/fatias/Workers, purge e reenviar sitemap limpo no
@@ -46,6 +52,8 @@
 export const PODA_LOTE1_ATIVA = true;
 export const PODA_LOTE2_ATIVA = true;
 export const PODA_LOTE3_ATIVA = false;
+/** Remoção total (25/12/2026, decisão Lucas: tirar o Índice do GSC): todo /indice/* responde 410, hubs incluídos, fora de sitemap. Reversível: desligar e republicar. */
+export const PODA_TOTAL_ATIVA = true;
 
 /** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia: só entra URL com backlink externo editorial legítimo verificado (GSC Links/Bing). */
 export const EXCECOES_PODA: string[] = [];
@@ -66,7 +74,7 @@ export const SEGMENTOS_BR = [
 ];
 
 
-export type OpcoesPoda = { lote1?: boolean; lote2?: boolean; lote3?: boolean; excecoes?: string[] };
+export type OpcoesPoda = { lote1?: boolean; lote2?: boolean; lote3?: boolean; total?: boolean; excecoes?: string[] };
 
 /** Normaliza para o caminho relativo ao /indice, sem gêmea Markdown nem barra final. */
 export function normalizarCaminhoPoda(caminho: string): string {
@@ -121,6 +129,7 @@ export function ehExcecaoPoda(caminho: string, excecoes: string[] = EXCECOES_POD
 /** True se o caminho deve sair do sitemap/export e responder 410. */
 export function ehCaminhoPodado(caminho: string, opcoes: OpcoesPoda = {}): boolean {
   if (ehExcecaoPoda(caminho, opcoes.excecoes ?? EXCECOES_PODA)) return false;
+  if (opcoes.total ?? PODA_TOTAL_ATIVA) return true;
   const lote = loteDoCaminho(caminho);
   if (lote === 1) return opcoes.lote1 ?? PODA_LOTE1_ATIVA;
   if (lote === 2) return opcoes.lote2 ?? PODA_LOTE2_ATIVA;
@@ -138,12 +147,14 @@ export function ehCaminhoPodado(caminho: string, opcoes: OpcoesPoda = {}): boole
  */
 export function ehCaminhoSeraPodado(caminho: string, excecoes: string[] = EXCECOES_PODA): boolean {
   if (ehExcecaoPoda(caminho, excecoes)) return false;
+  if (PODA_TOTAL_ATIVA) return true;
   return loteDoCaminho(caminho) > 0;
 }
 
 /** Shard de sitemap de país podado (us-0.xml etc.): também 410, não 404. */
 export function ehShardSitemapPodado(caminho: string, opcoes: OpcoesPoda = {}): boolean {
   const p = normalizarCaminhoPoda(caminho);
+  if ((opcoes.total ?? PODA_TOTAL_ATIVA) && /^\/sitemap(-index\.xml|\/[^/]+\.xml)$/.test(p)) return true;
   const m = p.match(/^\/sitemap\/(us|uk|fr|ie|sg)-\d+\.xml$/);
   return Boolean(m) && (opcoes.lote1 ?? PODA_LOTE1_ATIVA);
 }

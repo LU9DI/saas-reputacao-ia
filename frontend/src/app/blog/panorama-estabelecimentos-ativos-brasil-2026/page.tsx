@@ -114,7 +114,7 @@ export default function Page() {
           __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'Dataset',
-            '@id': 'https://filtraai.com/indice/#dataset',
+            '@id': 'https://filtraai.com/blog/panorama-estabelecimentos-ativos-brasil-2026#dataset',
             name: 'Índice Filtra.AI: estabelecimentos ativos por município e segmento',
             description:
               'Contagens agregadas de estabelecimentos com CNPJ ativo por município e segmento, derivadas do cadastro aberto de CNPJ da Receita Federal. Cobre os 9 segmentos acompanhados; não é o total de empresas brasileiras e não mede reputação.',
@@ -152,8 +152,7 @@ export default function Page() {
       >
         <p>
           Este panorama reúne os totais por segmento e a concentração por estado usando a mesma base que
-          alimenta as páginas do{' '}
-          <Link href="/indice" className="text-indigo-300 underline">Índice Filtra.AI</Link>. O objetivo é
+          alimenta este estudo. O objetivo é
           dar um ponto de partida verificável para quem precisa dimensionar mercado local, comparar
           territórios e citar números com fonte.
         </p>
@@ -288,8 +287,7 @@ export default function Page() {
           <li>Situação cadastral ativa não garante que o estabelecimento esteja em funcionamento.</li>
         </ul>
         <p>
-          Os limites completos, as fórmulas e o canal de contestação estão na{' '}
-          <Link href="/indice/metodologia" className="text-indigo-300 underline">metodologia do Índice</Link>.
+          Os limites completos e as fórmulas estão descritos nesta página.
         </p>
 
         <H2>Como usar esses dados na reputação local</H2>
@@ -326,8 +324,7 @@ export default function Page() {
         </div>
 
         <p>
-          Para ver os recortes por estado e município, acesse o{' '}
-          <Link href="/indice" className="text-indigo-300 underline">Índice Filtra.AI</Link>. Para entender
+          Para entender
           como o Filtra.AI organiza avaliações e feedback, comece pela{' '}
           <Link href="/metodologia" className="text-indigo-300 underline">metodologia do produto</Link> ou
           pela <Link href="/auditoria-gratuita" className="text-indigo-300 underline">auditoria gratuita</Link>.

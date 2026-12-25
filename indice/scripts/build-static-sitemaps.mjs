@@ -128,8 +128,10 @@ const lastmodDe = (p) => {
 // total, como no frontend; no estado final da poda (total <= 1.000) só
 // hubs-core-0 existe.
 const folhasSegmentadas =
-  caminhos.length <= 1000
-    ? ['hubs-core-0']
+  caminhos.length === 0
+    ? [] // remoção total 25/12/2026: nenhum shard do Índice declarado
+    : caminhos.length <= 1000
+      ? ['hubs-core-0']
     : [
         'hubs-core-0',
         ...Array.from({ length: Math.max(1, Math.ceil((caminhos.length * 0.125) / POR_ARQUIVO)) }, (_, i) => `entities-tier1-${i}`),

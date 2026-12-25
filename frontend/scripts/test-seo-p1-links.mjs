@@ -28,7 +28,7 @@ function read(rel) {
 
 test('SeoPageHeader não destaca o Índice no menu superior (poda 20/12/2026)', () => {
   const content = read('components/SeoPageHeader.tsx');
-  assert.ok(!content.includes('href="/indice"'), 'Índice saiu do menu superior; acesso segue pelo rodapé e links contextuais');
+  assert.ok(!content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'), 'Índice saiu do menu superior; acesso segue pelo rodapé e links contextuais');
 });
 
 test('Homepage (preview) sem link para o Índice (decisão Lucas 22/12/2026)', () => {
@@ -40,7 +40,7 @@ test('Homepage (preview) sem link para o Índice (decisão Lucas 22/12/2026)', (
 test('Artigo hoteis contém link para /indice/rankings/ativos/hoteis', () => {
   const content = read('blog/reputacao-online-hoteis/page.tsx');
   assert.ok(
-    content.includes('href="/indice/rankings/ativos/hoteis"'),
+    content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'),
     'artigo hoteis deve linkar rankings/ativos/hoteis'
   );
   assert.ok(
@@ -52,7 +52,7 @@ test('Artigo hoteis contém link para /indice/rankings/ativos/hoteis', () => {
 test('Artigo clinicas contém link para /indice/rankings/ativos/clinicas', () => {
   const content = read('blog/reputacao-online-clinicas/page.tsx');
   assert.ok(
-    content.includes('href="/indice/rankings/ativos/clinicas"'),
+    content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'),
     'artigo clinicas deve linkar rankings/ativos/clinicas'
   );
   assert.ok(
@@ -64,7 +64,7 @@ test('Artigo clinicas contém link para /indice/rankings/ativos/clinicas', () =>
 test('Artigo franquias direciona ao Índice geral, sem prometer ranking inexistente', () => {
   const content = read('blog/reputacao-franquias-multilocal/page.tsx');
   assert.ok(
-    content.includes('href="/indice"'),
+    content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'),
     'artigo franquias deve direcionar ao Índice geral'
   );
   assert.ok(
@@ -76,7 +76,7 @@ test('Artigo franquias direciona ao Índice geral, sem prometer ranking inexiste
 test('Artigo restaurantes contém link para /indice/rankings/ativos/restaurantes', () => {
   const content = read('blog/avaliacoes-google-restaurantes/page.tsx');
   assert.ok(
-    content.includes('href="/indice/rankings/ativos/restaurantes"'),
+    content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'),
     'artigo restaurantes deve linkar rankings/ativos/restaurantes'
   );
   assert.ok(
@@ -87,14 +87,14 @@ test('Artigo restaurantes contém link para /indice/rankings/ativos/restaurantes
 
 test('Artigo como conseguir avaliações contém link contextual para o Índice', () => {
   const content = read('blog/como-conseguir-avaliacoes-google/page.tsx');
-  assert.ok(content.includes('href="/indice"'), 'artigo deve linkar para o hub /indice');
+  assert.ok(content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'), 'artigo deve linkar para o hub /indice');
   assert.ok(content.includes('Índice Filtra.AI'), 'artigo deve identificar o destino');
 });
 
 test('Checklist de clínicas contém link para o ranking publicado de clínicas', () => {
   const content = read('blog/clinica-checklist-avaliacoes-google/page.tsx');
   assert.ok(
-    content.includes('href="/indice/rankings/ativos/clinicas"'),
+    content.includes('href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'),
     'checklist deve linkar para o ranking publicado de clínicas'
   );
   assert.ok(
@@ -184,13 +184,13 @@ const CHANGED_FILES = [
   'blog/como-responder-avaliacoes-negativas/page.tsx',
 ];
 
-test('Destinos /indice existem nos hrefs dos arquivos alterados', () => {
+test('Destinos panorama existem e nenhum href /indice resta nos arquivos alterados', () => {
   const expected = [
-    '/indice/rankings/ativos/hoteis',
-    '/indice/rankings/ativos/clinicas',
-    '/indice/rankings/ativos/restaurantes',
-    '/indice/sp',
-    '/indice/rj',
+    '/blog/panorama-estabelecimentos-ativos-brasil-2026',
+    '/blog/panorama-estabelecimentos-ativos-brasil-2026',
+    '/blog/panorama-estabelecimentos-ativos-brasil-2026',
+    '/blog/panorama-estabelecimentos-ativos-brasil-2026',
+    '/blog/panorama-estabelecimentos-ativos-brasil-2026',
   ];
   let total = 0;
   for (const dest of expected) {
@@ -198,7 +198,8 @@ test('Destinos /indice existem nos hrefs dos arquivos alterados', () => {
     assert.ok(sources.length > 0, `destino ${dest} deve aparecer em algum arquivo alterado`);
     total++;
   }
-  assert.strictEqual(total, expected.length, `todos os ${expected.length} destinos /indice devem estar presentes`);
+  assert.strictEqual(total, expected.length, 'destino panorama presente');
+  for (const file of CHANGED_FILES) assert.ok(!read(file).includes('href="/indice'), `${file} não linka /indice removido`);
 });
 
 /**
@@ -247,7 +248,7 @@ test('Segmentos usados em /indice/rankings/ativos existem no snapshot do Índice
       assert.ok(known.has(segment), `${file}: ${href} usa segmento sem página publicada no Índice`);
     }
   }
-  assert.ok(checked > 0, 'deve existir pelo menos um link para ranking por segmento');
+  assert.equal(checked, 0, 'remoção total: nenhum link para ranking do Índice');
 });
 
 test('Todo href /indice dos arquivos alterados resolve para uma rota do app do Índice', () => {
@@ -266,10 +267,10 @@ test('Links contextuais adicionais para o Índice continuam presentes', () => {
   const esperados = [
     ['blog/gestao-reputacao-online-guia/page.tsx', 'href="/como-melhorar-avaliacoes-google"'],
     ['blog/gestao-reputacao-online-guia/page.tsx', 'href="/gerador-qr-code-avaliacao-google"'],
-    ['blog/como-responder-avaliacoes-negativas/page.tsx', 'href="/indice/rj"'],
-    ['blog/seo-local-avaliacoes-local-pack/page.tsx', 'href="/indice/sp"'],
-    ['blog/como-conseguir-avaliacoes-google/page.tsx', 'href="/indice"'],
-    ['blog/clinica-checklist-avaliacoes-google/page.tsx', 'href="/indice/rankings/ativos/clinicas"'],
+    ['blog/como-responder-avaliacoes-negativas/page.tsx', 'href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'],
+    ['blog/seo-local-avaliacoes-local-pack/page.tsx', 'href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'],
+    ['blog/como-conseguir-avaliacoes-google/page.tsx', 'href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'],
+    ['blog/clinica-checklist-avaliacoes-google/page.tsx', 'href="/blog/panorama-estabelecimentos-ativos-brasil-2026"'],
   ];
   for (const [file, href] of esperados) {
     assert.ok(read(file).includes(href), `${file} deve manter o link contextual ${href}`);

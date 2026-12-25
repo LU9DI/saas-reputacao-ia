@@ -76,7 +76,8 @@ export function nomesShards(porArquivo = 10000): string[] {
     const total = segmentacaoDescoberta()[segmento].length;
     for (let i = 0; i < total; i += porArquivo) nomes.push(`${segmento}-${i / porArquivo}`);
   }
-  return nomes.length ? nomes : ['hubs-core-0'];
+  // Remoção total (25/12/2026): sem URLs publicáveis, nenhum shard declarado.
+  return nomes;
 }
 export function itensDoShard(nome: string, porArquivo = 10000): Item[] {
   const seg = nome.match(/^(hubs-core|entities-tier1|longtail)-(\d+)$/);

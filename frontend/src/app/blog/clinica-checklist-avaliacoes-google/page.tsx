@@ -143,7 +143,7 @@ export default function Page() {
       </p>
       <p>
         Consulte também o{' '}
-        <Link href="/indice/rankings/ativos/clinicas" className="text-indigo-400 underline">ranking nacional de clínicas no Índice Filtra.AI</Link>
+        <Link href="/blog/panorama-estabelecimentos-ativos-brasil-2026" className="text-indigo-400 underline">ranking nacional de clínicas no Índice Filtra.AI</Link>
         {' '}para explorar os estabelecimentos ativos por município.
       </p>
 

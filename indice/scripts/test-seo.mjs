@@ -16,7 +16,7 @@ import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { anosPublicados, calcularRanking, podePublicar } from './lib/rankings.mjs';
 import { ESTADOS_US } from '../src/lib/us-states.ts';
-import { ehCaminhoPodado } from './lib/poda.mjs';
+import { ehCaminhoPodado, PODA_TOTAL_ATIVA } from './lib/poda.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const HOST = '127.0.0.1';
@@ -765,7 +765,7 @@ async function waitForServer() {
 
     try {
       const response = await fetch(requestUrl(BASE_PATH), { redirect: 'manual' });
-      if (response.status === 200) return;
+      if (response.status === (PODA_TOTAL_ATIVA ? 410 : 200)) return;
     } catch {
       // Server is still starting.
     }
@@ -847,6 +847,16 @@ server.stderr.on('data', (chunk) => serverLog.push(chunk.toString()));
 try {
   await waitForServer();
 
+  if (PODA_TOTAL_ATIVA) {
+    // Remoção total (25/12/2026): todo /indice/* é 410, sitemap sem URLs.
+    for (const caminho of ['', '/metodologia', '/sp', '/rankings/ativos', '/us', '/md', '/md/sp']) {
+      const pagina = await request(`${BASE_PATH}${caminho}`);
+      checkEqual(`poda total: GET /indice${caminho} responde 410`, pagina.final.status, 410);
+    }
+    const sitemapIndex = await request(`${BASE_PATH}/sitemap-index.xml`);
+    check('poda total: sitemap-index sem shards', !sitemapIndex.final.body.includes('<loc>'), sitemapIndex.final.body.slice(0, 200));
+    checkEqual('poda total: 0 URLs esperadas', ESPERADOS.length, 0);
+  } else {
   const root = await conferirPagina('raiz', '/', { minTabelas: 1 });
   const rootHtml = root.page.final.body;
   const rootMeta = root.meta;
@@ -1372,6 +1382,7 @@ try {
   );
 
   console.log(`\nDados: competência ${META.competencia}, ${ESPERADOS.length} URLs indexáveis, ${conjuntoLocs.size} no sitemap.`);
+  }
 } catch (error) {
   fail('execução do teste', error instanceof Error ? error.message : String(error));
 } finally {

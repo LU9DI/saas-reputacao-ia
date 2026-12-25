@@ -5,6 +5,8 @@
 const PODA_LOTE1_ATIVA = true;
 const PODA_LOTE2_ATIVA = true;
 const PODA_LOTE3_ATIVA = false;
+/** Remoção total (25/12/2026, decisão Lucas: tirar o Índice do GSC): todo /indice/* responde 410, hubs incluídos, fora de sitemap. Reversível: desligar e republicar. */
+const PODA_TOTAL_ATIVA = true;
 
 /** Caminhos (relativos ao basePath /indice) preservados mesmo se podados. Vazia: só entra URL com backlink externo editorial legítimo verificado (GSC Links/Bing). */
 const EXCECOES_PODA = [];
@@ -85,6 +87,7 @@ function ehExcecaoPoda(caminho, excecoes = EXCECOES_PODA) {
 /** True se o caminho deve sair do sitemap/export e responder 410. */
 function ehCaminhoPodado(caminho, opcoes = {}) {
   if (ehExcecaoPoda(caminho, opcoes.excecoes ?? EXCECOES_PODA)) return false;
+  if (opcoes.total ?? PODA_TOTAL_ATIVA) return true;
   const lote = loteDoCaminho(caminho);
   if (lote === 1) return opcoes.lote1 ?? PODA_LOTE1_ATIVA;
   if (lote === 2) return opcoes.lote2 ?? PODA_LOTE2_ATIVA;
@@ -95,6 +98,7 @@ function ehCaminhoPodado(caminho, opcoes = {}) {
 /** Shard de sitemap de país podado (us-0.xml etc.): também 410, não 404. */
 function ehShardSitemapPodado(caminho, opcoes = {}) {
   const p = normalizarCaminhoPoda(caminho);
+  if ((opcoes.total ?? PODA_TOTAL_ATIVA) && /^\/sitemap(-index\.xml|\/[^/]+\.xml)$/.test(p)) return true;
   const m = p.match(/^\/sitemap\/(us|uk|fr|ie|sg)-\d+\.xml$/);
   return Boolean(m) && (opcoes.lote1 ?? PODA_LOTE1_ATIVA);
 }

@@ -46,13 +46,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       })),
     ],
-    // O Índice Filtra.AI é um app separado em /indice e mantém o próprio sitemap.
-    // O sitemap principal não deve listar essas URLs. O índice central em
-    // /sitemap-index.xml é o ponto único de descoberta do domínio e lista os dois leaves.
-    // Índice central (lista todos os leaves) + leaf principal exigido pelo CI
-    // atual (.github/workflows/ci.yml faz grep dele; sem permissão workflows
-    // para atualizar o workflow). Comercial e Índice não são redeclarados:
-    // redeclarar leaves fazia o GSC contar as mesmas URLs várias vezes.
+    // Remoção total do Índice (25/12/2026): nenhum sitemap do /indice é
+    // declarado e NÃO há disallow de /indice — bloquear impediria o Google
+    // de ler o 410 e travaria as URLs indexadas no relatório.
+    // Índice central (só produto) + leaf principal exigido pelo CI atual.
     sitemap: [`${base}/sitemap-index.xml`, `${base}/sitemap.xml`],
   };
 }
